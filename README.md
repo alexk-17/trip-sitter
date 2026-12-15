@@ -135,6 +135,50 @@ wildcard. Killed pitches go in `graveyard`. Older reports put every pitch in `id
 7. **Budget is the safe word.** At most eight psychonauts, a hard time limit, and a partial report if it runs out.
 8. **Your CLI, your account.** It runs on your own `codex exec` or `claude -p`. No API keys in this repo.
 
+## Benchmarks
+
+We ran real evals. Trip lost the big one.
+
+<p align="center">
+  <img src="docs/benchmarks/scoreboard.png" width="100%" alt="Scoreboard. Coding ideas: lost, 0 of 160 blind picks went to trip. First idea builds: tie, 3/3 v 3/3. Sitter fact-check: flagged 7 of 8 false premises, 2 kept. AUT originality: won, 3.799 v 3.277. DAT: no difference. NoveltyBench: inconclusive. Dose arms: coming next.">
+</p>
+
+| Test | Verdict | What happened |
+|---|---|---|
+| Coding ideas, blinded judge | **Lost** | 0 of 160. Plain, plain-x2, plain-x5 and microdose each beat trip 40 times out of 40, on all eight repos. [Chart](docs/benchmarks/coding-head-to-head.png) |
+| Can a fresh agent build the first idea? | Tie | 3/3 v 3/3. Three builds is too few to call the rates equal |
+| Sitter fact-check | No baseline | Flagged 7 of 8 false premises. 2 still reached keepers |
+| AUT originality | **Won** | 3.799 v 3.277 for plain-xN at equal calls, past the 0.211 spread between repeat plain runs. Five runs each. [Chart](docs/benchmarks/aut-originality.png) |
+| DAT | No difference | 89.38 v 89.85, inside the 5.34 spread |
+| NoveltyBench | Inconclusive | 5.55 v 3.70, but only 4 of the 5 required baseline runs finished |
+| Dose 1, 3, 5 and adaptive | Coming next | Still running. No numbers yet |
+
+**It lost on repetition, not novelty.** Median novelty tied at 3 out of 5. Median usefulness was 3 for trip
+and 5 for every other arm. The judge cited repetition on trip's side in 160 of 160 verdicts and on the
+other side in none. Trip kept pitching one trick three ways: wording distance between its three picks
+averaged 0.778, against 0.908 to 0.916 for the other arms.
+
+<p align="center">
+  <img src="docs/benchmarks/why-it-lost.png" width="100%" alt="Novelty median 3 v 3. Usefulness median 3 v 5. Judge cited repetition 160/160 for trip, 0/160 for the other four arms. Wording distance 0.778 for trip, 0.908 to 0.916 for the others, 0.92 on one run after the fix.">
+</p>
+
+**The fix, so far one run.** The Sitter now groups pitches by trick, and every keeper has to work differently
+([4707c7f](https://github.com/alexk-17/trip-sitter/commit/4707c7f)). On
+[one real run](swarm/examples/runs/loop-schedule/trip-report.md) of the eval's schedule problem, the three
+keepers came out at 0.92 on the same wording measure, against trip's 0.778 in the eval. That's one run on one
+repo, not a result. The coding eval hasn't been rerun on the new runner.
+
+**Small print.** The coding eval tested the old single-round runner with one judge model, and the blinding was
+imperfect: trip's theatrical titles can give it away. The creativity tests used a five-call adaptation of trip,
+not the runner. Trip needed all three to back the claim and won one. Wording distance counts shared
+vocabulary, not shared ideas.
+
+Method, limits and every number: [coding results](evals/coding/RESULTS.md) and
+[creativity results](evals/creativity/RESULTS.md). Raw outputs: [coding ideas](evals/coding/results/ideas),
+[judge verdicts](evals/coding/judge/verdicts) and [creativity generations](evals/creativity/results).
+The charts come from [docs/benchmarks/charts.py](docs/benchmarks/charts.py), which reads the summary JSONs
+and, for the 0.92, that one run's report.
+
 ## Does yelling at the model help?
 
 Not that anyone has shown. The evidence is mixed at best: a
@@ -145,8 +189,8 @@ went with less correct and less secure code.
 
 So the rage is the joke here, not the mechanism. A good rant carries a lot of requirements,
 and `tilt` keeps those. Trip Sitter bets that it helps to tell agents to hallucinate and
-have one sober agent check their claims against the code. That bet isn't proven either. The demos
-are a few real runs, not a benchmark.
+have one sober agent check their claims against the code. That bet isn't proven either. So far it
+has [one loss, one win and a pile of maybes](#benchmarks).
 
 ## License
 
