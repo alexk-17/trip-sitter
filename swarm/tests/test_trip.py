@@ -272,7 +272,7 @@ class PipelineTests(unittest.IsolatedAsyncioTestCase):
     async def test_bad_round_check(self):
         for field, value, error in [
             ("id", 1, "exactly once"), ("file", "fantasy.py", "real repo file"),
-            ("grounded", "yes", "grounded"), ("feedback", "two\nlines", "feedback"),
+            ("grounded", "yes", "grounded"), ("feedback", "  ", "feedback"),
             ("crossing", "", "crossing"), ("novelty", 6, "novelty"),
         ]:
             def change(stage, rows):
@@ -291,10 +291,44 @@ class PipelineTests(unittest.IsolatedAsyncioTestCase):
             with self.subTest(doses=doses), self.assertRaisesRegex(ValueError, "brief"):
                 await run("weird", REPO, 1, Fake(change=change), 5)
 
+    async def test_normalize_one_line_fields(self):
+        def change(stage, rows):
+            if stage == "sitter":
+                rows[0]["reason"] = "  Works\r\n  with\tthis file. "
+            if stage == "check":
+                rows[1]["feedback"] = "Go\nfurther"
+
+        report = await run("weird", REPO, 1, Fake(change=change), 5)
+        self.assertEqual(report["ideas"][0]["decision"]["reason"], "Works with this file.")
+        self.assertEqual(report["dose_paths"]["inversion"][0]["steer"], "hold — Go further")
+        self.assertEqual(report["usage"]["retries"], 0)
+
+    async def test_retry_malformed_reply_once(self):
+        fake = Fake()
+        attempts = 0
+
+        async def broken(prompt, repo):
+            nonlocal attempts
+            result = await fake(prompt, repo)
+            if PROMPTS["psychonaut"] in prompt:
+                attempts += 1
+                if attempts == 1 or attempts > 2:
+                    return '[{"title":'
+            return result
+
+        report = await run("weird", REPO, 1, broken, 5)
+        self.assertEqual(report["usage"], {"calls": len(fake.calls), "retries": 1})
+        self.assertEqual(attempts, 2)
+        self.assertEqual(fake.calls[1], fake.calls[2])
+        self.assertEqual(len(report["dose_paths"]["inversion"]), 1)
+        with self.assertRaisesRegex(ValueError, "inversion"):
+            await run("weird", REPO, 1, broken, 5)
+        self.assertEqual(attempts, 4)
+
     async def test_bad_sitter(self):
         for field, value, error in [
             ("novelty", 6, "novelty"), ("usefulness", True, "usefulness"),
-            ("feasibility", 0, "feasibility"), ("reason", "two\nlines", "reason"),
+            ("feasibility", 0, "feasibility"), ("reason", "  ", "reason"),
             ("file", "../toy-repo/../../pyproject.toml", "real repo file"),
             ("file", "fantasy.py", "real repo file"), ("verdict", "bogus", "verdict"),
             ("best_id", 99, "representative"),

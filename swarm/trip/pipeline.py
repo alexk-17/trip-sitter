@@ -87,6 +87,18 @@ def validate(value, stage=None):
         raise ValueError(f"{error.json_path}: {error.message[:240]}") from error
 
 
+def parse_reply(raw, stage):
+    value = json.loads(raw)
+    if isinstance(value, list):
+        for row in value:
+            if isinstance(row, dict):
+                for field in ("reason", "feedback", "crossing", "title"):
+                    if isinstance(row.get(field), str):
+                        row[field] = " ".join(row[field].split())
+    validate(value, stage)
+    return value
+
+
 def attach(cards, entries, key):
     by_id = {card["id"]: card for card in cards}
     if len(entries) != len(cards) or {row["id"] for row in entries} != by_id.keys():
@@ -169,7 +181,8 @@ async def run(problem, repo, psychonauts, backend, budget, *, dose="adaptive",
     doses = dict.fromkeys(list(OPERATORS)[:psychonauts], 2 if adaptive else int(dose))
     paths = {name: [] for name in doses}
     cards = []
-    report = {"status": "partial", "problem": problem, "ideas": cards,
+    usage = {"calls": 0, "retries": 0}
+    report = {"status": "partial", "usage": usage, "problem": problem, "ideas": cards,
               "dose_mode": "adaptive" if adaptive else "fixed", "dose_paths": paths,
               "rounds_used": 0, "bad_trips": []}
     deadline = asyncio.get_running_loop().time() + budget
@@ -184,17 +197,20 @@ async def run(problem, repo, psychonauts, backend, budget, *, dose="adaptive",
         else:
             instructions += "\nNo tools or file access. Work only from this input."
         prompt = f"{RULES}\n{instructions}\nInput JSON\n{json.dumps(data)}"
-        remaining = deadline - asyncio.get_running_loop().time()
-        if remaining <= 0:
-            raise asyncio.TimeoutError
-        try:
+        for attempt in range(2):
+            remaining = deadline - asyncio.get_running_loop().time()
+            if remaining <= 0:
+                raise asyncio.TimeoutError
+            usage["calls"] += 1
+            usage["retries"] += attempt
             raw = await asyncio.wait_for(
                 backend(prompt, repo if read_repo else None), min(CALL_SECONDS, remaining))
-            value = json.loads(raw)
-            validate(value, stage)
-            return value
-        except ValueError as error:
-            raise ValueError(f"{operator or stage}: {error}") from error
+            try:
+                return parse_reply(raw, stage)
+            except ValueError as error:
+                if attempt:
+                    raise ValueError(f"{operator or stage}: {error}") from error
+                prompt = "Your last reply was malformed. Follow the JSON shape exactly.\n" + prompt
 
     async def pitch(index, name):
         data = {**context, "dose": doses[name]}
