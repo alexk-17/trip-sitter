@@ -23,6 +23,8 @@ def markdown(report):
             lines += [f"- `{row['file']}` — {row['fact']}" for row in brief["fact_sheet"]] + [""]
 
     all_cards = report["ideas"] + report.get("graveyard", [])
+    if "wildcard" in report:
+        all_cards.append(report["wildcard"])
     if "dose_paths" in report:
         if "brief" in report:
             lines += ["**Boundaries**", ""] + [f"- {b}" for b in brief["boundaries"]] + [""]
@@ -42,6 +44,15 @@ def markdown(report):
         if report["bad_trips"]:
             lines.append("")
 
+        originals = [c for c in all_cards if "plain_title" in c.get("decision", {})]
+        if originals:
+            lines += ["**Original keeper pitches**", ""]
+            for card in sorted(originals, key=lambda c: c["id"]):
+                idea = card["idea"]
+                lines += [f"- Round {card['round']} · Pitch #{card['id']} · {card['operator']} · "
+                          f"{idea['title']} — {idea['pitch']}"]
+            lines.append("")
+
     for verdict, heading in [("keeper", "Keepers"), ("wildcard", "Wildcard"),
                              ("kill", "Graveyard"), (None, "Still in orbit")]:
         cards = [c for c in all_cards if c.get("decision", {}).get("verdict") == verdict]
@@ -50,6 +61,14 @@ def markdown(report):
         lines += [f"## {heading}", ""]
         for index, card in enumerate(cards, 1):
             idea = card["idea"]
+            decision = card.get("decision", {})
+            if verdict == "keeper" and "plain_title" in decision:
+                lines += [f"### {index}. {decision['plain_title']}", "", decision["plain_summary"], "",
+                          f"Pitch #{card['id']} · Novelty {decision['novelty']} · "
+                          f"Usefulness {decision['usefulness']} · Feasibility {decision['feasibility']}",
+                          "", f"`{decision['file']}` — {decision['grounding']}", "",
+                          f"**Risk** — {card['critique']['failure']}", ""]
+                continue
             label = f"{index}. " if verdict == "keeper" else ""
             lines += [f"### {label}{idea['title']} · {card['operator']}", "", idea["pitch"], ""]
             if "round" in card:
@@ -79,7 +98,9 @@ def markdown(report):
     lines += ["## Integration", ""]
     if "integration" in report:
         plan = report["integration"]
-        lines += [f"**Try to disprove {report['ideas'][0]['idea']['title']}**", "",
+        winner = report["ideas"][0]
+        title = winner["decision"].get("plain_title", winner["idea"]["title"])
+        lines += [f"**Try to disprove {title}**", "",
                   plan["experiment"], "", f"**First step** — {plan['first_step']}", ""]
     elif report["status"] == "complete":
         lines += ["No keeper survived.", ""]

@@ -67,7 +67,11 @@ wildcard must work by a different mechanism. Never pad the list. Kill the rest.
 Give each a sharp one-line reason. Return a JSON array in that order, once
 per original id, with objects shaped
 {"id":1,"best_id":1,"novelty":3,"usefulness":4,"feasibility":1,"verdict":"keeper","reason":"...","file":"...","grounding":"..."}.
-Use only keeper, wildcard or kill for verdict.""",
+Use only keeper, wildcard or kill for verdict.
+For each keeper add "plain_title" and "plain_summary". Write a plain engineering
+proposal. Name the change directly. Say what it does for the user, where it
+hooks into verified code and how to test it with a concrete expected result.
+No roleplay, slogans, operator labels or trip language in the proposal.""",
     "integration": """Integration. One hallucination won. Design the smallest
 experiment that could prove it wrong. Include a concrete failure threshold
 and the first commit-sized step. Return {"experiment":"...","first_step":"..."}.""",
@@ -98,7 +102,7 @@ def parse_reply(raw, stage):
     if isinstance(value, list):
         for row in value:
             if isinstance(row, dict):
-                for field in ("reason", "feedback", "crossing", "title"):
+                for field in ("reason", "feedback", "crossing", "title", "plain_title", "plain_summary"):
                     if isinstance(row.get(field), str):
                         row[field] = " ".join(row[field].split())
     validate(value, stage)
@@ -145,6 +149,9 @@ def rank(cards, decisions, repo):
             raise ValueError("best_id must point directly to a group representative")
         if best != row["id"]:
             row.update(verdict="kill", reason=f"duplicate of #{best}")
+        if row["verdict"] != "keeper":
+            row.pop("plain_title", None)
+            row.pop("plain_summary", None)
         if row["verdict"] == "kill":
             killed.append(card)
         else:
@@ -154,7 +161,8 @@ def rank(cards, decisions, repo):
     keepers = ["keeper"] * count
     if verdicts and (not 1 <= count <= 3 or verdicts not in (keepers, keepers + ["wildcard"])):
         raise ValueError("expected up to three ranked keepers and an optional wildcard")
-    return selected, killed
+    wildcard = selected.pop() if "wildcard" in verdicts else None
+    return selected, wildcard, killed
 
 
 def eligible(row):
@@ -306,7 +314,9 @@ async def run(problem, repo, psychonauts, backend, budget, *, dose="adaptive",
             cards[:] = survivors + buried
             phase = "sitter"
             decisions = await ask(phase, {**context, "ideas": survivors})
-            survivors, killed = rank(survivors, decisions, repo)
+            survivors, wildcard, killed = rank(survivors, decisions, repo)
+            if wildcard:
+                report["wildcard"] = wildcard
             buried = killed + buried
         cards[:] = survivors
         report["graveyard"] = buried

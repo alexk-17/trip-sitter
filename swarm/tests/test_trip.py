@@ -62,6 +62,11 @@ class Fake:
             reply = dict(experiment="try one run", first_step="wire a flag")
         if self.change:
             self.change(phase, reply)
+        if phase == "sitter":
+            for row in reply:
+                if row["verdict"] == "keeper":
+                    row.update(plain_title=f"Change {row['id']}",
+                               plain_summary="Add a filter in todo.py. Test an empty list.")
         return json.dumps(reply)
 
 
@@ -76,7 +81,7 @@ class PipelineTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(fake.calls[0][2]["top_level"], ["todo.py"])
         self.assertIn("critique", fake.calls[-2][2]["ideas"][0])
         self.assertEqual(fake.calls[-1][2]["winner"]["id"], 16)
-        self.assertEqual(len({c["operator"] for c in report["ideas"] + report["graveyard"]}), 8)
+        self.assertEqual(len({c["operator"] for c in report["ideas"] + [report["wildcard"]] + report["graveyard"]}), 8)
         self.assertEqual(report["status"], "complete")
         graveyard = markdown(report).split("## Graveyard")[1].split("## Integration")[0]
         for i, card in enumerate(report["graveyard"]):
@@ -137,11 +142,41 @@ class PipelineTests(unittest.IsolatedAsyncioTestCase):
     async def test_short_ranking_does_not_pad_with_kills(self):
         report = await run("weird", REPO, 2, Fake(), 5)
         self.assertEqual([c["decision"]["verdict"] for c in report["ideas"][:3]],
-                         ["keeper", "wildcard"])
+                         ["keeper"])
+        self.assertEqual(report["wildcard"]["decision"]["verdict"], "wildcard")
         keepers = markdown(report).split("## Keepers")[1].split("## Wildcard")[0]
         self.assertEqual(keepers.count("### "), 1)
         for card in report["graveyard"]:
             self.assertNotIn(card["idea"]["title"], keepers)
+
+    async def test_plain_top_three_and_separate_wildcard(self):
+        def change(stage, rows):
+            if stage == "sitter":
+                for row, verdict in zip(rows, ["keeper"] * 3 + ["wildcard"]):
+                    row["verdict"] = verdict
+
+        report = await run("weird", REPO, 2, Fake(change=change), 5)
+        self.assertEqual([c["id"] for c in report["ideas"]], [4, 3, 2])
+        self.assertEqual(report["wildcard"]["id"], 1)
+        self.assertEqual(report["graveyard"], [])
+        log, rest = markdown(report).split("## Keepers")
+        keepers, wildcard = rest.split("## Wildcard")
+        for rank, card in enumerate(report["ideas"], 1):
+            self.assertIn(card["idea"]["title"], log)
+            self.assertNotIn(card["idea"]["title"], keepers)
+            self.assertIn(f"{rank}. Change {card['id']}", keepers)
+            self.assertIn(card["decision"]["plain_summary"], keepers)
+        self.assertIn(report["wildcard"]["idea"]["title"], wildcard)
+        self.assertIn("Try to disprove Change 4", wildcard)
+        for key in ("plain_title", "plain_summary"):
+            decision = report["ideas"][0]["decision"]
+            value = decision.pop(key)
+            with self.assertRaises(ValueError):
+                validate(report)
+            decision[key] = value
+        report["ideas"][1] = report.pop("wildcard")
+        with self.assertRaises(ValueError):
+            validate(report)
 
     async def test_no_keeper_after_critique(self):
         def reject(stage, rows):
@@ -203,7 +238,7 @@ class PipelineTests(unittest.IsolatedAsyncioTestCase):
         self.assertIn("no writes", paths[0][0]["steer"])
         self.assertIn("writes to disk", markdown(report))
         self.assertEqual(report["graveyard"][-1]["decision"]["verdict"], "kill")
-        self.assertEqual(sorted(c["id"] for c in report["ideas"] + report["graveyard"]), list(range(1, 13)))
+        self.assertEqual(sorted(c["id"] for c in report["ideas"] + [report["wildcard"]] + report["graveyard"]), list(range(1, 13)))
         for stage, _, data in fake.calls:
             if stage in ("critic", "sitter"):
                 self.assertNotIn(1, [c["id"] for c in data["ideas"]])
@@ -539,6 +574,13 @@ class CliTests(unittest.TestCase):
 
 
 class ExampleTests(unittest.TestCase):
+    def test_saved_loops(self):
+        for base in (REPO.parent / "runs").glob("loop-*"):
+            with self.subTest(run=base.name):
+                report = json.loads((base / "trip-report.json").read_text(encoding="utf-8"))
+                validate(report)
+                self.assertEqual((base / "trip-report.md").read_text(encoding="utf-8"), markdown(report))
+
     def test_saved_runs(self):
         for name, root in [("todo", REPO), ("trip-sitter", REPO.parents[2])]:
             with self.subTest(name=name):

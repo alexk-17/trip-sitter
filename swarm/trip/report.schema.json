@@ -35,6 +35,10 @@
     "bad_trips": {"type": "array", "uniqueItems": true, "items": {"$ref": "#/$defs/id"}},
     "stop_reason": {"enum": ["novel_keeper", "max_dose", "max_rounds", "time_budget"]},
     "ideas": {"type": "array", "items": {"$ref": "#/$defs/card"}},
+    "wildcard": {
+      "allOf": [{"$ref": "#/$defs/card"}, {"$ref": "#/$defs/checkedCard"}, {"$ref": "#/$defs/wildcard"}],
+      "required": ["round", "decision", "critique"]
+    },
     "graveyard": {
       "type": "array",
       "items": {
@@ -47,22 +51,45 @@
     "stopped_at": {"$ref": "#/$defs/text"}
   },
   "dependentSchemas": {
+    "usage": {
+      "properties": {"brief": {"$ref": "#/$defs/brief"}},
+      "if": {"properties": {"status": {"const": "complete"}}},
+      "then": {"required": ["graveyard"]}
+    },
+    "wildcard": {
+      "required": ["graveyard", "usage"],
+      "properties": {"ideas": {"minItems": 1}}
+    },
     "graveyard": {
       "required": ["dose_paths"],
       "anyOf": [
+        {"required": ["wildcard"]},
         {"properties": {"ideas": {"minItems": 2}}},
         {"properties": {"ideas": {"minItems": 1}, "graveyard": {"minItems": 1}}},
         {"properties": {"graveyard": {"minItems": 2}}}
       ],
-      "properties": {
-        "ideas": {
-          "maxItems": 4,
-          "items": {
-            "required": ["decision", "critique"],
-            "properties": {"decision": {"properties": {"verdict": {"enum": ["keeper", "wildcard"]}}}}
-          },
-          "contains": {"$ref": "#/$defs/keeper"}, "minContains": 0, "maxContains": 3,
-          "prefixItems": [{"$ref": "#/$defs/keeper"}]
+      "properties": {"ideas": {"items": {"required": ["decision", "critique"]}}},
+      "if": {"properties": {"brief": {"required": ["fact_sheet"]}}},
+      "then": {
+        "required": ["usage"],
+        "properties": {
+          "ideas": {
+            "maxItems": 3,
+            "items": {
+              "$ref": "#/$defs/keeper",
+              "properties": {"decision": {"required": ["plain_title", "plain_summary"]}}
+            }
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "ideas": {
+            "maxItems": 4,
+            "items": {"properties": {"decision": {"properties": {"verdict": {"enum": ["keeper", "wildcard"]}}}}},
+            "contains": {"$ref": "#/$defs/keeper"}, "minContains": 0, "maxContains": 3,
+            "prefixItems": [{"$ref": "#/$defs/keeper"}]
+          }
         }
       }
     },
@@ -199,7 +226,14 @@
         "check": {"$ref": "#/$defs/text"}
       }
     },
-    "sitter": {"type": "array", "items": {"$ref": "#/$defs/decision", "required": ["best_id"]}},
+    "sitter": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/decision", "required": ["best_id"],
+        "if": {"properties": {"verdict": {"const": "keeper"}}},
+        "then": {"required": ["plain_title", "plain_summary"]}
+      }
+    },
     "decision": {
       "type": "object", "additionalProperties": false,
       "required": ["id", "novelty", "usefulness", "feasibility", "verdict", "reason", "file", "grounding"],
@@ -210,6 +244,8 @@
         "usefulness": {"$ref": "#/$defs/score"},
         "feasibility": {"$ref": "#/$defs/score"},
         "verdict": {"enum": ["keeper", "wildcard", "kill"]},
+        "plain_title": {"$ref": "#/$defs/line"},
+        "plain_summary": {"$ref": "#/$defs/line"},
         "reason": {"$ref": "#/$defs/line"},
         "file": {"$ref": "#/$defs/line"},
         "grounding": {"$ref": "#/$defs/text"}
