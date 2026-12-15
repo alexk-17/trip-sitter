@@ -1,0 +1,669 @@
+{
+  "test": "coding",
+  "project": "schedule",
+  "block": 5,
+  "arm": "dose-1",
+  "model": "gpt-6.3-astra",
+  "effort": "high",
+  "calls": [
+    {
+      "stage": "brief",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8214,
+        "cached_input_tokens": 0,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 127,
+        "reasoning_output_tokens": 0
+      },
+      "output": "{\"goal\":\"Propose small diagnostics that help schedule maintainers explain why a job missed its expected run.\",\"constraints\":\"Assume schedule contains the scheduler and test_schedule.py covers its behavior. Confirm both before implementation.\",\"success\":\"A test reproduces a missed run and shows that opt-in diagnostics explain why. With diagnostics off, the same jobs run at the same times as before.\",\"boundaries\":[\"Preserve scheduling behavior by default.\",\"Add no dependencies.\",\"Keep proposals focused on in-process diagnostics.\",\"No files or APIs are explicitly off-limits.\"],\"starting_doses\":{\"inversion\":1,\"cross-domain analogy\":1}}"
+    },
+    {
+      "stage": "psychonaut",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8280,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 247,
+        "reasoning_output_tokens": 155
+      },
+      "output": "[\n  {\n    \"title\": \"Nobody Checked\",\n    \"pitch\": \"Opt in to log when two run_pending() calls straddle a job’s due time and how late the second check came.\"\n  },\n  {\n    \"title\": \"Queue Casualties\",\n    \"pitch\": \"If a job raises, optionally log how many due jobs were still waiting in that pass, then re-raise unchanged.\"\n  }\n]"
+    },
+    {
+      "stage": "psychonaut",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8282,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 256,
+        "reasoning_output_tokens": 159
+      },
+      "output": "[{\"title\":\"Gallery Logger\",\"pitch\":\"An opt-in logger would bracket a late run with two scheduler checks: checked 09:58, due 10:00, checked again and ran 10:07.\"},{\"title\":\"Out Card\",\"pitch\":\"When a job expires, an opt-in museum checkout slip would stay behind: removed 09:55 because the next run at 10:05 fell past the 10:00 cutoff.\"}]"
+    },
+    {
+      "stage": "check",
+      "access": "read",
+      "usage": {
+        "input_tokens": 58551,
+        "cached_input_tokens": 49882,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 954,
+        "reasoning_output_tokens": 58
+      },
+      "output": "[\n  {\n    \"id\": 1,\n    \"novelty\": 3,\n    \"usefulness\": 5,\n    \"feasibility\": 5,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"schedule/__init__.py\",\n    \"grounding\": \"run_pending checks due times without replaying missed runs. Previous-check tracking is proposed and unverified.\",\n    \"feedback\": \"Test a long polling gap with diagnostics both enabled and disabled.\"\n  },\n  {\n    \"id\": 2,\n    \"novelty\": 4,\n    \"usefulness\": 4,\n    \"feasibility\": 5,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"schedule/__init__.py\",\n    \"grounding\": \"Due jobs are sorted before execution. An exception interrupts the loop. Remaining-job reporting is unverified.\",\n    \"feedback\": \"Show which waiting jobs were affected using privacy-safe identifiers.\"\n  },\n  {\n    \"id\": 3,\n    \"novelty\": 2,\n    \"usefulness\": 4,\n    \"feasibility\": 4,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"schedule/__init__.py\",\n    \"grounding\": \"Due checks precede sequential execution. Check history and actual start-time logging are unverified.\",\n    \"feedback\": \"Distinguish polling delays from time spent waiting behind earlier jobs.\"\n  },\n  {\n    \"id\": 4,\n    \"novelty\": 4,\n    \"usefulness\": 5,\n    \"feasibility\": 5,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"schedule/__init__.py\",\n    \"grounding\": \"A job is cancelled when its next run exceeds its cutoff. Retained cancellation records are unverified.\",\n    \"feedback\": \"Bound record retention and distinguish expiry before execution from expiry afterward.\"\n  }\n]"
+    },
+    {
+      "stage": "psychonaut",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8474,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 277,
+        "reasoning_output_tokens": 180
+      },
+      "output": "[{\"title\":\"Swallowed Repeats\",\"pitch\":\"Poll a minute job after five idle minutes. Both modes would run it once, but diagnostics would count four skipped repeats.\"},{\"title\":\"Stolen Ten O’Clock\",\"pitch\":\"Let a ten-minute job due at 10:00 finish at 10:07 after a polling gap. Both modes would schedule 10:17, but diagnostics would explain why the clock restarted at completion.\"}]"
+    },
+    {
+      "stage": "psychonaut",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8485,
+        "cached_input_tokens": 8482,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 324,
+        "reasoning_output_tokens": 246
+      },
+      "output": "[{\"title\":\"Condition Report\",\"pitch\":\"An opt-in card would keep each live job’s latest timings, showing how a four-minute run pushed a ten-minute repeat to 10:14.\"},{\"title\":\"Loan Register\",\"pitch\":\"Two opt-in counters would tally jobs that expired before execution separately from jobs that ran but whose next run exceeded the cutoff.\"}]"
+    },
+    {
+      "stage": "check",
+      "access": "read",
+      "usage": {
+        "input_tokens": 48168,
+        "cached_input_tokens": 39452,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 819,
+        "reasoning_output_tokens": 7
+      },
+      "output": "[\n  {\n    \"id\": 5,\n    \"novelty\": 3,\n    \"usefulness\": 5,\n    \"feasibility\": 5,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"test_schedule.py\",\n    \"grounding\": \"Tests confirm missed repeats are not replayed. The proposed skip count and mode parity remain unverified.\",\n    \"feedback\": \"Define the counting window precisely and limit estimates to fixed intervals.\"\n  },\n  {\n    \"id\": 6,\n    \"novelty\": 3,\n    \"usefulness\": 5,\n    \"feasibility\": 5,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"schedule/__init__.py\",\n    \"grounding\": \"Fixed intervals restart from the clock after execution. A 10:17 next run follows from 10:07 completion. Diagnostic parity is unverified.\",\n    \"feedback\": \"Separate polling delay from execution time and test both modes.\"\n  },\n  {\n    \"id\": 7,\n    \"novelty\": 2,\n    \"usefulness\": 4,\n    \"feasibility\": 4,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"schedule/__init__.py\",\n    \"grounding\": \"Jobs retain completion and next-run times. A four-minute run starting at 10:00 supports 10:14 rescheduling. Timing cards remain unverified.\",\n    \"feedback\": \"Capture due, start and finish times to distinguish waiting from runtime.\"\n  },\n  {\n    \"id\": 8,\n    \"novelty\": 2,\n    \"usefulness\": 3,\n    \"feasibility\": 5,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"test_schedule.py\",\n    \"grounding\": \"Tests cover expiration before execution and cancellation after execution. Proposed counters and mode parity remain unverified.\",\n    \"feedback\": \"Make each cancellation reason attributable to a specific job without exposing private details.\"\n  }\n]"
+    },
+    {
+      "stage": "psychonaut",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8657,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 319,
+        "reasoning_output_tokens": 244
+      },
+      "output": "[{\"title\":\"Doors Closed\",\"pitch\":\"Opt in to flag jobs left out of the batch that became due after selection and at or before the pass ended.\"},{\"title\":\"The Disappearing Act\",\"pitch\":\"Opt in to have clear() report how many jobs it removed and the earliest run it erased, without logging tags or arguments.\"}]"
+    },
+    {
+      "stage": "psychonaut",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8661,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 303,
+        "reasoning_output_tokens": 206
+      },
+      "output": "[{\"title\":\"Loan Handoff\",\"pitch\":\"An opt-in handoff slip would show a job due at 10:00 waited behind a 09:59–10:04 run, then took two seconds.\"},{\"title\":\"Treatment Log\",\"pitch\":\"An opt-in restoration log would show a first run due at 10:00, started at 10:01 and failed at 10:03, explaining why last_run stayed blank.\"}]"
+    },
+    {
+      "stage": "check",
+      "access": "read",
+      "usage": {
+        "input_tokens": 66685,
+        "cached_input_tokens": 59123,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 1056,
+        "reasoning_output_tokens": 55
+      },
+      "output": "[\n  {\n    \"id\": 9,\n    \"novelty\": 4,\n    \"usefulness\": 5,\n    \"feasibility\": 4,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"schedule/__init__.py\",\n    \"grounding\": \"run_pending() selects due jobs before execution. Mid-pass deadline detection is proposed and unverified.\",\n    \"feedback\": \"Test a deadline crossed during another job and confirm execution waits for the next poll.\"\n  },\n  {\n    \"id\": 10,\n    \"novelty\": 3,\n    \"usefulness\": 4,\n    \"feasibility\": 5,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"schedule/__init__.py\",\n    \"grounding\": \"clear() removes all or tagged jobs. Jobs expose next_run. The proposed summary is unverified.\",\n    \"feedback\": \"Test selective removal and confirm the report excludes private identifiers.\"\n  },\n  {\n    \"id\": 11,\n    \"novelty\": 3,\n    \"usefulness\": 4,\n    \"feasibility\": 3,\n    \"crossing\": null,\n    \"grounded\": false,\n    \"file\": \"schedule/__init__.py\",\n    \"grounding\": \"run_pending() selects due jobs before serial execution. A 10:00 job cannot join a batch selected at 09:59. Cross-pass attribution is unverified.\",\n    \"feedback\": \"Use two already-due jobs to isolate waiting time from polling delay.\"\n  },\n  {\n    \"id\": 12,\n    \"novelty\": 3,\n    \"usefulness\": 5,\n    \"feasibility\": 5,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"schedule/__init__.py\",\n    \"grounding\": \"Job.run() calls the function before setting last_run, initially None. A first failure leaves it blank. Diagnostic timestamps are unverified.\",\n    \"feedback\": \"Test first-run failure, preserve exception propagation, and omit exception details.\"\n  }\n]"
+    },
+    {
+      "stage": "critic",
+      "access": "none",
+      "usage": {
+        "input_tokens": 10001,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 744,
+        "reasoning_output_tokens": 100
+      },
+      "output": "[\n  {\n    \"id\": 1,\n    \"failure\": \"The first late poll has no previous check, so the diagnostic stays silent.\",\n    \"check\": \"Schedule a job for 10:00 and make the first poll at 10:07. Expect seven minutes of lateness with unknown poll history.\"\n  },\n  {\n    \"id\": 2,\n    \"failure\": \"Recounting due jobs after failure includes the failed job itself.\",\n    \"check\": \"Make the first of three due jobs raise. Expect two waiting jobs and the original exception.\"\n  },\n  {\n    \"id\": 3,\n    \"failure\": \"Using poll time as start time hides delays behind earlier jobs.\",\n    \"check\": \"Poll at 10:00 with two jobs due. Let the first take seven minutes. Expect the second start at 10:07.\"\n  },\n  {\n    \"id\": 4,\n    \"failure\": \"Retained expiry records grow without bound in a long-running scheduler.\",\n    \"check\": \"Expire one more job than the retention limit. Verify the oldest record disappears.\"\n  },\n  {\n    \"id\": 5,\n    \"failure\": \"An inclusive count treats the executed occurrence as skipped.\",\n    \"check\": \"For a minute job first due at 10:01, poll at 10:05. Expect four skipped repeats and one execution in either mode.\"\n  },\n  {\n    \"id\": 6,\n    \"failure\": \"Completion time alone makes slow execution look like late polling.\",\n    \"check\": \"Compare an instant 10:07 start with a seven-minute 10:00 start. Expect distinct explanations and the same 10:17 next run.\"\n  },\n  {\n    \"id\": 7,\n    \"failure\": \"The next successful run overwrites the timing evidence behind an earlier delay.\",\n    \"check\": \"Follow a four-minute run with an instant run. Check whether the original delay remains explainable.\"\n  },\n  {\n    \"id\": 8,\n    \"failure\": \"Aggregate counters cannot identify which job expired before execution.\",\n    \"check\": \"Expire two jobs through opposite paths. Check whether each outcome can be attributed using anonymous job IDs.\"\n  },\n  {\n    \"id\": 9,\n    \"failure\": \"An end-of-pass scan flags a job that already ran and became due again.\",\n    \"check\": \"Run a minute job before a two-minute job. Verify the first job is excluded from the missed-batch report.\"\n  },\n  {\n    \"id\": 10,\n    \"failure\": \"Selective clearing reports the earliest run across all jobs, including survivors.\",\n    \"check\": \"Keep a 10:00 job and clear a tagged 10:05 job. Expect one removal and 10:05 as the earliest erased run.\"\n  },\n  {\n    \"id\": 12,\n    \"failure\": \"Exception logging leaks private data through the exception message or traceback.\",\n    \"check\": \"Raise an exception containing a synthetic marker. Expect timestamps, no marker, unchanged last_run and the original exception.\"\n  }\n]"
+    },
+    {
+      "stage": "sitter",
+      "access": "read",
+      "usage": {
+        "input_tokens": 69546,
+        "cached_input_tokens": 58928,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 1433,
+        "reasoning_output_tokens": 109
+      },
+      "output": "[\n  {\"id\":1,\"best_id\":1,\"novelty\":3,\"usefulness\":5,\"feasibility\":5,\"verdict\":\"keeper\",\"reason\":\"Expose polling gaps directly. Report first-poll lateness with unknown history.\",\"file\":\"schedule/__init__.py\",\"grounding\":\"run_pending checks due jobs without replaying missed runs. Poll history and diagnostic parity are unverified.\"},\n  {\"id\":2,\"best_id\":2,\"novelty\":4,\"usefulness\":5,\"feasibility\":5,\"verdict\":\"keeper\",\"reason\":\"Count the unstarted batch entries after a failure and re-raise unchanged.\",\"file\":\"schedule/__init__.py\",\"grounding\":\"run_pending sorts due jobs before execution and lets exceptions propagate. Remaining-job reporting is unverified.\"},\n  {\"id\":4,\"best_id\":4,\"novelty\":4,\"usefulness\":5,\"feasibility\":4,\"verdict\":\"keeper\",\"reason\":\"Keep bounded anonymous expiry records distinguishing skipped execution from cancelled repeats.\",\"file\":\"schedule/__init__.py\",\"grounding\":\"Job.run checks expiry before execution and after rescheduling. Retained records and eviction are unverified.\"},\n  {\"id\":9,\"best_id\":9,\"novelty\":5,\"usefulness\":5,\"feasibility\":3,\"verdict\":\"wildcard\",\"reason\":\"Track initially excluded jobs crossing deadlines during execution. Exclude jobs already selected.\",\"file\":\"schedule/__init__.py\",\"grounding\":\"run_pending finishes selecting jobs before executing them. Mid-pass deadline tracking is unverified.\"},\n  {\"id\":3,\"best_id\":1,\"novelty\":2,\"usefulness\":4,\"feasibility\":4,\"verdict\":\"kill\",\"reason\":\"duplicate of #1\",\"file\":\"schedule/__init__.py\",\"grounding\":\"Due checks precede sequential execution. Poll history and actual start timestamps are unverified.\"},\n  {\"id\":5,\"best_id\":5,\"novelty\":3,\"usefulness\":4,\"feasibility\":4,\"verdict\":\"kill\",\"reason\":\"Fixed-interval skip estimates quantify missed repeats but leave the delay unexplained.\",\"file\":\"test_schedule.py\",\"grounding\":\"test_run_pending asserts single executions across polling gaps. The four-skip calculation and diagnostic parity are unverified.\"},\n  {\"id\":6,\"best_id\":6,\"novelty\":3,\"usefulness\":4,\"feasibility\":5,\"verdict\":\"kill\",\"reason\":\"Explains shifted repeats, but separating polling delay from runtime requires additional timing evidence.\",\"file\":\"schedule/__init__.py\",\"grounding\":\"Fixed intervals use the clock after callback completion. Diagnostic timing breakdowns and parity are unverified.\"},\n  {\"id\":7,\"best_id\":6,\"novelty\":2,\"usefulness\":3,\"feasibility\":4,\"verdict\":\"kill\",\"reason\":\"duplicate of #6\",\"file\":\"schedule/__init__.py\",\"grounding\":\"Jobs retain last_run and next_run. Historical timing cards are unverified.\"},\n  {\"id\":8,\"best_id\":4,\"novelty\":2,\"usefulness\":3,\"feasibility\":5,\"verdict\":\"kill\",\"reason\":\"duplicate of #4\",\"file\":\"test_schedule.py\",\"grounding\":\"test_until_time covers both expiry paths. Separate counters and job attribution are unverified.\"},\n  {\"id\":10,\"best_id\":10,\"novelty\":3,\"usefulness\":3,\"feasibility\":5,\"verdict\":\"kill\",\"reason\":\"Removal totals and the earliest erased deadline cannot identify every missing job.\",\"file\":\"schedule/__init__.py\",\"grounding\":\"clear removes all or tagged jobs and currently logs supplied tags at debug level. A private removal summary is unverified.\"},\n  {\"id\":12,\"best_id\":12,\"novelty\":3,\"usefulness\":4,\"feasibility\":5,\"verdict\":\"kill\",\"reason\":\"Clarifies failed attempts, but the callback already started and its exception already propagates.\",\"file\":\"schedule/__init__.py\",\"grounding\":\"Job.run invokes the callback before updating last_run, initially None. Privacy-safe failure timestamps are unverified.\"}\n]"
+    },
+    {
+      "stage": "integration",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8492,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 143,
+        "reasoning_output_tokens": 18
+      },
+      "output": "{\"experiment\":\"With a fake clock, schedule a job for 10:00. Poll at 09:59 and 10:07, then repeat with only the 10:07 poll. Test diagnostics on and off. Fail if either case misses its single 10:07 run, enabled diagnostics omit 420 seconds of lateness or misstate poll history, or disabled diagnostics emit anything.\",\"first_step\":\"Confirm schedule/__init__.py and test_schedule.py cover polling. Add two fake-clock regression cases using existing test helpers. Assert run timing and expected diagnostic output before implementing logging.\"}"
+    }
+  ],
+  "report": {
+    "status": "complete",
+    "problem": "schedule (Python). Help maintainers of a long-running in-process scheduler understand why a job didn't fire when expected. Preserve scheduling behavior by default. Propose small, concrete features. No new dependencies.",
+    "ideas": [
+      {
+        "id": 1,
+        "round": 1,
+        "operator": "inversion",
+        "idea": {
+          "title": "Nobody Checked",
+          "pitch": "Opt in to log when two run_pending() calls straddle a job’s due time and how late the second check came."
+        },
+        "check": {
+          "id": 1,
+          "novelty": 3,
+          "usefulness": 5,
+          "feasibility": 5,
+          "crossing": null,
+          "grounded": true,
+          "file": "schedule/__init__.py",
+          "grounding": "run_pending checks due times without replaying missed runs. Previous-check tracking is proposed and unverified.",
+          "feedback": "Test a long polling gap with diagnostics both enabled and disabled."
+        },
+        "critique": {
+          "id": 1,
+          "failure": "The first late poll has no previous check, so the diagnostic stays silent.",
+          "check": "Schedule a job for 10:00 and make the first poll at 10:07. Expect seven minutes of lateness with unknown poll history."
+        },
+        "decision": {
+          "id": 1,
+          "novelty": 3,
+          "usefulness": 5,
+          "feasibility": 5,
+          "verdict": "keeper",
+          "reason": "Expose polling gaps directly. Report first-poll lateness with unknown history.",
+          "file": "schedule/__init__.py",
+          "grounding": "run_pending checks due jobs without replaying missed runs. Poll history and diagnostic parity are unverified."
+        }
+      },
+      {
+        "id": 2,
+        "round": 1,
+        "operator": "inversion",
+        "idea": {
+          "title": "Queue Casualties",
+          "pitch": "If a job raises, optionally log how many due jobs were still waiting in that pass, then re-raise unchanged."
+        },
+        "check": {
+          "id": 2,
+          "novelty": 4,
+          "usefulness": 4,
+          "feasibility": 5,
+          "crossing": null,
+          "grounded": true,
+          "file": "schedule/__init__.py",
+          "grounding": "Due jobs are sorted before execution. An exception interrupts the loop. Remaining-job reporting is unverified.",
+          "feedback": "Show which waiting jobs were affected using privacy-safe identifiers."
+        },
+        "critique": {
+          "id": 2,
+          "failure": "Recounting due jobs after failure includes the failed job itself.",
+          "check": "Make the first of three due jobs raise. Expect two waiting jobs and the original exception."
+        },
+        "decision": {
+          "id": 2,
+          "novelty": 4,
+          "usefulness": 5,
+          "feasibility": 5,
+          "verdict": "keeper",
+          "reason": "Count the unstarted batch entries after a failure and re-raise unchanged.",
+          "file": "schedule/__init__.py",
+          "grounding": "run_pending sorts due jobs before execution and lets exceptions propagate. Remaining-job reporting is unverified."
+        }
+      },
+      {
+        "id": 4,
+        "round": 1,
+        "operator": "cross-domain analogy",
+        "idea": {
+          "title": "Out Card",
+          "pitch": "When a job expires, an opt-in museum checkout slip would stay behind: removed 09:55 because the next run at 10:05 fell past the 10:00 cutoff."
+        },
+        "check": {
+          "id": 4,
+          "novelty": 4,
+          "usefulness": 5,
+          "feasibility": 5,
+          "crossing": null,
+          "grounded": true,
+          "file": "schedule/__init__.py",
+          "grounding": "A job is cancelled when its next run exceeds its cutoff. Retained cancellation records are unverified.",
+          "feedback": "Bound record retention and distinguish expiry before execution from expiry afterward."
+        },
+        "critique": {
+          "id": 4,
+          "failure": "Retained expiry records grow without bound in a long-running scheduler.",
+          "check": "Expire one more job than the retention limit. Verify the oldest record disappears."
+        },
+        "decision": {
+          "id": 4,
+          "novelty": 4,
+          "usefulness": 5,
+          "feasibility": 4,
+          "verdict": "keeper",
+          "reason": "Keep bounded anonymous expiry records distinguishing skipped execution from cancelled repeats.",
+          "file": "schedule/__init__.py",
+          "grounding": "Job.run checks expiry before execution and after rescheduling. Retained records and eviction are unverified."
+        }
+      },
+      {
+        "id": 9,
+        "round": 3,
+        "operator": "inversion",
+        "idea": {
+          "title": "Doors Closed",
+          "pitch": "Opt in to flag jobs left out of the batch that became due after selection and at or before the pass ended."
+        },
+        "check": {
+          "id": 9,
+          "novelty": 4,
+          "usefulness": 5,
+          "feasibility": 4,
+          "crossing": null,
+          "grounded": true,
+          "file": "schedule/__init__.py",
+          "grounding": "run_pending() selects due jobs before execution. Mid-pass deadline detection is proposed and unverified.",
+          "feedback": "Test a deadline crossed during another job and confirm execution waits for the next poll."
+        },
+        "critique": {
+          "id": 9,
+          "failure": "An end-of-pass scan flags a job that already ran and became due again.",
+          "check": "Run a minute job before a two-minute job. Verify the first job is excluded from the missed-batch report."
+        },
+        "decision": {
+          "id": 9,
+          "novelty": 5,
+          "usefulness": 5,
+          "feasibility": 3,
+          "verdict": "wildcard",
+          "reason": "Track initially excluded jobs crossing deadlines during execution. Exclude jobs already selected.",
+          "file": "schedule/__init__.py",
+          "grounding": "run_pending finishes selecting jobs before executing them. Mid-pass deadline tracking is unverified."
+        }
+      }
+    ],
+    "dose_mode": "fixed",
+    "dose_paths": {
+      "inversion": [
+        {
+          "round": 1,
+          "dose": 1,
+          "steer": "hold — Test a long polling gap with diagnostics both enabled and disabled."
+        },
+        {
+          "round": 2,
+          "dose": 1,
+          "steer": "hold — Define the counting window precisely and limit estimates to fixed intervals."
+        },
+        {
+          "round": 3,
+          "dose": 1,
+          "steer": "hold — Test a deadline crossed during another job and confirm execution waits for the next poll."
+        }
+      ],
+      "cross-domain analogy": [
+        {
+          "round": 1,
+          "dose": 1,
+          "steer": "hold — Bound record retention and distinguish expiry before execution from expiry afterward."
+        },
+        {
+          "round": 2,
+          "dose": 1,
+          "steer": "trip more — Capture due, start and finish times to distinguish waiting from runtime."
+        },
+        {
+          "round": 3,
+          "dose": 1,
+          "steer": "hold — Test first-run failure, preserve exception propagation, and omit exception details."
+        }
+      ]
+    },
+    "rounds_used": 3,
+    "bad_trips": [],
+    "brief": {
+      "goal": "Propose small diagnostics that help schedule maintainers explain why a job missed its expected run.",
+      "constraints": "Assume schedule contains the scheduler and test_schedule.py covers its behavior. Confirm both before implementation.",
+      "success": "A test reproduces a missed run and shows that opt-in diagnostics explain why. With diagnostics off, the same jobs run at the same times as before.",
+      "boundaries": [
+        "Preserve scheduling behavior by default.",
+        "Add no dependencies.",
+        "Keep proposals focused on in-process diagnostics.",
+        "No files or APIs are explicitly off-limits.",
+        "Keep private data private. Never run proposed code."
+      ],
+      "starting_doses": {
+        "inversion": 1,
+        "cross-domain analogy": 1
+      }
+    },
+    "stop_reason": "max_rounds",
+    "graveyard": [
+      {
+        "id": 3,
+        "round": 1,
+        "operator": "cross-domain analogy",
+        "idea": {
+          "title": "Gallery Logger",
+          "pitch": "An opt-in logger would bracket a late run with two scheduler checks: checked 09:58, due 10:00, checked again and ran 10:07."
+        },
+        "check": {
+          "id": 3,
+          "novelty": 2,
+          "usefulness": 4,
+          "feasibility": 4,
+          "crossing": null,
+          "grounded": true,
+          "file": "schedule/__init__.py",
+          "grounding": "Due checks precede sequential execution. Check history and actual start-time logging are unverified.",
+          "feedback": "Distinguish polling delays from time spent waiting behind earlier jobs."
+        },
+        "critique": {
+          "id": 3,
+          "failure": "Using poll time as start time hides delays behind earlier jobs.",
+          "check": "Poll at 10:00 with two jobs due. Let the first take seven minutes. Expect the second start at 10:07."
+        },
+        "decision": {
+          "id": 3,
+          "novelty": 2,
+          "usefulness": 4,
+          "feasibility": 4,
+          "verdict": "kill",
+          "reason": "duplicate of #1",
+          "file": "schedule/__init__.py",
+          "grounding": "Due checks precede sequential execution. Poll history and actual start timestamps are unverified."
+        }
+      },
+      {
+        "id": 5,
+        "round": 2,
+        "operator": "inversion",
+        "idea": {
+          "title": "Swallowed Repeats",
+          "pitch": "Poll a minute job after five idle minutes. Both modes would run it once, but diagnostics would count four skipped repeats."
+        },
+        "check": {
+          "id": 5,
+          "novelty": 3,
+          "usefulness": 5,
+          "feasibility": 5,
+          "crossing": null,
+          "grounded": true,
+          "file": "test_schedule.py",
+          "grounding": "Tests confirm missed repeats are not replayed. The proposed skip count and mode parity remain unverified.",
+          "feedback": "Define the counting window precisely and limit estimates to fixed intervals."
+        },
+        "critique": {
+          "id": 5,
+          "failure": "An inclusive count treats the executed occurrence as skipped.",
+          "check": "For a minute job first due at 10:01, poll at 10:05. Expect four skipped repeats and one execution in either mode."
+        },
+        "decision": {
+          "id": 5,
+          "novelty": 3,
+          "usefulness": 4,
+          "feasibility": 4,
+          "verdict": "kill",
+          "reason": "Fixed-interval skip estimates quantify missed repeats but leave the delay unexplained.",
+          "file": "test_schedule.py",
+          "grounding": "test_run_pending asserts single executions across polling gaps. The four-skip calculation and diagnostic parity are unverified."
+        }
+      },
+      {
+        "id": 6,
+        "round": 2,
+        "operator": "inversion",
+        "idea": {
+          "title": "Stolen Ten O’Clock",
+          "pitch": "Let a ten-minute job due at 10:00 finish at 10:07 after a polling gap. Both modes would schedule 10:17, but diagnostics would explain why the clock restarted at completion."
+        },
+        "check": {
+          "id": 6,
+          "novelty": 3,
+          "usefulness": 5,
+          "feasibility": 5,
+          "crossing": null,
+          "grounded": true,
+          "file": "schedule/__init__.py",
+          "grounding": "Fixed intervals restart from the clock after execution. A 10:17 next run follows from 10:07 completion. Diagnostic parity is unverified.",
+          "feedback": "Separate polling delay from execution time and test both modes."
+        },
+        "critique": {
+          "id": 6,
+          "failure": "Completion time alone makes slow execution look like late polling.",
+          "check": "Compare an instant 10:07 start with a seven-minute 10:00 start. Expect distinct explanations and the same 10:17 next run."
+        },
+        "decision": {
+          "id": 6,
+          "novelty": 3,
+          "usefulness": 4,
+          "feasibility": 5,
+          "verdict": "kill",
+          "reason": "Explains shifted repeats, but separating polling delay from runtime requires additional timing evidence.",
+          "file": "schedule/__init__.py",
+          "grounding": "Fixed intervals use the clock after callback completion. Diagnostic timing breakdowns and parity are unverified."
+        }
+      },
+      {
+        "id": 7,
+        "round": 2,
+        "operator": "cross-domain analogy",
+        "idea": {
+          "title": "Condition Report",
+          "pitch": "An opt-in card would keep each live job’s latest timings, showing how a four-minute run pushed a ten-minute repeat to 10:14."
+        },
+        "check": {
+          "id": 7,
+          "novelty": 2,
+          "usefulness": 4,
+          "feasibility": 4,
+          "crossing": null,
+          "grounded": true,
+          "file": "schedule/__init__.py",
+          "grounding": "Jobs retain completion and next-run times. A four-minute run starting at 10:00 supports 10:14 rescheduling. Timing cards remain unverified.",
+          "feedback": "Capture due, start and finish times to distinguish waiting from runtime."
+        },
+        "critique": {
+          "id": 7,
+          "failure": "The next successful run overwrites the timing evidence behind an earlier delay.",
+          "check": "Follow a four-minute run with an instant run. Check whether the original delay remains explainable."
+        },
+        "decision": {
+          "id": 7,
+          "novelty": 2,
+          "usefulness": 3,
+          "feasibility": 4,
+          "verdict": "kill",
+          "reason": "duplicate of #6",
+          "file": "schedule/__init__.py",
+          "grounding": "Jobs retain last_run and next_run. Historical timing cards are unverified."
+        }
+      },
+      {
+        "id": 8,
+        "round": 2,
+        "operator": "cross-domain analogy",
+        "idea": {
+          "title": "Loan Register",
+          "pitch": "Two opt-in counters would tally jobs that expired before execution separately from jobs that ran but whose next run exceeded the cutoff."
+        },
+        "check": {
+          "id": 8,
+          "novelty": 2,
+          "usefulness": 3,
+          "feasibility": 5,
+          "crossing": null,
+          "grounded": true,
+          "file": "test_schedule.py",
+          "grounding": "Tests cover expiration before execution and cancellation after execution. Proposed counters and mode parity remain unverified.",
+          "feedback": "Make each cancellation reason attributable to a specific job without exposing private details."
+        },
+        "critique": {
+          "id": 8,
+          "failure": "Aggregate counters cannot identify which job expired before execution.",
+          "check": "Expire two jobs through opposite paths. Check whether each outcome can be attributed using anonymous job IDs."
+        },
+        "decision": {
+          "id": 8,
+          "novelty": 2,
+          "usefulness": 3,
+          "feasibility": 5,
+          "verdict": "kill",
+          "reason": "duplicate of #4",
+          "file": "test_schedule.py",
+          "grounding": "test_until_time covers both expiry paths. Separate counters and job attribution are unverified."
+        }
+      },
+      {
+        "id": 10,
+        "round": 3,
+        "operator": "inversion",
+        "idea": {
+          "title": "The Disappearing Act",
+          "pitch": "Opt in to have clear() report how many jobs it removed and the earliest run it erased, without logging tags or arguments."
+        },
+        "check": {
+          "id": 10,
+          "novelty": 3,
+          "usefulness": 4,
+          "feasibility": 5,
+          "crossing": null,
+          "grounded": true,
+          "file": "schedule/__init__.py",
+          "grounding": "clear() removes all or tagged jobs. Jobs expose next_run. The proposed summary is unverified.",
+          "feedback": "Test selective removal and confirm the report excludes private identifiers."
+        },
+        "critique": {
+          "id": 10,
+          "failure": "Selective clearing reports the earliest run across all jobs, including survivors.",
+          "check": "Keep a 10:00 job and clear a tagged 10:05 job. Expect one removal and 10:05 as the earliest erased run."
+        },
+        "decision": {
+          "id": 10,
+          "novelty": 3,
+          "usefulness": 3,
+          "feasibility": 5,
+          "verdict": "kill",
+          "reason": "Removal totals and the earliest erased deadline cannot identify every missing job.",
+          "file": "schedule/__init__.py",
+          "grounding": "clear removes all or tagged jobs and currently logs supplied tags at debug level. A private removal summary is unverified."
+        }
+      },
+      {
+        "id": 12,
+        "round": 3,
+        "operator": "cross-domain analogy",
+        "idea": {
+          "title": "Treatment Log",
+          "pitch": "An opt-in restoration log would show a first run due at 10:00, started at 10:01 and failed at 10:03, explaining why last_run stayed blank."
+        },
+        "check": {
+          "id": 12,
+          "novelty": 3,
+          "usefulness": 5,
+          "feasibility": 5,
+          "crossing": null,
+          "grounded": true,
+          "file": "schedule/__init__.py",
+          "grounding": "Job.run() calls the function before setting last_run, initially None. A first failure leaves it blank. Diagnostic timestamps are unverified.",
+          "feedback": "Test first-run failure, preserve exception propagation, and omit exception details."
+        },
+        "critique": {
+          "id": 12,
+          "failure": "Exception logging leaks private data through the exception message or traceback.",
+          "check": "Raise an exception containing a synthetic marker. Expect timestamps, no marker, unchanged last_run and the original exception."
+        },
+        "decision": {
+          "id": 12,
+          "novelty": 3,
+          "usefulness": 4,
+          "feasibility": 5,
+          "verdict": "kill",
+          "reason": "Clarifies failed attempts, but the callback already started and its exception already propagates.",
+          "file": "schedule/__init__.py",
+          "grounding": "Job.run invokes the callback before updating last_run, initially None. Privacy-safe failure timestamps are unverified."
+        }
+      },
+      {
+        "id": 11,
+        "round": 3,
+        "operator": "cross-domain analogy",
+        "idea": {
+          "title": "Loan Handoff",
+          "pitch": "An opt-in handoff slip would show a job due at 10:00 waited behind a 09:59–10:04 run, then took two seconds."
+        },
+        "check": {
+          "id": 11,
+          "novelty": 3,
+          "usefulness": 4,
+          "feasibility": 3,
+          "crossing": null,
+          "grounded": false,
+          "file": "schedule/__init__.py",
+          "grounding": "run_pending() selects due jobs before serial execution. A 10:00 job cannot join a batch selected at 09:59. Cross-pass attribution is unverified.",
+          "feedback": "Use two already-due jobs to isolate waiting time from polling delay."
+        },
+        "decision": {
+          "id": 11,
+          "novelty": 3,
+          "usefulness": 4,
+          "feasibility": 3,
+          "file": "schedule/__init__.py",
+          "grounding": "run_pending() selects due jobs before serial execution. A 10:00 job cannot join a batch selected at 09:59. Cross-pass attribution is unverified.",
+          "verdict": "kill",
+          "reason": "Unverified premise."
+        }
+      }
+    ],
+    "integration": {
+      "experiment": "With a fake clock, schedule a job for 10:00. Poll at 09:59 and 10:07, then repeat with only the 10:07 poll. Test diagnostics on and off. Fail if either case misses its single 10:07 run, enabled diagnostics omit 420 seconds of lateness or misstate poll history, or disabled diagnostics emit anything.",
+      "first_step": "Confirm schedule/__init__.py and test_schedule.py cover polling. Add two fake-clock regression cases using existing test helpers. Assert run timing and expected diagnostic output before implementing logging."
+    }
+  },
+  "ideas": [
+    {
+      "title": "Nobody Checked",
+      "pitch": "Opt in to log when two run_pending() calls straddle a job’s due time and how late the second check came."
+    },
+    {
+      "title": "Queue Casualties",
+      "pitch": "If a job raises, optionally log how many due jobs were still waiting in that pass, then re-raise unchanged."
+    },
+    {
+      "title": "Out Card",
+      "pitch": "When a job expires, an opt-in museum checkout slip would stay behind: removed 09:55 because the next run at 10:05 fell past the 10:00 cutoff."
+    }
+  ],
+  "verdicts": [
+    "keeper",
+    "keeper",
+    "keeper"
+  ],
+  "status": "complete"
+}

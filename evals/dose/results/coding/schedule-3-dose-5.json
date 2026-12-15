@@ -1,0 +1,303 @@
+{
+  "test": "coding",
+  "project": "schedule",
+  "block": 3,
+  "arm": "dose-5",
+  "model": "gpt-6.3-astra",
+  "effort": "high",
+  "calls": [
+    {
+      "stage": "brief",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8211,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 275,
+        "reasoning_output_tokens": 120
+      },
+      "output": "{\"goal\":\"Help schedule maintainers explain missed or late jobs. Propose a read-only timing snapshot and opt-in logs for job checks.\",\"constraints\":\"Keep proposals small. Assume a polling loop and verify that assumption against schedule and test_schedule.py.\",\"success\":\"With a simulated clock, show that a job due at 10:00 was checked at 09:59 and 10:05. With diagnostics off, job calls and next-run times match the baseline.\",\"boundaries\":[\"Preserve scheduling behavior by default.\",\"Add no dependencies.\",\"Stay within in-process scheduler diagnostics.\",\"No files or APIs are explicitly off-limits.\",\"Distinguish observed timing from suspected causes.\"],\"starting_doses\":{\"inversion\":5,\"cross-domain analogy\":5}}"
+    },
+    {
+      "stage": "psychonaut",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8316,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 254,
+        "reasoning_output_tokens": 144
+      },
+      "output": "[\n  {\n    \"title\": \"Kidnap the Deadline\",\n    \"pitch\": \"Before rescheduling buries the evidence, freeze a read-only snapshot showing due 10:00, last early check 09:59, first due check 10:05.\"\n  },\n  {\n    \"title\": \"Make Silence Scream\",\n    \"pitch\": \"Opt into anonymous check logs with signed countdowns of −60s and +300s, exposing the six-minute polling gap without guessing why.\"\n  }\n]"
+    },
+    {
+      "stage": "psychonaut",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8309,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 402,
+        "reasoning_output_tokens": 300
+      },
+      "output": "[\n  {\"title\":\"The Deadline Death Mask\",\"pitch\":\"An opt-in plaster cast would freeze the 10:00 deadline and its flanking checks at 09:59 and 10:05 in a read-only snapshot before rescheduling erases it.\"},\n  {\"title\":\"The Empty Plinth\",\"pitch\":\"An opt-in museum loan ledger would log each check’s time and verdict under an anonymous accession number, issuing a separate receipt only when the callback starts.\"}\n]"
+    },
+    {
+      "stage": "check",
+      "access": "read",
+      "usage": {
+        "input_tokens": 58048,
+        "cached_input_tokens": 50264,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 867,
+        "reasoning_output_tokens": 10
+      },
+      "output": "[\n  {\n    \"id\": 1,\n    \"novelty\": 3,\n    \"usefulness\": 5,\n    \"feasibility\": 5,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"schedule/__init__.py\",\n    \"grounding\": \"should_run compares the clock with next_run. Successful execution replaces next_run. Snapshot retention and baseline parity remain unverified.\",\n    \"feedback\": \"Make capture opt-in and test unchanged scheduling with diagnostics off.\"\n  },\n  {\n    \"id\": 2,\n    \"novelty\": 3,\n    \"usefulness\": 4,\n    \"feasibility\": 5,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"schedule/__init__.py\",\n    \"grounding\": \"The due check has both timestamps and logging already exists. Anonymous offsets and baseline parity remain unverified.\",\n    \"feedback\": \"Include the deadline and an anonymous job identifier so offsets stay interpretable.\"\n  },\n  {\n    \"id\": 3,\n    \"novelty\": 1,\n    \"usefulness\": 5,\n    \"feasibility\": 5,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"test_schedule.py\",\n    \"grounding\": \"Mocked clocks drive repeated polls before and after scheduled times. Snapshot capture and diagnostics-off parity remain unverified.\",\n    \"feedback\": \"Differentiate from idea 1 by handling a missing early check.\"\n  },\n  {\n    \"id\": 4,\n    \"novelty\": 4,\n    \"usefulness\": 4,\n    \"feasibility\": 4,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"schedule/__init__.py\",\n    \"grounding\": \"Polling selects due jobs before execution. Expired jobs can be cancelled before invocation. Anonymous receipts and baseline parity remain unverified.\",\n    \"feedback\": \"Include the deadline and distinguish attempted invocation from confirmed callback entry.\"\n  }\n]"
+    },
+    {
+      "stage": "critic",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8899,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 315,
+        "reasoning_output_tokens": 68
+      },
+      "output": "[\n  {\n    \"id\": 1,\n    \"failure\": \"The next poll overwrites the snapshot of the missed 10:00 deadline.\",\n    \"check\": \"Model hourly polls at 09:59, 10:05 and 10:06. Verify the original deadline and both flanking checks survive.\"\n  },\n  {\n    \"id\": 2,\n    \"failure\": \"Offsets from different jobs look like one six-minute polling gap.\",\n    \"check\": \"Interleave two jobs with different deadlines. See whether each offset can be matched to one anonymous job and deadline.\"\n  },\n  {\n    \"id\": 3,\n    \"failure\": \"A first poll at 10:05 leaves no early check to freeze.\",\n    \"check\": \"Model a 10:00 deadline with only a 10:05 poll. Expect an explicit missing early check and the observed due check.\"\n  },\n  {\n    \"id\": 4,\n    \"failure\": \"A receipt issued before invocation falsely confirms callback entry when argument binding fails.\",\n    \"check\": \"Trace a due callback missing a required argument. Verify the receipt claims only an invocation attempt.\"\n  }\n]"
+    },
+    {
+      "stage": "sitter",
+      "access": "read",
+      "usage": {
+        "input_tokens": 46313,
+        "cached_input_tokens": 39576,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 1007,
+        "reasoning_output_tokens": 69
+      },
+      "output": "[\n  {\n    \"id\": 3,\n    \"best_id\": 3,\n    \"novelty\": 3,\n    \"usefulness\": 5,\n    \"feasibility\": 5,\n    \"verdict\": \"keeper\",\n    \"reason\": \"Opt in to retain the 10:00 deadline across later polls, with 09:59 and 10:05 checks or an explicit missing early check.\",\n    \"file\": \"schedule/__init__.py\",\n    \"grounding\": \"should_run compares now with next_run. Successful execution replaces next_run. Snapshot retention and disabled-mode parity remain unverified.\"\n  },\n  {\n    \"id\": 2,\n    \"best_id\": 2,\n    \"novelty\": 3,\n    \"usefulness\": 5,\n    \"feasibility\": 5,\n    \"verdict\": \"keeper\",\n    \"reason\": \"Pair anonymous job IDs and deadlines with −60s and +300s offsets to expose polling gaps without guessing causes.\",\n    \"file\": \"schedule/__init__.py\",\n    \"grounding\": \"The due check has both timestamps and standard logging exists. Anonymous offset logs and disabled-mode parity remain unverified.\"\n  },\n  {\n    \"id\": 4,\n    \"best_id\": 4,\n    \"novelty\": 4,\n    \"usefulness\": 4,\n    \"feasibility\": 3,\n    \"verdict\": \"wildcard\",\n    \"reason\": \"Correlate due checks with invocation attempts to expose skipped dispatches. Never claim confirmed callback entry.\",\n    \"file\": \"schedule/__init__.py\",\n    \"grounding\": \"run_pending selects due jobs before execution. Job.run can cancel before invocation. Correlated receipts and disabled-mode parity remain unverified.\"\n  },\n  {\n    \"id\": 1,\n    \"best_id\": 3,\n    \"novelty\": 3,\n    \"usefulness\": 5,\n    \"feasibility\": 5,\n    \"verdict\": \"kill\",\n    \"reason\": \"duplicate of #3\",\n    \"file\": \"test_schedule.py\",\n    \"grounding\": \"Mocked clocks drive repeated run_pending calls before and after scheduled times. Snapshot persistence through 10:06 and disabled-mode parity remain unverified.\"\n  }\n]"
+    },
+    {
+      "stage": "integration",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8554,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 141,
+        "reasoning_output_tokens": 8
+      },
+      "output": "{\"experiment\":\"Simulate a 10:00 deadline with polls at 09:59 and 10:05, then repeat with only 10:05. After rescheduling, expect the original deadline, the observed late check and either 09:59 or null for the early check. Fail on one incorrect field or any change to job calls or next-run times with diagnostics off.\",\"first_step\":\"Add a failing mocked-clock test in test_schedule.py for a first poll at 10:05. Assert the read-only snapshot retains the 10:00 deadline, a null early check and the 10:05 check.\"}"
+    }
+  ],
+  "report": {
+    "status": "complete",
+    "problem": "schedule (Python). Help maintainers of a long-running in-process scheduler understand why a job didn't fire when expected. Preserve scheduling behavior by default. Propose small, concrete features. No new dependencies.",
+    "ideas": [
+      {
+        "id": 3,
+        "round": 1,
+        "operator": "cross-domain analogy",
+        "idea": {
+          "title": "The Deadline Death Mask",
+          "pitch": "An opt-in plaster cast would freeze the 10:00 deadline and its flanking checks at 09:59 and 10:05 in a read-only snapshot before rescheduling erases it."
+        },
+        "check": {
+          "id": 3,
+          "novelty": 1,
+          "usefulness": 5,
+          "feasibility": 5,
+          "crossing": null,
+          "grounded": true,
+          "file": "test_schedule.py",
+          "grounding": "Mocked clocks drive repeated polls before and after scheduled times. Snapshot capture and diagnostics-off parity remain unverified.",
+          "feedback": "Differentiate from idea 1 by handling a missing early check."
+        },
+        "critique": {
+          "id": 3,
+          "failure": "A first poll at 10:05 leaves no early check to freeze.",
+          "check": "Model a 10:00 deadline with only a 10:05 poll. Expect an explicit missing early check and the observed due check."
+        },
+        "decision": {
+          "id": 3,
+          "novelty": 3,
+          "usefulness": 5,
+          "feasibility": 5,
+          "verdict": "keeper",
+          "reason": "Opt in to retain the 10:00 deadline across later polls, with 09:59 and 10:05 checks or an explicit missing early check.",
+          "file": "schedule/__init__.py",
+          "grounding": "should_run compares now with next_run. Successful execution replaces next_run. Snapshot retention and disabled-mode parity remain unverified."
+        }
+      },
+      {
+        "id": 2,
+        "round": 1,
+        "operator": "inversion",
+        "idea": {
+          "title": "Make Silence Scream",
+          "pitch": "Opt into anonymous check logs with signed countdowns of −60s and +300s, exposing the six-minute polling gap without guessing why."
+        },
+        "check": {
+          "id": 2,
+          "novelty": 3,
+          "usefulness": 4,
+          "feasibility": 5,
+          "crossing": null,
+          "grounded": true,
+          "file": "schedule/__init__.py",
+          "grounding": "The due check has both timestamps and logging already exists. Anonymous offsets and baseline parity remain unverified.",
+          "feedback": "Include the deadline and an anonymous job identifier so offsets stay interpretable."
+        },
+        "critique": {
+          "id": 2,
+          "failure": "Offsets from different jobs look like one six-minute polling gap.",
+          "check": "Interleave two jobs with different deadlines. See whether each offset can be matched to one anonymous job and deadline."
+        },
+        "decision": {
+          "id": 2,
+          "novelty": 3,
+          "usefulness": 5,
+          "feasibility": 5,
+          "verdict": "keeper",
+          "reason": "Pair anonymous job IDs and deadlines with −60s and +300s offsets to expose polling gaps without guessing causes.",
+          "file": "schedule/__init__.py",
+          "grounding": "The due check has both timestamps and standard logging exists. Anonymous offset logs and disabled-mode parity remain unverified."
+        }
+      },
+      {
+        "id": 4,
+        "round": 1,
+        "operator": "cross-domain analogy",
+        "idea": {
+          "title": "The Empty Plinth",
+          "pitch": "An opt-in museum loan ledger would log each check’s time and verdict under an anonymous accession number, issuing a separate receipt only when the callback starts."
+        },
+        "check": {
+          "id": 4,
+          "novelty": 4,
+          "usefulness": 4,
+          "feasibility": 4,
+          "crossing": null,
+          "grounded": true,
+          "file": "schedule/__init__.py",
+          "grounding": "Polling selects due jobs before execution. Expired jobs can be cancelled before invocation. Anonymous receipts and baseline parity remain unverified.",
+          "feedback": "Include the deadline and distinguish attempted invocation from confirmed callback entry."
+        },
+        "critique": {
+          "id": 4,
+          "failure": "A receipt issued before invocation falsely confirms callback entry when argument binding fails.",
+          "check": "Trace a due callback missing a required argument. Verify the receipt claims only an invocation attempt."
+        },
+        "decision": {
+          "id": 4,
+          "novelty": 4,
+          "usefulness": 4,
+          "feasibility": 3,
+          "verdict": "wildcard",
+          "reason": "Correlate due checks with invocation attempts to expose skipped dispatches. Never claim confirmed callback entry.",
+          "file": "schedule/__init__.py",
+          "grounding": "run_pending selects due jobs before execution. Job.run can cancel before invocation. Correlated receipts and disabled-mode parity remain unverified."
+        }
+      }
+    ],
+    "dose_mode": "fixed",
+    "dose_paths": {
+      "inversion": [
+        {
+          "round": 1,
+          "dose": 5,
+          "steer": "hold — Make capture opt-in and test unchanged scheduling with diagnostics off."
+        }
+      ],
+      "cross-domain analogy": [
+        {
+          "round": 1,
+          "dose": 5,
+          "steer": "hold — Include the deadline and distinguish attempted invocation from confirmed callback entry."
+        }
+      ]
+    },
+    "rounds_used": 1,
+    "bad_trips": [],
+    "brief": {
+      "goal": "Help schedule maintainers explain missed or late jobs. Propose a read-only timing snapshot and opt-in logs for job checks.",
+      "constraints": "Keep proposals small. Assume a polling loop and verify that assumption against schedule and test_schedule.py.",
+      "success": "With a simulated clock, show that a job due at 10:00 was checked at 09:59 and 10:05. With diagnostics off, job calls and next-run times match the baseline.",
+      "boundaries": [
+        "Preserve scheduling behavior by default.",
+        "Add no dependencies.",
+        "Stay within in-process scheduler diagnostics.",
+        "No files or APIs are explicitly off-limits.",
+        "Distinguish observed timing from suspected causes.",
+        "Keep private data private. Never run proposed code."
+      ],
+      "starting_doses": {
+        "inversion": 5,
+        "cross-domain analogy": 5
+      }
+    },
+    "stop_reason": "max_dose",
+    "graveyard": [
+      {
+        "id": 1,
+        "round": 1,
+        "operator": "inversion",
+        "idea": {
+          "title": "Kidnap the Deadline",
+          "pitch": "Before rescheduling buries the evidence, freeze a read-only snapshot showing due 10:00, last early check 09:59, first due check 10:05."
+        },
+        "check": {
+          "id": 1,
+          "novelty": 3,
+          "usefulness": 5,
+          "feasibility": 5,
+          "crossing": null,
+          "grounded": true,
+          "file": "schedule/__init__.py",
+          "grounding": "should_run compares the clock with next_run. Successful execution replaces next_run. Snapshot retention and baseline parity remain unverified.",
+          "feedback": "Make capture opt-in and test unchanged scheduling with diagnostics off."
+        },
+        "critique": {
+          "id": 1,
+          "failure": "The next poll overwrites the snapshot of the missed 10:00 deadline.",
+          "check": "Model hourly polls at 09:59, 10:05 and 10:06. Verify the original deadline and both flanking checks survive."
+        },
+        "decision": {
+          "id": 1,
+          "novelty": 3,
+          "usefulness": 5,
+          "feasibility": 5,
+          "verdict": "kill",
+          "reason": "duplicate of #3",
+          "file": "test_schedule.py",
+          "grounding": "Mocked clocks drive repeated run_pending calls before and after scheduled times. Snapshot persistence through 10:06 and disabled-mode parity remain unverified."
+        }
+      }
+    ],
+    "integration": {
+      "experiment": "Simulate a 10:00 deadline with polls at 09:59 and 10:05, then repeat with only 10:05. After rescheduling, expect the original deadline, the observed late check and either 09:59 or null for the early check. Fail on one incorrect field or any change to job calls or next-run times with diagnostics off.",
+      "first_step": "Add a failing mocked-clock test in test_schedule.py for a first poll at 10:05. Assert the read-only snapshot retains the 10:00 deadline, a null early check and the 10:05 check."
+    }
+  },
+  "ideas": [
+    {
+      "title": "The Deadline Death Mask",
+      "pitch": "An opt-in plaster cast would freeze the 10:00 deadline and its flanking checks at 09:59 and 10:05 in a read-only snapshot before rescheduling erases it."
+    },
+    {
+      "title": "Make Silence Scream",
+      "pitch": "Opt into anonymous check logs with signed countdowns of −60s and +300s, exposing the six-minute polling gap without guessing why."
+    },
+    {
+      "title": "The Empty Plinth",
+      "pitch": "An opt-in museum loan ledger would log each check’s time and verdict under an anonymous accession number, issuing a separate receipt only when the callback starts."
+    }
+  ],
+  "verdicts": [
+    "keeper",
+    "keeper",
+    "wildcard"
+  ],
+  "status": "complete"
+}

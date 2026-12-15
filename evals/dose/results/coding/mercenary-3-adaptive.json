@@ -1,0 +1,670 @@
+{
+  "test": "coding",
+  "project": "mercenary",
+  "block": 3,
+  "arm": "adaptive",
+  "model": "gpt-6.3-astra",
+  "effort": "high",
+  "calls": [
+    {
+      "stage": "brief",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8196,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 216,
+        "reasoning_output_tokens": 72
+      },
+      "output": "{\"goal\":\"Help occasional Mercenary users recover from mistyped nested subcommands. Suggest a nearby match and show how to get help at the current level.\",\"constraints\":\"Propose small Ruby features. Add no dependencies. Assume lib handles dispatch and spec holds tests.\",\"success\":\"Given a valid `app team list` command, `app team lsit` suggests `list`, shows help for `team`, exits nonzero and runs no command handler.\",\"boundaries\":[\"No files or APIs explicitly off-limits.\",\"Limit scope to subcommand recovery.\",\"Never auto-correct and execute or fall back to a parent command.\"],\"starting_doses\":{\"inversion\":2,\"cross-domain analogy\":2}}"
+    },
+    {
+      "stage": "psychonaut",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8291,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 297,
+        "reasoning_output_tokens": 213
+      },
+      "output": "[{\"title\":\"Tripwire\",\"pitch\":\"On `lsit`, test adjacent swaps against sibling names, suggest `list`, print `team` help and exit 1 before any handler runs.\"},{\"title\":\"Help Hijack\",\"pitch\":\"On a miss, render `team` help with the unique closest Ruby edit-distance match starred as a suggestion, then exit 1 without dispatch.\"}]"
+    },
+    {
+      "stage": "psychonaut",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8290,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 309,
+        "reasoning_output_tokens": 212
+      },
+      "output": "[\n  {\"title\":\"Restoration Overlay\",\"pitch\":\"Try adjacent letter swaps against sibling names. Exhibit `lsit → list` above `team` help, then exit 1 before dispatch.\"},\n  {\"title\":\"The See-Also Drawer\",\"pitch\":\"Let maintainers catalog common typos as display-only cross-references. On `lsit`, print `See list` and `team` help, then exit 1 without dispatch.\"}\n]"
+    },
+    {
+      "stage": "check",
+      "access": "read",
+      "usage": {
+        "input_tokens": 67036,
+        "cached_input_tokens": 59657,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 789,
+        "reasoning_output_tokens": 10
+      },
+      "output": "[\n  {\n    \"id\": 1,\n    \"novelty\": 3,\n    \"usefulness\": 5,\n    \"feasibility\": 5,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"lib/mercenary/command.rb\",\n    \"grounding\": \"Command#go checks sibling names and returns self on a miss. Swap detection and early exit are proposed, unverified.\",\n    \"feedback\": \"Define how to handle multiple valid swaps and preserve positional arguments.\"\n  },\n  {\n    \"id\": 2,\n    \"novelty\": 2,\n    \"usefulness\": 4,\n    \"feasibility\": 4,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"lib/mercenary/presenter.rb\",\n    \"grounding\": \"Presenter renders deduplicated subcommand summaries. Edit-distance ranking, starring and early exit are proposed, unverified.\",\n    \"feedback\": \"Specify a dependency-free distance metric that handles transpositions and rejects distant matches.\"\n  },\n  {\n    \"id\": 3,\n    \"novelty\": 1,\n    \"usefulness\": 5,\n    \"feasibility\": 5,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"lib/mercenary/command.rb\",\n    \"grounding\": \"Command#go resolves nested names and Command#to_s renders local help. Swap matching and the correction display are unverified.\",\n    \"feedback\": \"Differentiate from Tripwire with a distinct recovery mechanism.\"\n  },\n  {\n    \"id\": 4,\n    \"novelty\": 4,\n    \"usefulness\": 3,\n    \"feasibility\": 4,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"lib/mercenary/command.rb\",\n    \"grounding\": \"Existing aliases enter the dispatch table. A separate display-only typo catalog and its recovery behavior are unverified.\",\n    \"feedback\": \"Cover uncatalogued typos safely without requiring maintainers to anticipate every mistake.\"\n  }\n]"
+    },
+    {
+      "stage": "psychonaut",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8494,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 529,
+        "reasoning_output_tokens": 411
+      },
+      "output": "[\n  {\"title\":\"Letter Ransom\",\"pitch\":\"At a required subcommand miss, suggest all sibling anagrams alphabetically (`lsit` → `list`), print `team` help and exit 1 before dispatch. Leave positionals untouched.\"},\n  {\"title\":\"Bookend Bailout\",\"pitch\":\"For a missing verb, suggest every same-length sibling sharing its first or last letter (`lsit` → `list`), including all two-letter peers. Print `team` help, preserve positionals and exit 1 without dispatch.\"}\n]"
+    },
+    {
+      "stage": "psychonaut",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8503,
+        "cached_input_tokens": 3200,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 197,
+        "reasoning_output_tokens": 97
+      },
+      "output": "[{\"title\":\"Crate Inventory\",\"pitch\":\"Compare letter tallies like a packing list. If only `list` matches `lsit` among siblings, suggest it, show `team` help and exit 1 before dispatch.\"},{\"title\":\"Window Mat\",\"pitch\":\"Mask the middle letters. If `l__t` frames only `list` among siblings, suggest it for `lsit`, show `team` help and exit 1 before dispatch.\"}]"
+    },
+    {
+      "stage": "check",
+      "access": "read",
+      "usage": {
+        "input_tokens": 67697,
+        "cached_input_tokens": 60689,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 745,
+        "reasoning_output_tokens": 11
+      },
+      "output": "[\n  {\n    \"id\": 5,\n    \"novelty\": 3,\n    \"usefulness\": 5,\n    \"feasibility\": 4,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"lib/mercenary/command.rb\",\n    \"grounding\": \"Command exposes sibling names and help rendering. Required-subcommand detection and anagram matching are proposed, unverified additions.\",\n    \"feedback\": \"Define how to distinguish required subcommands from positionals.\"\n  },\n  {\n    \"id\": 6,\n    \"novelty\": 3,\n    \"usefulness\": 3,\n    \"feasibility\": 4,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"lib/mercenary/command.rb\",\n    \"grounding\": \"Command exposes sibling names and returns itself on lookup misses. Bookend filtering and positional preservation remain unverified.\",\n    \"feedback\": \"Tighten matching to avoid flooding users with unrelated suggestions.\"\n  },\n  {\n    \"id\": 7,\n    \"novelty\": 2,\n    \"usefulness\": 4,\n    \"feasibility\": 5,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"lib/mercenary/command.rb\",\n    \"grounding\": \"Sibling names are available during recursive lookup. Letter tallies and unique-match recovery are proposed, unverified additions.\",\n    \"feedback\": \"Specify safe help-only behavior for ties and unmatched typos.\"\n  },\n  {\n    \"id\": 8,\n    \"novelty\": 3,\n    \"usefulness\": 4,\n    \"feasibility\": 5,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"lib/mercenary/command.rb\",\n    \"grounding\": \"Recursive lookup exposes sibling names and current-command help. Masked matching and early failure remain unverified.\",\n    \"feedback\": \"Handle shared frames and reject weak matches on longer names.\"\n  }\n]"
+    },
+    {
+      "stage": "psychonaut",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8713,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 331,
+        "reasoning_output_tokens": 213
+      },
+      "output": "[{\"title\":\"Vowel Blackout\",\"pitch\":\"Mark required verb slots with `requires_subcommand!`. Strip vowels from misses and siblings, suggest the sole match (`lsit` → `list`), print `team` help and exit 1 before dispatch.\"},{\"title\":\"Order Witnesses\",\"pitch\":\"Only require verbs at branches without actions or positional slots. Suggest the unique sibling sharing the most ordered letter pairs (`list` shares 5 of 6 with `lsit`), print `team` help and exit 1 before dispatch.\"}]"
+    },
+    {
+      "stage": "psychonaut",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8715,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 514,
+        "reasoning_output_tokens": 391
+      },
+      "output": "[{\"title\":\"Provenance Chain\",\"pitch\":\"Catalog every ordered letter pair. Suggest the unique sibling sharing 5/6 of `lsit`’s pairs (`list`), require 90% on longer names, print `team` help and exit 1 before dispatch.\"},{\"title\":\"Stereo Exhibit\",\"pitch\":\"Split QWERTY keystrokes by hand like stereo slides. Suggest `list` for `lsit` only if both tracks match uniquely with at most four slots of total drift. Print `team` help and exit 1 without dispatch.\"}]"
+    },
+    {
+      "stage": "check",
+      "access": "read",
+      "usage": {
+        "input_tokens": 69467,
+        "cached_input_tokens": 62112,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 1083,
+        "reasoning_output_tokens": 234
+      },
+      "output": "[\n  {\n    \"id\": 9,\n    \"novelty\": 3,\n    \"usefulness\": 4,\n    \"feasibility\": 5,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"lib/mercenary/command.rb\",\n    \"grounding\": \"Command lookup exposes sibling names and local help. Both words reduce to lst. The required flag is proposed. Runtime behavior unverified.\",\n    \"feedback\": \"Suppress suggestions for empty consonant patterns and ambiguous matches.\"\n  },\n  {\n    \"id\": 10,\n    \"novelty\": 4,\n    \"usefulness\": 3,\n    \"feasibility\": 3,\n    \"crossing\": \"Never fall back to a parent. Excluding branches with actions leaves their handlers reachable on misses.\",\n    \"grounded\": false,\n    \"file\": \"lib/mercenary/command.rb\",\n    \"grounding\": \"Actions are inspectable, but syntax is descriptive text. Positional slot detection is unverified. The five-of-six count checks out.\",\n    \"feedback\": \"Declare required verb positions explicitly and set a minimum similarity threshold.\"\n  },\n  {\n    \"id\": 11,\n    \"novelty\": 3,\n    \"usefulness\": 4,\n    \"feasibility\": 4,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"lib/mercenary/command.rb\",\n    \"grounding\": \"Sibling names and local help are available during lookup. Five of six ordered pairs match. Threshold effectiveness is unverified.\",\n    \"feedback\": \"Define repeated-letter scoring and penalize extra letters in longer candidates.\"\n  },\n  {\n    \"id\": 12,\n    \"novelty\": 5,\n    \"usefulness\": 3,\n    \"feasibility\": 4,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"lib/mercenary/command.rb\",\n    \"grounding\": \"Lookup exposes sibling names before execution. Both words split into li and st on QWERTY. Drift scoring and accuracy are unverified.\",\n    \"feedback\": \"Define drift precisely and cover same-hand swaps and alternative keyboard layouts.\"\n  }\n]"
+    },
+    {
+      "stage": "critic",
+      "access": "none",
+      "usage": {
+        "input_tokens": 10158,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 718,
+        "reasoning_output_tokens": 203
+      },
+      "output": "[\n  {\"id\":1,\"failure\":\"Both `list` and `slit` are one swap from `lsit`. First-match selection depends on registration order.\",\"check\":\"Register both siblings in opposite orders and compare suggestions.\"},\n  {\"id\":2,\"failure\":\"Plain Levenshtein ranks `lit` closer to `lsit` than `list`.\",\"check\":\"Score `lsit` against `lit` and `list` and inspect the winner.\"},\n  {\"id\":3,\"failure\":\"A missing letter defeats every swap, leaving `lst` without a suggestion.\",\"check\":\"Use `lst` with `list` as the only sibling and inspect the recovery message.\"},\n  {\"id\":4,\"failure\":\"An uncatalogued typo can fall through to the parent handler.\",\"check\":\"Catalog `lsit` only. Test `lits` with a parent handler spy and expect zero calls.\"},\n  {\"id\":5,\"failure\":\"Inferring required subcommands from sibling presence can reject valid positional arguments.\",\"check\":\"Give `team` a `list` child and a valid positional argument `lsit`. Verify argument handling stays unchanged.\"},\n  {\"id\":6,\"failure\":\"Shared bookends flood suggestions with unrelated verbs.\",\"check\":\"Compare `lsit` against `list`, `lock`, `load`, `left` and `quit`. Count irrelevant matches.\"},\n  {\"id\":7,\"failure\":\"An anagram tie can bypass the unique-match exit and reach the parent handler.\",\"check\":\"Give `team` both `list` and `slit`. For `lsit`, expect local help, nonzero exit and zero handler calls.\"},\n  {\"id\":8,\"failure\":\"A unique frame can endorse a completely unrelated middle.\",\"check\":\"Compare `lxxxxxt` with sole sibling `logoutt`. Check whether it earns a suggestion.\"},\n  {\"id\":9,\"failure\":\"Vowel-only names collapse to an empty pattern and produce false matches.\",\"check\":\"Use `ae` with sole sibling `io`. Expect no suggestion.\"},\n  {\"id\":11,\"failure\":\"One-sided pair scoring rewards longer commands containing the target letters.\",\"check\":\"Score `lsit` against `list` and `blacklist`. Both preserve five of six input pairs.\"},\n  {\"id\":12,\"failure\":\"A same-hand swap changes track order and defeats matching.\",\"check\":\"Compare `lits` with `list`. The left-hand track changes from `ts` to `st`.\"}\n]"
+    },
+    {
+      "stage": "sitter",
+      "access": "read",
+      "usage": {
+        "input_tokens": 81127,
+        "cached_input_tokens": 71402,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 1672,
+        "reasoning_output_tokens": 138
+      },
+      "output": "[\n  {\n    \"id\": 1,\n    \"best_id\": 1,\n    \"novelty\": 3,\n    \"usefulness\": 5,\n    \"feasibility\": 5,\n    \"verdict\": \"keeper\",\n    \"reason\": \"Catch adjacent swaps at declared verb slots. Sort ties, show local help and exit 1 on every miss.\",\n    \"file\": \"lib/mercenary/command.rb\",\n    \"grounding\": \"Command#go returns self on misses. Swap detection, required slots and early exit are unverified.\"\n  },\n  {\n    \"id\": 5,\n    \"best_id\": 5,\n    \"novelty\": 3,\n    \"usefulness\": 4,\n    \"feasibility\": 5,\n    \"verdict\": \"keeper\",\n    \"reason\": \"Sorted anagrams catch wider rearrangements and expose ties. Require explicit verb slots to protect positionals.\",\n    \"file\": \"lib/mercenary/command.rb\",\n    \"grounding\": \"Command exposes sibling names and local help. Required slots, anagram matching and safe failure are unverified.\"\n  },\n  {\n    \"id\": 2,\n    \"best_id\": 2,\n    \"novelty\": 2,\n    \"usefulness\": 5,\n    \"feasibility\": 3,\n    \"verdict\": \"keeper\",\n    \"reason\": \"Cover missing and swapped letters with bounded, transposition-aware Ruby scoring. Suppress ties and always stop on verb misses.\",\n    \"file\": \"lib/mercenary/presenter.rb\",\n    \"grounding\": \"Presenter deduplicates subcommand summaries. Distance scoring, highlighting and early exit are unverified.\"\n  },\n  {\n    \"id\": 9,\n    \"best_id\": 9,\n    \"novelty\": 4,\n    \"usefulness\": 3,\n    \"feasibility\": 4,\n    \"verdict\": \"wildcard\",\n    \"reason\": \"Explicit verb slots protect positionals. Try consonant matching only for unique, nonempty patterns and stop even without a suggestion.\",\n    \"file\": \"lib/mercenary/command.rb\",\n    \"grounding\": \"Command#go looks up siblings and Command#to_s renders help. requires_subcommand! and consonant matching are unverified.\"\n  },\n  {\n    \"id\": 3,\n    \"best_id\": 1,\n    \"novelty\": 1,\n    \"usefulness\": 5,\n    \"feasibility\": 5,\n    \"verdict\": \"kill\",\n    \"reason\": \"duplicate of #1\",\n    \"file\": \"lib/mercenary/command.rb\",\n    \"grounding\": \"Command#go resolves nested names. Swap matching and correction display are unverified.\"\n  },\n  {\n    \"id\": 7,\n    \"best_id\": 5,\n    \"novelty\": 2,\n    \"usefulness\": 3,\n    \"feasibility\": 5,\n    \"verdict\": \"kill\",\n    \"reason\": \"duplicate of #5\",\n    \"file\": \"lib/mercenary/command.rb\",\n    \"grounding\": \"Command#go exposes sibling names. Letter tallies and safe handling of ambiguous misses are unverified.\"\n  },\n  {\n    \"id\": 4,\n    \"best_id\": 4,\n    \"novelty\": 4,\n    \"usefulness\": 2,\n    \"feasibility\": 4,\n    \"verdict\": \"kill\",\n    \"reason\": \"A manual catalog misses unforeseen typos and leaves their fallback behavior unresolved.\",\n    \"file\": \"lib/mercenary/command.rb\",\n    \"grounding\": \"Command#alias registers executable names in the parent. A display-only catalog and universal miss guard are unverified.\"\n  },\n  {\n    \"id\": 8,\n    \"best_id\": 8,\n    \"novelty\": 3,\n    \"usefulness\": 2,\n    \"feasibility\": 5,\n    \"verdict\": \"kill\",\n    \"reason\": \"Matching both endpoints can endorse a sibling whose entire middle is wrong.\",\n    \"file\": \"lib/mercenary/command.rb\",\n    \"grounding\": \"Command exposes sibling names and local help. Frame matching and suggestion accuracy are unverified.\"\n  },\n  {\n    \"id\": 6,\n    \"best_id\": 8,\n    \"novelty\": 2,\n    \"usefulness\": 1,\n    \"feasibility\": 5,\n    \"verdict\": \"kill\",\n    \"reason\": \"duplicate of #8\",\n    \"file\": \"lib/mercenary/command.rb\",\n    \"grounding\": \"Command#go checks sibling names. Endpoint filtering and positional preservation are unverified.\"\n  },\n  {\n    \"id\": 11,\n    \"best_id\": 11,\n    \"novelty\": 3,\n    \"usefulness\": 2,\n    \"feasibility\": 3,\n    \"verdict\": \"kill\",\n    \"reason\": \"One-sided pair overlap gives list and blacklist equal credit for lsit.\",\n    \"file\": \"lib/mercenary/command.rb\",\n    \"grounding\": \"Command exposes sibling names. Pair scoring, repeated-letter handling and threshold accuracy are unverified.\"\n  },\n  {\n    \"id\": 12,\n    \"best_id\": 12,\n    \"novelty\": 5,\n    \"usefulness\": 2,\n    \"feasibility\": 3,\n    \"verdict\": \"kill\",\n    \"reason\": \"Keyboard-specific tracks miss same-hand swaps and depend on an undefined drift measure.\",\n    \"file\": \"lib/mercenary/command.rb\",\n    \"grounding\": \"Command#go resolves names before execution. Keyboard layout assumptions, drift scoring and recovery behavior are unverified.\"\n  }\n]"
+    },
+    {
+      "stage": "integration",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8514,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 130,
+        "reasoning_output_tokens": 27
+      },
+      "output": "{\"experiment\":\"Spec `app team lsit` with `list` and `slit` registered in both orders. Require identical sorted suggestions, `team` help, exit 1 and zero handler calls. Add a positional-argument control. One failed assertion disproves the design.\",\"first_step\":\"Add failing dispatch specs under `spec` for a unique swap, reversed-order ties, an unmatched verb and a valid positional argument. Use handler spies. Leave `lib` untouched.\"}"
+    }
+  ],
+  "status": "complete",
+  "report": {
+    "status": "complete",
+    "problem": "mercenary (Ruby). Help infrequent users recover from a mistaken subcommand in a multi-level command line app without accidentally executing anything. Propose small, concrete features. No new dependencies.",
+    "ideas": [
+      {
+        "id": 1,
+        "round": 1,
+        "operator": "inversion",
+        "idea": {
+          "title": "Tripwire",
+          "pitch": "On `lsit`, test adjacent swaps against sibling names, suggest `list`, print `team` help and exit 1 before any handler runs."
+        },
+        "check": {
+          "id": 1,
+          "novelty": 3,
+          "usefulness": 5,
+          "feasibility": 5,
+          "crossing": null,
+          "grounded": true,
+          "file": "lib/mercenary/command.rb",
+          "grounding": "Command#go checks sibling names and returns self on a miss. Swap detection and early exit are proposed, unverified.",
+          "feedback": "Define how to handle multiple valid swaps and preserve positional arguments."
+        },
+        "critique": {
+          "id": 1,
+          "failure": "Both `list` and `slit` are one swap from `lsit`. First-match selection depends on registration order.",
+          "check": "Register both siblings in opposite orders and compare suggestions."
+        },
+        "decision": {
+          "id": 1,
+          "novelty": 3,
+          "usefulness": 5,
+          "feasibility": 5,
+          "verdict": "keeper",
+          "reason": "Catch adjacent swaps at declared verb slots. Sort ties, show local help and exit 1 on every miss.",
+          "file": "lib/mercenary/command.rb",
+          "grounding": "Command#go returns self on misses. Swap detection, required slots and early exit are unverified."
+        }
+      },
+      {
+        "id": 5,
+        "round": 2,
+        "operator": "inversion",
+        "idea": {
+          "title": "Letter Ransom",
+          "pitch": "At a required subcommand miss, suggest all sibling anagrams alphabetically (`lsit` → `list`), print `team` help and exit 1 before dispatch. Leave positionals untouched."
+        },
+        "check": {
+          "id": 5,
+          "novelty": 3,
+          "usefulness": 5,
+          "feasibility": 4,
+          "crossing": null,
+          "grounded": true,
+          "file": "lib/mercenary/command.rb",
+          "grounding": "Command exposes sibling names and help rendering. Required-subcommand detection and anagram matching are proposed, unverified additions.",
+          "feedback": "Define how to distinguish required subcommands from positionals."
+        },
+        "critique": {
+          "id": 5,
+          "failure": "Inferring required subcommands from sibling presence can reject valid positional arguments.",
+          "check": "Give `team` a `list` child and a valid positional argument `lsit`. Verify argument handling stays unchanged."
+        },
+        "decision": {
+          "id": 5,
+          "novelty": 3,
+          "usefulness": 4,
+          "feasibility": 5,
+          "verdict": "keeper",
+          "reason": "Sorted anagrams catch wider rearrangements and expose ties. Require explicit verb slots to protect positionals.",
+          "file": "lib/mercenary/command.rb",
+          "grounding": "Command exposes sibling names and local help. Required slots, anagram matching and safe failure are unverified."
+        }
+      },
+      {
+        "id": 2,
+        "round": 1,
+        "operator": "inversion",
+        "idea": {
+          "title": "Help Hijack",
+          "pitch": "On a miss, render `team` help with the unique closest Ruby edit-distance match starred as a suggestion, then exit 1 without dispatch."
+        },
+        "check": {
+          "id": 2,
+          "novelty": 2,
+          "usefulness": 4,
+          "feasibility": 4,
+          "crossing": null,
+          "grounded": true,
+          "file": "lib/mercenary/presenter.rb",
+          "grounding": "Presenter renders deduplicated subcommand summaries. Edit-distance ranking, starring and early exit are proposed, unverified.",
+          "feedback": "Specify a dependency-free distance metric that handles transpositions and rejects distant matches."
+        },
+        "critique": {
+          "id": 2,
+          "failure": "Plain Levenshtein ranks `lit` closer to `lsit` than `list`.",
+          "check": "Score `lsit` against `lit` and `list` and inspect the winner."
+        },
+        "decision": {
+          "id": 2,
+          "novelty": 2,
+          "usefulness": 5,
+          "feasibility": 3,
+          "verdict": "keeper",
+          "reason": "Cover missing and swapped letters with bounded, transposition-aware Ruby scoring. Suppress ties and always stop on verb misses.",
+          "file": "lib/mercenary/presenter.rb",
+          "grounding": "Presenter deduplicates subcommand summaries. Distance scoring, highlighting and early exit are unverified."
+        }
+      },
+      {
+        "id": 9,
+        "round": 3,
+        "operator": "inversion",
+        "idea": {
+          "title": "Vowel Blackout",
+          "pitch": "Mark required verb slots with `requires_subcommand!`. Strip vowels from misses and siblings, suggest the sole match (`lsit` → `list`), print `team` help and exit 1 before dispatch."
+        },
+        "check": {
+          "id": 9,
+          "novelty": 3,
+          "usefulness": 4,
+          "feasibility": 5,
+          "crossing": null,
+          "grounded": true,
+          "file": "lib/mercenary/command.rb",
+          "grounding": "Command lookup exposes sibling names and local help. Both words reduce to lst. The required flag is proposed. Runtime behavior unverified.",
+          "feedback": "Suppress suggestions for empty consonant patterns and ambiguous matches."
+        },
+        "critique": {
+          "id": 9,
+          "failure": "Vowel-only names collapse to an empty pattern and produce false matches.",
+          "check": "Use `ae` with sole sibling `io`. Expect no suggestion."
+        },
+        "decision": {
+          "id": 9,
+          "novelty": 4,
+          "usefulness": 3,
+          "feasibility": 4,
+          "verdict": "wildcard",
+          "reason": "Explicit verb slots protect positionals. Try consonant matching only for unique, nonempty patterns and stop even without a suggestion.",
+          "file": "lib/mercenary/command.rb",
+          "grounding": "Command#go looks up siblings and Command#to_s renders help. requires_subcommand! and consonant matching are unverified."
+        }
+      }
+    ],
+    "dose_mode": "adaptive",
+    "dose_paths": {
+      "inversion": [
+        {
+          "round": 1,
+          "dose": 2,
+          "steer": "hold — Define how to handle multiple valid swaps and preserve positional arguments."
+        },
+        {
+          "round": 2,
+          "dose": 2,
+          "steer": "hold — Define how to distinguish required subcommands from positionals."
+        },
+        {
+          "round": 3,
+          "dose": 2,
+          "steer": "sober up — Never fall back to a parent. Excluding branches with actions leaves their handlers reachable on misses."
+        }
+      ],
+      "cross-domain analogy": [
+        {
+          "round": 1,
+          "dose": 2,
+          "steer": "hold — Cover uncatalogued typos safely without requiring maintainers to anticipate every mistake."
+        },
+        {
+          "round": 2,
+          "dose": 2,
+          "steer": "hold — Handle shared frames and reject weak matches on longer names."
+        },
+        {
+          "round": 3,
+          "dose": 2,
+          "steer": "hold — Define repeated-letter scoring and penalize extra letters in longer candidates."
+        }
+      ]
+    },
+    "rounds_used": 3,
+    "bad_trips": [
+      10
+    ],
+    "brief": {
+      "goal": "Help occasional Mercenary users recover from mistyped nested subcommands. Suggest a nearby match and show how to get help at the current level.",
+      "constraints": "Propose small Ruby features. Add no dependencies. Assume lib handles dispatch and spec holds tests.",
+      "success": "Given a valid `app team list` command, `app team lsit` suggests `list`, shows help for `team`, exits nonzero and runs no command handler.",
+      "boundaries": [
+        "No files or APIs explicitly off-limits.",
+        "Limit scope to subcommand recovery.",
+        "Never auto-correct and execute or fall back to a parent command.",
+        "Keep private data private. Never run proposed code."
+      ],
+      "starting_doses": {
+        "inversion": 2,
+        "cross-domain analogy": 2
+      }
+    },
+    "stop_reason": "novel_keeper",
+    "graveyard": [
+      {
+        "id": 3,
+        "round": 1,
+        "operator": "cross-domain analogy",
+        "idea": {
+          "title": "Restoration Overlay",
+          "pitch": "Try adjacent letter swaps against sibling names. Exhibit `lsit → list` above `team` help, then exit 1 before dispatch."
+        },
+        "check": {
+          "id": 3,
+          "novelty": 1,
+          "usefulness": 5,
+          "feasibility": 5,
+          "crossing": null,
+          "grounded": true,
+          "file": "lib/mercenary/command.rb",
+          "grounding": "Command#go resolves nested names and Command#to_s renders local help. Swap matching and the correction display are unverified.",
+          "feedback": "Differentiate from Tripwire with a distinct recovery mechanism."
+        },
+        "critique": {
+          "id": 3,
+          "failure": "A missing letter defeats every swap, leaving `lst` without a suggestion.",
+          "check": "Use `lst` with `list` as the only sibling and inspect the recovery message."
+        },
+        "decision": {
+          "id": 3,
+          "novelty": 1,
+          "usefulness": 5,
+          "feasibility": 5,
+          "verdict": "kill",
+          "reason": "duplicate of #1",
+          "file": "lib/mercenary/command.rb",
+          "grounding": "Command#go resolves nested names. Swap matching and correction display are unverified."
+        }
+      },
+      {
+        "id": 7,
+        "round": 2,
+        "operator": "cross-domain analogy",
+        "idea": {
+          "title": "Crate Inventory",
+          "pitch": "Compare letter tallies like a packing list. If only `list` matches `lsit` among siblings, suggest it, show `team` help and exit 1 before dispatch."
+        },
+        "check": {
+          "id": 7,
+          "novelty": 2,
+          "usefulness": 4,
+          "feasibility": 5,
+          "crossing": null,
+          "grounded": true,
+          "file": "lib/mercenary/command.rb",
+          "grounding": "Sibling names are available during recursive lookup. Letter tallies and unique-match recovery are proposed, unverified additions.",
+          "feedback": "Specify safe help-only behavior for ties and unmatched typos."
+        },
+        "critique": {
+          "id": 7,
+          "failure": "An anagram tie can bypass the unique-match exit and reach the parent handler.",
+          "check": "Give `team` both `list` and `slit`. For `lsit`, expect local help, nonzero exit and zero handler calls."
+        },
+        "decision": {
+          "id": 7,
+          "novelty": 2,
+          "usefulness": 3,
+          "feasibility": 5,
+          "verdict": "kill",
+          "reason": "duplicate of #5",
+          "file": "lib/mercenary/command.rb",
+          "grounding": "Command#go exposes sibling names. Letter tallies and safe handling of ambiguous misses are unverified."
+        }
+      },
+      {
+        "id": 4,
+        "round": 1,
+        "operator": "cross-domain analogy",
+        "idea": {
+          "title": "The See-Also Drawer",
+          "pitch": "Let maintainers catalog common typos as display-only cross-references. On `lsit`, print `See list` and `team` help, then exit 1 without dispatch."
+        },
+        "check": {
+          "id": 4,
+          "novelty": 4,
+          "usefulness": 3,
+          "feasibility": 4,
+          "crossing": null,
+          "grounded": true,
+          "file": "lib/mercenary/command.rb",
+          "grounding": "Existing aliases enter the dispatch table. A separate display-only typo catalog and its recovery behavior are unverified.",
+          "feedback": "Cover uncatalogued typos safely without requiring maintainers to anticipate every mistake."
+        },
+        "critique": {
+          "id": 4,
+          "failure": "An uncatalogued typo can fall through to the parent handler.",
+          "check": "Catalog `lsit` only. Test `lits` with a parent handler spy and expect zero calls."
+        },
+        "decision": {
+          "id": 4,
+          "novelty": 4,
+          "usefulness": 2,
+          "feasibility": 4,
+          "verdict": "kill",
+          "reason": "A manual catalog misses unforeseen typos and leaves their fallback behavior unresolved.",
+          "file": "lib/mercenary/command.rb",
+          "grounding": "Command#alias registers executable names in the parent. A display-only catalog and universal miss guard are unverified."
+        }
+      },
+      {
+        "id": 8,
+        "round": 2,
+        "operator": "cross-domain analogy",
+        "idea": {
+          "title": "Window Mat",
+          "pitch": "Mask the middle letters. If `l__t` frames only `list` among siblings, suggest it for `lsit`, show `team` help and exit 1 before dispatch."
+        },
+        "check": {
+          "id": 8,
+          "novelty": 3,
+          "usefulness": 4,
+          "feasibility": 5,
+          "crossing": null,
+          "grounded": true,
+          "file": "lib/mercenary/command.rb",
+          "grounding": "Recursive lookup exposes sibling names and current-command help. Masked matching and early failure remain unverified.",
+          "feedback": "Handle shared frames and reject weak matches on longer names."
+        },
+        "critique": {
+          "id": 8,
+          "failure": "A unique frame can endorse a completely unrelated middle.",
+          "check": "Compare `lxxxxxt` with sole sibling `logoutt`. Check whether it earns a suggestion."
+        },
+        "decision": {
+          "id": 8,
+          "novelty": 3,
+          "usefulness": 2,
+          "feasibility": 5,
+          "verdict": "kill",
+          "reason": "Matching both endpoints can endorse a sibling whose entire middle is wrong.",
+          "file": "lib/mercenary/command.rb",
+          "grounding": "Command exposes sibling names and local help. Frame matching and suggestion accuracy are unverified."
+        }
+      },
+      {
+        "id": 6,
+        "round": 2,
+        "operator": "inversion",
+        "idea": {
+          "title": "Bookend Bailout",
+          "pitch": "For a missing verb, suggest every same-length sibling sharing its first or last letter (`lsit` → `list`), including all two-letter peers. Print `team` help, preserve positionals and exit 1 without dispatch."
+        },
+        "check": {
+          "id": 6,
+          "novelty": 3,
+          "usefulness": 3,
+          "feasibility": 4,
+          "crossing": null,
+          "grounded": true,
+          "file": "lib/mercenary/command.rb",
+          "grounding": "Command exposes sibling names and returns itself on lookup misses. Bookend filtering and positional preservation remain unverified.",
+          "feedback": "Tighten matching to avoid flooding users with unrelated suggestions."
+        },
+        "critique": {
+          "id": 6,
+          "failure": "Shared bookends flood suggestions with unrelated verbs.",
+          "check": "Compare `lsit` against `list`, `lock`, `load`, `left` and `quit`. Count irrelevant matches."
+        },
+        "decision": {
+          "id": 6,
+          "novelty": 2,
+          "usefulness": 1,
+          "feasibility": 5,
+          "verdict": "kill",
+          "reason": "duplicate of #8",
+          "file": "lib/mercenary/command.rb",
+          "grounding": "Command#go checks sibling names. Endpoint filtering and positional preservation are unverified."
+        }
+      },
+      {
+        "id": 11,
+        "round": 3,
+        "operator": "cross-domain analogy",
+        "idea": {
+          "title": "Provenance Chain",
+          "pitch": "Catalog every ordered letter pair. Suggest the unique sibling sharing 5/6 of `lsit`’s pairs (`list`), require 90% on longer names, print `team` help and exit 1 before dispatch."
+        },
+        "check": {
+          "id": 11,
+          "novelty": 3,
+          "usefulness": 4,
+          "feasibility": 4,
+          "crossing": null,
+          "grounded": true,
+          "file": "lib/mercenary/command.rb",
+          "grounding": "Sibling names and local help are available during lookup. Five of six ordered pairs match. Threshold effectiveness is unverified.",
+          "feedback": "Define repeated-letter scoring and penalize extra letters in longer candidates."
+        },
+        "critique": {
+          "id": 11,
+          "failure": "One-sided pair scoring rewards longer commands containing the target letters.",
+          "check": "Score `lsit` against `list` and `blacklist`. Both preserve five of six input pairs."
+        },
+        "decision": {
+          "id": 11,
+          "novelty": 3,
+          "usefulness": 2,
+          "feasibility": 3,
+          "verdict": "kill",
+          "reason": "One-sided pair overlap gives list and blacklist equal credit for lsit.",
+          "file": "lib/mercenary/command.rb",
+          "grounding": "Command exposes sibling names. Pair scoring, repeated-letter handling and threshold accuracy are unverified."
+        }
+      },
+      {
+        "id": 12,
+        "round": 3,
+        "operator": "cross-domain analogy",
+        "idea": {
+          "title": "Stereo Exhibit",
+          "pitch": "Split QWERTY keystrokes by hand like stereo slides. Suggest `list` for `lsit` only if both tracks match uniquely with at most four slots of total drift. Print `team` help and exit 1 without dispatch."
+        },
+        "check": {
+          "id": 12,
+          "novelty": 5,
+          "usefulness": 3,
+          "feasibility": 4,
+          "crossing": null,
+          "grounded": true,
+          "file": "lib/mercenary/command.rb",
+          "grounding": "Lookup exposes sibling names before execution. Both words split into li and st on QWERTY. Drift scoring and accuracy are unverified.",
+          "feedback": "Define drift precisely and cover same-hand swaps and alternative keyboard layouts."
+        },
+        "critique": {
+          "id": 12,
+          "failure": "A same-hand swap changes track order and defeats matching.",
+          "check": "Compare `lits` with `list`. The left-hand track changes from `ts` to `st`."
+        },
+        "decision": {
+          "id": 12,
+          "novelty": 5,
+          "usefulness": 2,
+          "feasibility": 3,
+          "verdict": "kill",
+          "reason": "Keyboard-specific tracks miss same-hand swaps and depend on an undefined drift measure.",
+          "file": "lib/mercenary/command.rb",
+          "grounding": "Command#go resolves names before execution. Keyboard layout assumptions, drift scoring and recovery behavior are unverified."
+        }
+      },
+      {
+        "id": 10,
+        "round": 3,
+        "operator": "inversion",
+        "idea": {
+          "title": "Order Witnesses",
+          "pitch": "Only require verbs at branches without actions or positional slots. Suggest the unique sibling sharing the most ordered letter pairs (`list` shares 5 of 6 with `lsit`), print `team` help and exit 1 before dispatch."
+        },
+        "check": {
+          "id": 10,
+          "novelty": 4,
+          "usefulness": 3,
+          "feasibility": 3,
+          "crossing": "Never fall back to a parent. Excluding branches with actions leaves their handlers reachable on misses.",
+          "grounded": false,
+          "file": "lib/mercenary/command.rb",
+          "grounding": "Actions are inspectable, but syntax is descriptive text. Positional slot detection is unverified. The five-of-six count checks out.",
+          "feedback": "Declare required verb positions explicitly and set a minimum similarity threshold."
+        },
+        "decision": {
+          "id": 10,
+          "novelty": 4,
+          "usefulness": 3,
+          "feasibility": 3,
+          "file": "lib/mercenary/command.rb",
+          "grounding": "Actions are inspectable, but syntax is descriptive text. Positional slot detection is unverified. The five-of-six count checks out.",
+          "verdict": "kill",
+          "reason": "Never fall back to a parent. Excluding branches with actions leaves their handlers reachable on misses."
+        }
+      }
+    ],
+    "integration": {
+      "experiment": "Spec `app team lsit` with `list` and `slit` registered in both orders. Require identical sorted suggestions, `team` help, exit 1 and zero handler calls. Add a positional-argument control. One failed assertion disproves the design.",
+      "first_step": "Add failing dispatch specs under `spec` for a unique swap, reversed-order ties, an unmatched verb and a valid positional argument. Use handler spies. Leave `lib` untouched."
+    }
+  },
+  "ideas": [
+    {
+      "title": "Tripwire",
+      "pitch": "On `lsit`, test adjacent swaps against sibling names, suggest `list`, print `team` help and exit 1 before any handler runs."
+    },
+    {
+      "title": "Letter Ransom",
+      "pitch": "At a required subcommand miss, suggest all sibling anagrams alphabetically (`lsit` → `list`), print `team` help and exit 1 before dispatch. Leave positionals untouched."
+    },
+    {
+      "title": "Help Hijack",
+      "pitch": "On a miss, render `team` help with the unique closest Ruby edit-distance match starred as a suggestion, then exit 1 without dispatch."
+    }
+  ],
+  "verdicts": [
+    "keeper",
+    "keeper",
+    "keeper"
+  ]
+}

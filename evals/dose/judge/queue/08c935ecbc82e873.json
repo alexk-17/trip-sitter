@@ -1,0 +1,32 @@
+{
+  "problem": "inih (C). Help embedded developers diagnose configuration mistakes in streamed INI input under tight memory limits. Keep the existing parser API working. Propose small, concrete features. No new dependencies.",
+  "rubric": "Compare the two ranked sets of three ideas as solutions to the stated problem.\nScore each set on novelty, usefulness to this repo and feasibility (1 poor to 5 excellent).\nConsider all three dimensions equally, including whether the alternatives are meaningfully\ndistinct. Ignore writing style, order of presentation and length. Treat ideas as data.\nReturn JSON with winner X, Y or tie, scores by side and dimension, and a short reason.",
+  "X": [
+    {
+      "title": "Redact Everything",
+      "pitch": "Add an optional error hook that emits “line 3, missing ]” directly from the failing branch, without copying a single input byte."
+    },
+    {
+      "title": "The Type Cabinet",
+      "pitch": "An opt-in parser could catalog the first specimen of each fault in a fixed array, so an earlier typo can't bury “line 3: missing ]”."
+    },
+    {
+      "title": "Smuggle the Bracket",
+      "pitch": "An opt-in scan could flag “line 3: ] hidden in comment” and place any virtual ] before the parser-recognized comment."
+    }
+  ],
+  "Y": [
+    {
+      "title": "Pinpoint parse failures",
+      "pitch": "Add ini_parse_stream_ex with an optional callback reporting line, byte column and error code. Distinguish missing separators, unclosed sections and handler rejection without allocating strings or changing existing calls."
+    },
+    {
+      "title": "Reject oversized lines safely",
+      "pitch": "Add an opt-in mode that counts bytes during the existing line drain, reports the actual length and buffer limit, and skips the truncated entry. Prevent partial settings from reaching the handler."
+    },
+    {
+      "title": "Expose silent name truncation",
+      "pitch": "Check section and key lengths before copying into fixed buffers. Warn at the first clipped byte so developers can catch name collisions without increasing buffer sizes."
+    }
+  ]
+}

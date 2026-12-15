@@ -1,0 +1,303 @@
+{
+  "test": "coding",
+  "project": "schedule",
+  "block": 2,
+  "arm": "dose-5",
+  "model": "gpt-6.3-astra",
+  "effort": "high",
+  "calls": [
+    {
+      "stage": "brief",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8217,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 277,
+        "reasoning_output_tokens": 124
+      },
+      "output": "{\"goal\":\"Help maintainers see why a Python schedule job ran late or never fired. Propose small, concrete diagnostics.\",\"constraints\":\"Assume schedule holds the scheduler and test_schedule.py covers its behavior. Explore read-only job snapshots and opt-in poll tracing.\",\"success\":\"A controlled-clock test shows a job due at 10:00 ran at 10:05 because no poll occurred in between. With diagnostics off, job timing and run counts stay unchanged.\",\"boundaries\":[\"Preserve scheduling behavior by default.\",\"Add no dependencies.\",\"Keep diagnostics in-process.\",\"No files or APIs are explicitly off-limits.\",\"Expose no personal details, credentials or absolute paths.\"],\"starting_doses\":{\"inversion\":5,\"cross-domain analogy\":5}}"
+    },
+    {
+      "stage": "psychonaut",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8308,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 187,
+        "reasoning_output_tokens": 86
+      },
+      "output": "[{\"title\":\"Blackout Receipt\",\"pitch\":\"Opt in to stamp each late dispatch with the poll gap that swallowed its deadline: last poll 09:59, due 10:00, next poll 10:05, started 10:05.\"},{\"title\":\"Ghost Job Detector\",\"pitch\":\"Ask a job for a read-only snapshot that checks its identity against the scheduler’s live list: due 10:00, already overdue, nobody’s watching it.\"}]"
+    },
+    {
+      "stage": "psychonaut",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8310,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 289,
+        "reasoning_output_tokens": 204
+      },
+      "output": "[{\"title\":\"The Empty Plinth\",\"pitch\":\"An opt-in museum movement register would exhibit the gap itself: last poll 09:59, due 10:00, next poll and run 10:05.\"},{\"title\":\"Recalled Before Opening\",\"pitch\":\"A read-only loan card would flag impossible exhibitions where a job’s .until() deadline precedes its next_run.\"}]"
+    },
+    {
+      "stage": "check",
+      "access": "read",
+      "usage": {
+        "input_tokens": 57304,
+        "cached_input_tokens": 44777,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 830,
+        "reasoning_output_tokens": 41
+      },
+      "output": "[\n  {\n    \"id\": 1,\n    \"novelty\": 3,\n    \"usefulness\": 5,\n    \"feasibility\": 5,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"schedule/__init__.py\",\n    \"grounding\": \"run_pending() selects due jobs. Job.run() records completion. Poll and start timestamps are proposed and unverified.\",\n    \"feedback\": \"Separate polling delays from time spent waiting behind earlier jobs.\"\n  },\n  {\n    \"id\": 2,\n    \"novelty\": 4,\n    \"usefulness\": 3,\n    \"feasibility\": 5,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"schedule/__init__.py\",\n    \"grounding\": \"Jobs retain their scheduler and next_run after removal from scheduler.jobs. Snapshot behavior is unverified.\",\n    \"feedback\": \"Distinguish missing registration from a registered job awaiting its next poll.\"\n  },\n  {\n    \"id\": 3,\n    \"novelty\": 1,\n    \"usefulness\": 5,\n    \"feasibility\": 5,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"test_schedule.py\",\n    \"grounding\": \"test_run_pending uses a controlled clock and checks run counts across polling gaps. The proposed register is unverified.\",\n    \"feedback\": \"Differentiate this from idea 1 by tracking polls that found nothing due.\"\n  },\n  {\n    \"id\": 4,\n    \"novelty\": 3,\n    \"usefulness\": 3,\n    \"feasibility\": 5,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"schedule/__init__.py\",\n    \"grounding\": \"until() sets cancel_after. The overdue check uses strict greater-than. The proposed warning is unverified.\",\n    \"feedback\": \"Also flag deadlines missed during a polling gap. Keep equality valid.\"\n  }\n]"
+    },
+    {
+      "stage": "critic",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8896,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 365,
+        "reasoning_output_tokens": 85
+      },
+      "output": "[\n  {\n    \"id\": 1,\n    \"failure\": \"Blames a polling gap when an earlier job blocked dispatch.\",\n    \"check\": \"Poll at 10:00. Let the first job advance the clock to 10:05. Verify the second job shows five minutes of queueing.\"\n  },\n  {\n    \"id\": 2,\n    \"failure\": \"Mistakes an overdue registered job for a removed one.\",\n    \"check\": \"Schedule two jobs for 10:00. Remove one. At 10:05 before polling, verify only the removed job shows as unregistered.\"\n  },\n  {\n    \"id\": 3,\n    \"failure\": \"Drops empty polls and overstates the gap before dispatch.\",\n    \"check\": \"Poll at 09:55 and 09:59 with nothing due. Run the 10:00 job at 10:05. Verify both empty polls appear and the gap starts at 09:59.\"\n  },\n  {\n    \"id\": 4,\n    \"failure\": \"Misses a valid run window that closed between polls.\",\n    \"check\": \"Set next_run to 10:00 and until to 10:02. Verify no expiry at 10:02, then check for a missed deadline at 10:05 before polling.\"\n  }\n]"
+    },
+    {
+      "stage": "sitter",
+      "access": "read",
+      "usage": {
+        "input_tokens": 49511,
+        "cached_input_tokens": 41442,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 926,
+        "reasoning_output_tokens": 25
+      },
+      "output": "[\n  {\n    \"id\": 1,\n    \"best_id\": 1,\n    \"novelty\": 3,\n    \"usefulness\": 5,\n    \"feasibility\": 5,\n    \"verdict\": \"keeper\",\n    \"reason\": \"Trace every poll, including empty ones, and record dispatch starts to separate polling gaps from queueing delays.\",\n    \"file\": \"schedule/__init__.py\",\n    \"grounding\": \"run_pending() sorts due jobs and dispatches them sequentially. Job.run() records completion. Opt-in tracing and unchanged timing are unverified.\"\n  },\n  {\n    \"id\": 4,\n    \"best_id\": 4,\n    \"novelty\": 3,\n    \"usefulness\": 4,\n    \"feasibility\": 5,\n    \"verdict\": \"keeper\",\n    \"reason\": \"Compare the deadline with both next_run and now to distinguish impossible schedules from expired run windows. Allow equality.\",\n    \"file\": \"schedule/__init__.py\",\n    \"grounding\": \"Job.run() checks the current time and rescheduled next_run against cancel_after using strict greater-than. Snapshot warnings are unverified.\"\n  },\n  {\n    \"id\": 2,\n    \"best_id\": 2,\n    \"novelty\": 4,\n    \"usefulness\": 3,\n    \"feasibility\": 5,\n    \"verdict\": \"wildcard\",\n    \"reason\": \"An identity check exposes removed jobs that still look overdue, provided the caller retained the job reference.\",\n    \"file\": \"schedule/__init__.py\",\n    \"grounding\": \"cancel_job() removes the job from scheduler.jobs without clearing its scheduler or next_run. The registration snapshot is unverified.\"\n  },\n  {\n    \"id\": 3,\n    \"best_id\": 1,\n    \"novelty\": 1,\n    \"usefulness\": 5,\n    \"feasibility\": 5,\n    \"verdict\": \"kill\",\n    \"reason\": \"duplicate of #1\",\n    \"file\": \"test_schedule.py\",\n    \"grounding\": \"test_run_pending uses a controlled clock and asserts call counts across polling gaps. Poll history and dispatch timestamps are unverified.\"\n  }\n]"
+    },
+    {
+      "stage": "integration",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8550,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 180,
+        "reasoning_output_tokens": 37
+      },
+      "output": "{\"experiment\":\"Use a fake clock and a job due at 10:00. A: poll at 09:59 and 10:05. Expect 300s poll delay, 0s queue delay. B: poll at 10:00 and let an earlier job advance the clock five minutes. Expect 0s poll delay, 300s queue delay. Fail on any mismatch or any change to run times or counts with tracing off.\",\"first_step\":\"Add both controlled-clock cases to test_schedule.py. In schedule/__init__.py, add an opt-in in-memory trace capturing every poll, the original deadline and dispatch start. Keep tracing off by default.\"}"
+    }
+  ],
+  "report": {
+    "status": "complete",
+    "problem": "schedule (Python). Help maintainers of a long-running in-process scheduler understand why a job didn't fire when expected. Preserve scheduling behavior by default. Propose small, concrete features. No new dependencies.",
+    "ideas": [
+      {
+        "id": 1,
+        "round": 1,
+        "operator": "inversion",
+        "idea": {
+          "title": "Blackout Receipt",
+          "pitch": "Opt in to stamp each late dispatch with the poll gap that swallowed its deadline: last poll 09:59, due 10:00, next poll 10:05, started 10:05."
+        },
+        "check": {
+          "id": 1,
+          "novelty": 3,
+          "usefulness": 5,
+          "feasibility": 5,
+          "crossing": null,
+          "grounded": true,
+          "file": "schedule/__init__.py",
+          "grounding": "run_pending() selects due jobs. Job.run() records completion. Poll and start timestamps are proposed and unverified.",
+          "feedback": "Separate polling delays from time spent waiting behind earlier jobs."
+        },
+        "critique": {
+          "id": 1,
+          "failure": "Blames a polling gap when an earlier job blocked dispatch.",
+          "check": "Poll at 10:00. Let the first job advance the clock to 10:05. Verify the second job shows five minutes of queueing."
+        },
+        "decision": {
+          "id": 1,
+          "novelty": 3,
+          "usefulness": 5,
+          "feasibility": 5,
+          "verdict": "keeper",
+          "reason": "Trace every poll, including empty ones, and record dispatch starts to separate polling gaps from queueing delays.",
+          "file": "schedule/__init__.py",
+          "grounding": "run_pending() sorts due jobs and dispatches them sequentially. Job.run() records completion. Opt-in tracing and unchanged timing are unverified."
+        }
+      },
+      {
+        "id": 4,
+        "round": 1,
+        "operator": "cross-domain analogy",
+        "idea": {
+          "title": "Recalled Before Opening",
+          "pitch": "A read-only loan card would flag impossible exhibitions where a job’s .until() deadline precedes its next_run."
+        },
+        "check": {
+          "id": 4,
+          "novelty": 3,
+          "usefulness": 3,
+          "feasibility": 5,
+          "crossing": null,
+          "grounded": true,
+          "file": "schedule/__init__.py",
+          "grounding": "until() sets cancel_after. The overdue check uses strict greater-than. The proposed warning is unverified.",
+          "feedback": "Also flag deadlines missed during a polling gap. Keep equality valid."
+        },
+        "critique": {
+          "id": 4,
+          "failure": "Misses a valid run window that closed between polls.",
+          "check": "Set next_run to 10:00 and until to 10:02. Verify no expiry at 10:02, then check for a missed deadline at 10:05 before polling."
+        },
+        "decision": {
+          "id": 4,
+          "novelty": 3,
+          "usefulness": 4,
+          "feasibility": 5,
+          "verdict": "keeper",
+          "reason": "Compare the deadline with both next_run and now to distinguish impossible schedules from expired run windows. Allow equality.",
+          "file": "schedule/__init__.py",
+          "grounding": "Job.run() checks the current time and rescheduled next_run against cancel_after using strict greater-than. Snapshot warnings are unverified."
+        }
+      },
+      {
+        "id": 2,
+        "round": 1,
+        "operator": "inversion",
+        "idea": {
+          "title": "Ghost Job Detector",
+          "pitch": "Ask a job for a read-only snapshot that checks its identity against the scheduler’s live list: due 10:00, already overdue, nobody’s watching it."
+        },
+        "check": {
+          "id": 2,
+          "novelty": 4,
+          "usefulness": 3,
+          "feasibility": 5,
+          "crossing": null,
+          "grounded": true,
+          "file": "schedule/__init__.py",
+          "grounding": "Jobs retain their scheduler and next_run after removal from scheduler.jobs. Snapshot behavior is unverified.",
+          "feedback": "Distinguish missing registration from a registered job awaiting its next poll."
+        },
+        "critique": {
+          "id": 2,
+          "failure": "Mistakes an overdue registered job for a removed one.",
+          "check": "Schedule two jobs for 10:00. Remove one. At 10:05 before polling, verify only the removed job shows as unregistered."
+        },
+        "decision": {
+          "id": 2,
+          "novelty": 4,
+          "usefulness": 3,
+          "feasibility": 5,
+          "verdict": "wildcard",
+          "reason": "An identity check exposes removed jobs that still look overdue, provided the caller retained the job reference.",
+          "file": "schedule/__init__.py",
+          "grounding": "cancel_job() removes the job from scheduler.jobs without clearing its scheduler or next_run. The registration snapshot is unverified."
+        }
+      }
+    ],
+    "dose_mode": "fixed",
+    "dose_paths": {
+      "inversion": [
+        {
+          "round": 1,
+          "dose": 5,
+          "steer": "hold — Separate polling delays from time spent waiting behind earlier jobs."
+        }
+      ],
+      "cross-domain analogy": [
+        {
+          "round": 1,
+          "dose": 5,
+          "steer": "hold — Also flag deadlines missed during a polling gap. Keep equality valid."
+        }
+      ]
+    },
+    "rounds_used": 1,
+    "bad_trips": [],
+    "brief": {
+      "goal": "Help maintainers see why a Python schedule job ran late or never fired. Propose small, concrete diagnostics.",
+      "constraints": "Assume schedule holds the scheduler and test_schedule.py covers its behavior. Explore read-only job snapshots and opt-in poll tracing.",
+      "success": "A controlled-clock test shows a job due at 10:00 ran at 10:05 because no poll occurred in between. With diagnostics off, job timing and run counts stay unchanged.",
+      "boundaries": [
+        "Preserve scheduling behavior by default.",
+        "Add no dependencies.",
+        "Keep diagnostics in-process.",
+        "No files or APIs are explicitly off-limits.",
+        "Expose no personal details, credentials or absolute paths.",
+        "Keep private data private. Never run proposed code."
+      ],
+      "starting_doses": {
+        "inversion": 5,
+        "cross-domain analogy": 5
+      }
+    },
+    "stop_reason": "max_dose",
+    "graveyard": [
+      {
+        "id": 3,
+        "round": 1,
+        "operator": "cross-domain analogy",
+        "idea": {
+          "title": "The Empty Plinth",
+          "pitch": "An opt-in museum movement register would exhibit the gap itself: last poll 09:59, due 10:00, next poll and run 10:05."
+        },
+        "check": {
+          "id": 3,
+          "novelty": 1,
+          "usefulness": 5,
+          "feasibility": 5,
+          "crossing": null,
+          "grounded": true,
+          "file": "test_schedule.py",
+          "grounding": "test_run_pending uses a controlled clock and checks run counts across polling gaps. The proposed register is unverified.",
+          "feedback": "Differentiate this from idea 1 by tracking polls that found nothing due."
+        },
+        "critique": {
+          "id": 3,
+          "failure": "Drops empty polls and overstates the gap before dispatch.",
+          "check": "Poll at 09:55 and 09:59 with nothing due. Run the 10:00 job at 10:05. Verify both empty polls appear and the gap starts at 09:59."
+        },
+        "decision": {
+          "id": 3,
+          "novelty": 1,
+          "usefulness": 5,
+          "feasibility": 5,
+          "verdict": "kill",
+          "reason": "duplicate of #1",
+          "file": "test_schedule.py",
+          "grounding": "test_run_pending uses a controlled clock and asserts call counts across polling gaps. Poll history and dispatch timestamps are unverified."
+        }
+      }
+    ],
+    "integration": {
+      "experiment": "Use a fake clock and a job due at 10:00. A: poll at 09:59 and 10:05. Expect 300s poll delay, 0s queue delay. B: poll at 10:00 and let an earlier job advance the clock five minutes. Expect 0s poll delay, 300s queue delay. Fail on any mismatch or any change to run times or counts with tracing off.",
+      "first_step": "Add both controlled-clock cases to test_schedule.py. In schedule/__init__.py, add an opt-in in-memory trace capturing every poll, the original deadline and dispatch start. Keep tracing off by default."
+    }
+  },
+  "ideas": [
+    {
+      "title": "Blackout Receipt",
+      "pitch": "Opt in to stamp each late dispatch with the poll gap that swallowed its deadline: last poll 09:59, due 10:00, next poll 10:05, started 10:05."
+    },
+    {
+      "title": "Recalled Before Opening",
+      "pitch": "A read-only loan card would flag impossible exhibitions where a job’s .until() deadline precedes its next_run."
+    },
+    {
+      "title": "Ghost Job Detector",
+      "pitch": "Ask a job for a read-only snapshot that checks its identity against the scheduler’s live list: due 10:00, already overdue, nobody’s watching it."
+    }
+  ],
+  "verdicts": [
+    "keeper",
+    "keeper",
+    "wildcard"
+  ],
+  "status": "complete"
+}

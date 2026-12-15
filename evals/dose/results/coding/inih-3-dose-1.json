@@ -1,0 +1,84 @@
+{
+  "test": "coding",
+  "project": "inih",
+  "block": 3,
+  "arm": "dose-1",
+  "model": "gpt-6.3-astra",
+  "effort": "high",
+  "calls": [
+    {
+      "stage": "brief",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8197,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 189,
+        "reasoning_output_tokens": 58
+      },
+      "output": "{\"goal\":\"Propose small C features that help embedded developers pinpoint mistakes in streamed INI input.\",\"constraints\":\"Focus on ini.c, ini.h, tests and examples. Assume streams cannot rewind and diagnostic storage must stay bounded.\",\"success\":\"A malformed streamed INI fixture reports the offending line and error category with bounded memory. Existing API tests still pass.\",\"boundaries\":[\"No files explicitly off-limits.\",\"Preserve existing parser APIs and behavior.\",\"No new dependencies.\",\"Avoid whole-stream buffering and unbounded allocations.\",\"Keep proposals small and focused on diagnostics.\"],\"starting_doses\":{\"inversion\":1,\"cross-domain analogy\":1}}"
+    },
+    {
+      "stage": "psychonaut",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8282,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 154,
+        "reasoning_output_tokens": 84
+      },
+      "output": "[{\"title\":\"First Fault Wins\",\"pitch\":\"Add an optional result struct that locks in the first bad line and error enum before later failures bury them.\"},{\"title\":\"Blink Code\",\"pitch\":\"Add a compile-time hook that emits each bad line number and error code straight to a device logger, retaining no input.\"}]"
+    },
+    {
+      "stage": "psychonaut",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8284,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 307,
+        "reasoning_output_tokens": 231
+      },
+      "output": "[{\"title\":\"Condition Report\",\"pitch\":\"A new stream entry point could record the first fault’s line number and error enum on a caller-owned condition card.\"},{\"title\":\"Raking Light\",\"pitch\":\"An optional error hook could display each fault on a 32-column caret ruler labeled with line number and error kind, keeping input text hidden.\"}]"
+    },
+    {
+      "stage": "check",
+      "access": "read",
+      "usage": {
+        "input_tokens": 50560,
+        "cached_input_tokens": 41321,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 689,
+        "reasoning_output_tokens": 18
+      },
+      "output": "[\n  {\n    \"id\": 1,\n    \"novelty\": 2,\n    \"usefulness\": 5,\n    \"feasibility\": 5,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"ini.c\",\n    \"grounding\": \"The parser already preserves the first error line. Adding its category fits existing branches. API compatibility remains unverified.\",\n    \"feedback\": \"Specify how callers opt in without changing existing signatures.\"\n  },\n  {\n    \"id\": 2,\n    \"novelty\": 3,\n    \"usefulness\": 4,\n    \"feasibility\": 4,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"ini.c\",\n    \"grounding\": \"Distinct error branches expose line numbers. Reporting subsequent faults requires separating notification from first-error tracking. Logger integration is unverified.\",\n    \"feedback\": \"Make the hook caller-supplied and prevent duplicate reports for oversized lines.\"\n  },\n  {\n    \"id\": 3,\n    \"novelty\": 2,\n    \"usefulness\": 5,\n    \"feasibility\": 5,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"ini.h\",\n    \"grounding\": \"The existing stream API accepts a custom reader and caller context. A separate diagnostic entry point is compatible in principle. Tests remain unverified.\",\n    \"feedback\": \"Differentiate from pitch 1 by defining ownership and reset behavior.\"\n  },\n  {\n    \"id\": 4,\n    \"novelty\": 4,\n    \"usefulness\": 3,\n    \"feasibility\": 3,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"ini.c\",\n    \"grounding\": \"Line counters and scan pointers support bounded position reporting. Accurate caret placement for every error category remains unverified.\",\n    \"feedback\": \"Define caret behavior for missing delimiters, ambiguous faults and positions beyond column 32.\"\n  }\n]"
+    },
+    {
+      "stage": "psychonaut",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8460,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 360,
+        "reasoning_output_tokens": 277
+      },
+      "output": "[{\"title\":\"Fault Bitmap\",\"pitch\":\"Pack errors into 16-line bitmaps by category for a caller-supplied hook, giving oversized lines only the TOO_LONG bit.\"},{\"title\":\"Overflow Odometer\",\"pitch\":\"Count discarded bytes with a saturating counter, then call the caller’s hook once at newline or EOF with line number, TOO_LONG and excess count.\"}]"
+    },
+    {
+      "stage": "psychonaut",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8464,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 636,
+        "reasoning_output_tokens": 543
+      },
+      "error": "ValueError"
+    }
+  ],
+  "status": "failed",
+  "failure": "ValueError"
+}

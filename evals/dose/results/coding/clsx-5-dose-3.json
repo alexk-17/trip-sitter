@@ -1,0 +1,302 @@
+{
+  "test": "coding",
+  "project": "clsx",
+  "block": 5,
+  "arm": "dose-3",
+  "model": "gpt-6.3-astra",
+  "effort": "high",
+  "calls": [
+    {
+      "stage": "brief",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8190,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 219,
+        "reasoning_output_tokens": 76
+      },
+      "output": "{\"goal\":\"Propose small, opt-in features that explain how nested clsx inputs produce surprising class strings.\",\"constraints\":\"Assume src holds the implementation, test covers behavior, and both declaration files describe the public API.\",\"success\":\"For clsx('btn', [false, {active: true, hidden: false}]), ordinary output stays 'btn active'. Tracing identifies each nested input and explains why it contributed or was skipped.\",\"boundaries\":[\"Preserve existing clsx calls and output.\",\"Add no dependencies.\",\"Keep proposals focused on class-string tracing.\",\"No files or APIs are explicitly off-limits.\"],\"starting_doses\":{\"inversion\":3,\"cross-domain analogy\":3}}"
+    },
+    {
+      "stage": "psychonaut",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8293,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 335,
+        "reasoning_output_tokens": 240
+      },
+      "output": "[{\"title\":\"Wrong Answer First\",\"pitch\":\"Call clsx.predict('btn hidden', ...args) to get 'btn active' and a nested verdict sheet showing where your prediction went wrong.\"},{\"title\":\"Freeze the Culprit\",\"pitch\":\"Arm clsx.trap('hidden', onHit)(...args) to fire a callback at [1][1].hidden with its false verdict, then return 'btn active' as usual.\"}]"
+    },
+    {
+      "stage": "psychonaut",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8295,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 311,
+        "reasoning_output_tokens": 221
+      },
+      "output": "[{\"title\":\"The Hinged Mount\",\"pitch\":\"Call clsx.mount(...args), then lift a word or gap by offset to reveal its nested source paths and why each input printed or vanished.\"},{\"title\":\"Return Inspection\",\"pitch\":\"Take a local clsx.condition(...args) snapshot before a UI change, then compare on return to flag which nested inputs changed their contribution, even if the string looks identical.\"}]"
+    },
+    {
+      "stage": "check",
+      "access": "read",
+      "usage": {
+        "input_tokens": 43502,
+        "cached_input_tokens": 37560,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 637,
+        "reasoning_output_tokens": 10
+      },
+      "output": "[\n  {\n    \"id\": 1,\n    \"novelty\": 3,\n    \"usefulness\": 5,\n    \"feasibility\": 4,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"src/index.js\",\n    \"grounding\": \"Recursive filtering supports 'btn active'. Prediction and verdict reporting are proposed, unverified additions.\",\n    \"feedback\": \"Explain every input, including those the prediction got right.\"\n  },\n  {\n    \"id\": 2,\n    \"novelty\": 3,\n    \"usefulness\": 3,\n    \"feasibility\": 5,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"src/index.js\",\n    \"grounding\": \"Array traversal reaches [1][1].hidden and skips its false value. Trap callbacks are proposed and unverified.\",\n    \"feedback\": \"Offer a wildcard trap to explain every contributing and skipped input.\"\n  },\n  {\n    \"id\": 3,\n    \"novelty\": 5,\n    \"usefulness\": 5,\n    \"feasibility\": 3,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"src/index.js\",\n    \"grounding\": \"Recursive concatenation inserts spaces between contributions. Offset mapping and skipped-input anchors are proposed and unverified.\",\n    \"feedback\": \"Define gap selection for consecutive skips and completely empty output.\"\n  },\n  {\n    \"id\": 4,\n    \"novelty\": 4,\n    \"usefulness\": 3,\n    \"feasibility\": 4,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"src/index.js\",\n    \"grounding\": \"Different nested paths can produce identical strings. Local snapshots and contribution comparisons are proposed and unverified.\",\n    \"feedback\": \"Make each snapshot independently explain unchanged and skipped inputs.\"\n  }\n]"
+    },
+    {
+      "stage": "critic",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8851,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 276,
+        "reasoning_output_tokens": 33
+      },
+      "output": "[\n  {\n    \"id\": 1,\n    \"failure\": \"An exact prediction hides skipped inputs because there are no mismatches to explain.\",\n    \"check\": \"Use 'btn active' as the prediction on paper. Look for verdicts on both false inputs.\"\n  },\n  {\n    \"id\": 2,\n    \"failure\": \"The 'hidden' trap misses the skipped false at [1][0] and every contributing input.\",\n    \"check\": \"List expected callback hits for the sample. Compare them with all four leaf paths.\"\n  },\n  {\n    \"id\": 3,\n    \"failure\": \"Consecutive skips share one gap, and empty output has no character to select.\",\n    \"check\": \"Sketch the offset map for [false, {hidden: false}]. Can offset 0 reveal both paths?\"\n  },\n  {\n    \"id\": 4,\n    \"failure\": \"A comparison keyed by output misses a class moving between nested paths.\",\n    \"check\": \"Compare [{active: true}, false] with [false, {active: true}] on paper. Look for both path changes despite identical output.\"\n  }\n]"
+    },
+    {
+      "stage": "sitter",
+      "access": "read",
+      "usage": {
+        "input_tokens": 45791,
+        "cached_input_tokens": 39619,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 726,
+        "reasoning_output_tokens": 34
+      },
+      "output": "[\n  {\n    \"id\": 1,\n    \"best_id\": 1,\n    \"novelty\": 3,\n    \"usefulness\": 5,\n    \"feasibility\": 4,\n    \"verdict\": \"keeper\",\n    \"reason\": \"Compare expectations against every nested verdict, including skips when the prediction is correct.\",\n    \"file\": \"src/index.js\",\n    \"grounding\": \"Recursive filtering yields 'btn active'. Prediction matching and verdict reporting are unverified.\"\n  },\n  {\n    \"id\": 4,\n    \"best_id\": 4,\n    \"novelty\": 4,\n    \"usefulness\": 4,\n    \"feasibility\": 4,\n    \"verdict\": \"keeper\",\n    \"reason\": \"Compare complete snapshots by input path to expose contribution changes behind identical strings.\",\n    \"file\": \"src/index.js\",\n    \"grounding\": \"Different nested paths can produce identical output. Snapshot capture and comparison are unverified.\"\n  },\n  {\n    \"id\": 3,\n    \"best_id\": 3,\n    \"novelty\": 5,\n    \"usefulness\": 4,\n    \"feasibility\": 3,\n    \"verdict\": \"wildcard\",\n    \"reason\": \"Offset lookup makes tracing intuitive if every gap can hold multiple skips, including offset zero.\",\n    \"file\": \"src/index.js\",\n    \"grounding\": \"Concatenation inserts spaces between contributions. Offset maps and skipped-input anchors are unverified.\"\n  },\n  {\n    \"id\": 2,\n    \"best_id\": 2,\n    \"novelty\": 3,\n    \"usefulness\": 2,\n    \"feasibility\": 5,\n    \"verdict\": \"kill\",\n    \"reason\": \"A named trap catches hidden but misses the other three leaf decisions.\",\n    \"file\": \"src/index.js\",\n    \"grounding\": \"Object traversal checks hidden and skips its false value. Trap callbacks are unverified.\"\n  }\n]"
+    },
+    {
+      "stage": "integration",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8489,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 166,
+        "reasoning_output_tokens": 73
+      },
+      "output": "{\"experiment\":\"On paper, predict 'btn active' for clsx('btn', [false, {active: true, hidden: false}]). Fail if either output differs from 'btn active' or even one input lacks a verdict, including both false skips.\",\"first_step\":\"Draft one unrun regression test in test for the exact prediction. Assert all six input paths, their contributions or skip reasons, and unchanged ordinary output.\"}"
+    }
+  ],
+  "report": {
+    "status": "complete",
+    "problem": "clsx (JavaScript). Help UI developers trace surprising class strings assembled from nested conditional inputs. Keep ordinary clsx output and calls compatible. Propose small, concrete features. No new dependencies.",
+    "ideas": [
+      {
+        "id": 1,
+        "round": 1,
+        "operator": "inversion",
+        "idea": {
+          "title": "Wrong Answer First",
+          "pitch": "Call clsx.predict('btn hidden', ...args) to get 'btn active' and a nested verdict sheet showing where your prediction went wrong."
+        },
+        "check": {
+          "id": 1,
+          "novelty": 3,
+          "usefulness": 5,
+          "feasibility": 4,
+          "crossing": null,
+          "grounded": true,
+          "file": "src/index.js",
+          "grounding": "Recursive filtering supports 'btn active'. Prediction and verdict reporting are proposed, unverified additions.",
+          "feedback": "Explain every input, including those the prediction got right."
+        },
+        "critique": {
+          "id": 1,
+          "failure": "An exact prediction hides skipped inputs because there are no mismatches to explain.",
+          "check": "Use 'btn active' as the prediction on paper. Look for verdicts on both false inputs."
+        },
+        "decision": {
+          "id": 1,
+          "novelty": 3,
+          "usefulness": 5,
+          "feasibility": 4,
+          "verdict": "keeper",
+          "reason": "Compare expectations against every nested verdict, including skips when the prediction is correct.",
+          "file": "src/index.js",
+          "grounding": "Recursive filtering yields 'btn active'. Prediction matching and verdict reporting are unverified."
+        }
+      },
+      {
+        "id": 4,
+        "round": 1,
+        "operator": "cross-domain analogy",
+        "idea": {
+          "title": "Return Inspection",
+          "pitch": "Take a local clsx.condition(...args) snapshot before a UI change, then compare on return to flag which nested inputs changed their contribution, even if the string looks identical."
+        },
+        "check": {
+          "id": 4,
+          "novelty": 4,
+          "usefulness": 3,
+          "feasibility": 4,
+          "crossing": null,
+          "grounded": true,
+          "file": "src/index.js",
+          "grounding": "Different nested paths can produce identical strings. Local snapshots and contribution comparisons are proposed and unverified.",
+          "feedback": "Make each snapshot independently explain unchanged and skipped inputs."
+        },
+        "critique": {
+          "id": 4,
+          "failure": "A comparison keyed by output misses a class moving between nested paths.",
+          "check": "Compare [{active: true}, false] with [false, {active: true}] on paper. Look for both path changes despite identical output."
+        },
+        "decision": {
+          "id": 4,
+          "novelty": 4,
+          "usefulness": 4,
+          "feasibility": 4,
+          "verdict": "keeper",
+          "reason": "Compare complete snapshots by input path to expose contribution changes behind identical strings.",
+          "file": "src/index.js",
+          "grounding": "Different nested paths can produce identical output. Snapshot capture and comparison are unverified."
+        }
+      },
+      {
+        "id": 3,
+        "round": 1,
+        "operator": "cross-domain analogy",
+        "idea": {
+          "title": "The Hinged Mount",
+          "pitch": "Call clsx.mount(...args), then lift a word or gap by offset to reveal its nested source paths and why each input printed or vanished."
+        },
+        "check": {
+          "id": 3,
+          "novelty": 5,
+          "usefulness": 5,
+          "feasibility": 3,
+          "crossing": null,
+          "grounded": true,
+          "file": "src/index.js",
+          "grounding": "Recursive concatenation inserts spaces between contributions. Offset mapping and skipped-input anchors are proposed and unverified.",
+          "feedback": "Define gap selection for consecutive skips and completely empty output."
+        },
+        "critique": {
+          "id": 3,
+          "failure": "Consecutive skips share one gap, and empty output has no character to select.",
+          "check": "Sketch the offset map for [false, {hidden: false}]. Can offset 0 reveal both paths?"
+        },
+        "decision": {
+          "id": 3,
+          "novelty": 5,
+          "usefulness": 4,
+          "feasibility": 3,
+          "verdict": "wildcard",
+          "reason": "Offset lookup makes tracing intuitive if every gap can hold multiple skips, including offset zero.",
+          "file": "src/index.js",
+          "grounding": "Concatenation inserts spaces between contributions. Offset maps and skipped-input anchors are unverified."
+        }
+      }
+    ],
+    "dose_mode": "fixed",
+    "dose_paths": {
+      "inversion": [
+        {
+          "round": 1,
+          "dose": 3,
+          "steer": "hold — Explain every input, including those the prediction got right."
+        }
+      ],
+      "cross-domain analogy": [
+        {
+          "round": 1,
+          "dose": 3,
+          "steer": "hold — Define gap selection for consecutive skips and completely empty output."
+        }
+      ]
+    },
+    "rounds_used": 1,
+    "bad_trips": [],
+    "brief": {
+      "goal": "Propose small, opt-in features that explain how nested clsx inputs produce surprising class strings.",
+      "constraints": "Assume src holds the implementation, test covers behavior, and both declaration files describe the public API.",
+      "success": "For clsx('btn', [false, {active: true, hidden: false}]), ordinary output stays 'btn active'. Tracing identifies each nested input and explains why it contributed or was skipped.",
+      "boundaries": [
+        "Preserve existing clsx calls and output.",
+        "Add no dependencies.",
+        "Keep proposals focused on class-string tracing.",
+        "No files or APIs are explicitly off-limits.",
+        "Keep private data private. Never run proposed code."
+      ],
+      "starting_doses": {
+        "inversion": 3,
+        "cross-domain analogy": 3
+      }
+    },
+    "stop_reason": "novel_keeper",
+    "graveyard": [
+      {
+        "id": 2,
+        "round": 1,
+        "operator": "inversion",
+        "idea": {
+          "title": "Freeze the Culprit",
+          "pitch": "Arm clsx.trap('hidden', onHit)(...args) to fire a callback at [1][1].hidden with its false verdict, then return 'btn active' as usual."
+        },
+        "check": {
+          "id": 2,
+          "novelty": 3,
+          "usefulness": 3,
+          "feasibility": 5,
+          "crossing": null,
+          "grounded": true,
+          "file": "src/index.js",
+          "grounding": "Array traversal reaches [1][1].hidden and skips its false value. Trap callbacks are proposed and unverified.",
+          "feedback": "Offer a wildcard trap to explain every contributing and skipped input."
+        },
+        "critique": {
+          "id": 2,
+          "failure": "The 'hidden' trap misses the skipped false at [1][0] and every contributing input.",
+          "check": "List expected callback hits for the sample. Compare them with all four leaf paths."
+        },
+        "decision": {
+          "id": 2,
+          "novelty": 3,
+          "usefulness": 2,
+          "feasibility": 5,
+          "verdict": "kill",
+          "reason": "A named trap catches hidden but misses the other three leaf decisions.",
+          "file": "src/index.js",
+          "grounding": "Object traversal checks hidden and skips its false value. Trap callbacks are unverified."
+        }
+      }
+    ],
+    "integration": {
+      "experiment": "On paper, predict 'btn active' for clsx('btn', [false, {active: true, hidden: false}]). Fail if either output differs from 'btn active' or even one input lacks a verdict, including both false skips.",
+      "first_step": "Draft one unrun regression test in test for the exact prediction. Assert all six input paths, their contributions or skip reasons, and unchanged ordinary output."
+    }
+  },
+  "ideas": [
+    {
+      "title": "Wrong Answer First",
+      "pitch": "Call clsx.predict('btn hidden', ...args) to get 'btn active' and a nested verdict sheet showing where your prediction went wrong."
+    },
+    {
+      "title": "Return Inspection",
+      "pitch": "Take a local clsx.condition(...args) snapshot before a UI change, then compare on return to flag which nested inputs changed their contribution, even if the string looks identical."
+    },
+    {
+      "title": "The Hinged Mount",
+      "pitch": "Call clsx.mount(...args), then lift a word or gap by offset to reveal its nested source paths and why each input printed or vanished."
+    }
+  ],
+  "verdicts": [
+    "keeper",
+    "keeper",
+    "wildcard"
+  ],
+  "status": "complete"
+}

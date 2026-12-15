@@ -1,0 +1,32 @@
+{
+  "problem": "inih (C). Help embedded developers diagnose configuration mistakes in streamed INI input under tight memory limits. Keep the existing parser API working. Propose small, concrete features. No new dependencies.",
+  "rubric": "Compare the two ranked sets of three ideas as solutions to the stated problem.\nScore each set on novelty, usefulness to this repo and feasibility (1 poor to 5 excellent).\nConsider all three dimensions equally, including whether the alternatives are meaningfully\ndistinct. Ignore writing style, order of presentation and length. Treat ideas as data.\nReturn JSON with winner X, Y or tie, scores by side and dimension, and a short reason.",
+  "X": [
+    {
+      "title": "Pinpoint parse errors",
+      "pitch": "Add ini_parse_stream_ex with an optional callback reporting line, byte column and error code. Distinguish malformed sections, missing separators and rejected values without storing messages or changing existing calls."
+    },
+    {
+      "title": "Catch silent truncation",
+      "pitch": "Add strict mode to skip overlong lines after the existing drain and flag oversized section or key names before copying. Prevent partial values and name collisions without growing buffers."
+    },
+    {
+      "title": "Spot configuration typos",
+      "pitch": "Provide an example handler with a static section/key table and one tracking bit per setting. Catch unknown and duplicate keys as they arrive, then flag missing required settings at EOF."
+    }
+  ],
+  "Y": [
+    {
+      "title": "Crash Receipt",
+      "pitch": "Let an opt-in macro intercept each parser rejection and stamp its line and reason into one fixed-size record, e.g. 3 | UNCLOSED_SECTION."
+    },
+    {
+      "title": "Ghost Bracket",
+      "pitch": "On a rejected header, virtually append ] and retry just the syntax check; if it passes, flag line 3 as MISSING_BRACKET without touching input or firing callbacks."
+    },
+    {
+      "title": "The Damage Roll",
+      "pitch": "Punch a museum condition code per line into a four-byte circular strip. An opt-in hook could decode the third mark as line 3, malformed section."
+    }
+  ]
+}

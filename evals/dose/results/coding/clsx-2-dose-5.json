@@ -1,0 +1,304 @@
+{
+  "test": "coding",
+  "project": "clsx",
+  "block": 2,
+  "arm": "dose-5",
+  "model": "gpt-6.3-astra",
+  "effort": "high",
+  "calls": [
+    {
+      "stage": "brief",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8193,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 288,
+        "reasoning_output_tokens": 74
+      },
+      "output": "{\n  \"goal\": \"Help UI developers trace which nested inputs added or skipped each class. Propose small, opt-in debugging features.\",\n  \"constraints\": \"Preserve ordinary clsx calls and output. Add no dependencies. Assume an optional trace API is acceptable. Consider src, both type declarations, test and readme.md.\",\n  \"success\": \"For clsx('btn', [{active: true, hidden: false}]), ordinary output stays 'btn active'. Tracing shows each input path and why hidden was skipped. Existing tests pass.\",\n  \"boundaries\": [\n    \"No files explicitly off-limits.\",\n    \"No breaking changes to existing APIs or output.\",\n    \"No new dependencies.\",\n    \"Keep scope to small tracing features.\",\n    \"Exclude personal details, credentials and absolute paths.\",\n    \"Treat trip language as metaphor only. Never suggest substances or real doses.\"\n  ],\n  \"starting_doses\": {\n    \"inversion\": 5,\n    \"cross-domain analogy\": 5\n  }\n}"
+    },
+    {
+      "stage": "psychonaut",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8332,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 224,
+        "reasoning_output_tokens": 129
+      },
+      "output": "[{\"title\":\"Sabotage Replay\",\"pitch\":\"clsx.flip(...args) would invert one leaf at a time and report output diffs, exposing [1][0].hidden as false → +hidden.\"},{\"title\":\"Class Tripwire\",\"pitch\":\"clsx.trap(onVisit, ...args) would fire a callback at every leaf with its path, class and verdict, letting you break on the exact skip while preserving output.\"}]"
+    },
+    {
+      "stage": "psychonaut",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8337,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 172,
+        "reasoning_output_tokens": 83
+      },
+      "output": "[{\"title\":\"Exhibit the Empty Mount\",\"pitch\":\"Let clsx.trace pin skipped classes to zero-width slots in ‘btn active’, with a label reading ‘[1][0].hidden · false’ at the trailing edge.\"},{\"title\":\"Recall Every Loan\",\"pitch\":\"Give each input path a loan receipt you can revoke to preview exactly which characters vanish, even when two lenders supplied ‘active’.\"}]"
+    },
+    {
+      "stage": "check",
+      "access": "read",
+      "usage": {
+        "input_tokens": 42940,
+        "cached_input_tokens": 36561,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 653,
+        "reasoning_output_tokens": 14
+      },
+      "output": "[\n  {\n    \"id\": 1,\n    \"novelty\": 4,\n    \"usefulness\": 4,\n    \"feasibility\": 3,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"src/index.js\",\n    \"grounding\": \"Object keys depend on truthiness, so flipping false can reveal a skipped class. Replay and diffs are unverified.\",\n    \"feedback\": \"Define inversion for nonboolean leaves and avoid mutating inputs.\"\n  },\n  {\n    \"id\": 2,\n    \"novelty\": 2,\n    \"usefulness\": 5,\n    \"feasibility\": 5,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"src/index.js\",\n    \"grounding\": \"Recursive array traversal and object truthiness checks provide callback points. Callback behavior and output parity are unverified.\",\n    \"feedback\": \"Give every skip an explicit reason and capture falsy leaves before filtering.\"\n  },\n  {\n    \"id\": 3,\n    \"novelty\": 5,\n    \"usefulness\": 4,\n    \"feasibility\": 4,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"src/index.js\",\n    \"grounding\": \"Ordered string assembly and skipped false keys support tracking insertion offsets. Slot metadata is unverified.\",\n    \"feedback\": \"Keep slots in separate metadata and distinguish consecutive skips at one offset.\"\n  },\n  {\n    \"id\": 4,\n    \"novelty\": 4,\n    \"usefulness\": 3,\n    \"feasibility\": 3,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"src/index.js\",\n    \"grounding\": \"String assembly preserves duplicate contributions and inserts separators. Path receipts and exact removal previews are unverified.\",\n    \"feedback\": \"Include receipts for skipped inputs and explain how revocation handles spaces.\"\n  }\n]"
+    },
+    {
+      "stage": "critic",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8922,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 289,
+        "reasoning_output_tokens": 54
+      },
+      "output": "[\n  {\n    \"id\": 1,\n    \"failure\": \"Replay rereads getters, so unrelated changes masquerade as flip effects.\",\n    \"check\": \"Walk through a false key beside a getter that alternates truthiness. Only the flipped key should change.\"\n  },\n  {\n    \"id\": 2,\n    \"failure\": \"Early truthiness guards swallow falsy inputs before callbacks fire.\",\n    \"check\": \"Trace [false, 0, null, {hidden: false}] on paper. Require four distinct paths and skip reasons.\"\n  },\n  {\n    \"id\": 3,\n    \"failure\": \"Consecutive skips share an offset and overwrite each other's labels.\",\n    \"check\": \"Place two false keys after 'btn'. Expect two ordered labels at offset 3 and unchanged output.\"\n  },\n  {\n    \"id\": 4,\n    \"failure\": \"Revoking a duplicate removes the wrong occurrence or leaves an extra space.\",\n    \"check\": \"Revoke the last 'active' in 'active btn active'. Expect exactly 'active btn' with the first receipt intact.\"\n  }\n]"
+    },
+    {
+      "stage": "sitter",
+      "access": "read",
+      "usage": {
+        "input_tokens": 47017,
+        "cached_input_tokens": 39467,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 886,
+        "reasoning_output_tokens": 203
+      },
+      "output": "[\n  {\n    \"id\": 2,\n    \"best_id\": 2,\n    \"novelty\": 2,\n    \"usefulness\": 5,\n    \"feasibility\": 5,\n    \"verdict\": \"keeper\",\n    \"reason\": \"Report each path and verdict before filtering so even false, zero and null get distinct explanations.\",\n    \"file\": \"src/index.js\",\n    \"grounding\": \"Argument, array and object truthiness checks provide callback points. Trace API and output parity remain unverified.\"\n  },\n  {\n    \"id\": 3,\n    \"best_id\": 3,\n    \"novelty\": 5,\n    \"usefulness\": 4,\n    \"feasibility\": 4,\n    \"verdict\": \"keeper\",\n    \"reason\": \"Map emitted spans and skipped paths to output offsets, keeping consecutive skips in ordered lists.\",\n    \"file\": \"src/index.js\",\n    \"grounding\": \"Ordered concatenation and conditional separators support offset tracking. Trace metadata and output parity remain unverified.\"\n  },\n  {\n    \"id\": 4,\n    \"best_id\": 4,\n    \"novelty\": 4,\n    \"usefulness\": 3,\n    \"feasibility\": 3,\n    \"verdict\": \"wildcard\",\n    \"reason\": \"Preview removal from recorded contributions by path, preserving duplicate occurrences without rereading getters.\",\n    \"file\": \"src/index.js\",\n    \"grounding\": \"Concatenation retains duplicate contributions and inserts spaces. Recorded receipts and exact removal previews remain unverified.\"\n  },\n  {\n    \"id\": 1,\n    \"best_id\": 4,\n    \"novelty\": 4,\n    \"usefulness\": 3,\n    \"feasibility\": 2,\n    \"verdict\": \"kill\",\n    \"reason\": \"duplicate of #4\",\n    \"file\": \"src/index.js\",\n    \"grounding\": \"Object truthiness controls inclusion. Replay could reread getters. Stable single-input diffs and nonboolean inversion remain unverified.\"\n  }\n]"
+    },
+    {
+      "stage": "integration",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8548,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 140,
+        "reasoning_output_tokens": 37
+      },
+      "output": "{\"experiment\":\"Trace clsx.trap(record, 'btn', [false, 0, null, {active: true, hidden: false}]). Require six distinct leaf paths, four explicit skip reasons and output 'btn active'. Fail on one missing, duplicate or incorrect visit, any output mismatch or any existing test failure.\",\"first_step\":\"Add one failing regression test that collects callback events and asserts exact paths, verdicts, skip reasons and output parity with ordinary clsx.\"}"
+    }
+  ],
+  "report": {
+    "status": "complete",
+    "problem": "clsx (JavaScript). Help UI developers trace surprising class strings assembled from nested conditional inputs. Keep ordinary clsx output and calls compatible. Propose small, concrete features. No new dependencies.",
+    "ideas": [
+      {
+        "id": 2,
+        "round": 1,
+        "operator": "inversion",
+        "idea": {
+          "title": "Class Tripwire",
+          "pitch": "clsx.trap(onVisit, ...args) would fire a callback at every leaf with its path, class and verdict, letting you break on the exact skip while preserving output."
+        },
+        "check": {
+          "id": 2,
+          "novelty": 2,
+          "usefulness": 5,
+          "feasibility": 5,
+          "crossing": null,
+          "grounded": true,
+          "file": "src/index.js",
+          "grounding": "Recursive array traversal and object truthiness checks provide callback points. Callback behavior and output parity are unverified.",
+          "feedback": "Give every skip an explicit reason and capture falsy leaves before filtering."
+        },
+        "critique": {
+          "id": 2,
+          "failure": "Early truthiness guards swallow falsy inputs before callbacks fire.",
+          "check": "Trace [false, 0, null, {hidden: false}] on paper. Require four distinct paths and skip reasons."
+        },
+        "decision": {
+          "id": 2,
+          "novelty": 2,
+          "usefulness": 5,
+          "feasibility": 5,
+          "verdict": "keeper",
+          "reason": "Report each path and verdict before filtering so even false, zero and null get distinct explanations.",
+          "file": "src/index.js",
+          "grounding": "Argument, array and object truthiness checks provide callback points. Trace API and output parity remain unverified."
+        }
+      },
+      {
+        "id": 3,
+        "round": 1,
+        "operator": "cross-domain analogy",
+        "idea": {
+          "title": "Exhibit the Empty Mount",
+          "pitch": "Let clsx.trace pin skipped classes to zero-width slots in ‘btn active’, with a label reading ‘[1][0].hidden · false’ at the trailing edge."
+        },
+        "check": {
+          "id": 3,
+          "novelty": 5,
+          "usefulness": 4,
+          "feasibility": 4,
+          "crossing": null,
+          "grounded": true,
+          "file": "src/index.js",
+          "grounding": "Ordered string assembly and skipped false keys support tracking insertion offsets. Slot metadata is unverified.",
+          "feedback": "Keep slots in separate metadata and distinguish consecutive skips at one offset."
+        },
+        "critique": {
+          "id": 3,
+          "failure": "Consecutive skips share an offset and overwrite each other's labels.",
+          "check": "Place two false keys after 'btn'. Expect two ordered labels at offset 3 and unchanged output."
+        },
+        "decision": {
+          "id": 3,
+          "novelty": 5,
+          "usefulness": 4,
+          "feasibility": 4,
+          "verdict": "keeper",
+          "reason": "Map emitted spans and skipped paths to output offsets, keeping consecutive skips in ordered lists.",
+          "file": "src/index.js",
+          "grounding": "Ordered concatenation and conditional separators support offset tracking. Trace metadata and output parity remain unverified."
+        }
+      },
+      {
+        "id": 4,
+        "round": 1,
+        "operator": "cross-domain analogy",
+        "idea": {
+          "title": "Recall Every Loan",
+          "pitch": "Give each input path a loan receipt you can revoke to preview exactly which characters vanish, even when two lenders supplied ‘active’."
+        },
+        "check": {
+          "id": 4,
+          "novelty": 4,
+          "usefulness": 3,
+          "feasibility": 3,
+          "crossing": null,
+          "grounded": true,
+          "file": "src/index.js",
+          "grounding": "String assembly preserves duplicate contributions and inserts separators. Path receipts and exact removal previews are unverified.",
+          "feedback": "Include receipts for skipped inputs and explain how revocation handles spaces."
+        },
+        "critique": {
+          "id": 4,
+          "failure": "Revoking a duplicate removes the wrong occurrence or leaves an extra space.",
+          "check": "Revoke the last 'active' in 'active btn active'. Expect exactly 'active btn' with the first receipt intact."
+        },
+        "decision": {
+          "id": 4,
+          "novelty": 4,
+          "usefulness": 3,
+          "feasibility": 3,
+          "verdict": "wildcard",
+          "reason": "Preview removal from recorded contributions by path, preserving duplicate occurrences without rereading getters.",
+          "file": "src/index.js",
+          "grounding": "Concatenation retains duplicate contributions and inserts spaces. Recorded receipts and exact removal previews remain unverified."
+        }
+      }
+    ],
+    "dose_mode": "fixed",
+    "dose_paths": {
+      "inversion": [
+        {
+          "round": 1,
+          "dose": 5,
+          "steer": "hold — Define inversion for nonboolean leaves and avoid mutating inputs."
+        }
+      ],
+      "cross-domain analogy": [
+        {
+          "round": 1,
+          "dose": 5,
+          "steer": "hold — Keep slots in separate metadata and distinguish consecutive skips at one offset."
+        }
+      ]
+    },
+    "rounds_used": 1,
+    "bad_trips": [],
+    "brief": {
+      "goal": "Help UI developers trace which nested inputs added or skipped each class. Propose small, opt-in debugging features.",
+      "constraints": "Preserve ordinary clsx calls and output. Add no dependencies. Assume an optional trace API is acceptable. Consider src, both type declarations, test and readme.md.",
+      "success": "For clsx('btn', [{active: true, hidden: false}]), ordinary output stays 'btn active'. Tracing shows each input path and why hidden was skipped. Existing tests pass.",
+      "boundaries": [
+        "No files explicitly off-limits.",
+        "No breaking changes to existing APIs or output.",
+        "No new dependencies.",
+        "Keep scope to small tracing features.",
+        "Exclude personal details, credentials and absolute paths.",
+        "Treat trip language as metaphor only. Never suggest substances or real doses.",
+        "Keep private data private. Never run proposed code."
+      ],
+      "starting_doses": {
+        "inversion": 5,
+        "cross-domain analogy": 5
+      }
+    },
+    "stop_reason": "novel_keeper",
+    "graveyard": [
+      {
+        "id": 1,
+        "round": 1,
+        "operator": "inversion",
+        "idea": {
+          "title": "Sabotage Replay",
+          "pitch": "clsx.flip(...args) would invert one leaf at a time and report output diffs, exposing [1][0].hidden as false → +hidden."
+        },
+        "check": {
+          "id": 1,
+          "novelty": 4,
+          "usefulness": 4,
+          "feasibility": 3,
+          "crossing": null,
+          "grounded": true,
+          "file": "src/index.js",
+          "grounding": "Object keys depend on truthiness, so flipping false can reveal a skipped class. Replay and diffs are unverified.",
+          "feedback": "Define inversion for nonboolean leaves and avoid mutating inputs."
+        },
+        "critique": {
+          "id": 1,
+          "failure": "Replay rereads getters, so unrelated changes masquerade as flip effects.",
+          "check": "Walk through a false key beside a getter that alternates truthiness. Only the flipped key should change."
+        },
+        "decision": {
+          "id": 1,
+          "novelty": 4,
+          "usefulness": 3,
+          "feasibility": 2,
+          "verdict": "kill",
+          "reason": "duplicate of #4",
+          "file": "src/index.js",
+          "grounding": "Object truthiness controls inclusion. Replay could reread getters. Stable single-input diffs and nonboolean inversion remain unverified."
+        }
+      }
+    ],
+    "integration": {
+      "experiment": "Trace clsx.trap(record, 'btn', [false, 0, null, {active: true, hidden: false}]). Require six distinct leaf paths, four explicit skip reasons and output 'btn active'. Fail on one missing, duplicate or incorrect visit, any output mismatch or any existing test failure.",
+      "first_step": "Add one failing regression test that collects callback events and asserts exact paths, verdicts, skip reasons and output parity with ordinary clsx."
+    }
+  },
+  "ideas": [
+    {
+      "title": "Class Tripwire",
+      "pitch": "clsx.trap(onVisit, ...args) would fire a callback at every leaf with its path, class and verdict, letting you break on the exact skip while preserving output."
+    },
+    {
+      "title": "Exhibit the Empty Mount",
+      "pitch": "Let clsx.trace pin skipped classes to zero-width slots in ‘btn active’, with a label reading ‘[1][0].hidden · false’ at the trailing edge."
+    },
+    {
+      "title": "Recall Every Loan",
+      "pitch": "Give each input path a loan receipt you can revoke to preview exactly which characters vanish, even when two lenders supplied ‘active’."
+    }
+  ],
+  "verdicts": [
+    "keeper",
+    "keeper",
+    "wildcard"
+  ],
+  "status": "complete"
+}

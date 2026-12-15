@@ -1,0 +1,670 @@
+{
+  "test": "coding",
+  "project": "inih",
+  "block": 2,
+  "arm": "dose-1",
+  "model": "gpt-6.3-astra",
+  "effort": "high",
+  "calls": [
+    {
+      "stage": "brief",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8194,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 181,
+        "reasoning_output_tokens": 40
+      },
+      "output": "{\"goal\":\"Propose small C parser features that help embedded developers pinpoint mistakes in streamed INI input.\",\"constraints\":\"Preserve the existing parser API. Keep memory use bounded. Add no dependencies. Assume ini.c and ini.h are the main integration points.\",\"success\":\"A streamed malformed INI example yields the offending line number and a clear error reason without buffering the full input. Existing callers compile unchanged and existing tests pass.\",\"boundaries\":[\"No breaking parser API changes.\",\"No new dependencies.\",\"No full-input buffering.\",\"Keep proposals focused on streamed INI diagnostics.\",\"No specific files are off-limits.\"],\"starting_doses\":{\"inversion\":1,\"cross-domain analogy\":1}}"
+    },
+    {
+      "stage": "psychonaut",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8289,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 400,
+        "reasoning_output_tokens": 306
+      },
+      "output": "[{\"title\":\"First Mistake Wins\",\"pitch\":\"Add an optional stream entry point that saves the first failure in a caller-owned line-and-reason pair, so later errors can't bury 'line 3: missing ]'.\"},{\"title\":\"Phantom Key Catcher\",\"pitch\":\"Offer a reader wrapper that detects and drains oversized lines, reporting 'line 7: line too long' before a leftover fragment becomes a fake key.\"}]"
+    },
+    {
+      "stage": "psychonaut",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8297,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 221,
+        "reasoning_output_tokens": 132
+      },
+      "output": "[{\"title\":\"Loan Condition Report\",\"pitch\":\"Add ini_parse_stream_ex() with a caller-owned report that records the first fault, such as “Line 8: missing = or :”.\"},{\"title\":\"Raking Light\",\"pitch\":\"Add an optional compile-time hook that highlights where a section header went wrong, such as “Line 3, column 5: expected ]” for [net.\"}]"
+    },
+    {
+      "stage": "check",
+      "access": "read",
+      "usage": {
+        "input_tokens": 49070,
+        "cached_input_tokens": 41285,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 738,
+        "reasoning_output_tokens": 20
+      },
+      "output": "[\n  {\n    \"id\": 1,\n    \"novelty\": 2,\n    \"usefulness\": 5,\n    \"feasibility\": 5,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"ini.c\",\n    \"grounding\": \"The parser preserves the first error line and detects missing brackets. Reason reporting is proposed. Compatibility and tests remain unverified.\",\n    \"feedback\": \"Define compact reason codes and show how competing failures are handled.\"\n  },\n  {\n    \"id\": 2,\n    \"novelty\": 1,\n    \"usefulness\": 3,\n    \"feasibility\": 4,\n    \"crossing\": null,\n    \"grounded\": false,\n    \"file\": \"ini.c\",\n    \"grounding\": \"The parser already drains oversized lines using 16 bytes. The claimed leftover-fragment risk is unsupported. Explicit reason reporting remains unverified.\",\n    \"feedback\": \"Focus on reporting truncation and preventing partial values from reaching callers.\"\n  },\n  {\n    \"id\": 3,\n    \"novelty\": 1,\n    \"usefulness\": 5,\n    \"feasibility\": 5,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"ini.c\",\n    \"grounding\": \"The stream parser detects missing separators when valueless keys are disabled. The extended API is proposed. Compatibility and tests remain unverified.\",\n    \"feedback\": \"Differentiate this from idea 1 with a concrete memory budget and report format.\"\n  },\n  {\n    \"id\": 4,\n    \"novelty\": 3,\n    \"usefulness\": 4,\n    \"feasibility\": 5,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"ini.c\",\n    \"grounding\": \"Section parsing retains the line number and scan endpoint needed for column calculation. Hook behavior and tests remain unverified.\",\n    \"feedback\": \"Define column counting for indentation, tabs and multibyte characters.\"\n  }\n]"
+    },
+    {
+      "stage": "psychonaut",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8511,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 439,
+        "reasoning_output_tokens": 344
+      },
+      "output": "[{\"title\":\"Error Scoreboard\",\"pitch\":\"Add an optional three-slot table storing the latest line per code: 1 missing ], 2 missing delimiter, 3 handler rejection. Competing errors keep separate slots.\"},{\"title\":\"Blame the Bracket\",\"pitch\":\"Offer a stream variant returning a packed line and reason. Rank 1 missing ] above 2 missing delimiter above 3 handler rejection; ties favor the earliest line.\"}]"
+    },
+    {
+      "stage": "psychonaut",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8516,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 611,
+        "reasoning_output_tokens": 474
+      },
+      "output": "[{\"title\":\"Conservator’s Overlay\",\"pitch\":\"Add a line probe that tries a virtual separator at an interior gap and suggests “line 4, column 6: possible missing =” if parsing succeeds. Count bytes from 1, including indentation, tabs as one and UTF-8 bytes individually.\"},{\"title\":\"Ultraviolet Inspection\",\"pitch\":\"Add a streaming lint pass that spots invisible UTF-8 marks before section headers and prints “line 7, column 3: stray BOM” using the existing line buffer. Count from byte 1, including indentation, one byte per tab and each byte of multibyte text.\"}]"
+    },
+    {
+      "stage": "check",
+      "access": "read",
+      "usage": {
+        "input_tokens": 50549,
+        "cached_input_tokens": 42198,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 753,
+        "reasoning_output_tokens": 83
+      },
+      "output": "[\n  {\n    \"id\": 5,\n    \"novelty\": 3,\n    \"usefulness\": 4,\n    \"feasibility\": 5,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"ini.c\",\n    \"grounding\": \"Distinct branches detect all three faults. Only the first error line is retained. Table behavior and compatibility are unverified.\",\n    \"feedback\": \"Preserve the earliest occurrence per reason and define how oversized lines are reported.\"\n  },\n  {\n    \"id\": 6,\n    \"novelty\": 2,\n    \"usefulness\": 3,\n    \"feasibility\": 4,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"ini.c\",\n    \"grounding\": \"The stream loop tracks line numbers and distinguishes all three faults. Packed encoding and ranking benefits are unverified.\",\n    \"feedback\": \"Specify overflow handling and justify why a later fault should outrank an earlier one.\"\n  },\n  {\n    \"id\": 7,\n    \"novelty\": 4,\n    \"usefulness\": 3,\n    \"feasibility\": 3,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"ini.c\",\n    \"grounding\": \"The line buffer and separator scan support byte-position probes. Successful speculative parsing cannot establish the intended split.\",\n    \"feedback\": \"Require a unique plausible gap and avoid invoking application callbacks during speculation.\"\n  },\n  {\n    \"id\": 8,\n    \"novelty\": 3,\n    \"usefulness\": 3,\n    \"feasibility\": 5,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"ini.c\",\n    \"grounding\": \"The parser checks UTF-8 BOM bytes only at the first line's start. Detection of other invisible marks is unverified.\",\n    \"feedback\": \"Define the exact byte sequences and deliver optional diagnostics without forcing console output.\"\n  }\n]"
+    },
+    {
+      "stage": "psychonaut",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8759,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 362,
+        "reasoning_output_tokens": 264
+      },
+      "output": "[{\"title\":\"Mute the Avalanche\",\"pitch\":\"Add an opt-in stderr trace with one bit per reason. Print “line 3: missing ]” once, silence repeats, and count each oversized line as one “line too long” error.\"},{\"title\":\"Section Lockout\",\"pitch\":\"Optionally quarantine keys after a broken section header until the next valid header. Report the earliest blocked range per cause, including oversized headers drained through newline or EOF.\"}]"
+    },
+    {
+      "stage": "psychonaut",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8757,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 313,
+        "reasoning_output_tokens": 225
+      },
+      "output": "[{\"title\":\"Frame Gauge\",\"pitch\":\"Before copying a section name, optionally flag overflow as “line 6: section name exceeds 49 bytes” using the actual buffer limit.\"},{\"title\":\"Provenance Tag\",\"pitch\":\"Optionally retain the previous key’s line number and flag an indented [net] as “line 8: section header read as continuation of line 7”.\"}]"
+    },
+    {
+      "stage": "check",
+      "access": "read",
+      "usage": {
+        "input_tokens": 51914,
+        "cached_input_tokens": 42914,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 784,
+        "reasoning_output_tokens": 7
+      },
+      "output": "[\n  {\n    \"id\": 9,\n    \"novelty\": 2,\n    \"usefulness\": 4,\n    \"feasibility\": 5,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"ini.c\",\n    \"grounding\": \"The parser tracks line numbers and drains oversized lines in chunks. Trace output and suppression are proposed and unverified.\",\n    \"feedback\": \"Offer a caller-controlled output sink for devices without stderr.\"\n  },\n  {\n    \"id\": 10,\n    \"novelty\": 4,\n    \"usefulness\": 4,\n    \"feasibility\": 3,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"ini.c\",\n    \"grounding\": \"Malformed headers leave the previous section active. Oversized lines are drained. Quarantine and range reporting are unverified.\",\n    \"feedback\": \"Report the triggering header line even when no keys follow.\"\n  },\n  {\n    \"id\": 11,\n    \"novelty\": 3,\n    \"usefulness\": 5,\n    \"feasibility\": 5,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"ini.h\",\n    \"grounding\": \"INI_MAX_SECTION defaults to 50 bytes including the terminator. Longer names silently truncate. The proposed warning is unverified.\",\n    \"feedback\": \"Distinguish exact-fit names from overflow and test custom limits.\"\n  },\n  {\n    \"id\": 12,\n    \"novelty\": 4,\n    \"usefulness\": 4,\n    \"feasibility\": 5,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"ini.c\",\n    \"grounding\": \"Multiline parsing checks continuation before section headers and retains the previous key. Origin tracking and warnings are unverified.\",\n    \"feedback\": \"Keep this advisory because bracketed continuation text can be intentional.\"\n  }\n]"
+    },
+    {
+      "stage": "critic",
+      "access": "none",
+      "usage": {
+        "input_tokens": 10124,
+        "cached_input_tokens": 3200,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 555,
+        "reasoning_output_tokens": 60
+      },
+      "output": "[\n  {\"id\":1,\"failure\":\"A later fault overwrites the reason while the first line number survives.\",\"check\":\"Trace `[bad` then `bare` with valueless keys disabled. Expect line 1, missing ].\"},\n  {\"id\":3,\"failure\":\"The report flags valid bare keys when valueless keys are enabled.\",\"check\":\"Trace `bare` with the option on and off. Expect a missing delimiter only when off.\"},\n  {\"id\":4,\"failure\":\"Counting from the trimmed header shifts columns left.\",\"check\":\"Trace `  [net`. Expect the missing ] at byte column 7.\"},\n  {\"id\":5,\"failure\":\"Repeated faults erase the earliest useful location.\",\"check\":\"Trace broken headers on lines 2 and 9. See whether the bracket slot loses line 2.\"},\n  {\"id\":6,\"failure\":\"A late bracket error hides the first handler rejection.\",\"check\":\"Trace a rejection on line 1 and `[bad` on line 8. Compare the ranked result with the legacy first error.\"},\n  {\"id\":7,\"failure\":\"Several gaps yield valid splits, making the suggested column arbitrary.\",\"check\":\"Try both spaces in `server host name` on paper. Both produce valid assignments.\"},\n  {\"id\":8,\"failure\":\"The lint pass flags a permitted opening BOM as stray.\",\"check\":\"Compare BOM-prefixed `[net]` on lines 1 and 2 with BOM support enabled. Only line 2 should warn.\"},\n  {\"id\":9,\"failure\":\"Devices without stderr lose every diagnostic.\",\"check\":\"Review the trace path against a target with no stderr. Identify how the caller receives the first reason.\"},\n  {\"id\":10,\"failure\":\"A broken header at EOF produces no blocked range and goes unreported.\",\"check\":\"Trace `[bad` followed immediately by EOF. Expect a header fault on line 1.\"},\n  {\"id\":11,\"failure\":\"An off-by-one check rejects an exact-fit section name.\",\"check\":\"Set INI_MAX_SECTION to 5 on paper. `[abcd]` fits. `[abcde]` should warn.\"},\n  {\"id\":12,\"failure\":\"A continuation updates the saved origin and points the warning at the wrong line.\",\"check\":\"Trace `key=value`, `  more`, then `  [net]` with multiline enabled. The line 3 warning should cite line 1.\"}\n]"
+    },
+    {
+      "stage": "sitter",
+      "access": "read",
+      "usage": {
+        "input_tokens": 61062,
+        "cached_input_tokens": 48176,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 1658,
+        "reasoning_output_tokens": 140
+      },
+      "output": "[\n  {\n    \"id\": 1,\n    \"best_id\": 1,\n    \"novelty\": 2,\n    \"usefulness\": 5,\n    \"feasibility\": 5,\n    \"verdict\": \"keeper\",\n    \"reason\": \"Save the first line and reason together in caller-owned storage. Later faults cannot overwrite either.\",\n    \"file\": \"ini.c\",\n    \"grounding\": \"The stream loop preserves the first error line and distinguishes syntax, handler and length failures. The extended API and tests are unverified.\"\n  },\n  {\n    \"id\": 11,\n    \"best_id\": 11,\n    \"novelty\": 3,\n    \"usefulness\": 5,\n    \"feasibility\": 5,\n    \"verdict\": \"keeper\",\n    \"reason\": \"Catch silent section truncation before copying. Warn when the name length reaches sizeof(section), preserving exact fits.\",\n    \"file\": \"ini.c\",\n    \"grounding\": \"The section buffer uses INI_MAX_SECTION and ini_strncpy0 copies at most size minus one bytes. Overflow warnings and tests are unverified.\"\n  },\n  {\n    \"id\": 4,\n    \"best_id\": 4,\n    \"novelty\": 3,\n    \"usefulness\": 4,\n    \"feasibility\": 5,\n    \"verdict\": \"keeper\",\n    \"reason\": \"Compute the missing bracket's byte column from the original buffer, preserving indentation without extra storage.\",\n    \"file\": \"ini.c\",\n    \"grounding\": \"Section parsing retains line and end pointers. Two spaces followed by [net yields byte column 7 when parsed as a header. Hook behavior is unverified.\"\n  },\n  {\n    \"id\": 12,\n    \"best_id\": 12,\n    \"novelty\": 4,\n    \"usefulness\": 4,\n    \"feasibility\": 5,\n    \"verdict\": \"wildcard\",\n    \"reason\": \"One saved key line can explain a swallowed header. Keep the warning advisory and preserve the origin across continuations.\",\n    \"file\": \"ini.c\",\n    \"grounding\": \"Multiline continuation takes precedence over section recognition and reuses prev_name. Origin tracking and warning accuracy are unverified.\"\n  },\n  {\n    \"id\": 3,\n    \"best_id\": 1,\n    \"novelty\": 1,\n    \"usefulness\": 5,\n    \"feasibility\": 5,\n    \"verdict\": \"kill\",\n    \"reason\": \"duplicate of #1\",\n    \"file\": \"ini.c\",\n    \"grounding\": \"Missing separators trigger syntax errors only when INI_ALLOW_NO_VALUE is disabled. The caller-owned report is unverified.\"\n  },\n  {\n    \"id\": 5,\n    \"best_id\": 5,\n    \"novelty\": 3,\n    \"usefulness\": 3,\n    \"feasibility\": 5,\n    \"verdict\": \"kill\",\n    \"reason\": \"Latest-line slots erase earlier clues and omit oversized lines from the proposed table.\",\n    \"file\": \"ini.c\",\n    \"grounding\": \"Separate branches detect malformed headers, missing delimiters, handler rejection and oversized lines. Per-reason storage is unverified.\"\n  },\n  {\n    \"id\": 6,\n    \"best_id\": 6,\n    \"novelty\": 2,\n    \"usefulness\": 2,\n    \"feasibility\": 4,\n    \"verdict\": \"kill\",\n    \"reason\": \"Arbitrary precedence hides earlier failures, and packing leaves the line-number range unresolved.\",\n    \"file\": \"ini.c\",\n    \"grounding\": \"The parser retains the first error line across distinct failure branches. Ranking benefits and packed encoding are unverified.\"\n  },\n  {\n    \"id\": 7,\n    \"best_id\": 7,\n    \"novelty\": 4,\n    \"usefulness\": 2,\n    \"feasibility\": 3,\n    \"verdict\": \"kill\",\n    \"reason\": \"Both gaps in 'server host name' admit valid assignments. A successful probe cannot identify the intended split.\",\n    \"file\": \"ini.c\",\n    \"grounding\": \"The separator scan accepts internal spaces in names and values. Speculative repair and intended-split accuracy are unverified.\"\n  },\n  {\n    \"id\": 8,\n    \"best_id\": 8,\n    \"novelty\": 3,\n    \"usefulness\": 3,\n    \"feasibility\": 4,\n    \"verdict\": \"kill\",\n    \"reason\": \"A stray BOM check is concrete, but broader invisible-mark detection lacks defined byte patterns.\",\n    \"file\": \"ini.c\",\n    \"grounding\": \"With BOM support enabled, the parser skips EF BB BF only at the beginning of line 1. Broader detection and warnings are unverified.\"\n  },\n  {\n    \"id\": 9,\n    \"best_id\": 9,\n    \"novelty\": 2,\n    \"usefulness\": 3,\n    \"feasibility\": 4,\n    \"verdict\": \"kill\",\n    \"reason\": \"Repeat suppression saves output, but stderr leaves embedded callers without a portable way to retrieve diagnostics.\",\n    \"file\": \"ini.c\",\n    \"grounding\": \"Oversized lines drain through a 16-byte buffer under one line number. Trace suppression and target stderr availability are unverified.\"\n  },\n  {\n    \"id\": 10,\n    \"best_id\": 10,\n    \"novelty\": 4,\n    \"usefulness\": 3,\n    \"feasibility\": 3,\n    \"verdict\": \"kill\",\n    \"reason\": \"Quarantine changes callback delivery, and a blocked-range report can miss a broken final header entirely.\",\n    \"file\": \"ini.c\",\n    \"grounding\": \"Malformed headers leave the previous section active. Oversized input drains before further parsing. Quarantine and range reporting are unverified.\"\n  }\n]"
+    },
+    {
+      "stage": "integration",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8516,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 93,
+        "reasoning_output_tokens": 0
+      },
+      "output": "{\"experiment\":\"Stream `[bad\\\\nbare\\\\n` with valueless keys disabled and parsing set to continue. Fail if either field changes after line 1 or the final pair differs from (1, MISSING_BRACKET).\",\"first_step\":\"Add an optional stream entry point in ini.h and ini.c with caller-owned diagnostics and compact reason codes. Guard both fields with the same first-error check. Add the two-line regression test.\"}"
+    }
+  ],
+  "report": {
+    "status": "complete",
+    "problem": "inih (C). Help embedded developers diagnose configuration mistakes in streamed INI input under tight memory limits. Keep the existing parser API working. Propose small, concrete features. No new dependencies.",
+    "ideas": [
+      {
+        "id": 1,
+        "round": 1,
+        "operator": "inversion",
+        "idea": {
+          "title": "First Mistake Wins",
+          "pitch": "Add an optional stream entry point that saves the first failure in a caller-owned line-and-reason pair, so later errors can't bury 'line 3: missing ]'."
+        },
+        "check": {
+          "id": 1,
+          "novelty": 2,
+          "usefulness": 5,
+          "feasibility": 5,
+          "crossing": null,
+          "grounded": true,
+          "file": "ini.c",
+          "grounding": "The parser preserves the first error line and detects missing brackets. Reason reporting is proposed. Compatibility and tests remain unverified.",
+          "feedback": "Define compact reason codes and show how competing failures are handled."
+        },
+        "critique": {
+          "id": 1,
+          "failure": "A later fault overwrites the reason while the first line number survives.",
+          "check": "Trace `[bad` then `bare` with valueless keys disabled. Expect line 1, missing ]."
+        },
+        "decision": {
+          "id": 1,
+          "novelty": 2,
+          "usefulness": 5,
+          "feasibility": 5,
+          "verdict": "keeper",
+          "reason": "Save the first line and reason together in caller-owned storage. Later faults cannot overwrite either.",
+          "file": "ini.c",
+          "grounding": "The stream loop preserves the first error line and distinguishes syntax, handler and length failures. The extended API and tests are unverified."
+        }
+      },
+      {
+        "id": 11,
+        "round": 3,
+        "operator": "cross-domain analogy",
+        "idea": {
+          "title": "Frame Gauge",
+          "pitch": "Before copying a section name, optionally flag overflow as “line 6: section name exceeds 49 bytes” using the actual buffer limit."
+        },
+        "check": {
+          "id": 11,
+          "novelty": 3,
+          "usefulness": 5,
+          "feasibility": 5,
+          "crossing": null,
+          "grounded": true,
+          "file": "ini.h",
+          "grounding": "INI_MAX_SECTION defaults to 50 bytes including the terminator. Longer names silently truncate. The proposed warning is unverified.",
+          "feedback": "Distinguish exact-fit names from overflow and test custom limits."
+        },
+        "critique": {
+          "id": 11,
+          "failure": "An off-by-one check rejects an exact-fit section name.",
+          "check": "Set INI_MAX_SECTION to 5 on paper. `[abcd]` fits. `[abcde]` should warn."
+        },
+        "decision": {
+          "id": 11,
+          "novelty": 3,
+          "usefulness": 5,
+          "feasibility": 5,
+          "verdict": "keeper",
+          "reason": "Catch silent section truncation before copying. Warn when the name length reaches sizeof(section), preserving exact fits.",
+          "file": "ini.c",
+          "grounding": "The section buffer uses INI_MAX_SECTION and ini_strncpy0 copies at most size minus one bytes. Overflow warnings and tests are unverified."
+        }
+      },
+      {
+        "id": 4,
+        "round": 1,
+        "operator": "cross-domain analogy",
+        "idea": {
+          "title": "Raking Light",
+          "pitch": "Add an optional compile-time hook that highlights where a section header went wrong, such as “Line 3, column 5: expected ]” for [net."
+        },
+        "check": {
+          "id": 4,
+          "novelty": 3,
+          "usefulness": 4,
+          "feasibility": 5,
+          "crossing": null,
+          "grounded": true,
+          "file": "ini.c",
+          "grounding": "Section parsing retains the line number and scan endpoint needed for column calculation. Hook behavior and tests remain unverified.",
+          "feedback": "Define column counting for indentation, tabs and multibyte characters."
+        },
+        "critique": {
+          "id": 4,
+          "failure": "Counting from the trimmed header shifts columns left.",
+          "check": "Trace `  [net`. Expect the missing ] at byte column 7."
+        },
+        "decision": {
+          "id": 4,
+          "novelty": 3,
+          "usefulness": 4,
+          "feasibility": 5,
+          "verdict": "keeper",
+          "reason": "Compute the missing bracket's byte column from the original buffer, preserving indentation without extra storage.",
+          "file": "ini.c",
+          "grounding": "Section parsing retains line and end pointers. Two spaces followed by [net yields byte column 7 when parsed as a header. Hook behavior is unverified."
+        }
+      },
+      {
+        "id": 12,
+        "round": 3,
+        "operator": "cross-domain analogy",
+        "idea": {
+          "title": "Provenance Tag",
+          "pitch": "Optionally retain the previous key’s line number and flag an indented [net] as “line 8: section header read as continuation of line 7”."
+        },
+        "check": {
+          "id": 12,
+          "novelty": 4,
+          "usefulness": 4,
+          "feasibility": 5,
+          "crossing": null,
+          "grounded": true,
+          "file": "ini.c",
+          "grounding": "Multiline parsing checks continuation before section headers and retains the previous key. Origin tracking and warnings are unverified.",
+          "feedback": "Keep this advisory because bracketed continuation text can be intentional."
+        },
+        "critique": {
+          "id": 12,
+          "failure": "A continuation updates the saved origin and points the warning at the wrong line.",
+          "check": "Trace `key=value`, `  more`, then `  [net]` with multiline enabled. The line 3 warning should cite line 1."
+        },
+        "decision": {
+          "id": 12,
+          "novelty": 4,
+          "usefulness": 4,
+          "feasibility": 5,
+          "verdict": "wildcard",
+          "reason": "One saved key line can explain a swallowed header. Keep the warning advisory and preserve the origin across continuations.",
+          "file": "ini.c",
+          "grounding": "Multiline continuation takes precedence over section recognition and reuses prev_name. Origin tracking and warning accuracy are unverified."
+        }
+      }
+    ],
+    "dose_mode": "fixed",
+    "dose_paths": {
+      "inversion": [
+        {
+          "round": 1,
+          "dose": 1,
+          "steer": "trip more — Define compact reason codes and show how competing failures are handled."
+        },
+        {
+          "round": 2,
+          "dose": 1,
+          "steer": "hold — Preserve the earliest occurrence per reason and define how oversized lines are reported."
+        },
+        {
+          "round": 3,
+          "dose": 1,
+          "steer": "hold — Report the triggering header line even when no keys follow."
+        }
+      ],
+      "cross-domain analogy": [
+        {
+          "round": 1,
+          "dose": 1,
+          "steer": "hold — Define column counting for indentation, tabs and multibyte characters."
+        },
+        {
+          "round": 2,
+          "dose": 1,
+          "steer": "hold — Require a unique plausible gap and avoid invoking application callbacks during speculation."
+        },
+        {
+          "round": 3,
+          "dose": 1,
+          "steer": "hold — Distinguish exact-fit names from overflow and test custom limits."
+        }
+      ]
+    },
+    "rounds_used": 3,
+    "bad_trips": [],
+    "brief": {
+      "goal": "Propose small C parser features that help embedded developers pinpoint mistakes in streamed INI input.",
+      "constraints": "Preserve the existing parser API. Keep memory use bounded. Add no dependencies. Assume ini.c and ini.h are the main integration points.",
+      "success": "A streamed malformed INI example yields the offending line number and a clear error reason without buffering the full input. Existing callers compile unchanged and existing tests pass.",
+      "boundaries": [
+        "No breaking parser API changes.",
+        "No new dependencies.",
+        "No full-input buffering.",
+        "Keep proposals focused on streamed INI diagnostics.",
+        "No specific files are off-limits.",
+        "Keep private data private. Never run proposed code."
+      ],
+      "starting_doses": {
+        "inversion": 1,
+        "cross-domain analogy": 1
+      }
+    },
+    "stop_reason": "max_rounds",
+    "graveyard": [
+      {
+        "id": 3,
+        "round": 1,
+        "operator": "cross-domain analogy",
+        "idea": {
+          "title": "Loan Condition Report",
+          "pitch": "Add ini_parse_stream_ex() with a caller-owned report that records the first fault, such as “Line 8: missing = or :”."
+        },
+        "check": {
+          "id": 3,
+          "novelty": 1,
+          "usefulness": 5,
+          "feasibility": 5,
+          "crossing": null,
+          "grounded": true,
+          "file": "ini.c",
+          "grounding": "The stream parser detects missing separators when valueless keys are disabled. The extended API is proposed. Compatibility and tests remain unverified.",
+          "feedback": "Differentiate this from idea 1 with a concrete memory budget and report format."
+        },
+        "critique": {
+          "id": 3,
+          "failure": "The report flags valid bare keys when valueless keys are enabled.",
+          "check": "Trace `bare` with the option on and off. Expect a missing delimiter only when off."
+        },
+        "decision": {
+          "id": 3,
+          "novelty": 1,
+          "usefulness": 5,
+          "feasibility": 5,
+          "verdict": "kill",
+          "reason": "duplicate of #1",
+          "file": "ini.c",
+          "grounding": "Missing separators trigger syntax errors only when INI_ALLOW_NO_VALUE is disabled. The caller-owned report is unverified."
+        }
+      },
+      {
+        "id": 5,
+        "round": 2,
+        "operator": "inversion",
+        "idea": {
+          "title": "Error Scoreboard",
+          "pitch": "Add an optional three-slot table storing the latest line per code: 1 missing ], 2 missing delimiter, 3 handler rejection. Competing errors keep separate slots."
+        },
+        "check": {
+          "id": 5,
+          "novelty": 3,
+          "usefulness": 4,
+          "feasibility": 5,
+          "crossing": null,
+          "grounded": true,
+          "file": "ini.c",
+          "grounding": "Distinct branches detect all three faults. Only the first error line is retained. Table behavior and compatibility are unverified.",
+          "feedback": "Preserve the earliest occurrence per reason and define how oversized lines are reported."
+        },
+        "critique": {
+          "id": 5,
+          "failure": "Repeated faults erase the earliest useful location.",
+          "check": "Trace broken headers on lines 2 and 9. See whether the bracket slot loses line 2."
+        },
+        "decision": {
+          "id": 5,
+          "novelty": 3,
+          "usefulness": 3,
+          "feasibility": 5,
+          "verdict": "kill",
+          "reason": "Latest-line slots erase earlier clues and omit oversized lines from the proposed table.",
+          "file": "ini.c",
+          "grounding": "Separate branches detect malformed headers, missing delimiters, handler rejection and oversized lines. Per-reason storage is unverified."
+        }
+      },
+      {
+        "id": 6,
+        "round": 2,
+        "operator": "inversion",
+        "idea": {
+          "title": "Blame the Bracket",
+          "pitch": "Offer a stream variant returning a packed line and reason. Rank 1 missing ] above 2 missing delimiter above 3 handler rejection; ties favor the earliest line."
+        },
+        "check": {
+          "id": 6,
+          "novelty": 2,
+          "usefulness": 3,
+          "feasibility": 4,
+          "crossing": null,
+          "grounded": true,
+          "file": "ini.c",
+          "grounding": "The stream loop tracks line numbers and distinguishes all three faults. Packed encoding and ranking benefits are unverified.",
+          "feedback": "Specify overflow handling and justify why a later fault should outrank an earlier one."
+        },
+        "critique": {
+          "id": 6,
+          "failure": "A late bracket error hides the first handler rejection.",
+          "check": "Trace a rejection on line 1 and `[bad` on line 8. Compare the ranked result with the legacy first error."
+        },
+        "decision": {
+          "id": 6,
+          "novelty": 2,
+          "usefulness": 2,
+          "feasibility": 4,
+          "verdict": "kill",
+          "reason": "Arbitrary precedence hides earlier failures, and packing leaves the line-number range unresolved.",
+          "file": "ini.c",
+          "grounding": "The parser retains the first error line across distinct failure branches. Ranking benefits and packed encoding are unverified."
+        }
+      },
+      {
+        "id": 7,
+        "round": 2,
+        "operator": "cross-domain analogy",
+        "idea": {
+          "title": "Conservator’s Overlay",
+          "pitch": "Add a line probe that tries a virtual separator at an interior gap and suggests “line 4, column 6: possible missing =” if parsing succeeds. Count bytes from 1, including indentation, tabs as one and UTF-8 bytes individually."
+        },
+        "check": {
+          "id": 7,
+          "novelty": 4,
+          "usefulness": 3,
+          "feasibility": 3,
+          "crossing": null,
+          "grounded": true,
+          "file": "ini.c",
+          "grounding": "The line buffer and separator scan support byte-position probes. Successful speculative parsing cannot establish the intended split.",
+          "feedback": "Require a unique plausible gap and avoid invoking application callbacks during speculation."
+        },
+        "critique": {
+          "id": 7,
+          "failure": "Several gaps yield valid splits, making the suggested column arbitrary.",
+          "check": "Try both spaces in `server host name` on paper. Both produce valid assignments."
+        },
+        "decision": {
+          "id": 7,
+          "novelty": 4,
+          "usefulness": 2,
+          "feasibility": 3,
+          "verdict": "kill",
+          "reason": "Both gaps in 'server host name' admit valid assignments. A successful probe cannot identify the intended split.",
+          "file": "ini.c",
+          "grounding": "The separator scan accepts internal spaces in names and values. Speculative repair and intended-split accuracy are unverified."
+        }
+      },
+      {
+        "id": 8,
+        "round": 2,
+        "operator": "cross-domain analogy",
+        "idea": {
+          "title": "Ultraviolet Inspection",
+          "pitch": "Add a streaming lint pass that spots invisible UTF-8 marks before section headers and prints “line 7, column 3: stray BOM” using the existing line buffer. Count from byte 1, including indentation, one byte per tab and each byte of multibyte text."
+        },
+        "check": {
+          "id": 8,
+          "novelty": 3,
+          "usefulness": 3,
+          "feasibility": 5,
+          "crossing": null,
+          "grounded": true,
+          "file": "ini.c",
+          "grounding": "The parser checks UTF-8 BOM bytes only at the first line's start. Detection of other invisible marks is unverified.",
+          "feedback": "Define the exact byte sequences and deliver optional diagnostics without forcing console output."
+        },
+        "critique": {
+          "id": 8,
+          "failure": "The lint pass flags a permitted opening BOM as stray.",
+          "check": "Compare BOM-prefixed `[net]` on lines 1 and 2 with BOM support enabled. Only line 2 should warn."
+        },
+        "decision": {
+          "id": 8,
+          "novelty": 3,
+          "usefulness": 3,
+          "feasibility": 4,
+          "verdict": "kill",
+          "reason": "A stray BOM check is concrete, but broader invisible-mark detection lacks defined byte patterns.",
+          "file": "ini.c",
+          "grounding": "With BOM support enabled, the parser skips EF BB BF only at the beginning of line 1. Broader detection and warnings are unverified."
+        }
+      },
+      {
+        "id": 9,
+        "round": 3,
+        "operator": "inversion",
+        "idea": {
+          "title": "Mute the Avalanche",
+          "pitch": "Add an opt-in stderr trace with one bit per reason. Print “line 3: missing ]” once, silence repeats, and count each oversized line as one “line too long” error."
+        },
+        "check": {
+          "id": 9,
+          "novelty": 2,
+          "usefulness": 4,
+          "feasibility": 5,
+          "crossing": null,
+          "grounded": true,
+          "file": "ini.c",
+          "grounding": "The parser tracks line numbers and drains oversized lines in chunks. Trace output and suppression are proposed and unverified.",
+          "feedback": "Offer a caller-controlled output sink for devices without stderr."
+        },
+        "critique": {
+          "id": 9,
+          "failure": "Devices without stderr lose every diagnostic.",
+          "check": "Review the trace path against a target with no stderr. Identify how the caller receives the first reason."
+        },
+        "decision": {
+          "id": 9,
+          "novelty": 2,
+          "usefulness": 3,
+          "feasibility": 4,
+          "verdict": "kill",
+          "reason": "Repeat suppression saves output, but stderr leaves embedded callers without a portable way to retrieve diagnostics.",
+          "file": "ini.c",
+          "grounding": "Oversized lines drain through a 16-byte buffer under one line number. Trace suppression and target stderr availability are unverified."
+        }
+      },
+      {
+        "id": 10,
+        "round": 3,
+        "operator": "inversion",
+        "idea": {
+          "title": "Section Lockout",
+          "pitch": "Optionally quarantine keys after a broken section header until the next valid header. Report the earliest blocked range per cause, including oversized headers drained through newline or EOF."
+        },
+        "check": {
+          "id": 10,
+          "novelty": 4,
+          "usefulness": 4,
+          "feasibility": 3,
+          "crossing": null,
+          "grounded": true,
+          "file": "ini.c",
+          "grounding": "Malformed headers leave the previous section active. Oversized lines are drained. Quarantine and range reporting are unverified.",
+          "feedback": "Report the triggering header line even when no keys follow."
+        },
+        "critique": {
+          "id": 10,
+          "failure": "A broken header at EOF produces no blocked range and goes unreported.",
+          "check": "Trace `[bad` followed immediately by EOF. Expect a header fault on line 1."
+        },
+        "decision": {
+          "id": 10,
+          "novelty": 4,
+          "usefulness": 3,
+          "feasibility": 3,
+          "verdict": "kill",
+          "reason": "Quarantine changes callback delivery, and a blocked-range report can miss a broken final header entirely.",
+          "file": "ini.c",
+          "grounding": "Malformed headers leave the previous section active. Oversized input drains before further parsing. Quarantine and range reporting are unverified."
+        }
+      },
+      {
+        "id": 2,
+        "round": 1,
+        "operator": "inversion",
+        "idea": {
+          "title": "Phantom Key Catcher",
+          "pitch": "Offer a reader wrapper that detects and drains oversized lines, reporting 'line 7: line too long' before a leftover fragment becomes a fake key."
+        },
+        "check": {
+          "id": 2,
+          "novelty": 1,
+          "usefulness": 3,
+          "feasibility": 4,
+          "crossing": null,
+          "grounded": false,
+          "file": "ini.c",
+          "grounding": "The parser already drains oversized lines using 16 bytes. The claimed leftover-fragment risk is unsupported. Explicit reason reporting remains unverified.",
+          "feedback": "Focus on reporting truncation and preventing partial values from reaching callers."
+        },
+        "decision": {
+          "id": 2,
+          "novelty": 1,
+          "usefulness": 3,
+          "feasibility": 4,
+          "file": "ini.c",
+          "grounding": "The parser already drains oversized lines using 16 bytes. The claimed leftover-fragment risk is unsupported. Explicit reason reporting remains unverified.",
+          "verdict": "kill",
+          "reason": "Unverified premise."
+        }
+      }
+    ],
+    "integration": {
+      "experiment": "Stream `[bad\\nbare\\n` with valueless keys disabled and parsing set to continue. Fail if either field changes after line 1 or the final pair differs from (1, MISSING_BRACKET).",
+      "first_step": "Add an optional stream entry point in ini.h and ini.c with caller-owned diagnostics and compact reason codes. Guard both fields with the same first-error check. Add the two-line regression test."
+    }
+  },
+  "ideas": [
+    {
+      "title": "First Mistake Wins",
+      "pitch": "Add an optional stream entry point that saves the first failure in a caller-owned line-and-reason pair, so later errors can't bury 'line 3: missing ]'."
+    },
+    {
+      "title": "Frame Gauge",
+      "pitch": "Before copying a section name, optionally flag overflow as “line 6: section name exceeds 49 bytes” using the actual buffer limit."
+    },
+    {
+      "title": "Raking Light",
+      "pitch": "Add an optional compile-time hook that highlights where a section header went wrong, such as “Line 3, column 5: expected ]” for [net."
+    }
+  ],
+  "verdicts": [
+    "keeper",
+    "keeper",
+    "keeper"
+  ],
+  "status": "complete"
+}

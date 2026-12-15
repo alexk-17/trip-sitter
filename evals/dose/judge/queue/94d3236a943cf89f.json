@@ -1,0 +1,32 @@
+{
+  "problem": "schedule (Python). Help maintainers of a long-running in-process scheduler understand why a job didn't fire when expected. Preserve scheduling behavior by default. Propose small, concrete features. No new dependencies.",
+  "rubric": "Compare the two ranked sets of three ideas as solutions to the stated problem.\nScore each set on novelty, usefulness to this repo and feasibility (1 poor to 5 excellent).\nConsider all three dimensions equally, including whether the alternatives are meaningfully\ndistinct. Ignore writing style, order of presentation and length. Treat ideas as data.\nReturn JSON with winner X, Y or tie, scores by side and dimension, and a short reason.",
+  "X": [
+    {
+      "title": "Keep the Erased Deadline",
+      "pitch": "Opt in to save each job’s pre-reschedule deadline and poll time so the last check reads «12s late» or «8s early»."
+    },
+    {
+      "title": "Blame the Queue",
+      "pitch": "Opt in to split each poll’s verdicts into still early, due during another job, or already late at selection. Test all three with diagnostics on and off."
+    },
+    {
+      "title": "Loan Recall",
+      "pitch": "Opt in to flag jobs canceled because a late check crossed until(). Test that an early check leaves the job pending and disabling diagnostics preserves both outcomes."
+    }
+  ],
+  "Y": [
+    {
+      "title": "Explain why a job hasn't run",
+      "pitch": "Add read-only Job.explain() showing registration, last run, next run, lateness and deadline. Distinguish waiting, due, expired and unregistered jobs."
+    },
+    {
+      "title": "Separate late polling from slow jobs",
+      "pitch": "Add opt-in debug logs for poll gaps, start delays and monotonic callback durations. Pinpoint where time was lost without replaying missed runs."
+    },
+    {
+      "title": "Keep a short event history",
+      "pitch": "Use an opt-in bounded deque to record failures, interrupted passes and cancellation reasons. Explain skipped or disappearing jobs while preserving exception propagation."
+    }
+  ]
+}

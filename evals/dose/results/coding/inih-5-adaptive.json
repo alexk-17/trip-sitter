@@ -1,0 +1,674 @@
+{
+  "test": "coding",
+  "project": "inih",
+  "block": 5,
+  "arm": "adaptive",
+  "model": "gpt-6.3-astra",
+  "effort": "high",
+  "calls": [
+    {
+      "stage": "brief",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8194,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 166,
+        "reasoning_output_tokens": 17
+      },
+      "output": "{\"goal\":\"Propose small C features that help embedded developers pinpoint mistakes in streamed INI input.\",\"constraints\":\"Preserve the existing parser API. Add no dependencies. Assume single-pass parsing and a small, fixed memory budget. The exact budget is unspecified.\",\"success\":\"For each proposal, show a malformed input, the expected diagnostic and the extra memory required. Existing callers still compile and behave as before.\",\"boundaries\":[\"No files are explicitly off-limits. Focus on ini.c, ini.h and tests.\",\"No breaking changes to the parser API.\",\"No new dependencies or whole-stream buffering.\",\"Keep proposals small and limited to diagnosing configuration mistakes.\"],\"starting_doses\":{\"inversion\":2,\"cross-domain analogy\":2}}"
+    },
+    {
+      "stage": "psychonaut",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8298,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 399,
+        "reasoning_output_tokens": 275
+      },
+      "output": "[\n  {\n    \"title\": \"Trash Can Alarm\",\n    \"pitch\": \"Flag discarded text after a section header. `[net]port=80` → `L1: ignored text after ]`. Opt-in diagnostic macro, one scratch pointer, zero retained bytes.\"\n  },\n  {\n    \"title\": \"Indentation Hijack\",\n    \"pitch\": \"Spot assignments swallowed by multiline values. `mode=auto\\n  port=80` → `L2: possible key absorbed by L1`. Opt-in warning, one extra int for the originating line.\"\n  }\n]"
+    },
+    {
+      "stage": "psychonaut",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8297,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 552,
+        "reasoning_output_tokens": 420
+      },
+      "output": "[{\"title\":\"Raking Light\",\"pitch\":\"Like side-lighting a scratch, an opt-in error hook could expose hidden tabs on separatorless lines. `port\\\\t80` → `L1 C5: tab found, expected = or :`. Extra RAM: one scan pointer.\"},{\"title\":\"Loan Register\",\"pitch\":\"Borrow museum custody tracking. An opt-in hook could remember a rejected section until the next key or valid header. `[net]\\\\n[radio\\\\nrate=5` → `L3: key still belongs to prior section after broken header on L2`. Extra RAM: one int.\"}]"
+    },
+    {
+      "stage": "check",
+      "access": "read",
+      "usage": {
+        "input_tokens": 50518,
+        "cached_input_tokens": 34084,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 667,
+        "reasoning_output_tokens": 7
+      },
+      "output": "[\n  {\n    \"id\": 1,\n    \"novelty\": 2,\n    \"usefulness\": 5,\n    \"feasibility\": 5,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"ini.c\",\n    \"grounding\": \"Section parsing ignores text after the closing bracket. The proposed macro and RAM cost are unverified.\",\n    \"feedback\": \"Exclude whitespace and valid trailing comments from warnings.\"\n  },\n  {\n    \"id\": 2,\n    \"novelty\": 4,\n    \"usefulness\": 5,\n    \"feasibility\": 5,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"ini.c\",\n    \"grounding\": \"Multiline handling consumes indented assignments before checking separators. The warning and extra int are unverified.\",\n    \"feedback\": \"Define a key pattern to reduce false alarms on intentional continuations.\"\n  },\n  {\n    \"id\": 3,\n    \"novelty\": 3,\n    \"usefulness\": 4,\n    \"feasibility\": 5,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"ini.c\",\n    \"grounding\": \"Separatorless lines retain internal tabs and can trigger errors. The column diagnostic and RAM cost are unverified.\",\n    \"feedback\": \"Define columns as one-based byte positions and respect valueless keys.\"\n  },\n  {\n    \"id\": 4,\n    \"novelty\": 4,\n    \"usefulness\": 5,\n    \"feasibility\": 5,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"ini.c\",\n    \"grounding\": \"Malformed headers leave the previous section active when parsing continues. The tracking hook and RAM cost are unverified.\",\n    \"feedback\": \"Specify which line to report after consecutive broken headers.\"\n  }\n]"
+    },
+    {
+      "stage": "psychonaut",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8573,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 427,
+        "reasoning_output_tokens": 302
+      },
+      "output": "[\n  {\"title\":\"Separator Pickpocket\",\"pitch\":\"Opt-in check for adjacent separators after keys matching [A-Za-z_][A-Za-z0-9_-]*. Skip continuations. `port:=80` → `L1 C6: = became part of value`. Extra RAM: one scratch pointer.\"},\n  {\"title\":\"Quote Guillotine\",\"pitch\":\"Opt-in check for an unmatched opening quote before an inline comment cut. `label=\\\"go ; stop\\\"` → `L1 C11: comment cut quoted value`. Extra RAM: one scratch pointer.\"}\n]"
+    },
+    {
+      "stage": "psychonaut",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8569,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 356,
+        "reasoning_output_tokens": 229
+      },
+      "output": "[{\"title\":\"Empty Mount\",\"pitch\":\"An opt-in display mat frames just the key before a separator. `  =80` → `L1 C3: empty key`. Reuse trimmed bounds, zero extra RAM. Valueless keys stay valid. Columns count bytes from 1.\"},{\"title\":\"Dry Fit\",\"pitch\":\"Borrow a conservator’s trial fit. On an unclosed header, an opt-in check tests the final bracket without changing input. `[net)` → `L1 C5: possible ) instead of ]`. One scratch pointer. Columns count bytes from 1.\"}]"
+    },
+    {
+      "stage": "check",
+      "access": "read",
+      "usage": {
+        "input_tokens": 50998,
+        "cached_input_tokens": 41839,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 705,
+        "reasoning_output_tokens": 37
+      },
+      "output": "[\n  {\n    \"id\": 5,\n    \"novelty\": 3,\n    \"usefulness\": 4,\n    \"feasibility\": 5,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"ini.c\",\n    \"grounding\": \"The first separator ends the key, leaving =80 as the value. One-pointer cost is plausible but unverified.\",\n    \"feedback\": \"Show how intentional separator-leading values avoid false alarms.\"\n  },\n  {\n    \"id\": 6,\n    \"novelty\": 4,\n    \"usefulness\": 4,\n    \"feasibility\": 4,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"ini.c\",\n    \"grounding\": \"Inline comment scanning ignores quotes and cuts at the whitespace-prefixed semicolon. One-pointer cost is unverified.\",\n    \"feedback\": \"Define escaped-quote handling and distinguish likely truncation from literal quotes.\"\n  },\n  {\n    \"id\": 7,\n    \"novelty\": 2,\n    \"usefulness\": 5,\n    \"feasibility\": 5,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"ini.c\",\n    \"grounding\": \"Trimmed start and separator pointers coincide for empty keys. Valueless keys have a separate conditional branch. Zero extra RAM is unverified.\",\n    \"feedback\": \"Clarify that valueless keys remain valid only when enabled.\"\n  },\n  {\n    \"id\": 8,\n    \"novelty\": 3,\n    \"usefulness\": 4,\n    \"feasibility\": 5,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"ini.c\",\n    \"grounding\": \"Missing closing brackets trigger a section error. The trimmed line remains available for inspection. One-pointer cost is unverified.\",\n    \"feedback\": \"Cover wrong closing brackets followed by whitespace or inline comments.\"\n  }\n]"
+    },
+    {
+      "stage": "psychonaut",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8835,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 463,
+        "reasoning_output_tokens": 317
+      },
+      "output": "[\n  {\"title\":\"Shrinking Rooms\",\"pitch\":\"Opt-in warning before section names get clipped. With a 4-byte buffer, `[wifi]` → `L1 C5: section truncated to 3 bytes`. Reuse header bounds, zero extra RAM. `expr==x` stays quiet.\"},\n  {\"title\":\"Invisible Stowaway\",\"pitch\":\"Opt-in check for a stray UTF-8 BOM at the start of later assignment lines. `[net]\\\\n\\\\xEF\\\\xBB\\\\xBFport=80` → `L2 C1: BOM became part of key`. Three byte comparisons, zero extra RAM. `prefix=:80` stays quiet.\"}\n]"
+    },
+    {
+      "stage": "psychonaut",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8838,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 505,
+        "reasoning_output_tokens": 365
+      },
+      "output": "[{\"title\":\"Tracing Overlay\",\"pitch\":\"Like overlaying a condition tracing, an opt-in check matches the active section name against a broken header before inspecting its closer. `[net]\\\\n[net}  ; retry` → `L2 C5: expected ] instead of }`. Trailing spaces work too. One scratch pointer.\"},{\"title\":\"Facsimile Label\",\"pitch\":\"Compare the original key with its miniature copy for continuations. With a five-byte name buffer, `speed=1\\\\n  2` → `L1 C5: continuation key clipped to 4 bytes`. Opt-in check at copy time, zero extra RAM.\"}]"
+    },
+    {
+      "stage": "check",
+      "access": "read",
+      "usage": {
+        "input_tokens": 53504,
+        "cached_input_tokens": 43293,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 680,
+        "reasoning_output_tokens": 33
+      },
+      "output": "[\n  {\n    \"id\": 9,\n    \"novelty\": 2,\n    \"usefulness\": 5,\n    \"feasibility\": 5,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"ini.c\",\n    \"grounding\": \"Existing header bounds expose truncation before the bounded copy. No new parser state needed. Exact RAM cost unverified.\",\n    \"feedback\": \"Show that an exact-fit section stays quiet.\"\n  },\n  {\n    \"id\": 10,\n    \"novelty\": 3,\n    \"usefulness\": 4,\n    \"feasibility\": 5,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"ini.c\",\n    \"grounding\": \"BOM stripping applies only to line one. Later BOM bytes survive in assignment keys. Exact RAM cost unverified.\",\n    \"feedback\": \"Cover short keys and distinguish assignments from continuations.\"\n  },\n  {\n    \"id\": 11,\n    \"novelty\": 3,\n    \"usefulness\": 3,\n    \"feasibility\": 4,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"ini.c\",\n    \"grounding\": \"The active section survives malformed headers. Comment boundaries and trimmed lines support comparison. Intended closer and scratch cost unverified.\",\n    \"feedback\": \"Use tentative wording and explain what matching the prior section adds.\"\n  },\n  {\n    \"id\": 12,\n    \"novelty\": 2,\n    \"usefulness\": 4,\n    \"feasibility\": 5,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"ini.c\",\n    \"grounding\": \"Multiline parsing passes the clipped copy to both initial and continuation handlers. Original bytes remain available. Exact RAM cost unverified.\",\n    \"feedback\": \"Warn that clipping affects the first assignment too.\"\n  }\n]"
+    },
+    {
+      "stage": "critic",
+      "access": "none",
+      "usage": {
+        "input_tokens": 10418,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 744,
+        "reasoning_output_tokens": 52
+      },
+      "output": "[\n  {\n    \"id\": 1,\n    \"failure\": \"Valid trailing comments trigger junk warnings.\",\n    \"check\": \"Compare `[net] ; note` with `[net]port=80`. Only the latter should warn when inline comments are enabled.\"\n  },\n  {\n    \"id\": 2,\n    \"failure\": \"Intentional multiline text looks like a swallowed assignment.\",\n    \"check\": \"Trace `example=syntax\\n  port=80`. The continuation is indistinguishable from the suspected mistake.\"\n  },\n  {\n    \"id\": 3,\n    \"failure\": \"The hook reports a missing separator on a valid valueless key.\",\n    \"check\": \"Trace `port\\t80` with valueless keys enabled and disabled. Only the disabled case should warn.\"\n  },\n  {\n    \"id\": 4,\n    \"failure\": \"A stale broken-header marker blames a key after a valid section change.\",\n    \"check\": \"Trace `[net]\\n[radio\\n[audio]\\nrate=5`. The valid header must clear the marker.\"\n  },\n  {\n    \"id\": 5,\n    \"failure\": \"Intentional separator-leading values trigger false alarms.\",\n    \"check\": \"Trace `prefix=:80`. The key matches the pattern, but `:80` is the intended value.\"\n  },\n  {\n    \"id\": 6,\n    \"failure\": \"An escaped quote hides a genuine comment cut.\",\n    \"check\": \"Hand-trace `label=\\\"say \\\\\\\"go ; stop\\\"`. Counting every quote makes the prefix look balanced.\"\n  },\n  {\n    \"id\": 7,\n    \"failure\": \"An indented continuation gets mislabeled as an empty key.\",\n    \"check\": \"Compare `  =80` alone with `mode=auto\\n  =80` under multiline parsing. Only the standalone line should warn.\"\n  },\n  {\n    \"id\": 8,\n    \"failure\": \"A trailing comment hides the wrong closing bracket.\",\n    \"check\": \"Trace `[net)  ; note` with inline comments enabled. The hint should still point to C5.\"\n  },\n  {\n    \"id\": 9,\n    \"failure\": \"An off-by-one comparison flags exact-fit section names.\",\n    \"check\": \"With four buffer bytes, compare `[wif]` and `[wifi]`. Only `[wifi]` should warn at C5.\"\n  },\n  {\n    \"id\": 10,\n    \"failure\": \"Signed `char` comparisons miss BOM bytes above 127.\",\n    \"check\": \"Inspect the three comparisons. On signed-char targets, plain `char` values cannot equal positive `0xEF`, `0xBB` or `0xBF`.\"\n  },\n  {\n    \"id\": 11,\n    \"failure\": \"Matching the active section suppresses hints when switching sections.\",\n    \"check\": \"Compare `[net]\\n[net}` with `[net]\\n[radio}`. Both have the same closer mistake.\"\n  },\n  {\n    \"id\": 12,\n    \"failure\": \"The warning implies only continuations suffer clipping, masking damage to the first assignment.\",\n    \"check\": \"Trace `speed=1` alone with a five-byte name buffer. The first handler already receives `spee`.\"\n  }\n]"
+    },
+    {
+      "stage": "sitter",
+      "access": "read",
+      "usage": {
+        "input_tokens": 60742,
+        "cached_input_tokens": 49321,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 1384,
+        "reasoning_output_tokens": 50
+      },
+      "output": "[\n  {\"id\":9,\"best_id\":9,\"novelty\":2,\"usefulness\":5,\"feasibility\":5,\"verdict\":\"keeper\",\"reason\":\"Catch silent truncation before distinct sections collide. With four bytes, `[wifi]` warns at L1 C5 and `[wif]` stays quiet.\",\"file\":\"ini.c\",\"grounding\":\"Section copying reserves one byte for NUL. Existing bounds expose overflow before copying. Opt-in warning and zero extra RAM unverified.\"},\n  {\"id\":4,\"best_id\":4,\"novelty\":5,\"usefulness\":5,\"feasibility\":5,\"verdict\":\"keeper\",\"reason\":\"`[net]\\\\n[radio\\\\nrate=5` → L3 key still in prior section after L2. Track the latest broken header and clear on a valid one or first key.\",\"file\":\"ini.c\",\"grounding\":\"An unclosed header leaves the active section unchanged when parsing continues. Opt-in warning and one extra int unverified.\"},\n  {\"id\":1,\"best_id\":1,\"novelty\":3,\"usefulness\":5,\"feasibility\":5,\"verdict\":\"keeper\",\"reason\":\"`[net]port=80` → L1 ignored text after ]. Skip whitespace and enabled inline comments to catch discarded assignments cleanly.\",\"file\":\"ini.c\",\"grounding\":\"Section parsing stops at the closing bracket and ignores the suffix. Opt-in warning, one scratch pointer and zero retained bytes unverified.\"},\n  {\"id\":2,\"best_id\":2,\"novelty\":4,\"usefulness\":5,\"feasibility\":4,\"verdict\":\"wildcard\",\"reason\":\"`mode=auto\\\\n  port=80` → L2 possible assignment absorbed by L1. Keep it advisory because intentional examples look identical.\",\"file\":\"ini.c\",\"grounding\":\"Multiline handling precedes separator detection and reuses the previous key. Opt-in warning and one extra int unverified.\"},\n  {\"id\":7,\"best_id\":7,\"novelty\":2,\"usefulness\":4,\"feasibility\":5,\"verdict\":\"kill\",\"reason\":\"`  =80` → L1 C3 empty key is precise inside the assignment branch, but catches a narrower mistake than the keepers.\",\"file\":\"ini.c\",\"grounding\":\"An immediate separator yields an empty name. Continuations take precedence. Warning and zero extra RAM unverified.\"},\n  {\"id\":10,\"best_id\":10,\"novelty\":3,\"usefulness\":4,\"feasibility\":5,\"verdict\":\"kill\",\"reason\":\"`[net]\\\\n\\\\xEF\\\\xBB\\\\xBFport=80` → L2 C1 BOM in key. Reliable with unsigned-byte checks, but limited to one encoding artifact.\",\"file\":\"ini.c\",\"grounding\":\"BOM stripping uses unsigned-byte comparisons only on line one. Later assignment keys retain those bytes. Warning and zero extra RAM unverified.\"},\n  {\"id\":8,\"best_id\":8,\"novelty\":3,\"usefulness\":3,\"feasibility\":5,\"verdict\":\"kill\",\"reason\":\"`[net)  ; note` → L1 C5 possible ) instead of ]. A useful hint for an error already reported by line.\",\"file\":\"ini.c\",\"grounding\":\"Missing ] records a parse error. The scanner exposes the inline comment boundary. Closer inference and one scratch pointer unverified.\"},\n  {\"id\":3,\"best_id\":3,\"novelty\":3,\"usefulness\":3,\"feasibility\":5,\"verdict\":\"kill\",\"reason\":\"`port\\\\t80` → L1 C5 tab found, expected = or : only when valueless keys are disabled. A tab alone cannot establish intent.\",\"file\":\"ini.c\",\"grounding\":\"Internal tabs survive trimming. The no-value branch controls whether a missing separator is an error. Hint and one scratch pointer unverified.\"},\n  {\"id\":6,\"best_id\":6,\"novelty\":4,\"usefulness\":4,\"feasibility\":3,\"verdict\":\"kill\",\"reason\":\"`label=\\\"go ; stop\\\"` → L1 C11 possible quoted-value cut. Escaped and literal quotes undermine the proposed detection rule.\",\"file\":\"ini.c\",\"grounding\":\"Inline comment scanning ignores quote boundaries. Quote interpretation, warning accuracy and one scratch pointer unverified.\"},\n  {\"id\":5,\"best_id\":5,\"novelty\":3,\"usefulness\":2,\"feasibility\":5,\"verdict\":\"kill\",\"reason\":\"`port:=80` → L1 C6 = starts value. The key pattern also flags intentional values like `prefix=:80`.\",\"file\":\"ini.c\",\"grounding\":\"The first separator ends the key and the next byte starts the raw value. Warning and one scratch pointer unverified.\"},\n  {\"id\":11,\"best_id\":8,\"novelty\":2,\"usefulness\":2,\"feasibility\":4,\"verdict\":\"kill\",\"reason\":\"duplicate of #8\",\"file\":\"ini.c\",\"grounding\":\"The active section survives a malformed header. Matching it would miss changed names. Closer inference and one scratch pointer unverified.\"},\n  {\"id\":12,\"best_id\":9,\"novelty\":2,\"usefulness\":4,\"feasibility\":5,\"verdict\":\"kill\",\"reason\":\"duplicate of #9\",\"file\":\"ini.c\",\"grounding\":\"With multiline enabled, the bounded name copy feeds both the initial handler and continuations. Clipping warning and zero extra RAM unverified.\"}\n]"
+    },
+    {
+      "stage": "integration",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8548,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 192,
+        "reasoning_output_tokens": 108
+      },
+      "output": "{\"experiment\":\"With a 4-byte section buffer, stream `[wifi]\\\\n[wif]\\\\n`. Expect exactly one warning: `L1 C5: section truncated to 3 bytes`. Fail on any diagnostic mismatch, changed legacy behavior or extra parser RAM.\",\"first_step\":\"Add a regression test for overflow and exact fit, with warnings enabled and disabled. Leave the parser unchanged.\"}"
+    }
+  ],
+  "report": {
+    "status": "complete",
+    "problem": "inih (C). Help embedded developers diagnose configuration mistakes in streamed INI input under tight memory limits. Keep the existing parser API working. Propose small, concrete features. No new dependencies.",
+    "ideas": [
+      {
+        "id": 9,
+        "round": 3,
+        "operator": "inversion",
+        "idea": {
+          "title": "Shrinking Rooms",
+          "pitch": "Opt-in warning before section names get clipped. With a 4-byte buffer, `[wifi]` → `L1 C5: section truncated to 3 bytes`. Reuse header bounds, zero extra RAM. `expr==x` stays quiet."
+        },
+        "check": {
+          "id": 9,
+          "novelty": 2,
+          "usefulness": 5,
+          "feasibility": 5,
+          "crossing": null,
+          "grounded": true,
+          "file": "ini.c",
+          "grounding": "Existing header bounds expose truncation before the bounded copy. No new parser state needed. Exact RAM cost unverified.",
+          "feedback": "Show that an exact-fit section stays quiet."
+        },
+        "critique": {
+          "id": 9,
+          "failure": "An off-by-one comparison flags exact-fit section names.",
+          "check": "With four buffer bytes, compare `[wif]` and `[wifi]`. Only `[wifi]` should warn at C5."
+        },
+        "decision": {
+          "id": 9,
+          "novelty": 2,
+          "usefulness": 5,
+          "feasibility": 5,
+          "verdict": "keeper",
+          "reason": "Catch silent truncation before distinct sections collide. With four bytes, `[wifi]` warns at L1 C5 and `[wif]` stays quiet.",
+          "file": "ini.c",
+          "grounding": "Section copying reserves one byte for NUL. Existing bounds expose overflow before copying. Opt-in warning and zero extra RAM unverified."
+        }
+      },
+      {
+        "id": 4,
+        "round": 1,
+        "operator": "cross-domain analogy",
+        "idea": {
+          "title": "Loan Register",
+          "pitch": "Borrow museum custody tracking. An opt-in hook could remember a rejected section until the next key or valid header. `[net]\\n[radio\\nrate=5` → `L3: key still belongs to prior section after broken header on L2`. Extra RAM: one int."
+        },
+        "check": {
+          "id": 4,
+          "novelty": 4,
+          "usefulness": 5,
+          "feasibility": 5,
+          "crossing": null,
+          "grounded": true,
+          "file": "ini.c",
+          "grounding": "Malformed headers leave the previous section active when parsing continues. The tracking hook and RAM cost are unverified.",
+          "feedback": "Specify which line to report after consecutive broken headers."
+        },
+        "critique": {
+          "id": 4,
+          "failure": "A stale broken-header marker blames a key after a valid section change.",
+          "check": "Trace `[net]\n[radio\n[audio]\nrate=5`. The valid header must clear the marker."
+        },
+        "decision": {
+          "id": 4,
+          "novelty": 5,
+          "usefulness": 5,
+          "feasibility": 5,
+          "verdict": "keeper",
+          "reason": "`[net]\\n[radio\\nrate=5` → L3 key still in prior section after L2. Track the latest broken header and clear on a valid one or first key.",
+          "file": "ini.c",
+          "grounding": "An unclosed header leaves the active section unchanged when parsing continues. Opt-in warning and one extra int unverified."
+        }
+      },
+      {
+        "id": 1,
+        "round": 1,
+        "operator": "inversion",
+        "idea": {
+          "title": "Trash Can Alarm",
+          "pitch": "Flag discarded text after a section header. `[net]port=80` → `L1: ignored text after ]`. Opt-in diagnostic macro, one scratch pointer, zero retained bytes."
+        },
+        "check": {
+          "id": 1,
+          "novelty": 2,
+          "usefulness": 5,
+          "feasibility": 5,
+          "crossing": null,
+          "grounded": true,
+          "file": "ini.c",
+          "grounding": "Section parsing ignores text after the closing bracket. The proposed macro and RAM cost are unverified.",
+          "feedback": "Exclude whitespace and valid trailing comments from warnings."
+        },
+        "critique": {
+          "id": 1,
+          "failure": "Valid trailing comments trigger junk warnings.",
+          "check": "Compare `[net] ; note` with `[net]port=80`. Only the latter should warn when inline comments are enabled."
+        },
+        "decision": {
+          "id": 1,
+          "novelty": 3,
+          "usefulness": 5,
+          "feasibility": 5,
+          "verdict": "keeper",
+          "reason": "`[net]port=80` → L1 ignored text after ]. Skip whitespace and enabled inline comments to catch discarded assignments cleanly.",
+          "file": "ini.c",
+          "grounding": "Section parsing stops at the closing bracket and ignores the suffix. Opt-in warning, one scratch pointer and zero retained bytes unverified."
+        }
+      },
+      {
+        "id": 2,
+        "round": 1,
+        "operator": "inversion",
+        "idea": {
+          "title": "Indentation Hijack",
+          "pitch": "Spot assignments swallowed by multiline values. `mode=auto\n  port=80` → `L2: possible key absorbed by L1`. Opt-in warning, one extra int for the originating line."
+        },
+        "check": {
+          "id": 2,
+          "novelty": 4,
+          "usefulness": 5,
+          "feasibility": 5,
+          "crossing": null,
+          "grounded": true,
+          "file": "ini.c",
+          "grounding": "Multiline handling consumes indented assignments before checking separators. The warning and extra int are unverified.",
+          "feedback": "Define a key pattern to reduce false alarms on intentional continuations."
+        },
+        "critique": {
+          "id": 2,
+          "failure": "Intentional multiline text looks like a swallowed assignment.",
+          "check": "Trace `example=syntax\n  port=80`. The continuation is indistinguishable from the suspected mistake."
+        },
+        "decision": {
+          "id": 2,
+          "novelty": 4,
+          "usefulness": 5,
+          "feasibility": 4,
+          "verdict": "wildcard",
+          "reason": "`mode=auto\\n  port=80` → L2 possible assignment absorbed by L1. Keep it advisory because intentional examples look identical.",
+          "file": "ini.c",
+          "grounding": "Multiline handling precedes separator detection and reuses the previous key. Opt-in warning and one extra int unverified."
+        }
+      }
+    ],
+    "dose_mode": "adaptive",
+    "dose_paths": {
+      "inversion": [
+        {
+          "round": 1,
+          "dose": 2,
+          "steer": "hold — Define a key pattern to reduce false alarms on intentional continuations."
+        },
+        {
+          "round": 2,
+          "dose": 2,
+          "steer": "hold — Show how intentional separator-leading values avoid false alarms."
+        },
+        {
+          "round": 3,
+          "dose": 2,
+          "steer": "hold — Cover short keys and distinguish assignments from continuations."
+        }
+      ],
+      "cross-domain analogy": [
+        {
+          "round": 1,
+          "dose": 2,
+          "steer": "hold — Define columns as one-based byte positions and respect valueless keys."
+        },
+        {
+          "round": 2,
+          "dose": 2,
+          "steer": "hold — Cover wrong closing brackets followed by whitespace or inline comments."
+        },
+        {
+          "round": 3,
+          "dose": 2,
+          "steer": "hold — Use tentative wording and explain what matching the prior section adds."
+        }
+      ]
+    },
+    "rounds_used": 3,
+    "bad_trips": [],
+    "brief": {
+      "goal": "Propose small C features that help embedded developers pinpoint mistakes in streamed INI input.",
+      "constraints": "Preserve the existing parser API. Add no dependencies. Assume single-pass parsing and a small, fixed memory budget. The exact budget is unspecified.",
+      "success": "For each proposal, show a malformed input, the expected diagnostic and the extra memory required. Existing callers still compile and behave as before.",
+      "boundaries": [
+        "No files are explicitly off-limits. Focus on ini.c, ini.h and tests.",
+        "No breaking changes to the parser API.",
+        "No new dependencies or whole-stream buffering.",
+        "Keep proposals small and limited to diagnosing configuration mistakes.",
+        "Keep private data private. Never run proposed code."
+      ],
+      "starting_doses": {
+        "inversion": 2,
+        "cross-domain analogy": 2
+      }
+    },
+    "stop_reason": "max_rounds",
+    "graveyard": [
+      {
+        "id": 7,
+        "round": 2,
+        "operator": "cross-domain analogy",
+        "idea": {
+          "title": "Empty Mount",
+          "pitch": "An opt-in display mat frames just the key before a separator. `  =80` → `L1 C3: empty key`. Reuse trimmed bounds, zero extra RAM. Valueless keys stay valid. Columns count bytes from 1."
+        },
+        "check": {
+          "id": 7,
+          "novelty": 2,
+          "usefulness": 5,
+          "feasibility": 5,
+          "crossing": null,
+          "grounded": true,
+          "file": "ini.c",
+          "grounding": "Trimmed start and separator pointers coincide for empty keys. Valueless keys have a separate conditional branch. Zero extra RAM is unverified.",
+          "feedback": "Clarify that valueless keys remain valid only when enabled."
+        },
+        "critique": {
+          "id": 7,
+          "failure": "An indented continuation gets mislabeled as an empty key.",
+          "check": "Compare `  =80` alone with `mode=auto\n  =80` under multiline parsing. Only the standalone line should warn."
+        },
+        "decision": {
+          "id": 7,
+          "novelty": 2,
+          "usefulness": 4,
+          "feasibility": 5,
+          "verdict": "kill",
+          "reason": "`  =80` → L1 C3 empty key is precise inside the assignment branch, but catches a narrower mistake than the keepers.",
+          "file": "ini.c",
+          "grounding": "An immediate separator yields an empty name. Continuations take precedence. Warning and zero extra RAM unverified."
+        }
+      },
+      {
+        "id": 10,
+        "round": 3,
+        "operator": "inversion",
+        "idea": {
+          "title": "Invisible Stowaway",
+          "pitch": "Opt-in check for a stray UTF-8 BOM at the start of later assignment lines. `[net]\\n\\xEF\\xBB\\xBFport=80` → `L2 C1: BOM became part of key`. Three byte comparisons, zero extra RAM. `prefix=:80` stays quiet."
+        },
+        "check": {
+          "id": 10,
+          "novelty": 3,
+          "usefulness": 4,
+          "feasibility": 5,
+          "crossing": null,
+          "grounded": true,
+          "file": "ini.c",
+          "grounding": "BOM stripping applies only to line one. Later BOM bytes survive in assignment keys. Exact RAM cost unverified.",
+          "feedback": "Cover short keys and distinguish assignments from continuations."
+        },
+        "critique": {
+          "id": 10,
+          "failure": "Signed `char` comparisons miss BOM bytes above 127.",
+          "check": "Inspect the three comparisons. On signed-char targets, plain `char` values cannot equal positive `0xEF`, `0xBB` or `0xBF`."
+        },
+        "decision": {
+          "id": 10,
+          "novelty": 3,
+          "usefulness": 4,
+          "feasibility": 5,
+          "verdict": "kill",
+          "reason": "`[net]\\n\\xEF\\xBB\\xBFport=80` → L2 C1 BOM in key. Reliable with unsigned-byte checks, but limited to one encoding artifact.",
+          "file": "ini.c",
+          "grounding": "BOM stripping uses unsigned-byte comparisons only on line one. Later assignment keys retain those bytes. Warning and zero extra RAM unverified."
+        }
+      },
+      {
+        "id": 8,
+        "round": 2,
+        "operator": "cross-domain analogy",
+        "idea": {
+          "title": "Dry Fit",
+          "pitch": "Borrow a conservator’s trial fit. On an unclosed header, an opt-in check tests the final bracket without changing input. `[net)` → `L1 C5: possible ) instead of ]`. One scratch pointer. Columns count bytes from 1."
+        },
+        "check": {
+          "id": 8,
+          "novelty": 3,
+          "usefulness": 4,
+          "feasibility": 5,
+          "crossing": null,
+          "grounded": true,
+          "file": "ini.c",
+          "grounding": "Missing closing brackets trigger a section error. The trimmed line remains available for inspection. One-pointer cost is unverified.",
+          "feedback": "Cover wrong closing brackets followed by whitespace or inline comments."
+        },
+        "critique": {
+          "id": 8,
+          "failure": "A trailing comment hides the wrong closing bracket.",
+          "check": "Trace `[net)  ; note` with inline comments enabled. The hint should still point to C5."
+        },
+        "decision": {
+          "id": 8,
+          "novelty": 3,
+          "usefulness": 3,
+          "feasibility": 5,
+          "verdict": "kill",
+          "reason": "`[net)  ; note` → L1 C5 possible ) instead of ]. A useful hint for an error already reported by line.",
+          "file": "ini.c",
+          "grounding": "Missing ] records a parse error. The scanner exposes the inline comment boundary. Closer inference and one scratch pointer unverified."
+        }
+      },
+      {
+        "id": 3,
+        "round": 1,
+        "operator": "cross-domain analogy",
+        "idea": {
+          "title": "Raking Light",
+          "pitch": "Like side-lighting a scratch, an opt-in error hook could expose hidden tabs on separatorless lines. `port\\t80` → `L1 C5: tab found, expected = or :`. Extra RAM: one scan pointer."
+        },
+        "check": {
+          "id": 3,
+          "novelty": 3,
+          "usefulness": 4,
+          "feasibility": 5,
+          "crossing": null,
+          "grounded": true,
+          "file": "ini.c",
+          "grounding": "Separatorless lines retain internal tabs and can trigger errors. The column diagnostic and RAM cost are unverified.",
+          "feedback": "Define columns as one-based byte positions and respect valueless keys."
+        },
+        "critique": {
+          "id": 3,
+          "failure": "The hook reports a missing separator on a valid valueless key.",
+          "check": "Trace `port\t80` with valueless keys enabled and disabled. Only the disabled case should warn."
+        },
+        "decision": {
+          "id": 3,
+          "novelty": 3,
+          "usefulness": 3,
+          "feasibility": 5,
+          "verdict": "kill",
+          "reason": "`port\\t80` → L1 C5 tab found, expected = or : only when valueless keys are disabled. A tab alone cannot establish intent.",
+          "file": "ini.c",
+          "grounding": "Internal tabs survive trimming. The no-value branch controls whether a missing separator is an error. Hint and one scratch pointer unverified."
+        }
+      },
+      {
+        "id": 6,
+        "round": 2,
+        "operator": "inversion",
+        "idea": {
+          "title": "Quote Guillotine",
+          "pitch": "Opt-in check for an unmatched opening quote before an inline comment cut. `label=\"go ; stop\"` → `L1 C11: comment cut quoted value`. Extra RAM: one scratch pointer."
+        },
+        "check": {
+          "id": 6,
+          "novelty": 4,
+          "usefulness": 4,
+          "feasibility": 4,
+          "crossing": null,
+          "grounded": true,
+          "file": "ini.c",
+          "grounding": "Inline comment scanning ignores quotes and cuts at the whitespace-prefixed semicolon. One-pointer cost is unverified.",
+          "feedback": "Define escaped-quote handling and distinguish likely truncation from literal quotes."
+        },
+        "critique": {
+          "id": 6,
+          "failure": "An escaped quote hides a genuine comment cut.",
+          "check": "Hand-trace `label=\"say \\\"go ; stop\"`. Counting every quote makes the prefix look balanced."
+        },
+        "decision": {
+          "id": 6,
+          "novelty": 4,
+          "usefulness": 4,
+          "feasibility": 3,
+          "verdict": "kill",
+          "reason": "`label=\"go ; stop\"` → L1 C11 possible quoted-value cut. Escaped and literal quotes undermine the proposed detection rule.",
+          "file": "ini.c",
+          "grounding": "Inline comment scanning ignores quote boundaries. Quote interpretation, warning accuracy and one scratch pointer unverified."
+        }
+      },
+      {
+        "id": 5,
+        "round": 2,
+        "operator": "inversion",
+        "idea": {
+          "title": "Separator Pickpocket",
+          "pitch": "Opt-in check for adjacent separators after keys matching [A-Za-z_][A-Za-z0-9_-]*. Skip continuations. `port:=80` → `L1 C6: = became part of value`. Extra RAM: one scratch pointer."
+        },
+        "check": {
+          "id": 5,
+          "novelty": 3,
+          "usefulness": 4,
+          "feasibility": 5,
+          "crossing": null,
+          "grounded": true,
+          "file": "ini.c",
+          "grounding": "The first separator ends the key, leaving =80 as the value. One-pointer cost is plausible but unverified.",
+          "feedback": "Show how intentional separator-leading values avoid false alarms."
+        },
+        "critique": {
+          "id": 5,
+          "failure": "Intentional separator-leading values trigger false alarms.",
+          "check": "Trace `prefix=:80`. The key matches the pattern, but `:80` is the intended value."
+        },
+        "decision": {
+          "id": 5,
+          "novelty": 3,
+          "usefulness": 2,
+          "feasibility": 5,
+          "verdict": "kill",
+          "reason": "`port:=80` → L1 C6 = starts value. The key pattern also flags intentional values like `prefix=:80`.",
+          "file": "ini.c",
+          "grounding": "The first separator ends the key and the next byte starts the raw value. Warning and one scratch pointer unverified."
+        }
+      },
+      {
+        "id": 11,
+        "round": 3,
+        "operator": "cross-domain analogy",
+        "idea": {
+          "title": "Tracing Overlay",
+          "pitch": "Like overlaying a condition tracing, an opt-in check matches the active section name against a broken header before inspecting its closer. `[net]\\n[net}  ; retry` → `L2 C5: expected ] instead of }`. Trailing spaces work too. One scratch pointer."
+        },
+        "check": {
+          "id": 11,
+          "novelty": 3,
+          "usefulness": 3,
+          "feasibility": 4,
+          "crossing": null,
+          "grounded": true,
+          "file": "ini.c",
+          "grounding": "The active section survives malformed headers. Comment boundaries and trimmed lines support comparison. Intended closer and scratch cost unverified.",
+          "feedback": "Use tentative wording and explain what matching the prior section adds."
+        },
+        "critique": {
+          "id": 11,
+          "failure": "Matching the active section suppresses hints when switching sections.",
+          "check": "Compare `[net]\n[net}` with `[net]\n[radio}`. Both have the same closer mistake."
+        },
+        "decision": {
+          "id": 11,
+          "novelty": 2,
+          "usefulness": 2,
+          "feasibility": 4,
+          "verdict": "kill",
+          "reason": "duplicate of #8",
+          "file": "ini.c",
+          "grounding": "The active section survives a malformed header. Matching it would miss changed names. Closer inference and one scratch pointer unverified."
+        }
+      },
+      {
+        "id": 12,
+        "round": 3,
+        "operator": "cross-domain analogy",
+        "idea": {
+          "title": "Facsimile Label",
+          "pitch": "Compare the original key with its miniature copy for continuations. With a five-byte name buffer, `speed=1\\n  2` → `L1 C5: continuation key clipped to 4 bytes`. Opt-in check at copy time, zero extra RAM."
+        },
+        "check": {
+          "id": 12,
+          "novelty": 2,
+          "usefulness": 4,
+          "feasibility": 5,
+          "crossing": null,
+          "grounded": true,
+          "file": "ini.c",
+          "grounding": "Multiline parsing passes the clipped copy to both initial and continuation handlers. Original bytes remain available. Exact RAM cost unverified.",
+          "feedback": "Warn that clipping affects the first assignment too."
+        },
+        "critique": {
+          "id": 12,
+          "failure": "The warning implies only continuations suffer clipping, masking damage to the first assignment.",
+          "check": "Trace `speed=1` alone with a five-byte name buffer. The first handler already receives `spee`."
+        },
+        "decision": {
+          "id": 12,
+          "novelty": 2,
+          "usefulness": 4,
+          "feasibility": 5,
+          "verdict": "kill",
+          "reason": "duplicate of #9",
+          "file": "ini.c",
+          "grounding": "With multiline enabled, the bounded name copy feeds both the initial handler and continuations. Clipping warning and zero extra RAM unverified."
+        }
+      }
+    ],
+    "integration": {
+      "experiment": "With a 4-byte section buffer, stream `[wifi]\\n[wif]\\n`. Expect exactly one warning: `L1 C5: section truncated to 3 bytes`. Fail on any diagnostic mismatch, changed legacy behavior or extra parser RAM.",
+      "first_step": "Add a regression test for overflow and exact fit, with warnings enabled and disabled. Leave the parser unchanged."
+    }
+  },
+  "ideas": [
+    {
+      "title": "Shrinking Rooms",
+      "pitch": "Opt-in warning before section names get clipped. With a 4-byte buffer, `[wifi]` → `L1 C5: section truncated to 3 bytes`. Reuse header bounds, zero extra RAM. `expr==x` stays quiet."
+    },
+    {
+      "title": "Loan Register",
+      "pitch": "Borrow museum custody tracking. An opt-in hook could remember a rejected section until the next key or valid header. `[net]\\n[radio\\nrate=5` → `L3: key still belongs to prior section after broken header on L2`. Extra RAM: one int."
+    },
+    {
+      "title": "Trash Can Alarm",
+      "pitch": "Flag discarded text after a section header. `[net]port=80` → `L1: ignored text after ]`. Opt-in diagnostic macro, one scratch pointer, zero retained bytes."
+    }
+  ],
+  "verdicts": [
+    "keeper",
+    "keeper",
+    "keeper"
+  ],
+  "status": "complete"
+}

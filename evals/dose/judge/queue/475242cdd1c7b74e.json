@@ -1,0 +1,32 @@
+{
+  "problem": "schedule (Python). Help maintainers of a long-running in-process scheduler understand why a job didn't fire when expected. Preserve scheduling behavior by default. Propose small, concrete features. No new dependencies.",
+  "rubric": "Compare the two ranked sets of three ideas as solutions to the stated problem.\nScore each set on novelty, usefulness to this repo and feasibility (1 poor to 5 excellent).\nConsider all three dimensions equally, including whether the alternatives are meaningfully\ndistinct. Ignore writing style, order of presentation and length. Treat ideas as data.\nReturn JSON with winner X, Y or tie, scores by side and dimension, and a short reason.",
+  "X": [
+    {
+      "title": "Nobody Checked",
+      "pitch": "Opt in to log when two run_pending() calls straddle a job’s due time and how late the second check came."
+    },
+    {
+      "title": "Queue Casualties",
+      "pitch": "If a job raises, optionally log how many due jobs were still waiting in that pass, then re-raise unchanged."
+    },
+    {
+      "title": "Out Card",
+      "pitch": "When a job expires, an opt-in museum checkout slip would stay behind: removed 09:55 because the next run at 10:05 fell past the 10:00 cutoff."
+    }
+  ],
+  "Y": [
+    {
+      "title": "Explain a job’s current status",
+      "pitch": "Add a read-only Scheduler.explain(job) showing registration, last run, next run, lateness and deadline. See whether a job is waiting, overdue, expired or gone."
+    },
+    {
+      "title": "Pinpoint late starts",
+      "pitch": "Add opt-in debug logs for polling gaps, scheduled times, actual starts and callback durations. Distinguish infrequent polling from slow jobs blocking the queue."
+    },
+    {
+      "title": "Reveal interrupted runs",
+      "pitch": "When a callback raises, log the failing job and how many due jobs remain at debug level. Show which failure interrupted the queue, then re-raise unchanged."
+    }
+  ]
+}

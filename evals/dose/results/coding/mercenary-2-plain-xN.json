@@ -1,0 +1,181 @@
+{
+  "test": "coding",
+  "project": "mercenary",
+  "block": 2,
+  "arm": "plain-xN",
+  "model": "gpt-6.3-astra",
+  "effort": "high",
+  "calls": [
+    {
+      "stage": "plain",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8078,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 166,
+        "reasoning_output_tokens": 44
+      },
+      "output": "[\n  {\"title\":\"Stop at the first unknown subcommand\",\"pitch\":\"Validate the full command path before running any action. On a mismatch, exit nonzero and show the valid subcommands at that level.\"},\n  {\"title\":\"Suggest the closest match\",\"pitch\":\"Use a small Ruby edit-distance helper to rank sibling names and aliases. Show the closest matches without executing them.\"},\n  {\"title\":\"Point out misplaced commands\",\"pitch\":\"When an unknown name exists elsewhere in the command tree, print its matching full paths so users can find the right branch without guessing.\"}\n]"
+    },
+    {
+      "stage": "plain",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8072,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 164,
+        "reasoning_output_tokens": 58
+      },
+      "output": "[\n  {\"title\":\"Suggest the nearest subcommand\",\"pitch\":\"Rank sibling names by edit distance. Print the corrected command path and exit without running it.\"},\n  {\"title\":\"Show help where parsing failed\",\"pitch\":\"Keep the last valid command path and list its available subcommands on error. Exit before any action runs.\"},\n  {\"title\":\"Spot commands in the wrong branch\",\"pitch\":\"Search the command tree for exact matches elsewhere. Show their full paths so users can retry explicitly.\"}\n]"
+    },
+    {
+      "stage": "plain",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8075,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 220,
+        "reasoning_output_tokens": 69
+      },
+      "output": "[\n  {\n    \"title\": \"Stop at the first unknown subcommand\",\n    \"pitch\": \"Validate the command path before running any action. On a mismatch, exit nonzero and show the valid subcommands at that level.\"\n  },\n  {\n    \"title\": \"Suggest nearby spellings\",\n    \"pitch\": \"Use a small pure-Ruby edit-distance helper to suggest close sibling names. Print the corrected command path and leave execution to the user.\"\n  },\n  {\n    \"title\": \"Find commands in the wrong branch\",\n    \"pitch\": \"Search the command tree for exact matches elsewhere. Show up to three matching paths so users can recover from a misplaced subcommand without triggering it.\"\n  }\n]"
+    },
+    {
+      "stage": "plain",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8075,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 283,
+        "reasoning_output_tokens": 165
+      },
+      "output": "[\n  {\"title\":\"Suggest nearby subcommands\",\"pitch\":\"Use a small Ruby edit-distance helper to suggest up to three sibling commands. Show full command paths and exit without running anything.\"},\n  {\"title\":\"Show help at the wrong turn\",\"pitch\":\"Keep the longest valid command prefix and list its children with short descriptions. Exit before parent or default actions can run.\"},\n  {\"title\":\"Find commands in other branches\",\"pitch\":\"Look up unknown names elsewhere in the command tree. Print matching paths and exit so users can correct the nesting themselves.\"}\n]"
+    },
+    {
+      "stage": "plain",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8078,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 232,
+        "reasoning_output_tokens": 97
+      },
+      "output": "[\n  {\"title\":\"Stop at the first wrong turn\",\"pitch\":\"Validate the full subcommand path before running hooks or actions. On a mismatch, exit nonzero and show the last valid command plus its available subcommands.\"},\n  {\"title\":\"Suggest close spellings\",\"pitch\":\"Rank sibling names and aliases by edit distance using a small Ruby helper. Show up to three close matches without autocorrecting or executing anything.\"},\n  {\"title\":\"Find the right branch\",\"pitch\":\"When an unknown subcommand matches one elsewhere in the command tree, print its full path. Users can spot a missing or misplaced parent and retry deliberately.\"}\n]"
+    },
+    {
+      "stage": "plain",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8075,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 168,
+        "reasoning_output_tokens": 50
+      },
+      "output": "[\n  {\"title\":\"Did you mean?\",\"pitch\":\"Rank sibling subcommands by edit distance using a small Ruby helper. Suggest close matches and exit with an error without dispatching.\"},\n  {\"title\":\"Show the way back\",\"pitch\":\"On an unknown subcommand, print the valid command path and its immediate children with short descriptions. Exit before any fallback runs.\"},\n  {\"title\":\"Find misplaced commands\",\"pitch\":\"Search the registered command tree for an exact name match elsewhere. Show matching full paths so users can retry explicitly without automatic execution.\"}\n]"
+    },
+    {
+      "stage": "plain",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8075,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 329,
+        "reasoning_output_tokens": 211
+      },
+      "output": "[\n  {\"title\":\"Stop at the last valid command\",\"pitch\":\"Validate the full command path before dispatch. On a miss, list valid subcommands and exit nonzero so no parent action runs.\"},\n  {\"title\":\"Suggest likely corrections\",\"pitch\":\"Use a small Ruby edit-distance helper to suggest up to three nearby sibling names or aliases. Users choose what to retry.\"},\n  {\"title\":\"Find misplaced subcommands\",\"pitch\":\"Search the command tree for exact matches under other parents. Show matching paths with --help so users can explore safely.\"}\n]"
+    },
+    {
+      "stage": "plain",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8072,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 187,
+        "reasoning_output_tokens": 76
+      },
+      "output": "[\n  {\"title\":\"Stop at the first wrong turn\",\"pitch\":\"Reject unknown subcommands before running any action. Exit nonzero so a typo never triggers a parent command.\"},\n  {\"title\":\"Suggest nearby commands\",\"pitch\":\"Rank sibling names by edit distance using a small Ruby helper. Show up to three close matches without executing them.\"},\n  {\"title\":\"Show the way back\",\"pitch\":\"Print the last valid command path, its subcommands and their descriptions. Users can recover without restarting from root help.\"}\n]"
+    },
+    {
+      "stage": "plain",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8081,
+        "cached_input_tokens": 3200,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 173,
+        "reasoning_output_tokens": 59
+      },
+      "output": "[\n  {\"title\":\"Suggest the nearest sibling\",\"pitch\":\"Rank sibling commands by edit distance using plain Ruby. Print the closest match and exit before any action runs.\"},\n  {\"title\":\"Spot the wrong branch\",\"pitch\":\"Search the command tree for an exact name match elsewhere. Show matching command paths and exit without dispatching.\"},\n  {\"title\":\"Show help where parsing failed\",\"pitch\":\"On an unknown subcommand, print the last valid command path and its available children. Exit with an error before parent actions can run.\"}\n]"
+    },
+    {
+      "stage": "plain",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8075,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 199,
+        "reasoning_output_tokens": 78
+      },
+      "output": "[\n  {\"title\":\"Stop at the first wrong turn\",\"pitch\":\"Reject unknown subcommands before running any action. Show the valid command path so users can see where they went wrong.\"},\n  {\"title\":\"Suggest the closest spelling\",\"pitch\":\"Compare the mistyped name with sibling commands using a small Ruby edit-distance helper. Print the corrected command for manual retry, never execute it.\"},\n  {\"title\":\"Find misplaced subcommands\",\"pitch\":\"Search the command tree for exact matches when local lookup fails. Show valid command paths so users can recover a forgotten hierarchy.\"}\n]"
+    },
+    {
+      "stage": "plain",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8075,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 220,
+        "reasoning_output_tokens": 90
+      },
+      "output": "[\n  {\"title\":\"Stop at the first wrong turn\",\"pitch\":\"Resolve the full subcommand path before running any action. On a failed lookup, exit with an error so even the parent action stays idle.\"},\n  {\"title\":\"Suggest nearby names\",\"pitch\":\"Rank sibling commands by spelling distance using a small Ruby helper. Show up to three close matches and leave the choice to the user.\"},\n  {\"title\":\"Show where the command lives\",\"pitch\":\"If the rejected name exists elsewhere in the command tree, print its full paths as help examples. Users can find the right branch without running an action.\"}\n]"
+    },
+    {
+      "stage": "plain",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8078,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 164,
+        "reasoning_output_tokens": 43
+      },
+      "output": "[\n  {\"title\":\"Suggest the closest sibling\",\"pitch\":\"Rank sibling commands by edit distance using plain Ruby. Print the closest match and exit with an error before any action runs.\"},\n  {\"title\":\"Show where parsing went wrong\",\"pitch\":\"Display the last valid command path, highlight the unknown word, and list valid next commands. Users can retrace their steps without starting over.\"},\n  {\"title\":\"Preview a command path\",\"pitch\":\"Add a --check-command flag that walks the command tree without invoking actions. Users can verify a correction before running it.\"}\n]"
+    },
+    {
+      "stage": "merge",
+      "access": "read",
+      "usage": {
+        "input_tokens": 70510,
+        "cached_input_tokens": 63438,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 468,
+        "reasoning_output_tokens": 0
+      },
+      "output": "[\n  {\"title\":\"Stop at the first wrong turn\",\"pitch\":\"Reject unknown subcommands before parent or default actions run. Show the last valid path and its subcommand summaries, then exit nonzero.\"},\n  {\"title\":\"Suggest nearby spellings\",\"pitch\":\"Rank sibling names and aliases by edit distance in plain Ruby. Show up to three distinct command paths for manual retry, without executing them.\"},\n  {\"title\":\"Find the right branch\",\"pitch\":\"Search other branches for exact name or alias matches. Print up to three full paths with --help so users can safely explore the correct nesting.\"}\n]"
+    }
+  ],
+  "status": "complete",
+  "ideas": [
+    {
+      "title": "Stop at the first wrong turn",
+      "pitch": "Reject unknown subcommands before parent or default actions run. Show the last valid path and its subcommand summaries, then exit nonzero."
+    },
+    {
+      "title": "Suggest nearby spellings",
+      "pitch": "Rank sibling names and aliases by edit distance in plain Ruby. Show up to three distinct command paths for manual retry, without executing them."
+    },
+    {
+      "title": "Find the right branch",
+      "pitch": "Search other branches for exact name or alias matches. Print up to three full paths with --help so users can safely explore the correct nesting."
+    }
+  ]
+}

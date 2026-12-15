@@ -1,0 +1,674 @@
+{
+  "test": "coding",
+  "project": "schedule",
+  "block": 2,
+  "arm": "dose-1",
+  "model": "gpt-6.3-astra",
+  "effort": "high",
+  "calls": [
+    {
+      "stage": "brief",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8214,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 160,
+        "reasoning_output_tokens": 27
+      },
+      "output": "{\"goal\":\"Help schedule maintainers explain why a job missed its expected run. Propose small, concrete diagnostics.\",\"constraints\":\"Preserve scheduling behavior by default. Add no dependencies. Assume scheduler code lives in schedule and tests in test_schedule.py.\",\"success\":\"A test reproduces a late job and shows how diagnostics distinguish a late scheduler check from a job that was not yet due. Default execution stays unchanged.\",\"boundaries\":[\"No files or APIs explicitly off-limits.\",\"Keep scope to the Python in-process scheduler.\",\"No default scheduling changes.\",\"No new dependencies.\"],\"starting_doses\":{\"inversion\":1,\"cross-domain analogy\":1}}"
+    },
+    {
+      "stage": "psychonaut",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8284,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 308,
+        "reasoning_output_tokens": 221
+      },
+      "output": "[{\"title\":\"Keep the Erased Deadline\",\"pitch\":\"Opt in to save each job’s pre-reschedule deadline and poll time so the last check reads «12s late» or «8s early».\"},{\"title\":\"Expose the Dead Air\",\"pitch\":\"Add a debug log when a job’s deadline falls between consecutive run_pending() calls, showing how long it waited for the next poll.\"}]"
+    },
+    {
+      "stage": "psychonaut",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8286,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 265,
+        "reasoning_output_tokens": 179
+      },
+      "output": "[\n  {\"title\":\"Gallery Label\",\"pitch\":\"Add job.due_label(at) to display how early or late a check is against next_run without touching the job.\"},\n  {\"title\":\"Loan Ledger\",\"pitch\":\"Optionally retain the last two run_pending() timestamps so a test can show a 10:00 deadline fell between 09:59 and 10:04 checks.\"}\n]"
+    },
+    {
+      "stage": "check",
+      "access": "read",
+      "usage": {
+        "input_tokens": 65847,
+        "cached_input_tokens": 54699,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 832,
+        "reasoning_output_tokens": 41
+      },
+      "output": "[\n  {\n    \"id\": 1,\n    \"novelty\": 4,\n    \"usefulness\": 5,\n    \"feasibility\": 5,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"schedule/__init__.py\",\n    \"grounding\": \"Job.should_run compares now with next_run. Job.run replaces next_run after execution. Snapshot retention is proposed.\",\n    \"feedback\": \"Capture early checks too and test both outcomes with diagnostics disabled and enabled.\"\n  },\n  {\n    \"id\": 2,\n    \"novelty\": 3,\n    \"usefulness\": 4,\n    \"feasibility\": 4,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"schedule/__init__.py\",\n    \"grounding\": \"Scheduler.run_pending filters due jobs and debug logging exists. Previous poll tracking is proposed.\",\n    \"feedback\": \"Include an explicit early-check signal and keep job arguments out of logs.\"\n  },\n  {\n    \"id\": 3,\n    \"novelty\": 2,\n    \"usefulness\": 3,\n    \"feasibility\": 5,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"schedule/__init__.py\",\n    \"grounding\": \"Job.next_run stores a local naive timestamp. Job.should_run compares it with the current time. due_label is proposed.\",\n    \"feedback\": \"Show how callers capture the label before execution replaces the deadline.\"\n  },\n  {\n    \"id\": 4,\n    \"novelty\": 3,\n    \"usefulness\": 3,\n    \"feasibility\": 5,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"test_schedule.py\",\n    \"grounding\": \"test_run_pending uses mocked times and checks execution counts across polling gaps. Timestamp retention and the example are unverified.\",\n    \"feedback\": \"Pair poll history with the original job deadline so the evidence survives rescheduling.\"\n  }\n]"
+    },
+    {
+      "stage": "psychonaut",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8494,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 338,
+        "reasoning_output_tokens": 248
+      },
+      "output": "[{\"title\":\"Count the Snubs\",\"pitch\":\"Opt in to per-job early, on-time and late check counters. Test early and late polls with counters on and off, expecting identical runs.\"},{\"title\":\"Blame the Queue\",\"pitch\":\"Opt in to split each poll’s verdicts into still early, due during another job, or already late at selection. Test all three with diagnostics on and off.\"}]"
+    },
+    {
+      "stage": "psychonaut",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8500,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 354,
+        "reasoning_output_tokens": 272
+      },
+      "output": "[{\"title\":\"Condition Tally\",\"pitch\":\"Opt in to archive a tally per original deadline when a job runs, showing three early checks and a first due check 12s late.\"},{\"title\":\"Exhibition Overlay\",\"pitch\":\"Give a test helper a poll trace and the original deadline, then insert one hypothetical check to show whether it would have picked up the job.\"}]"
+    },
+    {
+      "stage": "check",
+      "access": "read",
+      "usage": {
+        "input_tokens": 47312,
+        "cached_input_tokens": 40107,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 921,
+        "reasoning_output_tokens": 32
+      },
+      "output": "[\n  {\n    \"id\": 5,\n    \"novelty\": 2,\n    \"usefulness\": 4,\n    \"feasibility\": 5,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"schedule/__init__.py\",\n    \"grounding\": \"Job.should_run compares current time with next_run. Counters and execution parity remain unverified.\",\n    \"feedback\": \"Tie counts to individual deadlines so old checks cannot obscure a recent miss.\"\n  },\n  {\n    \"id\": 6,\n    \"novelty\": 4,\n    \"usefulness\": 5,\n    \"feasibility\": 3,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"schedule/__init__.py\",\n    \"grounding\": \"run_pending selects and sorts eligible jobs before execution. Mid-execution deadline tracking and parity remain unverified.\",\n    \"feedback\": \"Include exact-time checks and distinguish waiting behind work from becoming due during it.\"\n  },\n  {\n    \"id\": 7,\n    \"novelty\": 3,\n    \"usefulness\": 5,\n    \"feasibility\": 4,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"schedule/__init__.py\",\n    \"grounding\": \"Job.run recalculates next_run after execution. Archived tallies and the twelve-second example remain unverified.\",\n    \"feedback\": \"Bound history and test identical execution with diagnostics disabled.\"\n  },\n  {\n    \"id\": 8,\n    \"novelty\": 4,\n    \"usefulness\": 3,\n    \"feasibility\": 5,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"test_schedule.py\",\n    \"grounding\": \"Existing tests simulate early and late polls with mock_datetime. Hypothetical trace insertion remains unverified.\",\n    \"feedback\": \"Show actual and hypothetical verdicts together without implying guaranteed execution.\"\n  }\n]"
+    },
+    {
+      "stage": "psychonaut",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8670,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 406,
+        "reasoning_output_tokens": 318
+      },
+      "output": "[{\"title\":\"The Abandoned Batch\",\"pitch\":\"On callback failure, optionally add an exception note showing how many selected jobs were stranded and how many became due before the crash.\"},{\"title\":\"Freeze the Exit\",\"pitch\":\"In a fake-clock test, let one job advance time, then poll again without advancing it. Exact-time jobs run behind the blocker, newly due jobs run on the second check.\"}]"
+    },
+    {
+      "stage": "psychonaut",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8664,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 408,
+        "reasoning_output_tokens": 329
+      },
+      "output": "[{\"title\":\"Loan Recall\",\"pitch\":\"Opt in to flag jobs canceled because a late check crossed until(). Test that an early check leaves the job pending and disabling diagnostics preserves both outcomes.\"},{\"title\":\"Accession Check\",\"pitch\":\"Add a read-only inventory check that tells maintainers whether the polled scheduler actually holds the missing job. Keep no history.\"}]"
+    },
+    {
+      "stage": "check",
+      "access": "read",
+      "usage": {
+        "input_tokens": 78901,
+        "cached_input_tokens": 67042,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 912,
+        "reasoning_output_tokens": 23
+      },
+      "output": "[{\"id\":9,\"novelty\":4,\"usefulness\":3,\"feasibility\":3,\"crossing\":null,\"grounded\":true,\"file\":\"schedule/__init__.py\",\"grounding\":\"Selection finishes before callbacks. Uncaught failures interrupt the batch. Diagnostic counts and exception-note compatibility are unverified.\",\"feedback\":\"Separate stranded jobs from newly due jobs and preserve the original exception.\"},{\"id\":10,\"novelty\":3,\"usefulness\":4,\"feasibility\":5,\"crossing\":null,\"grounded\":true,\"file\":\"schedule/__init__.py\",\"grounding\":\"Selection includes exact deadlines and finishes before execution. Newly due jobs await another poll. Proposed test results are unverified.\",\"feedback\":\"Assert diagnostic verdicts alongside execution order to expose the timing difference.\"},{\"id\":11,\"novelty\":4,\"usefulness\":5,\"feasibility\":4,\"crossing\":null,\"grounded\":true,\"file\":\"schedule/__init__.py\",\"grounding\":\"Due jobs past their cutoff are canceled before invocation. Poll-time attribution and the proposed flag are unverified.\",\"feedback\":\"Distinguish a late poll from a blocker pushing execution past the cutoff.\"},{\"id\":12,\"novelty\":2,\"usefulness\":2,\"feasibility\":5,\"crossing\":null,\"grounded\":true,\"file\":\"schedule/__init__.py\",\"grounding\":\"Each scheduler holds its own jobs. get_jobs() returns a shallow copy. Historical membership is unverified.\",\"feedback\":\"Pair membership with an early or late verdict for registered jobs.\"}]"
+    },
+    {
+      "stage": "critic",
+      "access": "none",
+      "usage": {
+        "input_tokens": 10173,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 745,
+        "reasoning_output_tokens": 112
+      },
+      "output": "[\n  {\n    \"id\": 1,\n    \"failure\": \"The next early poll overwrites evidence of the late run.\",\n    \"check\": \"Poll 12s late, then immediately poll again. Look for the original late verdict.\"\n  },\n  {\n    \"id\": 2,\n    \"failure\": \"A late first poll produces no warning because there is no previous poll.\",\n    \"check\": \"Make the first poll 12s overdue and inspect captured debug logs.\"\n  },\n  {\n    \"id\": 3,\n    \"failure\": \"After execution, the label compares the old poll time against the new deadline.\",\n    \"check\": \"Request the same timestamp's label before and after a late run. Compare verdicts.\"\n  },\n  {\n    \"id\": 4,\n    \"failure\": \"Poll timestamps survive rescheduling, but the missed deadline disappears.\",\n    \"check\": \"Poll at 09:59 and 10:04 for a 10:00 job. Try recovering its original deadline afterward.\"\n  },\n  {\n    \"id\": 5,\n    \"failure\": \"Identical lifetime counts can conceal which deadline was missed.\",\n    \"check\": \"Swap early and late checks across two deadlines. Compare totals and the latest verdict.\"\n  },\n  {\n    \"id\": 6,\n    \"failure\": \"A job selected exactly on time but delayed behind another callback fits none of the three verdicts.\",\n    \"check\": \"Give two jobs the same deadline. Advance the fake clock inside the first callback and inspect the second verdict.\"\n  },\n  {\n    \"id\": 7,\n    \"failure\": \"Archiving every deadline grows memory indefinitely in a long-running scheduler.\",\n    \"check\": \"Simulate 1,000 recurring runs and inspect retained tally count.\"\n  },\n  {\n    \"id\": 8,\n    \"failure\": \"A hypothetical poll after an actual run can falsely predict a second pickup against the stale deadline.\",\n    \"check\": \"Insert a hypothetical poll immediately after execution but before the next deadline. Expect no pickup.\"\n  },\n  {\n    \"id\": 9,\n    \"failure\": \"Calling add_note on unsupported Python versions masks the original callback exception.\",\n    \"check\": \"Use an exception without a callable add_note. Verify the original exception escapes unchanged.\"\n  },\n  {\n    \"id\": 10,\n    \"failure\": \"Execution order alone cannot prove which poll selected each job.\",\n    \"check\": \"Assert callback counts and diagnostic verdicts separately after each frozen-time poll.\"\n  },\n  {\n    \"id\": 11,\n    \"failure\": \"A blocking callback pushes execution past until(), falsely implicating a timely poll.\",\n    \"check\": \"Poll before the cutoff, then advance past it inside the first callback. Inspect the cancellation reason.\"\n  },\n  {\n    \"id\": 12,\n    \"failure\": \"Current membership cannot distinguish a never-registered job from one canceled after polling.\",\n    \"check\": \"Compare inventory results for a canceled job and a job registered elsewhere.\"\n  }\n]"
+    },
+    {
+      "stage": "sitter",
+      "access": "read",
+      "usage": {
+        "input_tokens": 80535,
+        "cached_input_tokens": 67638,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 1677,
+        "reasoning_output_tokens": 156
+      },
+      "output": "[\n  {\"id\":1,\"best_id\":1,\"novelty\":3,\"usefulness\":5,\"feasibility\":5,\"verdict\":\"keeper\",\"reason\":\"Capture the original deadline and check time. Keep the last due verdict separate so early polls cannot erase it.\",\"file\":\"schedule/__init__.py\",\"grounding\":\"Job.should_run compares now with next_run. Job.run reschedules after execution. Snapshot retention and execution parity are unverified.\"},\n  {\"id\":6,\"best_id\":6,\"novelty\":4,\"usefulness\":5,\"feasibility\":3,\"verdict\":\"keeper\",\"reason\":\"Separate late selection from callback delays. Include jobs selected exactly on time but forced to wait.\",\"file\":\"schedule/__init__.py\",\"grounding\":\"run_pending sorts eligible jobs before invoking callbacks. Timing classifications and execution parity are unverified.\"},\n  {\"id\":11,\"best_id\":11,\"novelty\":4,\"usefulness\":4,\"feasibility\":4,\"verdict\":\"keeper\",\"reason\":\"Explain silent cutoff cancellations. Compare selection and invocation times before blaming a late poll.\",\"file\":\"schedule/__init__.py\",\"grounding\":\"Job.run returns CancelJob before invocation when now exceeds cancel_after. Cancellation attribution is unverified.\"},\n  {\"id\":9,\"best_id\":9,\"novelty\":4,\"usefulness\":3,\"feasibility\":3,\"verdict\":\"wildcard\",\"reason\":\"Expose work stranded by callback failures. Guard exception annotation and preserve the original error.\",\"file\":\"schedule/__init__.py\",\"grounding\":\"run_pending selects jobs before execution and leaves callback exceptions uncaught. Stranded counts and exception-note compatibility are unverified.\"},\n  {\"id\":2,\"best_id\":2,\"novelty\":3,\"usefulness\":3,\"feasibility\":4,\"verdict\":\"kill\",\"reason\":\"Consecutive polls expose gaps but miss an overdue first check and give no early verdict.\",\"file\":\"schedule/__init__.py\",\"grounding\":\"run_pending filters eligible jobs and debug logging exists. Previous-poll tracking and gap reports are unverified.\"},\n  {\"id\":3,\"best_id\":1,\"novelty\":2,\"usefulness\":3,\"feasibility\":5,\"verdict\":\"kill\",\"reason\":\"duplicate of #1\",\"file\":\"schedule/__init__.py\",\"grounding\":\"Job.should_run compares against the current next_run, which execution replaces. due_label is unverified.\"},\n  {\"id\":4,\"best_id\":2,\"novelty\":2,\"usefulness\":2,\"feasibility\":5,\"verdict\":\"kill\",\"reason\":\"duplicate of #2\",\"file\":\"test_schedule.py\",\"grounding\":\"test_run_pending checks callback counts across mocked polling gaps. Retained poll timestamps are unverified.\"},\n  {\"id\":5,\"best_id\":7,\"novelty\":2,\"usefulness\":3,\"feasibility\":5,\"verdict\":\"kill\",\"reason\":\"duplicate of #7\",\"file\":\"schedule/__init__.py\",\"grounding\":\"Job.should_run compares now with next_run. Check counters and unchanged execution are unverified.\"},\n  {\"id\":7,\"best_id\":7,\"novelty\":3,\"usefulness\":4,\"feasibility\":4,\"verdict\":\"kill\",\"reason\":\"Per-deadline tallies add history overhead and risk unbounded growth for a question one retained verdict answers.\",\"file\":\"schedule/__init__.py\",\"grounding\":\"Job.run recalculates next_run after execution. Archived tallies, retention limits and memory costs are unverified.\"},\n  {\"id\":8,\"best_id\":8,\"novelty\":4,\"usefulness\":2,\"feasibility\":3,\"verdict\":\"kill\",\"reason\":\"A hypothetical poll can reuse an expired deadline and predict a second pickup incorrectly.\",\"file\":\"test_schedule.py\",\"grounding\":\"mock_datetime supports controlled polling times. Trace insertion and hypothetical pickup results are unverified.\"},\n  {\"id\":10,\"best_id\":6,\"novelty\":3,\"usefulness\":4,\"feasibility\":5,\"verdict\":\"kill\",\"reason\":\"duplicate of #6\",\"file\":\"schedule/__init__.py\",\"grounding\":\"Eligibility includes exact deadlines and selection precedes callbacks. The frozen-clock test and diagnostic verdicts are unverified.\"},\n  {\"id\":12,\"best_id\":12,\"novelty\":1,\"usefulness\":2,\"feasibility\":5,\"verdict\":\"kill\",\"reason\":\"Current membership cannot distinguish cancellation from registration elsewhere or explain a missed deadline.\",\"file\":\"schedule/__init__.py\",\"grounding\":\"Scheduler.get_jobs already returns a shallow copy of registered jobs. Historical membership is unverified.\"}\n]"
+    },
+    {
+      "stage": "integration",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8518,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 122,
+        "reasoning_output_tokens": 24
+      },
+      "output": "{\"experiment\":\"With a frozen clock, poll an 8s job at 20s, then immediately again. Repeat with diagnostics off and on. Fail if the enabled snapshots lose the 12s late verdict or miss the 8s early check, or if either mode differs from one run and a 28s deadline.\",\"first_step\":\"Add one failing regression test in test_schedule.py covering both modes and separate last-check and last-due snapshots.\"}"
+    }
+  ],
+  "report": {
+    "status": "complete",
+    "problem": "schedule (Python). Help maintainers of a long-running in-process scheduler understand why a job didn't fire when expected. Preserve scheduling behavior by default. Propose small, concrete features. No new dependencies.",
+    "ideas": [
+      {
+        "id": 1,
+        "round": 1,
+        "operator": "inversion",
+        "idea": {
+          "title": "Keep the Erased Deadline",
+          "pitch": "Opt in to save each job’s pre-reschedule deadline and poll time so the last check reads «12s late» or «8s early»."
+        },
+        "check": {
+          "id": 1,
+          "novelty": 4,
+          "usefulness": 5,
+          "feasibility": 5,
+          "crossing": null,
+          "grounded": true,
+          "file": "schedule/__init__.py",
+          "grounding": "Job.should_run compares now with next_run. Job.run replaces next_run after execution. Snapshot retention is proposed.",
+          "feedback": "Capture early checks too and test both outcomes with diagnostics disabled and enabled."
+        },
+        "critique": {
+          "id": 1,
+          "failure": "The next early poll overwrites evidence of the late run.",
+          "check": "Poll 12s late, then immediately poll again. Look for the original late verdict."
+        },
+        "decision": {
+          "id": 1,
+          "novelty": 3,
+          "usefulness": 5,
+          "feasibility": 5,
+          "verdict": "keeper",
+          "reason": "Capture the original deadline and check time. Keep the last due verdict separate so early polls cannot erase it.",
+          "file": "schedule/__init__.py",
+          "grounding": "Job.should_run compares now with next_run. Job.run reschedules after execution. Snapshot retention and execution parity are unverified."
+        }
+      },
+      {
+        "id": 6,
+        "round": 2,
+        "operator": "inversion",
+        "idea": {
+          "title": "Blame the Queue",
+          "pitch": "Opt in to split each poll’s verdicts into still early, due during another job, or already late at selection. Test all three with diagnostics on and off."
+        },
+        "check": {
+          "id": 6,
+          "novelty": 4,
+          "usefulness": 5,
+          "feasibility": 3,
+          "crossing": null,
+          "grounded": true,
+          "file": "schedule/__init__.py",
+          "grounding": "run_pending selects and sorts eligible jobs before execution. Mid-execution deadline tracking and parity remain unverified.",
+          "feedback": "Include exact-time checks and distinguish waiting behind work from becoming due during it."
+        },
+        "critique": {
+          "id": 6,
+          "failure": "A job selected exactly on time but delayed behind another callback fits none of the three verdicts.",
+          "check": "Give two jobs the same deadline. Advance the fake clock inside the first callback and inspect the second verdict."
+        },
+        "decision": {
+          "id": 6,
+          "novelty": 4,
+          "usefulness": 5,
+          "feasibility": 3,
+          "verdict": "keeper",
+          "reason": "Separate late selection from callback delays. Include jobs selected exactly on time but forced to wait.",
+          "file": "schedule/__init__.py",
+          "grounding": "run_pending sorts eligible jobs before invoking callbacks. Timing classifications and execution parity are unverified."
+        }
+      },
+      {
+        "id": 11,
+        "round": 3,
+        "operator": "cross-domain analogy",
+        "idea": {
+          "title": "Loan Recall",
+          "pitch": "Opt in to flag jobs canceled because a late check crossed until(). Test that an early check leaves the job pending and disabling diagnostics preserves both outcomes."
+        },
+        "check": {
+          "id": 11,
+          "novelty": 4,
+          "usefulness": 5,
+          "feasibility": 4,
+          "crossing": null,
+          "grounded": true,
+          "file": "schedule/__init__.py",
+          "grounding": "Due jobs past their cutoff are canceled before invocation. Poll-time attribution and the proposed flag are unverified.",
+          "feedback": "Distinguish a late poll from a blocker pushing execution past the cutoff."
+        },
+        "critique": {
+          "id": 11,
+          "failure": "A blocking callback pushes execution past until(), falsely implicating a timely poll.",
+          "check": "Poll before the cutoff, then advance past it inside the first callback. Inspect the cancellation reason."
+        },
+        "decision": {
+          "id": 11,
+          "novelty": 4,
+          "usefulness": 4,
+          "feasibility": 4,
+          "verdict": "keeper",
+          "reason": "Explain silent cutoff cancellations. Compare selection and invocation times before blaming a late poll.",
+          "file": "schedule/__init__.py",
+          "grounding": "Job.run returns CancelJob before invocation when now exceeds cancel_after. Cancellation attribution is unverified."
+        }
+      },
+      {
+        "id": 9,
+        "round": 3,
+        "operator": "inversion",
+        "idea": {
+          "title": "The Abandoned Batch",
+          "pitch": "On callback failure, optionally add an exception note showing how many selected jobs were stranded and how many became due before the crash."
+        },
+        "check": {
+          "id": 9,
+          "novelty": 4,
+          "usefulness": 3,
+          "feasibility": 3,
+          "crossing": null,
+          "grounded": true,
+          "file": "schedule/__init__.py",
+          "grounding": "Selection finishes before callbacks. Uncaught failures interrupt the batch. Diagnostic counts and exception-note compatibility are unverified.",
+          "feedback": "Separate stranded jobs from newly due jobs and preserve the original exception."
+        },
+        "critique": {
+          "id": 9,
+          "failure": "Calling add_note on unsupported Python versions masks the original callback exception.",
+          "check": "Use an exception without a callable add_note. Verify the original exception escapes unchanged."
+        },
+        "decision": {
+          "id": 9,
+          "novelty": 4,
+          "usefulness": 3,
+          "feasibility": 3,
+          "verdict": "wildcard",
+          "reason": "Expose work stranded by callback failures. Guard exception annotation and preserve the original error.",
+          "file": "schedule/__init__.py",
+          "grounding": "run_pending selects jobs before execution and leaves callback exceptions uncaught. Stranded counts and exception-note compatibility are unverified."
+        }
+      }
+    ],
+    "dose_mode": "fixed",
+    "dose_paths": {
+      "inversion": [
+        {
+          "round": 1,
+          "dose": 1,
+          "steer": "hold — Capture early checks too and test both outcomes with diagnostics disabled and enabled."
+        },
+        {
+          "round": 2,
+          "dose": 1,
+          "steer": "hold — Include exact-time checks and distinguish waiting behind work from becoming due during it."
+        },
+        {
+          "round": 3,
+          "dose": 1,
+          "steer": "hold — Separate stranded jobs from newly due jobs and preserve the original exception."
+        }
+      ],
+      "cross-domain analogy": [
+        {
+          "round": 1,
+          "dose": 1,
+          "steer": "hold — Pair poll history with the original job deadline so the evidence survives rescheduling."
+        },
+        {
+          "round": 2,
+          "dose": 1,
+          "steer": "hold — Bound history and test identical execution with diagnostics disabled."
+        },
+        {
+          "round": 3,
+          "dose": 1,
+          "steer": "hold — Distinguish a late poll from a blocker pushing execution past the cutoff."
+        }
+      ]
+    },
+    "rounds_used": 3,
+    "bad_trips": [],
+    "brief": {
+      "goal": "Help schedule maintainers explain why a job missed its expected run. Propose small, concrete diagnostics.",
+      "constraints": "Preserve scheduling behavior by default. Add no dependencies. Assume scheduler code lives in schedule and tests in test_schedule.py.",
+      "success": "A test reproduces a late job and shows how diagnostics distinguish a late scheduler check from a job that was not yet due. Default execution stays unchanged.",
+      "boundaries": [
+        "No files or APIs explicitly off-limits.",
+        "Keep scope to the Python in-process scheduler.",
+        "No default scheduling changes.",
+        "No new dependencies.",
+        "Keep private data private. Never run proposed code."
+      ],
+      "starting_doses": {
+        "inversion": 1,
+        "cross-domain analogy": 1
+      }
+    },
+    "stop_reason": "max_rounds",
+    "graveyard": [
+      {
+        "id": 2,
+        "round": 1,
+        "operator": "inversion",
+        "idea": {
+          "title": "Expose the Dead Air",
+          "pitch": "Add a debug log when a job’s deadline falls between consecutive run_pending() calls, showing how long it waited for the next poll."
+        },
+        "check": {
+          "id": 2,
+          "novelty": 3,
+          "usefulness": 4,
+          "feasibility": 4,
+          "crossing": null,
+          "grounded": true,
+          "file": "schedule/__init__.py",
+          "grounding": "Scheduler.run_pending filters due jobs and debug logging exists. Previous poll tracking is proposed.",
+          "feedback": "Include an explicit early-check signal and keep job arguments out of logs."
+        },
+        "critique": {
+          "id": 2,
+          "failure": "A late first poll produces no warning because there is no previous poll.",
+          "check": "Make the first poll 12s overdue and inspect captured debug logs."
+        },
+        "decision": {
+          "id": 2,
+          "novelty": 3,
+          "usefulness": 3,
+          "feasibility": 4,
+          "verdict": "kill",
+          "reason": "Consecutive polls expose gaps but miss an overdue first check and give no early verdict.",
+          "file": "schedule/__init__.py",
+          "grounding": "run_pending filters eligible jobs and debug logging exists. Previous-poll tracking and gap reports are unverified."
+        }
+      },
+      {
+        "id": 3,
+        "round": 1,
+        "operator": "cross-domain analogy",
+        "idea": {
+          "title": "Gallery Label",
+          "pitch": "Add job.due_label(at) to display how early or late a check is against next_run without touching the job."
+        },
+        "check": {
+          "id": 3,
+          "novelty": 2,
+          "usefulness": 3,
+          "feasibility": 5,
+          "crossing": null,
+          "grounded": true,
+          "file": "schedule/__init__.py",
+          "grounding": "Job.next_run stores a local naive timestamp. Job.should_run compares it with the current time. due_label is proposed.",
+          "feedback": "Show how callers capture the label before execution replaces the deadline."
+        },
+        "critique": {
+          "id": 3,
+          "failure": "After execution, the label compares the old poll time against the new deadline.",
+          "check": "Request the same timestamp's label before and after a late run. Compare verdicts."
+        },
+        "decision": {
+          "id": 3,
+          "novelty": 2,
+          "usefulness": 3,
+          "feasibility": 5,
+          "verdict": "kill",
+          "reason": "duplicate of #1",
+          "file": "schedule/__init__.py",
+          "grounding": "Job.should_run compares against the current next_run, which execution replaces. due_label is unverified."
+        }
+      },
+      {
+        "id": 4,
+        "round": 1,
+        "operator": "cross-domain analogy",
+        "idea": {
+          "title": "Loan Ledger",
+          "pitch": "Optionally retain the last two run_pending() timestamps so a test can show a 10:00 deadline fell between 09:59 and 10:04 checks."
+        },
+        "check": {
+          "id": 4,
+          "novelty": 3,
+          "usefulness": 3,
+          "feasibility": 5,
+          "crossing": null,
+          "grounded": true,
+          "file": "test_schedule.py",
+          "grounding": "test_run_pending uses mocked times and checks execution counts across polling gaps. Timestamp retention and the example are unverified.",
+          "feedback": "Pair poll history with the original job deadline so the evidence survives rescheduling."
+        },
+        "critique": {
+          "id": 4,
+          "failure": "Poll timestamps survive rescheduling, but the missed deadline disappears.",
+          "check": "Poll at 09:59 and 10:04 for a 10:00 job. Try recovering its original deadline afterward."
+        },
+        "decision": {
+          "id": 4,
+          "novelty": 2,
+          "usefulness": 2,
+          "feasibility": 5,
+          "verdict": "kill",
+          "reason": "duplicate of #2",
+          "file": "test_schedule.py",
+          "grounding": "test_run_pending checks callback counts across mocked polling gaps. Retained poll timestamps are unverified."
+        }
+      },
+      {
+        "id": 5,
+        "round": 2,
+        "operator": "inversion",
+        "idea": {
+          "title": "Count the Snubs",
+          "pitch": "Opt in to per-job early, on-time and late check counters. Test early and late polls with counters on and off, expecting identical runs."
+        },
+        "check": {
+          "id": 5,
+          "novelty": 2,
+          "usefulness": 4,
+          "feasibility": 5,
+          "crossing": null,
+          "grounded": true,
+          "file": "schedule/__init__.py",
+          "grounding": "Job.should_run compares current time with next_run. Counters and execution parity remain unverified.",
+          "feedback": "Tie counts to individual deadlines so old checks cannot obscure a recent miss."
+        },
+        "critique": {
+          "id": 5,
+          "failure": "Identical lifetime counts can conceal which deadline was missed.",
+          "check": "Swap early and late checks across two deadlines. Compare totals and the latest verdict."
+        },
+        "decision": {
+          "id": 5,
+          "novelty": 2,
+          "usefulness": 3,
+          "feasibility": 5,
+          "verdict": "kill",
+          "reason": "duplicate of #7",
+          "file": "schedule/__init__.py",
+          "grounding": "Job.should_run compares now with next_run. Check counters and unchanged execution are unverified."
+        }
+      },
+      {
+        "id": 7,
+        "round": 2,
+        "operator": "cross-domain analogy",
+        "idea": {
+          "title": "Condition Tally",
+          "pitch": "Opt in to archive a tally per original deadline when a job runs, showing three early checks and a first due check 12s late."
+        },
+        "check": {
+          "id": 7,
+          "novelty": 3,
+          "usefulness": 5,
+          "feasibility": 4,
+          "crossing": null,
+          "grounded": true,
+          "file": "schedule/__init__.py",
+          "grounding": "Job.run recalculates next_run after execution. Archived tallies and the twelve-second example remain unverified.",
+          "feedback": "Bound history and test identical execution with diagnostics disabled."
+        },
+        "critique": {
+          "id": 7,
+          "failure": "Archiving every deadline grows memory indefinitely in a long-running scheduler.",
+          "check": "Simulate 1,000 recurring runs and inspect retained tally count."
+        },
+        "decision": {
+          "id": 7,
+          "novelty": 3,
+          "usefulness": 4,
+          "feasibility": 4,
+          "verdict": "kill",
+          "reason": "Per-deadline tallies add history overhead and risk unbounded growth for a question one retained verdict answers.",
+          "file": "schedule/__init__.py",
+          "grounding": "Job.run recalculates next_run after execution. Archived tallies, retention limits and memory costs are unverified."
+        }
+      },
+      {
+        "id": 8,
+        "round": 2,
+        "operator": "cross-domain analogy",
+        "idea": {
+          "title": "Exhibition Overlay",
+          "pitch": "Give a test helper a poll trace and the original deadline, then insert one hypothetical check to show whether it would have picked up the job."
+        },
+        "check": {
+          "id": 8,
+          "novelty": 4,
+          "usefulness": 3,
+          "feasibility": 5,
+          "crossing": null,
+          "grounded": true,
+          "file": "test_schedule.py",
+          "grounding": "Existing tests simulate early and late polls with mock_datetime. Hypothetical trace insertion remains unverified.",
+          "feedback": "Show actual and hypothetical verdicts together without implying guaranteed execution."
+        },
+        "critique": {
+          "id": 8,
+          "failure": "A hypothetical poll after an actual run can falsely predict a second pickup against the stale deadline.",
+          "check": "Insert a hypothetical poll immediately after execution but before the next deadline. Expect no pickup."
+        },
+        "decision": {
+          "id": 8,
+          "novelty": 4,
+          "usefulness": 2,
+          "feasibility": 3,
+          "verdict": "kill",
+          "reason": "A hypothetical poll can reuse an expired deadline and predict a second pickup incorrectly.",
+          "file": "test_schedule.py",
+          "grounding": "mock_datetime supports controlled polling times. Trace insertion and hypothetical pickup results are unverified."
+        }
+      },
+      {
+        "id": 10,
+        "round": 3,
+        "operator": "inversion",
+        "idea": {
+          "title": "Freeze the Exit",
+          "pitch": "In a fake-clock test, let one job advance time, then poll again without advancing it. Exact-time jobs run behind the blocker, newly due jobs run on the second check."
+        },
+        "check": {
+          "id": 10,
+          "novelty": 3,
+          "usefulness": 4,
+          "feasibility": 5,
+          "crossing": null,
+          "grounded": true,
+          "file": "schedule/__init__.py",
+          "grounding": "Selection includes exact deadlines and finishes before execution. Newly due jobs await another poll. Proposed test results are unverified.",
+          "feedback": "Assert diagnostic verdicts alongside execution order to expose the timing difference."
+        },
+        "critique": {
+          "id": 10,
+          "failure": "Execution order alone cannot prove which poll selected each job.",
+          "check": "Assert callback counts and diagnostic verdicts separately after each frozen-time poll."
+        },
+        "decision": {
+          "id": 10,
+          "novelty": 3,
+          "usefulness": 4,
+          "feasibility": 5,
+          "verdict": "kill",
+          "reason": "duplicate of #6",
+          "file": "schedule/__init__.py",
+          "grounding": "Eligibility includes exact deadlines and selection precedes callbacks. The frozen-clock test and diagnostic verdicts are unverified."
+        }
+      },
+      {
+        "id": 12,
+        "round": 3,
+        "operator": "cross-domain analogy",
+        "idea": {
+          "title": "Accession Check",
+          "pitch": "Add a read-only inventory check that tells maintainers whether the polled scheduler actually holds the missing job. Keep no history."
+        },
+        "check": {
+          "id": 12,
+          "novelty": 2,
+          "usefulness": 2,
+          "feasibility": 5,
+          "crossing": null,
+          "grounded": true,
+          "file": "schedule/__init__.py",
+          "grounding": "Each scheduler holds its own jobs. get_jobs() returns a shallow copy. Historical membership is unverified.",
+          "feedback": "Pair membership with an early or late verdict for registered jobs."
+        },
+        "critique": {
+          "id": 12,
+          "failure": "Current membership cannot distinguish a never-registered job from one canceled after polling.",
+          "check": "Compare inventory results for a canceled job and a job registered elsewhere."
+        },
+        "decision": {
+          "id": 12,
+          "novelty": 1,
+          "usefulness": 2,
+          "feasibility": 5,
+          "verdict": "kill",
+          "reason": "Current membership cannot distinguish cancellation from registration elsewhere or explain a missed deadline.",
+          "file": "schedule/__init__.py",
+          "grounding": "Scheduler.get_jobs already returns a shallow copy of registered jobs. Historical membership is unverified."
+        }
+      }
+    ],
+    "integration": {
+      "experiment": "With a frozen clock, poll an 8s job at 20s, then immediately again. Repeat with diagnostics off and on. Fail if the enabled snapshots lose the 12s late verdict or miss the 8s early check, or if either mode differs from one run and a 28s deadline.",
+      "first_step": "Add one failing regression test in test_schedule.py covering both modes and separate last-check and last-due snapshots."
+    }
+  },
+  "ideas": [
+    {
+      "title": "Keep the Erased Deadline",
+      "pitch": "Opt in to save each job’s pre-reschedule deadline and poll time so the last check reads «12s late» or «8s early»."
+    },
+    {
+      "title": "Blame the Queue",
+      "pitch": "Opt in to split each poll’s verdicts into still early, due during another job, or already late at selection. Test all three with diagnostics on and off."
+    },
+    {
+      "title": "Loan Recall",
+      "pitch": "Opt in to flag jobs canceled because a late check crossed until(). Test that an early check leaves the job pending and disabling diagnostics preserves both outcomes."
+    }
+  ],
+  "verdicts": [
+    "keeper",
+    "keeper",
+    "keeper"
+  ],
+  "status": "complete"
+}

@@ -1,0 +1,655 @@
+{
+  "test": "coding",
+  "project": "inih",
+  "block": 1,
+  "arm": "dose-3",
+  "model": "gpt-6.3-astra",
+  "effort": "high",
+  "calls": [
+    {
+      "stage": "brief",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8191,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 221,
+        "reasoning_output_tokens": 82
+      },
+      "output": "{\"goal\":\"Propose small C features that help embedded developers diagnose mistakes in streamed INI input.\",\"constraints\":\"Keep RAM use low and preserve the parser API. Assume ini.c and ini.h are the main touchpoints. No RAM budget was supplied.\",\"success\":\"Show how a caller can identify a missing ] on line 3 of a stream. State the extra RAM required. Existing callers compile and behave unchanged.\",\"boundaries\":[\"No files explicitly off-limits.\",\"No breaking parser API changes.\",\"No new dependencies.\",\"Keep proposals focused on streamed INI diagnostics.\",\"Avoid buffering the entire input.\"],\"starting_doses\":{\"inversion\":3,\"cross-domain analogy\":3}}"
+    },
+    {
+      "stage": "psychonaut",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8290,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 385,
+        "reasoning_output_tokens": 270
+      },
+      "output": "[\n  {\"title\":\"The Snitch Wire\",\"pitch\":\"Kill the logs. An optional INI_MISSING_BRACKET(line) hook would emit E3 immediately for a missing ] on line 3. Zero extra parser RAM, silent by default.\"},\n  {\"title\":\"One-Byte Autopsy\",\"pitch\":\"Ban rewinds. A new ini_parse_stream_diag() would latch the first error type in one caller-owned byte. Return 3 plus INI_NO_RBRACKET means line 3 needs ]. Legacy calls stay unchanged.\"}\n]"
+    },
+    {
+      "stage": "psychonaut",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8295,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 472,
+        "reasoning_output_tokens": 348
+      },
+      "output": "[\n  {\n    \"title\": \"The Condition Tag\",\n    \"pitch\": \"Add ini_parse_stream_report() with a caller-owned one-byte fault tag. Pair return value 3 with INI_MISSING_RBRACKET. Skip the second inspection. Existing API unchanged.\"\n  },\n  {\n    \"title\": \"The Shadow Gallery\",\n    \"pitch\": \"Wire an optional compile-time exhibit hook to the existing section scan. Project only bracket silhouettes as input arrives. ‘3 [ □’ exposes the missing ]. No replay, zero extra parser storage, unchanged default behavior.\"\n  }\n]"
+    },
+    {
+      "stage": "check",
+      "access": "read",
+      "usage": {
+        "input_tokens": 33726,
+        "cached_input_tokens": 26606,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 638,
+        "reasoning_output_tokens": 81
+      },
+      "output": "[\n  {\n    \"id\": 1,\n    \"novelty\": 3,\n    \"usefulness\": 4,\n    \"feasibility\": 5,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"ini.c\",\n    \"grounding\": \"The missing-bracket branch already has lineno. A hook needs no new parser state. Output RAM is unverified.\",\n    \"feedback\": \"Define E3 explicitly and separate reporting costs from parser RAM.\"\n  },\n  {\n    \"id\": 2,\n    \"novelty\": 2,\n    \"usefulness\": 5,\n    \"feasibility\": 5,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"ini.c\",\n    \"grounding\": \"The parser retains the first error line and detects missing brackets separately. One caller byte fits the tag. Stack overhead is unverified.\",\n    \"feedback\": \"Specify how earlier errors prevent a misleading bracket tag.\"\n  },\n  {\n    \"id\": 3,\n    \"novelty\": 1,\n    \"usefulness\": 5,\n    \"feasibility\": 5,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"ini.c\",\n    \"grounding\": \"The section scan detects a missing bracket before returning the first error line. A byte tag fits. Stack overhead is unverified.\",\n    \"feedback\": \"Differentiate this from idea 2 with a distinct reporting mechanism.\"\n  },\n  {\n    \"id\": 4,\n    \"novelty\": 4,\n    \"usefulness\": 4,\n    \"feasibility\": 4,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"ini.c\",\n    \"grounding\": \"The section scan already exposes bracket presence and line number without replay. Rendering costs are unverified.\",\n    \"feedback\": \"Use ASCII markers and distinguish truncated lines from missing brackets.\"\n  }\n]"
+    },
+    {
+      "stage": "psychonaut",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8538,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 585,
+        "reasoning_output_tokens": 449
+      },
+      "output": "[{\"title\":\"The Verdict\",\"pitch\":\"Scrap the error lookup. A new ini_check_sections() would reuse the stream parser and return the first unclosed header line. Display 3 as E3 = missing ] on line 3. Zero extra parser RAM, caller handles display, legacy API unchanged.\"},{\"title\":\"Freeze Frame\",\"pitch\":\"Kill the postmortem. Give the missing-] branch a debugger-visible C label. Set a breakpoint there, feed the stream, inspect lineno = 3. E3 means missing ] on line 3. Zero extra parser RAM, reporting lives in the debugger, legacy calls unchanged.\"}]"
+    },
+    {
+      "stage": "psychonaut",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8542,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 816,
+        "reasoning_output_tokens": 686
+      },
+      "output": "[\n  {\"title\":\"The Open Storage Tray\",\"pitch\":\"Let callers lend the parser its line buffer and reclaim it on failure. Return 3, inspect the retained header, display '3 ]?' or '3 CUT' using one extra lookahead byte. No replay. Legacy API untouched.\"},\n  {\"title\":\"The Accession Stamp\",\"pitch\":\"Add a stream entry point that stamps the line and fault into one unsigned return value. Decode 13 as '3 ]?' and 14 as '3 CUT'. Reserve overflow codes. One extra lookahead byte, no fault storage, legacy calls unchanged.\"}\n]"
+    },
+    {
+      "stage": "check",
+      "access": "read",
+      "usage": {
+        "input_tokens": 50969,
+        "cached_input_tokens": 42283,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 793,
+        "reasoning_output_tokens": 92
+      },
+      "output": "[\n  {\n    \"id\": 5,\n    \"novelty\": 3,\n    \"usefulness\": 4,\n    \"feasibility\": 4,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"ini.c\",\n    \"grounding\": \"The section branch already records the error line. Section-only filtering and zero extra RAM remain unverified.\",\n    \"feedback\": \"Explain how earlier unrelated errors leave the section verdict intact.\"\n  },\n  {\n    \"id\": 6,\n    \"novelty\": 4,\n    \"usefulness\": 2,\n    \"feasibility\": 3,\n    \"crossing\": null,\n    \"grounded\": false,\n    \"file\": \"ini.c\",\n    \"grounding\": \"The missing-bracket branch has lineno available. Debugger visibility of a C label and optimized locals is unverified.\",\n    \"feedback\": \"Give callers a diagnostic that works without an attached debugger.\"\n  },\n  {\n    \"id\": 7,\n    \"novelty\": 4,\n    \"usefulness\": 4,\n    \"feasibility\": 3,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"ini.c\",\n    \"grounding\": \"The parser reuses a mutable line buffer and drains oversized lines. Buffer retention and one-byte overhead remain unverified.\",\n    \"feedback\": \"Specify when parsing stops and count the caller-owned buffer in peak RAM.\"\n  },\n  {\n    \"id\": 8,\n    \"novelty\": 3,\n    \"usefulness\": 5,\n    \"feasibility\": 4,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"ini.c\",\n    \"grounding\": \"Distinct branches detect oversized lines and missing brackets. Packed returns and exact RAM overhead remain unverified.\",\n    \"feedback\": \"Define decoding, overflow limits, allocation failures and fault precedence.\"\n  }\n]"
+    },
+    {
+      "stage": "psychonaut",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8796,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 606,
+        "reasoning_output_tokens": 485
+      },
+      "output": "[{\"title\":\"The Punch Card\",\"pitch\":\"Add an opt-in stream parser that punches one bit per unclosed header across eight lines. Read 0x04 as line 3 missing ]. Earlier unrelated errors punch nothing. One extra byte, legacy API unchanged.\"},{\"title\":\"The Last Word\",\"pitch\":\"Add a reader-side bracket scanner. Feed bytes, drain even after parser failure, then inspect the last unfinished header number. Get 3 for line 3 missing ]. Unrelated errors never update it. Two unsigned counters plus one state byte, legacy API unchanged.\"}]"
+    },
+    {
+      "stage": "psychonaut",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8801,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 957,
+        "reasoning_output_tokens": 818
+      },
+      "output": "[{\"title\":\"The Loss Map\",\"pitch\":\"Borrow a conservator’s damage map. An opt-in scan marks each missing ] in a caller-owned 8-line bitmap. Stop at line 8 or EOF. Read 0x04 as line 3. Peak extra RAM: 1 byte including the map. Legacy calls unchanged.\"},{\"title\":\"The Reversible Fill\",\"pitch\":\"Exhibit two readings of one stream. An opt-in scan tracks first errors with and without virtual ] repairs until EOF. Strict 3 and restored 0 prove line 3 lacks ]. Skip the replay. Peak extra RAM: one caller-owned int. Legacy calls unchanged.\"}]"
+    },
+    {
+      "stage": "check",
+      "access": "read",
+      "usage": {
+        "input_tokens": 66851,
+        "cached_input_tokens": 58041,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 847,
+        "reasoning_output_tokens": 63
+      },
+      "output": "[\n  {\n    \"id\": 9,\n    \"novelty\": 4,\n    \"usefulness\": 4,\n    \"feasibility\": 5,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"ini.c\",\n    \"grounding\": \"The parser already counts lines and detects missing brackets. Eight flags fit one byte. Total RAM overhead remains unverified.\",\n    \"feedback\": \"Define what happens after line eight and distinguish truncated headers.\"\n  },\n  {\n    \"id\": 10,\n    \"novelty\": 3,\n    \"usefulness\": 3,\n    \"feasibility\": 3,\n    \"crossing\": null,\n    \"grounded\": false,\n    \"file\": \"ini.c\",\n    \"grounding\": \"Comments and multiline continuations affect header recognition. Equivalent reader-side detection within the claimed storage is unverified.\",\n    \"feedback\": \"Preserve the first relevant fault and explain how false positives are excluded.\"\n  },\n  {\n    \"id\": 11,\n    \"novelty\": 1,\n    \"usefulness\": 4,\n    \"feasibility\": 5,\n    \"crossing\": null,\n    \"grounded\": false,\n    \"file\": \"ini.c\",\n    \"grounding\": \"Existing line counting and bracket detection support the bitmap. The exact one-byte peak RAM claim is unverified.\",\n    \"feedback\": \"Differentiate the mechanism from the other bitmap and separate storage from peak RAM.\"\n  },\n  {\n    \"id\": 12,\n    \"novelty\": 5,\n    \"usefulness\": 2,\n    \"feasibility\": 2,\n    \"crossing\": null,\n    \"grounded\": false,\n    \"file\": \"ini.c\",\n    \"grounding\": \"Section recognition changes parser state and continuation handling. Independent repaired results within one extra int remain unverified.\",\n    \"feedback\": \"Explain divergent parsing state and diagnose missing brackets even when later errors remain.\"\n  }\n]"
+    },
+    {
+      "stage": "critic",
+      "access": "none",
+      "usage": {
+        "input_tokens": 9617,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 476,
+        "reasoning_output_tokens": 87
+      },
+      "output": "[\n  {\"id\":1,\"failure\":\"A hook defined only in caller code leaves separately compiled ini.c silent.\",\"check\":\"Inspect where INI_MISSING_BRACKET is defined when ini.c is compiled.\"},\n  {\"id\":2,\"failure\":\"A missing ] on line 3 overwrites the fault tag for an earlier error on line 2.\",\"check\":\"Trace both errors and verify the line and tag latch together.\"},\n  {\"id\":3,\"failure\":\"Reusing the caller byte can leave a stale bracket tag after a different fault.\",\"check\":\"Trace two calls sharing one byte, first with a missing ] and then with a malformed assignment.\"},\n  {\"id\":4,\"failure\":\"A closing ] beyond the line buffer produces a false missing-bracket silhouette.\",\"check\":\"Trace a valid header with ] just beyond the buffer and look for a distinct truncation marker.\"},\n  {\"id\":5,\"failure\":\"Stopping at an unrelated line 2 error hides the unclosed header on line 3.\",\"check\":\"Trace that input with stop-on-first-error enabled and verify the section scan reaches line 3.\"},\n  {\"id\":7,\"failure\":\"Continued parsing overwrites the failed header before the caller reclaims the buffer.\",\"check\":\"Trace a broken line 3 followed by a valid line 4 and inspect which line survives at return.\"},\n  {\"id\":8,\"failure\":\"On 16-bit unsigned targets, packing line 16387 as 4 × line + 1 wraps to 13, falsely reporting line 3.\",\"check\":\"Check that the overflow guard runs before packing and returns a reserved code.\"},\n  {\"id\":9,\"failure\":\"A missing ] on line 11 can alias line 3 or disappear after the eighth bit.\",\"check\":\"Trace a stream with its only broken header on line 11 and verify the result identifies the correct eight-line block.\"}\n]"
+    },
+    {
+      "stage": "sitter",
+      "access": "read",
+      "usage": {
+        "input_tokens": 38505,
+        "cached_input_tokens": 29915,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 1395,
+        "reasoning_output_tokens": 277
+      },
+      "output": "[\n  {\n    \"id\": 2,\n    \"best_id\": 2,\n    \"novelty\": 2,\n    \"usefulness\": 5,\n    \"feasibility\": 5,\n    \"verdict\": \"keeper\",\n    \"reason\": \"Clear the caller byte on entry and latch it with the first error. Return 3 plus INI_NO_RBRACKET identifies the missing ].\",\n    \"file\": \"ini.c\",\n    \"grounding\": \"The first-error guard already protects the line number. Truncation is recorded before section scanning. One caller byte is sufficient for the proposed tag. Extra stack use is unverified.\"\n  },\n  {\n    \"id\": 1,\n    \"best_id\": 1,\n    \"novelty\": 3,\n    \"usefulness\": 4,\n    \"feasibility\": 5,\n    \"verdict\": \"keeper\",\n    \"reason\": \"Define the hook when compiling ini.c. E3 means missing ] on line 3. Default to silence.\",\n    \"file\": \"ini.c\",\n    \"grounding\": \"The guarded missing-bracket branch already has lineno. The proposed hook needs zero additional persistent parser bytes. Callback and reporting RAM are unverified.\"\n  },\n  {\n    \"id\": 9,\n    \"best_id\": 9,\n    \"novelty\": 5,\n    \"usefulness\": 4,\n    \"feasibility\": 3,\n    \"verdict\": \"wildcard\",\n    \"reason\": \"Emit each eight-line mask with its starting line, including the final partial block. Mask 0x04 then distinguishes line 3 from line 11.\",\n    \"file\": \"ini.c\",\n    \"grounding\": \"The parser counts lines and drains oversized input. Independent bracket detection would need to bypass the first-error guard and exclude truncated headers. The mask takes one byte. Total overhead is unverified.\"\n  },\n  {\n    \"id\": 3,\n    \"best_id\": 2,\n    \"novelty\": 1,\n    \"usefulness\": 5,\n    \"feasibility\": 5,\n    \"verdict\": \"kill\",\n    \"reason\": \"duplicate of #2\",\n    \"file\": \"ini.c\",\n    \"grounding\": \"The parser returns the first error line and detects missing brackets separately. Caller-byte initialization and reuse are unverified.\"\n  },\n  {\n    \"id\": 4,\n    \"best_id\": 1,\n    \"novelty\": 3,\n    \"usefulness\": 3,\n    \"feasibility\": 4,\n    \"verdict\": \"kill\",\n    \"reason\": \"duplicate of #1\",\n    \"file\": \"ini.c\",\n    \"grounding\": \"The section scan exposes bracket presence and lineno. Oversized input can reach that scan after draining. Accurate silhouettes and rendering costs are unverified.\"\n  },\n  {\n    \"id\": 5,\n    \"best_id\": 5,\n    \"novelty\": 2,\n    \"usefulness\": 3,\n    \"feasibility\": 2,\n    \"verdict\": \"kill\",\n    \"reason\": \"An unrelated line 2 error can suppress the line 3 verdict or stop parsing entirely.\",\n    \"file\": \"ini.c\",\n    \"grounding\": \"The missing-bracket branch requires no earlier error. INI_STOP_ON_FIRST_ERROR can terminate the loop early. Independent filtering and zero additional RAM are unverified.\"\n  },\n  {\n    \"id\": 7,\n    \"best_id\": 7,\n    \"novelty\": 4,\n    \"usefulness\": 3,\n    \"feasibility\": 2,\n    \"verdict\": \"kill\",\n    \"reason\": \"Line 4 can overwrite the failed header. Reliable retention requires early termination and explicit buffer ownership.\",\n    \"file\": \"ini.c\",\n    \"grounding\": \"The reader repeatedly fills the same mutable buffer. Heap storage is freed before normal return. Caller-buffer retention and the claimed one-byte overhead are unverified.\"\n  },\n  {\n    \"id\": 8,\n    \"best_id\": 2,\n    \"novelty\": 3,\n    \"usefulness\": 4,\n    \"feasibility\": 3,\n    \"verdict\": \"kill\",\n    \"reason\": \"duplicate of #2\",\n    \"file\": \"ini.c\",\n    \"grounding\": \"The same first-error line and fault branches support this alternative encoding. Packing 16387 times four plus one into 16 bits yields 13. Overflow protection and RAM savings are unverified.\"\n  }\n]"
+    },
+    {
+      "stage": "integration",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8534,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 174,
+        "reasoning_output_tokens": 58
+      },
+      "output": "{\"experiment\":\"Trace '[ok]\\\\na=1\\\\n[bad' twice with continued parsing. Accept line 2, expect (3, INI_NO_RBRACKET). Reject line 2, expect (2, INI_HANDLER_ERROR). One mismatch fails. Extra RAM is one caller byte plus unverified stack overhead.\",\"first_step\":\"Add ini_parse_stream_diag() in ini.h and ini.c. Clear the caller byte on entry. Latch the line and tag under the same first-error guard. Keep ini_parse_stream() unchanged.\"}"
+    }
+  ],
+  "status": "complete",
+  "report": {
+    "status": "complete",
+    "problem": "inih (C). Help embedded developers diagnose configuration mistakes in streamed INI input under tight memory limits. Keep the existing parser API working. Propose small, concrete features. No new dependencies.",
+    "ideas": [
+      {
+        "id": 2,
+        "round": 1,
+        "operator": "inversion",
+        "idea": {
+          "title": "One-Byte Autopsy",
+          "pitch": "Ban rewinds. A new ini_parse_stream_diag() would latch the first error type in one caller-owned byte. Return 3 plus INI_NO_RBRACKET means line 3 needs ]. Legacy calls stay unchanged."
+        },
+        "check": {
+          "id": 2,
+          "novelty": 2,
+          "usefulness": 5,
+          "feasibility": 5,
+          "crossing": null,
+          "grounded": true,
+          "file": "ini.c",
+          "grounding": "The parser retains the first error line and detects missing brackets separately. One caller byte fits the tag. Stack overhead is unverified.",
+          "feedback": "Specify how earlier errors prevent a misleading bracket tag."
+        },
+        "critique": {
+          "id": 2,
+          "failure": "A missing ] on line 3 overwrites the fault tag for an earlier error on line 2.",
+          "check": "Trace both errors and verify the line and tag latch together."
+        },
+        "decision": {
+          "id": 2,
+          "novelty": 2,
+          "usefulness": 5,
+          "feasibility": 5,
+          "verdict": "keeper",
+          "reason": "Clear the caller byte on entry and latch it with the first error. Return 3 plus INI_NO_RBRACKET identifies the missing ].",
+          "file": "ini.c",
+          "grounding": "The first-error guard already protects the line number. Truncation is recorded before section scanning. One caller byte is sufficient for the proposed tag. Extra stack use is unverified."
+        }
+      },
+      {
+        "id": 1,
+        "round": 1,
+        "operator": "inversion",
+        "idea": {
+          "title": "The Snitch Wire",
+          "pitch": "Kill the logs. An optional INI_MISSING_BRACKET(line) hook would emit E3 immediately for a missing ] on line 3. Zero extra parser RAM, silent by default."
+        },
+        "check": {
+          "id": 1,
+          "novelty": 3,
+          "usefulness": 4,
+          "feasibility": 5,
+          "crossing": null,
+          "grounded": true,
+          "file": "ini.c",
+          "grounding": "The missing-bracket branch already has lineno. A hook needs no new parser state. Output RAM is unverified.",
+          "feedback": "Define E3 explicitly and separate reporting costs from parser RAM."
+        },
+        "critique": {
+          "id": 1,
+          "failure": "A hook defined only in caller code leaves separately compiled ini.c silent.",
+          "check": "Inspect where INI_MISSING_BRACKET is defined when ini.c is compiled."
+        },
+        "decision": {
+          "id": 1,
+          "novelty": 3,
+          "usefulness": 4,
+          "feasibility": 5,
+          "verdict": "keeper",
+          "reason": "Define the hook when compiling ini.c. E3 means missing ] on line 3. Default to silence.",
+          "file": "ini.c",
+          "grounding": "The guarded missing-bracket branch already has lineno. The proposed hook needs zero additional persistent parser bytes. Callback and reporting RAM are unverified."
+        }
+      },
+      {
+        "id": 9,
+        "round": 3,
+        "operator": "inversion",
+        "idea": {
+          "title": "The Punch Card",
+          "pitch": "Add an opt-in stream parser that punches one bit per unclosed header across eight lines. Read 0x04 as line 3 missing ]. Earlier unrelated errors punch nothing. One extra byte, legacy API unchanged."
+        },
+        "check": {
+          "id": 9,
+          "novelty": 4,
+          "usefulness": 4,
+          "feasibility": 5,
+          "crossing": null,
+          "grounded": true,
+          "file": "ini.c",
+          "grounding": "The parser already counts lines and detects missing brackets. Eight flags fit one byte. Total RAM overhead remains unverified.",
+          "feedback": "Define what happens after line eight and distinguish truncated headers."
+        },
+        "critique": {
+          "id": 9,
+          "failure": "A missing ] on line 11 can alias line 3 or disappear after the eighth bit.",
+          "check": "Trace a stream with its only broken header on line 11 and verify the result identifies the correct eight-line block."
+        },
+        "decision": {
+          "id": 9,
+          "novelty": 5,
+          "usefulness": 4,
+          "feasibility": 3,
+          "verdict": "wildcard",
+          "reason": "Emit each eight-line mask with its starting line, including the final partial block. Mask 0x04 then distinguishes line 3 from line 11.",
+          "file": "ini.c",
+          "grounding": "The parser counts lines and drains oversized input. Independent bracket detection would need to bypass the first-error guard and exclude truncated headers. The mask takes one byte. Total overhead is unverified."
+        }
+      }
+    ],
+    "dose_mode": "fixed",
+    "dose_paths": {
+      "inversion": [
+        {
+          "round": 1,
+          "dose": 3,
+          "steer": "hold — Define E3 explicitly and separate reporting costs from parser RAM."
+        },
+        {
+          "round": 2,
+          "dose": 3,
+          "steer": "hold — Explain how earlier unrelated errors leave the section verdict intact."
+        },
+        {
+          "round": 3,
+          "dose": 3,
+          "steer": "hold — Define what happens after line eight and distinguish truncated headers."
+        }
+      ],
+      "cross-domain analogy": [
+        {
+          "round": 1,
+          "dose": 3,
+          "steer": "hold — Use ASCII markers and distinguish truncated lines from missing brackets."
+        },
+        {
+          "round": 2,
+          "dose": 3,
+          "steer": "hold — Specify when parsing stops and count the caller-owned buffer in peak RAM."
+        },
+        {
+          "round": 3,
+          "dose": 3,
+          "steer": "trip more — Differentiate the mechanism from the other bitmap and separate storage from peak RAM."
+        }
+      ]
+    },
+    "rounds_used": 3,
+    "bad_trips": [],
+    "brief": {
+      "goal": "Propose small C features that help embedded developers diagnose mistakes in streamed INI input.",
+      "constraints": "Keep RAM use low and preserve the parser API. Assume ini.c and ini.h are the main touchpoints. No RAM budget was supplied.",
+      "success": "Show how a caller can identify a missing ] on line 3 of a stream. State the extra RAM required. Existing callers compile and behave unchanged.",
+      "boundaries": [
+        "No files explicitly off-limits.",
+        "No breaking parser API changes.",
+        "No new dependencies.",
+        "Keep proposals focused on streamed INI diagnostics.",
+        "Avoid buffering the entire input.",
+        "Keep private data private. Never run proposed code."
+      ],
+      "starting_doses": {
+        "inversion": 3,
+        "cross-domain analogy": 3
+      }
+    },
+    "stop_reason": "max_rounds",
+    "graveyard": [
+      {
+        "id": 3,
+        "round": 1,
+        "operator": "cross-domain analogy",
+        "idea": {
+          "title": "The Condition Tag",
+          "pitch": "Add ini_parse_stream_report() with a caller-owned one-byte fault tag. Pair return value 3 with INI_MISSING_RBRACKET. Skip the second inspection. Existing API unchanged."
+        },
+        "check": {
+          "id": 3,
+          "novelty": 1,
+          "usefulness": 5,
+          "feasibility": 5,
+          "crossing": null,
+          "grounded": true,
+          "file": "ini.c",
+          "grounding": "The section scan detects a missing bracket before returning the first error line. A byte tag fits. Stack overhead is unverified.",
+          "feedback": "Differentiate this from idea 2 with a distinct reporting mechanism."
+        },
+        "critique": {
+          "id": 3,
+          "failure": "Reusing the caller byte can leave a stale bracket tag after a different fault.",
+          "check": "Trace two calls sharing one byte, first with a missing ] and then with a malformed assignment."
+        },
+        "decision": {
+          "id": 3,
+          "novelty": 1,
+          "usefulness": 5,
+          "feasibility": 5,
+          "verdict": "kill",
+          "reason": "duplicate of #2",
+          "file": "ini.c",
+          "grounding": "The parser returns the first error line and detects missing brackets separately. Caller-byte initialization and reuse are unverified."
+        }
+      },
+      {
+        "id": 4,
+        "round": 1,
+        "operator": "cross-domain analogy",
+        "idea": {
+          "title": "The Shadow Gallery",
+          "pitch": "Wire an optional compile-time exhibit hook to the existing section scan. Project only bracket silhouettes as input arrives. ‘3 [ □’ exposes the missing ]. No replay, zero extra parser storage, unchanged default behavior."
+        },
+        "check": {
+          "id": 4,
+          "novelty": 4,
+          "usefulness": 4,
+          "feasibility": 4,
+          "crossing": null,
+          "grounded": true,
+          "file": "ini.c",
+          "grounding": "The section scan already exposes bracket presence and line number without replay. Rendering costs are unverified.",
+          "feedback": "Use ASCII markers and distinguish truncated lines from missing brackets."
+        },
+        "critique": {
+          "id": 4,
+          "failure": "A closing ] beyond the line buffer produces a false missing-bracket silhouette.",
+          "check": "Trace a valid header with ] just beyond the buffer and look for a distinct truncation marker."
+        },
+        "decision": {
+          "id": 4,
+          "novelty": 3,
+          "usefulness": 3,
+          "feasibility": 4,
+          "verdict": "kill",
+          "reason": "duplicate of #1",
+          "file": "ini.c",
+          "grounding": "The section scan exposes bracket presence and lineno. Oversized input can reach that scan after draining. Accurate silhouettes and rendering costs are unverified."
+        }
+      },
+      {
+        "id": 5,
+        "round": 2,
+        "operator": "inversion",
+        "idea": {
+          "title": "The Verdict",
+          "pitch": "Scrap the error lookup. A new ini_check_sections() would reuse the stream parser and return the first unclosed header line. Display 3 as E3 = missing ] on line 3. Zero extra parser RAM, caller handles display, legacy API unchanged."
+        },
+        "check": {
+          "id": 5,
+          "novelty": 3,
+          "usefulness": 4,
+          "feasibility": 4,
+          "crossing": null,
+          "grounded": true,
+          "file": "ini.c",
+          "grounding": "The section branch already records the error line. Section-only filtering and zero extra RAM remain unverified.",
+          "feedback": "Explain how earlier unrelated errors leave the section verdict intact."
+        },
+        "critique": {
+          "id": 5,
+          "failure": "Stopping at an unrelated line 2 error hides the unclosed header on line 3.",
+          "check": "Trace that input with stop-on-first-error enabled and verify the section scan reaches line 3."
+        },
+        "decision": {
+          "id": 5,
+          "novelty": 2,
+          "usefulness": 3,
+          "feasibility": 2,
+          "verdict": "kill",
+          "reason": "An unrelated line 2 error can suppress the line 3 verdict or stop parsing entirely.",
+          "file": "ini.c",
+          "grounding": "The missing-bracket branch requires no earlier error. INI_STOP_ON_FIRST_ERROR can terminate the loop early. Independent filtering and zero additional RAM are unverified."
+        }
+      },
+      {
+        "id": 7,
+        "round": 2,
+        "operator": "cross-domain analogy",
+        "idea": {
+          "title": "The Open Storage Tray",
+          "pitch": "Let callers lend the parser its line buffer and reclaim it on failure. Return 3, inspect the retained header, display '3 ]?' or '3 CUT' using one extra lookahead byte. No replay. Legacy API untouched."
+        },
+        "check": {
+          "id": 7,
+          "novelty": 4,
+          "usefulness": 4,
+          "feasibility": 3,
+          "crossing": null,
+          "grounded": true,
+          "file": "ini.c",
+          "grounding": "The parser reuses a mutable line buffer and drains oversized lines. Buffer retention and one-byte overhead remain unverified.",
+          "feedback": "Specify when parsing stops and count the caller-owned buffer in peak RAM."
+        },
+        "critique": {
+          "id": 7,
+          "failure": "Continued parsing overwrites the failed header before the caller reclaims the buffer.",
+          "check": "Trace a broken line 3 followed by a valid line 4 and inspect which line survives at return."
+        },
+        "decision": {
+          "id": 7,
+          "novelty": 4,
+          "usefulness": 3,
+          "feasibility": 2,
+          "verdict": "kill",
+          "reason": "Line 4 can overwrite the failed header. Reliable retention requires early termination and explicit buffer ownership.",
+          "file": "ini.c",
+          "grounding": "The reader repeatedly fills the same mutable buffer. Heap storage is freed before normal return. Caller-buffer retention and the claimed one-byte overhead are unverified."
+        }
+      },
+      {
+        "id": 8,
+        "round": 2,
+        "operator": "cross-domain analogy",
+        "idea": {
+          "title": "The Accession Stamp",
+          "pitch": "Add a stream entry point that stamps the line and fault into one unsigned return value. Decode 13 as '3 ]?' and 14 as '3 CUT'. Reserve overflow codes. One extra lookahead byte, no fault storage, legacy calls unchanged."
+        },
+        "check": {
+          "id": 8,
+          "novelty": 3,
+          "usefulness": 5,
+          "feasibility": 4,
+          "crossing": null,
+          "grounded": true,
+          "file": "ini.c",
+          "grounding": "Distinct branches detect oversized lines and missing brackets. Packed returns and exact RAM overhead remain unverified.",
+          "feedback": "Define decoding, overflow limits, allocation failures and fault precedence."
+        },
+        "critique": {
+          "id": 8,
+          "failure": "On 16-bit unsigned targets, packing line 16387 as 4 × line + 1 wraps to 13, falsely reporting line 3.",
+          "check": "Check that the overflow guard runs before packing and returns a reserved code."
+        },
+        "decision": {
+          "id": 8,
+          "novelty": 3,
+          "usefulness": 4,
+          "feasibility": 3,
+          "verdict": "kill",
+          "reason": "duplicate of #2",
+          "file": "ini.c",
+          "grounding": "The same first-error line and fault branches support this alternative encoding. Packing 16387 times four plus one into 16 bits yields 13. Overflow protection and RAM savings are unverified."
+        }
+      },
+      {
+        "id": 6,
+        "round": 2,
+        "operator": "inversion",
+        "idea": {
+          "title": "Freeze Frame",
+          "pitch": "Kill the postmortem. Give the missing-] branch a debugger-visible C label. Set a breakpoint there, feed the stream, inspect lineno = 3. E3 means missing ] on line 3. Zero extra parser RAM, reporting lives in the debugger, legacy calls unchanged."
+        },
+        "check": {
+          "id": 6,
+          "novelty": 4,
+          "usefulness": 2,
+          "feasibility": 3,
+          "crossing": null,
+          "grounded": false,
+          "file": "ini.c",
+          "grounding": "The missing-bracket branch has lineno available. Debugger visibility of a C label and optimized locals is unverified.",
+          "feedback": "Give callers a diagnostic that works without an attached debugger."
+        },
+        "decision": {
+          "id": 6,
+          "novelty": 4,
+          "usefulness": 2,
+          "feasibility": 3,
+          "file": "ini.c",
+          "grounding": "The missing-bracket branch has lineno available. Debugger visibility of a C label and optimized locals is unverified.",
+          "verdict": "kill",
+          "reason": "Unverified premise."
+        }
+      },
+      {
+        "id": 10,
+        "round": 3,
+        "operator": "inversion",
+        "idea": {
+          "title": "The Last Word",
+          "pitch": "Add a reader-side bracket scanner. Feed bytes, drain even after parser failure, then inspect the last unfinished header number. Get 3 for line 3 missing ]. Unrelated errors never update it. Two unsigned counters plus one state byte, legacy API unchanged."
+        },
+        "check": {
+          "id": 10,
+          "novelty": 3,
+          "usefulness": 3,
+          "feasibility": 3,
+          "crossing": null,
+          "grounded": false,
+          "file": "ini.c",
+          "grounding": "Comments and multiline continuations affect header recognition. Equivalent reader-side detection within the claimed storage is unverified.",
+          "feedback": "Preserve the first relevant fault and explain how false positives are excluded."
+        },
+        "decision": {
+          "id": 10,
+          "novelty": 3,
+          "usefulness": 3,
+          "feasibility": 3,
+          "file": "ini.c",
+          "grounding": "Comments and multiline continuations affect header recognition. Equivalent reader-side detection within the claimed storage is unverified.",
+          "verdict": "kill",
+          "reason": "Unverified premise."
+        }
+      },
+      {
+        "id": 11,
+        "round": 3,
+        "operator": "cross-domain analogy",
+        "idea": {
+          "title": "The Loss Map",
+          "pitch": "Borrow a conservator’s damage map. An opt-in scan marks each missing ] in a caller-owned 8-line bitmap. Stop at line 8 or EOF. Read 0x04 as line 3. Peak extra RAM: 1 byte including the map. Legacy calls unchanged."
+        },
+        "check": {
+          "id": 11,
+          "novelty": 1,
+          "usefulness": 4,
+          "feasibility": 5,
+          "crossing": null,
+          "grounded": false,
+          "file": "ini.c",
+          "grounding": "Existing line counting and bracket detection support the bitmap. The exact one-byte peak RAM claim is unverified.",
+          "feedback": "Differentiate the mechanism from the other bitmap and separate storage from peak RAM."
+        },
+        "decision": {
+          "id": 11,
+          "novelty": 1,
+          "usefulness": 4,
+          "feasibility": 5,
+          "file": "ini.c",
+          "grounding": "Existing line counting and bracket detection support the bitmap. The exact one-byte peak RAM claim is unverified.",
+          "verdict": "kill",
+          "reason": "Unverified premise."
+        }
+      },
+      {
+        "id": 12,
+        "round": 3,
+        "operator": "cross-domain analogy",
+        "idea": {
+          "title": "The Reversible Fill",
+          "pitch": "Exhibit two readings of one stream. An opt-in scan tracks first errors with and without virtual ] repairs until EOF. Strict 3 and restored 0 prove line 3 lacks ]. Skip the replay. Peak extra RAM: one caller-owned int. Legacy calls unchanged."
+        },
+        "check": {
+          "id": 12,
+          "novelty": 5,
+          "usefulness": 2,
+          "feasibility": 2,
+          "crossing": null,
+          "grounded": false,
+          "file": "ini.c",
+          "grounding": "Section recognition changes parser state and continuation handling. Independent repaired results within one extra int remain unverified.",
+          "feedback": "Explain divergent parsing state and diagnose missing brackets even when later errors remain."
+        },
+        "decision": {
+          "id": 12,
+          "novelty": 5,
+          "usefulness": 2,
+          "feasibility": 2,
+          "file": "ini.c",
+          "grounding": "Section recognition changes parser state and continuation handling. Independent repaired results within one extra int remain unverified.",
+          "verdict": "kill",
+          "reason": "Unverified premise."
+        }
+      }
+    ],
+    "integration": {
+      "experiment": "Trace '[ok]\\na=1\\n[bad' twice with continued parsing. Accept line 2, expect (3, INI_NO_RBRACKET). Reject line 2, expect (2, INI_HANDLER_ERROR). One mismatch fails. Extra RAM is one caller byte plus unverified stack overhead.",
+      "first_step": "Add ini_parse_stream_diag() in ini.h and ini.c. Clear the caller byte on entry. Latch the line and tag under the same first-error guard. Keep ini_parse_stream() unchanged."
+    }
+  },
+  "ideas": [
+    {
+      "title": "One-Byte Autopsy",
+      "pitch": "Ban rewinds. A new ini_parse_stream_diag() would latch the first error type in one caller-owned byte. Return 3 plus INI_NO_RBRACKET means line 3 needs ]. Legacy calls stay unchanged."
+    },
+    {
+      "title": "The Snitch Wire",
+      "pitch": "Kill the logs. An optional INI_MISSING_BRACKET(line) hook would emit E3 immediately for a missing ] on line 3. Zero extra parser RAM, silent by default."
+    },
+    {
+      "title": "The Punch Card",
+      "pitch": "Add an opt-in stream parser that punches one bit per unclosed header across eight lines. Read 0x04 as line 3 missing ]. Earlier unrelated errors punch nothing. One extra byte, legacy API unchanged."
+    }
+  ],
+  "verdicts": [
+    "keeper",
+    "keeper",
+    "wildcard"
+  ]
+}

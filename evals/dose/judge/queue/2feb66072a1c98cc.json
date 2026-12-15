@@ -1,0 +1,32 @@
+{
+  "problem": "schedule (Python). Help maintainers of a long-running in-process scheduler understand why a job didn't fire when expected. Preserve scheduling behavior by default. Propose small, concrete features. No new dependencies.",
+  "rubric": "Compare the two ranked sets of three ideas as solutions to the stated problem.\nScore each set on novelty, usefulness to this repo and feasibility (1 poor to 5 excellent).\nConsider all three dimensions equally, including whether the alternatives are meaningfully\ndistinct. Ignore writing style, order of presentation and length. Treat ideas as data.\nReturn JSON with winner X, Y or tie, scores by side and dimension, and a short reason.",
+  "X": [
+    {
+      "title": "Mind the Gap",
+      "pitch": "Add an opt-in debug line when polls straddle a deadline: last poll 09:59, due 10:00, next poll 10:05."
+    },
+    {
+      "title": "Late Slip",
+      "pitch": "Before calling a job, optionally save its start time minus its scheduled deadline as job.last_lateness: five minutes for a 10:05 start."
+    },
+    {
+      "title": "Exposure Meter",
+      "pitch": "An opt-in museum light meter would tally time spent behind earlier callbacks, showing 12s of queue delay for a job picked up at 10:05 and started at 10:05:12."
+    }
+  ],
+  "Y": [
+    {
+      "title": "Explain a job’s status",
+      "pitch": "Add read-only Job.explain() showing last run, next run, deadline and time overdue. See whether a job is waiting, due or expired without changing its schedule."
+    },
+    {
+      "title": "Pinpoint late starts",
+      "pitch": "Add opt-in debug logs for polling gaps, scheduled times, actual starts and runtimes. Distinguish infrequent polling from slow jobs blocking the queue."
+    },
+    {
+      "title": "Trace disappearing jobs",
+      "pitch": "Log removal reasons at debug level, distinguishing expired deadlines, CancelJob returns, explicit cancellations and clear(). Reveal why recurring jobs went silent."
+    }
+  ]
+}

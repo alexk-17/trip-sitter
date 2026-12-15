@@ -1,0 +1,665 @@
+{
+  "test": "coding",
+  "project": "inih",
+  "block": 2,
+  "arm": "adaptive",
+  "model": "gpt-6.3-astra",
+  "effort": "high",
+  "calls": [
+    {
+      "stage": "brief",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8194,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 195,
+        "reasoning_output_tokens": 41
+      },
+      "output": "{\"goal\":\"Help embedded C developers pinpoint streamed INI mistakes with small, memory-efficient diagnostics. Assume ini.c and ini.h are the core implementation.\",\"constraints\":\"Preserve the existing parser API and behavior. Add no dependencies. Assume single-pass parsing with bounded memory.\",\"success\":\"Tests show malformed sections and missing separators yield distinct diagnostics with correct line numbers. Existing callers and tests still work. Memory use stays bounded as input grows.\",\"boundaries\":[\"No files explicitly off-limits.\",\"Do not break existing parser signatures or callbacks.\",\"No new dependencies or whole-stream buffering.\",\"Keep scope to small diagnostic features.\",\"Treat input as untrusted data. Never expose credentials in diagnostics.\"],\"starting_doses\":{\"inversion\":2,\"cross-domain analogy\":2}}"
+    },
+    {
+      "stage": "psychonaut",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8307,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 233,
+        "reasoning_output_tokens": 148
+      },
+      "output": "[{\"title\":\"The Missing Character\",\"pitch\":\"Add an opt-in hook that reports the line, column and expected token (`]` or `= / :`) at rejection, revealing zero input bytes.\"},{\"title\":\"Error Monopoly\",\"pitch\":\"Give each error kind one permanent slot in an optional result struct, so a flood of broken sections can't bury the first missing separator's line number.\"}]"
+    },
+    {
+      "stage": "psychonaut",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8309,
+        "cached_input_tokens": 0,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 241,
+        "reasoning_output_tokens": 142
+      },
+      "output": "[{\"title\":\"The Missing Piece\",\"pitch\":\"Borrow reversible restoration fills. An opt-in stream wrapper would return the first error’s line and a virtual patch, `]` or `= or :`, without touching the input.\"},{\"title\":\"Damage Atlas\",\"pitch\":\"Borrow transparent condition maps. An opt-in sink would receive two 32-bit overlays per faulty 32-line block, one for malformed sections and one for missing separators, plus the starting line.\"}]"
+    },
+    {
+      "stage": "check",
+      "access": "read",
+      "usage": {
+        "input_tokens": 50417,
+        "cached_input_tokens": 33973,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 789,
+        "reasoning_output_tokens": 39
+      },
+      "output": "[\n  {\n    \"id\": 1,\n    \"novelty\": 2,\n    \"usefulness\": 5,\n    \"feasibility\": 5,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"ini.c\",\n    \"grounding\": \"Separate rejection branches retain line numbers and scan endpoints. Hook behavior and column accuracy remain unverified.\",\n    \"feedback\": \"Define byte columns precisely and test inline comments.\"\n  },\n  {\n    \"id\": 2,\n    \"novelty\": 3,\n    \"usefulness\": 5,\n    \"feasibility\": 5,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"ini.c\",\n    \"grounding\": \"Distinct syntax branches share one first-error variable. Independent error slots and compatibility remain unverified.\",\n    \"feedback\": \"Test repeated errors followed by a different error kind.\"\n  },\n  {\n    \"id\": 3,\n    \"novelty\": 2,\n    \"usefulness\": 4,\n    \"feasibility\": 3,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"ini.c\",\n    \"grounding\": \"The parser distinguishes missing tokens internally but returns only an error number. Wrapper access to error kinds remains unverified.\",\n    \"feedback\": \"Capture the rejection reason internally and distinguish hints from guaranteed repairs.\"\n  },\n  {\n    \"id\": 4,\n    \"novelty\": 4,\n    \"usefulness\": 4,\n    \"feasibility\": 4,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"ini.c\",\n    \"grounding\": \"Sequential line counting and separate syntax branches support rolling bitmaps. Block emission and memory bounds remain unverified.\",\n    \"feedback\": \"Specify final-block flushing and test errors across block boundaries.\"\n  }\n]"
+    },
+    {
+      "stage": "psychonaut",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8509,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 429,
+        "reasoning_output_tokens": 337
+      },
+      "output": "[{\"title\":\"The Broken Record\",\"pitch\":\"An opt-in reporter would collapse consecutive identical faults into ranges: malformed sections on lines 2–6, missing separator on line 7. One pending range, zero input text.\"},{\"title\":\"Skip the Tutorial\",\"pitch\":\"An optional fault countdown would discard the first N diagnostics, then capture one line number and error kind. Skip five broken sections to inspect the sixth fault.\"}]"
+    },
+    {
+      "stage": "psychonaut",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8515,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 419,
+        "reasoning_output_tokens": 320
+      },
+      "output": "[{\"title\":\"The Accordion Label\",\"pitch\":\"Borrow foldout exhibit labels. An opt-in reporter would compress consecutive identical faults into line ranges, flushing on kind change, clean line or EOF—even mid-block.\"},{\"title\":\"The Courier’s Condition Report\",\"pitch\":\"Borrow museum loan checks. A test reader would split synthetic INI at every byte, flush the final partial line once at EOF and verify identical malformed-section and missing-separator codes and line numbers.\"}]"
+    },
+    {
+      "stage": "check",
+      "access": "read",
+      "usage": {
+        "input_tokens": 50261,
+        "cached_input_tokens": 41337,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 662,
+        "reasoning_output_tokens": 28
+      },
+      "output": "[\n  {\n    \"id\": 5,\n    \"novelty\": 3,\n    \"usefulness\": 4,\n    \"feasibility\": 5,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"ini.c\",\n    \"grounding\": \"Separate syntax branches track line numbers but retain only the first error. Range reporting is proposed and unverified.\",\n    \"feedback\": \"Specify when pending ranges flush and how single faults appear.\"\n  },\n  {\n    \"id\": 6,\n    \"novelty\": 3,\n    \"usefulness\": 3,\n    \"feasibility\": 5,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"ini.c\",\n    \"grounding\": \"Parsing can continue after errors, with distinct syntax branches and a line counter. Countdown capture is unverified.\",\n    \"feedback\": \"Define the result when fewer than N faults occur.\"\n  },\n  {\n    \"id\": 7,\n    \"novelty\": 1,\n    \"usefulness\": 4,\n    \"feasibility\": 5,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"ini.c\",\n    \"grounding\": \"The parsing loop distinguishes syntax faults and clean lines. Range flushing is unverified.\",\n    \"feedback\": \"This duplicates idea 5. Explore a different way to prioritize faults.\"\n  },\n  {\n    \"id\": 8,\n    \"novelty\": 3,\n    \"usefulness\": 4,\n    \"feasibility\": 3,\n    \"crossing\": null,\n    \"grounded\": false,\n    \"file\": \"ini.h\",\n    \"grounding\": \"The reader must follow fgets semantics. The API returns the first error line. Distinct syntax codes and split invariance are unverified.\",\n    \"feedback\": \"Reassemble bounded lines before delivery and specify how tests obtain fault kinds.\"\n  }\n]"
+    },
+    {
+      "stage": "psychonaut",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8711,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 629,
+        "reasoning_output_tokens": 522
+      },
+      "output": "[{\"title\":\"Steal the Line Numbers\",\"pitch\":\"An opt-in trace would emit line deltas immediately. From zero, +7M means missing separator on line 7, then +2S means malformed section on line 9. No pending ranges.\"},{\"title\":\"Read the Wreckage Backwards\",\"pitch\":\"An optional four-entry fault stack would flush newest first when full, at EOF or on early exit. A lone fault prints `7 malformed section`. No input text survives.\"}]"
+    },
+    {
+      "stage": "psychonaut",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8715,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 376,
+        "reasoning_output_tokens": 258
+      },
+      "output": "[\n  {\"title\":\"The Misfiled Collection\",\"pitch\":\"Borrow gallery provenance checks. An opt-in scan would exhibit the fault with the most keys at risk, counting assignments after a broken header until the next header and scoring a missing separator as one. Keep only the winning line, kind and score.\"},\n  {\"title\":\"Raking Light\",\"pitch\":\"Borrow conservators’ angled lighting. Mark the line you edited, feed the stream once and reveal the nearest malformed section or missing separator by line and kind. One candidate, no input text.\"}\n]"
+    },
+    {
+      "stage": "check",
+      "access": "read",
+      "usage": {
+        "input_tokens": 51756,
+        "cached_input_tokens": 42624,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 722,
+        "reasoning_output_tokens": 80
+      },
+      "output": "[\n  {\n    \"id\": 9,\n    \"novelty\": 3,\n    \"usefulness\": 4,\n    \"feasibility\": 5,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"ini.c\",\n    \"grounding\": \"The parser tracks line numbers and distinguishes both rejection paths. Delta reporting is unverified.\",\n    \"feedback\": \"Test mixed faults across large gaps and reset the baseline per stream.\"\n  },\n  {\n    \"id\": 10,\n    \"novelty\": 3,\n    \"usefulness\": 4,\n    \"feasibility\": 4,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"ini.c\",\n    \"grounding\": \"The parsing loop supports continued scanning and early exits. Reverse fault flushing is unverified.\",\n    \"feedback\": \"Test five faults to clarify ordering across batch boundaries.\"\n  },\n  {\n    \"id\": 11,\n    \"novelty\": 5,\n    \"usefulness\": 3,\n    \"feasibility\": 3,\n    \"crossing\": null,\n    \"grounded\": false,\n    \"file\": \"ini.c\",\n    \"grounding\": \"Broken headers leave the previous section active. Winner-only tracking cannot retain a competing header's running score. Actual impact is unverified.\",\n    \"feedback\": \"Track one active candidate alongside the winner and define ties.\"\n  },\n  {\n    \"id\": 12,\n    \"novelty\": 4,\n    \"usefulness\": 4,\n    \"feasibility\": 5,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"ini.c\",\n    \"grounding\": \"Both syntax failures occur at known line numbers during sequential parsing. Nearest-fault selection is unverified.\",\n    \"feedback\": \"Define equal-distance ties and test faults on both sides of the edit.\"\n  }\n]"
+    },
+    {
+      "stage": "critic",
+      "access": "none",
+      "usage": {
+        "input_tokens": 9854,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 527,
+        "reasoning_output_tokens": 69
+      },
+      "output": "[\n  {\"id\":1,\"failure\":\"Leading whitespace shifts reported columns left.\",\"check\":\"Trace `  key` and expect byte column 6 for the missing separator.\"},\n  {\"id\":2,\"failure\":\"Repeated faults overwrite the first line stored for their kind.\",\"check\":\"Trace malformed sections on lines 1 and 2, then a missing separator on 3. Expect slots 1 and 3.\"},\n  {\"id\":3,\"failure\":\"The wrapper cannot infer the missing token from the parser's line-only return value.\",\"check\":\"Trace `[bad` and `bad` as separate one-line streams. Verify distinct hints despite identical return values.\"},\n  {\"id\":4,\"failure\":\"A block rollover drops the final bit or assigns it to the next block.\",\"check\":\"Trace different faults on lines 32 and 33, then EOF. Expect bit 31 in block 1 and bit 0 in block 2.\"},\n  {\"id\":5,\"failure\":\"A clean line gets swallowed into a fault range.\",\"check\":\"Trace identical faults on lines 1 and 3 with a valid assignment between them. Expect two singleton reports.\"},\n  {\"id\":6,\"failure\":\"An off-by-one countdown captures the last skipped fault.\",\"check\":\"Set N to 1 and trace two distinct faults. Expect only the second fault in the diagnostic result.\"},\n  {\"id\":7,\"failure\":\"Early termination bypasses the pending range flush.\",\"check\":\"Trace one malformed section with stop-on-first-error enabled. Expect exactly one singleton report.\"},\n  {\"id\":9,\"failure\":\"A narrow delta counter wraps across long clean stretches.\",\"check\":\"Trace faults on lines 1 and 257. Expect deltas +1 and +256.\"},\n  {\"id\":10,\"failure\":\"Batch reversal puts the newest fault last across a batch boundary.\",\"check\":\"Trace five consecutive faults. Compare emitted order 4,3,2,1,5 with global newest-first order 5,4,3,2,1.\"},\n  {\"id\":12,\"failure\":\"Unsigned distance subtraction makes earlier faults appear farther away.\",\"check\":\"Mark line 10 and trace faults on lines 9 and 12. Expect line 9.\"}\n]"
+    },
+    {
+      "stage": "sitter",
+      "access": "read",
+      "usage": {
+        "input_tokens": 56801,
+        "cached_input_tokens": 46713,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 1345,
+        "reasoning_output_tokens": 71
+      },
+      "output": "[\n  {\n    \"id\": 2,\n    \"best_id\": 2,\n    \"novelty\": 3,\n    \"usefulness\": 5,\n    \"feasibility\": 5,\n    \"verdict\": \"keeper\",\n    \"reason\": \"Two write-once slots preserve both fault kinds through repeated errors.\",\n    \"file\": \"ini.c\",\n    \"grounding\": \"Distinct syntax branches share one first-error variable. Independent slots and compatibility remain unverified.\"\n  },\n  {\n    \"id\": 1,\n    \"best_id\": 1,\n    \"novelty\": 3,\n    \"usefulness\": 5,\n    \"feasibility\": 4,\n    \"verdict\": \"keeper\",\n    \"reason\": \"Expected tokens and byte columns pinpoint mistakes without exposing input.\",\n    \"file\": \"ini.c\",\n    \"grounding\": \"Both rejection paths retain scan endpoints and the original line buffer. Hook behavior and column accuracy remain unverified.\"\n  },\n  {\n    \"id\": 7,\n    \"best_id\": 7,\n    \"novelty\": 3,\n    \"usefulness\": 4,\n    \"feasibility\": 4,\n    \"verdict\": \"keeper\",\n    \"reason\": \"One pending range compresses repeated faults while preserving clean-line gaps.\",\n    \"file\": \"ini.c\",\n    \"grounding\": \"The loop distinguishes syntax failures and supports early exits. Range flushing on every exit remains unverified.\"\n  },\n  {\n    \"id\": 4,\n    \"best_id\": 4,\n    \"novelty\": 5,\n    \"usefulness\": 4,\n    \"feasibility\": 4,\n    \"verdict\": \"wildcard\",\n    \"reason\": \"Rolling bitmaps preserve exact fault locations even during dense alternating failures.\",\n    \"file\": \"ini.c\",\n    \"grounding\": \"Sequential line counting and separate rejection paths support bitmap indexing. Block rollover and final flushing remain unverified.\"\n  },\n  {\n    \"id\": 3,\n    \"best_id\": 1,\n    \"novelty\": 2,\n    \"usefulness\": 4,\n    \"feasibility\": 3,\n    \"verdict\": \"kill\",\n    \"reason\": \"duplicate of #1\",\n    \"file\": \"ini.c\",\n    \"grounding\": \"Both syntax failures can return the same line number. Wrapper access to the missing token remains unverified.\"\n  },\n  {\n    \"id\": 5,\n    \"best_id\": 7,\n    \"novelty\": 3,\n    \"usefulness\": 4,\n    \"feasibility\": 4,\n    \"verdict\": \"kill\",\n    \"reason\": \"duplicate of #7\",\n    \"file\": \"ini.c\",\n    \"grounding\": \"The parser tracks successive line numbers and distinct syntax failures. Range separation across clean lines remains unverified.\"\n  },\n  {\n    \"id\": 6,\n    \"best_id\": 6,\n    \"novelty\": 3,\n    \"usefulness\": 2,\n    \"feasibility\": 5,\n    \"verdict\": \"kill\",\n    \"reason\": \"Choosing a fault ordinal requires advance knowledge and discards useful evidence.\",\n    \"file\": \"ini.c\",\n    \"grounding\": \"Parsing can continue after errors unless configured to stop. Countdown capture and exhaustion handling remain unverified.\"\n  },\n  {\n    \"id\": 9,\n    \"best_id\": 9,\n    \"novelty\": 3,\n    \"usefulness\": 3,\n    \"feasibility\": 5,\n    \"verdict\": \"kill\",\n    \"reason\": \"Delta decoding adds state and makes subsequent locations depend on every prior report.\",\n    \"file\": \"ini.c\",\n    \"grounding\": \"The stream parser maintains an integer line counter. Delta encoding, gap handling and transmission savings remain unverified.\"\n  },\n  {\n    \"id\": 10,\n    \"best_id\": 10,\n    \"novelty\": 3,\n    \"usefulness\": 2,\n    \"feasibility\": 4,\n    \"verdict\": \"kill\",\n    \"reason\": \"Reversing four-entry batches scrambles chronology without delivering global newest-first order.\",\n    \"file\": \"ini.c\",\n    \"grounding\": \"The parser scans forward and can terminate early. Reverse buffering and flush behavior remain unverified.\"\n  },\n  {\n    \"id\": 12,\n    \"best_id\": 12,\n    \"novelty\": 4,\n    \"usefulness\": 3,\n    \"feasibility\": 5,\n    \"verdict\": \"kill\",\n    \"reason\": \"An edit marker narrows applicability and can hide the other fault kind.\",\n    \"file\": \"ini.c\",\n    \"grounding\": \"Both syntax failures occur at known line numbers. Nearest-fault selection, distance arithmetic and tie handling remain unverified.\"\n  }\n]"
+    },
+    {
+      "stage": "integration",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8502,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 202,
+        "reasoning_output_tokens": 121
+      },
+      "output": "{\"experiment\":\"Stream three lines: '[a', '[b', 'orphan'. With error recovery enabled, expect malformed-section line 1, missing-separator line 3, and legacy return value 1. Any mismatch fails.\",\"first_step\":\"Add a failing regression test for an optional two-slot diagnostic result. Assert both first occurrences and the unchanged legacy return value.\"}"
+    }
+  ],
+  "report": {
+    "status": "complete",
+    "problem": "inih (C). Help embedded developers diagnose configuration mistakes in streamed INI input under tight memory limits. Keep the existing parser API working. Propose small, concrete features. No new dependencies.",
+    "ideas": [
+      {
+        "id": 2,
+        "round": 1,
+        "operator": "inversion",
+        "idea": {
+          "title": "Error Monopoly",
+          "pitch": "Give each error kind one permanent slot in an optional result struct, so a flood of broken sections can't bury the first missing separator's line number."
+        },
+        "check": {
+          "id": 2,
+          "novelty": 3,
+          "usefulness": 5,
+          "feasibility": 5,
+          "crossing": null,
+          "grounded": true,
+          "file": "ini.c",
+          "grounding": "Distinct syntax branches share one first-error variable. Independent error slots and compatibility remain unverified.",
+          "feedback": "Test repeated errors followed by a different error kind."
+        },
+        "critique": {
+          "id": 2,
+          "failure": "Repeated faults overwrite the first line stored for their kind.",
+          "check": "Trace malformed sections on lines 1 and 2, then a missing separator on 3. Expect slots 1 and 3."
+        },
+        "decision": {
+          "id": 2,
+          "novelty": 3,
+          "usefulness": 5,
+          "feasibility": 5,
+          "verdict": "keeper",
+          "reason": "Two write-once slots preserve both fault kinds through repeated errors.",
+          "file": "ini.c",
+          "grounding": "Distinct syntax branches share one first-error variable. Independent slots and compatibility remain unverified."
+        }
+      },
+      {
+        "id": 1,
+        "round": 1,
+        "operator": "inversion",
+        "idea": {
+          "title": "The Missing Character",
+          "pitch": "Add an opt-in hook that reports the line, column and expected token (`]` or `= / :`) at rejection, revealing zero input bytes."
+        },
+        "check": {
+          "id": 1,
+          "novelty": 2,
+          "usefulness": 5,
+          "feasibility": 5,
+          "crossing": null,
+          "grounded": true,
+          "file": "ini.c",
+          "grounding": "Separate rejection branches retain line numbers and scan endpoints. Hook behavior and column accuracy remain unverified.",
+          "feedback": "Define byte columns precisely and test inline comments."
+        },
+        "critique": {
+          "id": 1,
+          "failure": "Leading whitespace shifts reported columns left.",
+          "check": "Trace `  key` and expect byte column 6 for the missing separator."
+        },
+        "decision": {
+          "id": 1,
+          "novelty": 3,
+          "usefulness": 5,
+          "feasibility": 4,
+          "verdict": "keeper",
+          "reason": "Expected tokens and byte columns pinpoint mistakes without exposing input.",
+          "file": "ini.c",
+          "grounding": "Both rejection paths retain scan endpoints and the original line buffer. Hook behavior and column accuracy remain unverified."
+        }
+      },
+      {
+        "id": 7,
+        "round": 2,
+        "operator": "cross-domain analogy",
+        "idea": {
+          "title": "The Accordion Label",
+          "pitch": "Borrow foldout exhibit labels. An opt-in reporter would compress consecutive identical faults into line ranges, flushing on kind change, clean line or EOF—even mid-block."
+        },
+        "check": {
+          "id": 7,
+          "novelty": 1,
+          "usefulness": 4,
+          "feasibility": 5,
+          "crossing": null,
+          "grounded": true,
+          "file": "ini.c",
+          "grounding": "The parsing loop distinguishes syntax faults and clean lines. Range flushing is unverified.",
+          "feedback": "This duplicates idea 5. Explore a different way to prioritize faults."
+        },
+        "critique": {
+          "id": 7,
+          "failure": "Early termination bypasses the pending range flush.",
+          "check": "Trace one malformed section with stop-on-first-error enabled. Expect exactly one singleton report."
+        },
+        "decision": {
+          "id": 7,
+          "novelty": 3,
+          "usefulness": 4,
+          "feasibility": 4,
+          "verdict": "keeper",
+          "reason": "One pending range compresses repeated faults while preserving clean-line gaps.",
+          "file": "ini.c",
+          "grounding": "The loop distinguishes syntax failures and supports early exits. Range flushing on every exit remains unverified."
+        }
+      },
+      {
+        "id": 4,
+        "round": 1,
+        "operator": "cross-domain analogy",
+        "idea": {
+          "title": "Damage Atlas",
+          "pitch": "Borrow transparent condition maps. An opt-in sink would receive two 32-bit overlays per faulty 32-line block, one for malformed sections and one for missing separators, plus the starting line."
+        },
+        "check": {
+          "id": 4,
+          "novelty": 4,
+          "usefulness": 4,
+          "feasibility": 4,
+          "crossing": null,
+          "grounded": true,
+          "file": "ini.c",
+          "grounding": "Sequential line counting and separate syntax branches support rolling bitmaps. Block emission and memory bounds remain unverified.",
+          "feedback": "Specify final-block flushing and test errors across block boundaries."
+        },
+        "critique": {
+          "id": 4,
+          "failure": "A block rollover drops the final bit or assigns it to the next block.",
+          "check": "Trace different faults on lines 32 and 33, then EOF. Expect bit 31 in block 1 and bit 0 in block 2."
+        },
+        "decision": {
+          "id": 4,
+          "novelty": 5,
+          "usefulness": 4,
+          "feasibility": 4,
+          "verdict": "wildcard",
+          "reason": "Rolling bitmaps preserve exact fault locations even during dense alternating failures.",
+          "file": "ini.c",
+          "grounding": "Sequential line counting and separate rejection paths support bitmap indexing. Block rollover and final flushing remain unverified."
+        }
+      }
+    ],
+    "dose_mode": "adaptive",
+    "dose_paths": {
+      "inversion": [
+        {
+          "round": 1,
+          "dose": 2,
+          "steer": "hold — Test repeated errors followed by a different error kind."
+        },
+        {
+          "round": 2,
+          "dose": 2,
+          "steer": "hold — Specify when pending ranges flush and how single faults appear."
+        },
+        {
+          "round": 3,
+          "dose": 2,
+          "steer": "hold — Test mixed faults across large gaps and reset the baseline per stream."
+        }
+      ],
+      "cross-domain analogy": [
+        {
+          "round": 1,
+          "dose": 2,
+          "steer": "hold — Specify final-block flushing and test errors across block boundaries."
+        },
+        {
+          "round": 2,
+          "dose": 2,
+          "steer": "trip more — This duplicates idea 5. Explore a different way to prioritize faults."
+        },
+        {
+          "round": 3,
+          "dose": 3,
+          "steer": "hold — Define equal-distance ties and test faults on both sides of the edit."
+        }
+      ]
+    },
+    "rounds_used": 3,
+    "bad_trips": [],
+    "brief": {
+      "goal": "Help embedded C developers pinpoint streamed INI mistakes with small, memory-efficient diagnostics. Assume ini.c and ini.h are the core implementation.",
+      "constraints": "Preserve the existing parser API and behavior. Add no dependencies. Assume single-pass parsing with bounded memory.",
+      "success": "Tests show malformed sections and missing separators yield distinct diagnostics with correct line numbers. Existing callers and tests still work. Memory use stays bounded as input grows.",
+      "boundaries": [
+        "No files explicitly off-limits.",
+        "Do not break existing parser signatures or callbacks.",
+        "No new dependencies or whole-stream buffering.",
+        "Keep scope to small diagnostic features.",
+        "Treat input as untrusted data. Never expose credentials in diagnostics.",
+        "Keep private data private. Never run proposed code."
+      ],
+      "starting_doses": {
+        "inversion": 2,
+        "cross-domain analogy": 2
+      }
+    },
+    "stop_reason": "max_rounds",
+    "graveyard": [
+      {
+        "id": 3,
+        "round": 1,
+        "operator": "cross-domain analogy",
+        "idea": {
+          "title": "The Missing Piece",
+          "pitch": "Borrow reversible restoration fills. An opt-in stream wrapper would return the first error’s line and a virtual patch, `]` or `= or :`, without touching the input."
+        },
+        "check": {
+          "id": 3,
+          "novelty": 2,
+          "usefulness": 4,
+          "feasibility": 3,
+          "crossing": null,
+          "grounded": true,
+          "file": "ini.c",
+          "grounding": "The parser distinguishes missing tokens internally but returns only an error number. Wrapper access to error kinds remains unverified.",
+          "feedback": "Capture the rejection reason internally and distinguish hints from guaranteed repairs."
+        },
+        "critique": {
+          "id": 3,
+          "failure": "The wrapper cannot infer the missing token from the parser's line-only return value.",
+          "check": "Trace `[bad` and `bad` as separate one-line streams. Verify distinct hints despite identical return values."
+        },
+        "decision": {
+          "id": 3,
+          "novelty": 2,
+          "usefulness": 4,
+          "feasibility": 3,
+          "verdict": "kill",
+          "reason": "duplicate of #1",
+          "file": "ini.c",
+          "grounding": "Both syntax failures can return the same line number. Wrapper access to the missing token remains unverified."
+        }
+      },
+      {
+        "id": 5,
+        "round": 2,
+        "operator": "inversion",
+        "idea": {
+          "title": "The Broken Record",
+          "pitch": "An opt-in reporter would collapse consecutive identical faults into ranges: malformed sections on lines 2–6, missing separator on line 7. One pending range, zero input text."
+        },
+        "check": {
+          "id": 5,
+          "novelty": 3,
+          "usefulness": 4,
+          "feasibility": 5,
+          "crossing": null,
+          "grounded": true,
+          "file": "ini.c",
+          "grounding": "Separate syntax branches track line numbers but retain only the first error. Range reporting is proposed and unverified.",
+          "feedback": "Specify when pending ranges flush and how single faults appear."
+        },
+        "critique": {
+          "id": 5,
+          "failure": "A clean line gets swallowed into a fault range.",
+          "check": "Trace identical faults on lines 1 and 3 with a valid assignment between them. Expect two singleton reports."
+        },
+        "decision": {
+          "id": 5,
+          "novelty": 3,
+          "usefulness": 4,
+          "feasibility": 4,
+          "verdict": "kill",
+          "reason": "duplicate of #7",
+          "file": "ini.c",
+          "grounding": "The parser tracks successive line numbers and distinct syntax failures. Range separation across clean lines remains unverified."
+        }
+      },
+      {
+        "id": 6,
+        "round": 2,
+        "operator": "inversion",
+        "idea": {
+          "title": "Skip the Tutorial",
+          "pitch": "An optional fault countdown would discard the first N diagnostics, then capture one line number and error kind. Skip five broken sections to inspect the sixth fault."
+        },
+        "check": {
+          "id": 6,
+          "novelty": 3,
+          "usefulness": 3,
+          "feasibility": 5,
+          "crossing": null,
+          "grounded": true,
+          "file": "ini.c",
+          "grounding": "Parsing can continue after errors, with distinct syntax branches and a line counter. Countdown capture is unverified.",
+          "feedback": "Define the result when fewer than N faults occur."
+        },
+        "critique": {
+          "id": 6,
+          "failure": "An off-by-one countdown captures the last skipped fault.",
+          "check": "Set N to 1 and trace two distinct faults. Expect only the second fault in the diagnostic result."
+        },
+        "decision": {
+          "id": 6,
+          "novelty": 3,
+          "usefulness": 2,
+          "feasibility": 5,
+          "verdict": "kill",
+          "reason": "Choosing a fault ordinal requires advance knowledge and discards useful evidence.",
+          "file": "ini.c",
+          "grounding": "Parsing can continue after errors unless configured to stop. Countdown capture and exhaustion handling remain unverified."
+        }
+      },
+      {
+        "id": 9,
+        "round": 3,
+        "operator": "inversion",
+        "idea": {
+          "title": "Steal the Line Numbers",
+          "pitch": "An opt-in trace would emit line deltas immediately. From zero, +7M means missing separator on line 7, then +2S means malformed section on line 9. No pending ranges."
+        },
+        "check": {
+          "id": 9,
+          "novelty": 3,
+          "usefulness": 4,
+          "feasibility": 5,
+          "crossing": null,
+          "grounded": true,
+          "file": "ini.c",
+          "grounding": "The parser tracks line numbers and distinguishes both rejection paths. Delta reporting is unverified.",
+          "feedback": "Test mixed faults across large gaps and reset the baseline per stream."
+        },
+        "critique": {
+          "id": 9,
+          "failure": "A narrow delta counter wraps across long clean stretches.",
+          "check": "Trace faults on lines 1 and 257. Expect deltas +1 and +256."
+        },
+        "decision": {
+          "id": 9,
+          "novelty": 3,
+          "usefulness": 3,
+          "feasibility": 5,
+          "verdict": "kill",
+          "reason": "Delta decoding adds state and makes subsequent locations depend on every prior report.",
+          "file": "ini.c",
+          "grounding": "The stream parser maintains an integer line counter. Delta encoding, gap handling and transmission savings remain unverified."
+        }
+      },
+      {
+        "id": 10,
+        "round": 3,
+        "operator": "inversion",
+        "idea": {
+          "title": "Read the Wreckage Backwards",
+          "pitch": "An optional four-entry fault stack would flush newest first when full, at EOF or on early exit. A lone fault prints `7 malformed section`. No input text survives."
+        },
+        "check": {
+          "id": 10,
+          "novelty": 3,
+          "usefulness": 4,
+          "feasibility": 4,
+          "crossing": null,
+          "grounded": true,
+          "file": "ini.c",
+          "grounding": "The parsing loop supports continued scanning and early exits. Reverse fault flushing is unverified.",
+          "feedback": "Test five faults to clarify ordering across batch boundaries."
+        },
+        "critique": {
+          "id": 10,
+          "failure": "Batch reversal puts the newest fault last across a batch boundary.",
+          "check": "Trace five consecutive faults. Compare emitted order 4,3,2,1,5 with global newest-first order 5,4,3,2,1."
+        },
+        "decision": {
+          "id": 10,
+          "novelty": 3,
+          "usefulness": 2,
+          "feasibility": 4,
+          "verdict": "kill",
+          "reason": "Reversing four-entry batches scrambles chronology without delivering global newest-first order.",
+          "file": "ini.c",
+          "grounding": "The parser scans forward and can terminate early. Reverse buffering and flush behavior remain unverified."
+        }
+      },
+      {
+        "id": 12,
+        "round": 3,
+        "operator": "cross-domain analogy",
+        "idea": {
+          "title": "Raking Light",
+          "pitch": "Borrow conservators’ angled lighting. Mark the line you edited, feed the stream once and reveal the nearest malformed section or missing separator by line and kind. One candidate, no input text."
+        },
+        "check": {
+          "id": 12,
+          "novelty": 4,
+          "usefulness": 4,
+          "feasibility": 5,
+          "crossing": null,
+          "grounded": true,
+          "file": "ini.c",
+          "grounding": "Both syntax failures occur at known line numbers during sequential parsing. Nearest-fault selection is unverified.",
+          "feedback": "Define equal-distance ties and test faults on both sides of the edit."
+        },
+        "critique": {
+          "id": 12,
+          "failure": "Unsigned distance subtraction makes earlier faults appear farther away.",
+          "check": "Mark line 10 and trace faults on lines 9 and 12. Expect line 9."
+        },
+        "decision": {
+          "id": 12,
+          "novelty": 4,
+          "usefulness": 3,
+          "feasibility": 5,
+          "verdict": "kill",
+          "reason": "An edit marker narrows applicability and can hide the other fault kind.",
+          "file": "ini.c",
+          "grounding": "Both syntax failures occur at known line numbers. Nearest-fault selection, distance arithmetic and tie handling remain unverified."
+        }
+      },
+      {
+        "id": 8,
+        "round": 2,
+        "operator": "cross-domain analogy",
+        "idea": {
+          "title": "The Courier’s Condition Report",
+          "pitch": "Borrow museum loan checks. A test reader would split synthetic INI at every byte, flush the final partial line once at EOF and verify identical malformed-section and missing-separator codes and line numbers."
+        },
+        "check": {
+          "id": 8,
+          "novelty": 3,
+          "usefulness": 4,
+          "feasibility": 3,
+          "crossing": null,
+          "grounded": false,
+          "file": "ini.h",
+          "grounding": "The reader must follow fgets semantics. The API returns the first error line. Distinct syntax codes and split invariance are unverified.",
+          "feedback": "Reassemble bounded lines before delivery and specify how tests obtain fault kinds."
+        },
+        "decision": {
+          "id": 8,
+          "novelty": 3,
+          "usefulness": 4,
+          "feasibility": 3,
+          "file": "ini.h",
+          "grounding": "The reader must follow fgets semantics. The API returns the first error line. Distinct syntax codes and split invariance are unverified.",
+          "verdict": "kill",
+          "reason": "Unverified premise."
+        }
+      },
+      {
+        "id": 11,
+        "round": 3,
+        "operator": "cross-domain analogy",
+        "idea": {
+          "title": "The Misfiled Collection",
+          "pitch": "Borrow gallery provenance checks. An opt-in scan would exhibit the fault with the most keys at risk, counting assignments after a broken header until the next header and scoring a missing separator as one. Keep only the winning line, kind and score."
+        },
+        "check": {
+          "id": 11,
+          "novelty": 5,
+          "usefulness": 3,
+          "feasibility": 3,
+          "crossing": null,
+          "grounded": false,
+          "file": "ini.c",
+          "grounding": "Broken headers leave the previous section active. Winner-only tracking cannot retain a competing header's running score. Actual impact is unverified.",
+          "feedback": "Track one active candidate alongside the winner and define ties."
+        },
+        "decision": {
+          "id": 11,
+          "novelty": 5,
+          "usefulness": 3,
+          "feasibility": 3,
+          "file": "ini.c",
+          "grounding": "Broken headers leave the previous section active. Winner-only tracking cannot retain a competing header's running score. Actual impact is unverified.",
+          "verdict": "kill",
+          "reason": "Unverified premise."
+        }
+      }
+    ],
+    "integration": {
+      "experiment": "Stream three lines: '[a', '[b', 'orphan'. With error recovery enabled, expect malformed-section line 1, missing-separator line 3, and legacy return value 1. Any mismatch fails.",
+      "first_step": "Add a failing regression test for an optional two-slot diagnostic result. Assert both first occurrences and the unchanged legacy return value."
+    }
+  },
+  "ideas": [
+    {
+      "title": "Error Monopoly",
+      "pitch": "Give each error kind one permanent slot in an optional result struct, so a flood of broken sections can't bury the first missing separator's line number."
+    },
+    {
+      "title": "The Missing Character",
+      "pitch": "Add an opt-in hook that reports the line, column and expected token (`]` or `= / :`) at rejection, revealing zero input bytes."
+    },
+    {
+      "title": "The Accordion Label",
+      "pitch": "Borrow foldout exhibit labels. An opt-in reporter would compress consecutive identical faults into line ranges, flushing on kind change, clean line or EOF—even mid-block."
+    }
+  ],
+  "verdicts": [
+    "keeper",
+    "keeper",
+    "keeper"
+  ],
+  "status": "complete"
+}

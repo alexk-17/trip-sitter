@@ -1,0 +1,303 @@
+{
+  "test": "coding",
+  "project": "clsx",
+  "block": 2,
+  "arm": "dose-1",
+  "model": "gpt-6.3-astra",
+  "effort": "high",
+  "calls": [
+    {
+      "stage": "brief",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8196,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 255,
+        "reasoning_output_tokens": 99
+      },
+      "output": "{\"goal\":\"Propose small, opt-in clsx features that trace emitted and skipped classes back to nested conditional inputs.\",\"constraints\":\"Preserve ordinary calls and output. Add no dependencies. Assume src holds implementation, test holds tests, and both declaration files describe the public API.\",\"success\":\"For clsx('btn', [false, {active:true, hidden:false}]), ordinary output stays 'btn active'. An opt-in trace identifies where active came from and why hidden was skipped.\",\"boundaries\":[\"No files explicitly off-limits.\",\"Preserve existing JavaScript calls and TypeScript compatibility.\",\"No new dependencies.\",\"Limit proposals to class-string diagnostics.\",\"No additional safety limits supplied.\"],\"starting_doses\":{\"inversion\":1,\"cross-domain analogy\":1}}"
+    },
+    {
+      "stage": "psychonaut",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8304,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 225,
+        "reasoning_output_tokens": 143
+      },
+      "output": "[\n  {\"title\":\"The Missing Space\",\"pitch\":\"clsx.trace(...args) would map output spans to input paths, leaving zero-width markers where false conditions swallowed classes.\"},\n  {\"title\":\"Class Interrogation\",\"pitch\":\"clsx.why('hidden', ...args) would follow just that name through nested inputs and report every matching path and its verdict.\"}\n]"
+    },
+    {
+      "stage": "psychonaut",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8303,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 245,
+        "reasoning_output_tokens": 152
+      },
+      "output": "[\n  {\"title\":\"Gallery Labels\",\"pitch\":\"Add clsx.exhibit(...args) to return the usual string plus labels like “active ← args[1][1].active” and “hidden skipped ← false”.\"},\n  {\"title\":\"Condition Reports\",\"pitch\":\"Add clsx.watch() to create a wrapper that returns normal strings and logs which nested conditions changed since its last call, including classes gained or lost.\"}\n]"
+    },
+    {
+      "stage": "check",
+      "access": "read",
+      "usage": {
+        "input_tokens": 57377,
+        "cached_input_tokens": 50390,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 769,
+        "reasoning_output_tokens": 37
+      },
+      "output": "[\n  {\n    \"id\": 1,\n    \"novelty\": 5,\n    \"usefulness\": 5,\n    \"feasibility\": 4,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"src/index.js\",\n    \"grounding\": \"Recursive traversal joins accepted values with spaces. Span tracking and skip markers are proposed, unverified additions.\",\n    \"feedback\": \"Give each marker a path and reason, even when several share an offset.\"\n  },\n  {\n    \"id\": 2,\n    \"novelty\": 3,\n    \"usefulness\": 4,\n    \"feasibility\": 4,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"src/index.js\",\n    \"grounding\": \"Nested arrays are traversed and object keys checked for truthiness. Name queries and verdicts are unverified additions.\",\n    \"feedback\": \"Define matching for multi-class strings and distinguish absent names from skipped ones.\"\n  },\n  {\n    \"id\": 3,\n    \"novelty\": 2,\n    \"usefulness\": 5,\n    \"feasibility\": 5,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"src/index.js\",\n    \"grounding\": \"Array indices and object keys are available during traversal. Returning diagnostic labels alongside the string is unverified.\",\n    \"feedback\": \"Include the full input path on skipped labels too.\"\n  },\n  {\n    \"id\": 4,\n    \"novelty\": 3,\n    \"usefulness\": 3,\n    \"feasibility\": 3,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"src/index.js\",\n    \"grounding\": \"Each call builds its string from local state. Cross-call comparisons and change logging are unverified additions.\",\n    \"feedback\": \"Report initial skips, isolate wrapper history, and avoid logging raw condition values.\"\n  }\n]"
+    },
+    {
+      "stage": "critic",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8876,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 283,
+        "reasoning_output_tokens": 31
+      },
+      "output": "[\n  {\n    \"id\": 1,\n    \"failure\": \"Consecutive skips share an offset and overwrite each other's markers.\",\n    \"check\": \"Trace 'btn', {hidden:false, disabled:false}, 'active'. Expect two distinct skip paths and reasons at the same offset.\"\n  },\n  {\n    \"id\": 2,\n    \"failure\": \"Exact-string matching misses hidden inside a multi-class string.\",\n    \"check\": \"Query hidden against 'btn hidden', 'unhidden', {hidden:false}. Expect one emission, one skip, and no substring match.\"\n  },\n  {\n    \"id\": 3,\n    \"failure\": \"Skipped labels omit their paths, making repeated keys indistinguishable.\",\n    \"check\": \"Exhibit [{hidden:false}, [{hidden:false}]]. Expect separate skip labels for args[0][0].hidden and args[0][1][0].hidden.\"\n  },\n  {\n    \"id\": 4,\n    \"failure\": \"Retaining input references erases change history when callers mutate objects in place.\",\n    \"check\": \"Pass the same nested object twice, flipping active from true to false between calls. Expect active reported as lost.\"\n  }\n]"
+    },
+    {
+      "stage": "sitter",
+      "access": "read",
+      "usage": {
+        "input_tokens": 45537,
+        "cached_input_tokens": 39032,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 663,
+        "reasoning_output_tokens": 126
+      },
+      "output": "[\n  {\"id\":1,\"best_id\":1,\"novelty\":5,\"usefulness\":5,\"feasibility\":4,\"verdict\":\"keeper\",\"reason\":\"Map emitted spans to paths and keep an ordered list of skip reasons at each shared offset.\",\"file\":\"src/index.js\",\"grounding\":\"Recursive traversal joins accepted values with spaces. Span mapping and skip markers are unverified.\"},\n  {\"id\":2,\"best_id\":2,\"novelty\":3,\"usefulness\":4,\"feasibility\":4,\"verdict\":\"keeper\",\"reason\":\"Match whole class tokens across strings and keys to distinguish emitted, skipped and absent names.\",\"file\":\"src/index.js\",\"grounding\":\"Strings pass through intact and object keys depend on truthiness. Token matching and name queries are unverified.\"},\n  {\"id\":4,\"best_id\":4,\"novelty\":4,\"usefulness\":3,\"feasibility\":3,\"verdict\":\"wildcard\",\"reason\":\"Snapshot path verdicts per wrapper to catch in-place changes without retaining inputs or logging raw values.\",\"file\":\"src/index.js\",\"grounding\":\"Each call builds its string from local state. Persistent snapshots and change reports are unverified.\"},\n  {\"id\":3,\"best_id\":1,\"novelty\":2,\"usefulness\":4,\"feasibility\":5,\"verdict\":\"kill\",\"reason\":\"duplicate of #1\",\"file\":\"src/index.js\",\"grounding\":\"Traversal exposes array indices and object keys. Path labels and diagnostic returns are unverified.\"}\n]"
+    },
+    {
+      "stage": "integration",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8511,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 134,
+        "reasoning_output_tokens": 40
+      },
+      "output": "{\"experiment\":\"Trace 'btn', {hidden:false, disabled:false}, 'active'. Require 'btn active', spans [0,3) and [4,10), and two ordered markers at offset 3 for [1].hidden and [1].disabled, each with reason 'false'. One mismatch fails.\",\"first_step\":\"Add one failing regression test in test covering shared-offset markers, emitted spans and unchanged ordinary clsx output.\"}"
+    }
+  ],
+  "report": {
+    "status": "complete",
+    "problem": "clsx (JavaScript). Help UI developers trace surprising class strings assembled from nested conditional inputs. Keep ordinary clsx output and calls compatible. Propose small, concrete features. No new dependencies.",
+    "ideas": [
+      {
+        "id": 1,
+        "round": 1,
+        "operator": "inversion",
+        "idea": {
+          "title": "The Missing Space",
+          "pitch": "clsx.trace(...args) would map output spans to input paths, leaving zero-width markers where false conditions swallowed classes."
+        },
+        "check": {
+          "id": 1,
+          "novelty": 5,
+          "usefulness": 5,
+          "feasibility": 4,
+          "crossing": null,
+          "grounded": true,
+          "file": "src/index.js",
+          "grounding": "Recursive traversal joins accepted values with spaces. Span tracking and skip markers are proposed, unverified additions.",
+          "feedback": "Give each marker a path and reason, even when several share an offset."
+        },
+        "critique": {
+          "id": 1,
+          "failure": "Consecutive skips share an offset and overwrite each other's markers.",
+          "check": "Trace 'btn', {hidden:false, disabled:false}, 'active'. Expect two distinct skip paths and reasons at the same offset."
+        },
+        "decision": {
+          "id": 1,
+          "novelty": 5,
+          "usefulness": 5,
+          "feasibility": 4,
+          "verdict": "keeper",
+          "reason": "Map emitted spans to paths and keep an ordered list of skip reasons at each shared offset.",
+          "file": "src/index.js",
+          "grounding": "Recursive traversal joins accepted values with spaces. Span mapping and skip markers are unverified."
+        }
+      },
+      {
+        "id": 2,
+        "round": 1,
+        "operator": "inversion",
+        "idea": {
+          "title": "Class Interrogation",
+          "pitch": "clsx.why('hidden', ...args) would follow just that name through nested inputs and report every matching path and its verdict."
+        },
+        "check": {
+          "id": 2,
+          "novelty": 3,
+          "usefulness": 4,
+          "feasibility": 4,
+          "crossing": null,
+          "grounded": true,
+          "file": "src/index.js",
+          "grounding": "Nested arrays are traversed and object keys checked for truthiness. Name queries and verdicts are unverified additions.",
+          "feedback": "Define matching for multi-class strings and distinguish absent names from skipped ones."
+        },
+        "critique": {
+          "id": 2,
+          "failure": "Exact-string matching misses hidden inside a multi-class string.",
+          "check": "Query hidden against 'btn hidden', 'unhidden', {hidden:false}. Expect one emission, one skip, and no substring match."
+        },
+        "decision": {
+          "id": 2,
+          "novelty": 3,
+          "usefulness": 4,
+          "feasibility": 4,
+          "verdict": "keeper",
+          "reason": "Match whole class tokens across strings and keys to distinguish emitted, skipped and absent names.",
+          "file": "src/index.js",
+          "grounding": "Strings pass through intact and object keys depend on truthiness. Token matching and name queries are unverified."
+        }
+      },
+      {
+        "id": 4,
+        "round": 1,
+        "operator": "cross-domain analogy",
+        "idea": {
+          "title": "Condition Reports",
+          "pitch": "Add clsx.watch() to create a wrapper that returns normal strings and logs which nested conditions changed since its last call, including classes gained or lost."
+        },
+        "check": {
+          "id": 4,
+          "novelty": 3,
+          "usefulness": 3,
+          "feasibility": 3,
+          "crossing": null,
+          "grounded": true,
+          "file": "src/index.js",
+          "grounding": "Each call builds its string from local state. Cross-call comparisons and change logging are unverified additions.",
+          "feedback": "Report initial skips, isolate wrapper history, and avoid logging raw condition values."
+        },
+        "critique": {
+          "id": 4,
+          "failure": "Retaining input references erases change history when callers mutate objects in place.",
+          "check": "Pass the same nested object twice, flipping active from true to false between calls. Expect active reported as lost."
+        },
+        "decision": {
+          "id": 4,
+          "novelty": 4,
+          "usefulness": 3,
+          "feasibility": 3,
+          "verdict": "wildcard",
+          "reason": "Snapshot path verdicts per wrapper to catch in-place changes without retaining inputs or logging raw values.",
+          "file": "src/index.js",
+          "grounding": "Each call builds its string from local state. Persistent snapshots and change reports are unverified."
+        }
+      }
+    ],
+    "dose_mode": "fixed",
+    "dose_paths": {
+      "inversion": [
+        {
+          "round": 1,
+          "dose": 1,
+          "steer": "hold — Give each marker a path and reason, even when several share an offset."
+        }
+      ],
+      "cross-domain analogy": [
+        {
+          "round": 1,
+          "dose": 1,
+          "steer": "hold — Report initial skips, isolate wrapper history, and avoid logging raw condition values."
+        }
+      ]
+    },
+    "rounds_used": 1,
+    "bad_trips": [],
+    "brief": {
+      "goal": "Propose small, opt-in clsx features that trace emitted and skipped classes back to nested conditional inputs.",
+      "constraints": "Preserve ordinary calls and output. Add no dependencies. Assume src holds implementation, test holds tests, and both declaration files describe the public API.",
+      "success": "For clsx('btn', [false, {active:true, hidden:false}]), ordinary output stays 'btn active'. An opt-in trace identifies where active came from and why hidden was skipped.",
+      "boundaries": [
+        "No files explicitly off-limits.",
+        "Preserve existing JavaScript calls and TypeScript compatibility.",
+        "No new dependencies.",
+        "Limit proposals to class-string diagnostics.",
+        "No additional safety limits supplied.",
+        "Keep private data private. Never run proposed code."
+      ],
+      "starting_doses": {
+        "inversion": 1,
+        "cross-domain analogy": 1
+      }
+    },
+    "stop_reason": "novel_keeper",
+    "graveyard": [
+      {
+        "id": 3,
+        "round": 1,
+        "operator": "cross-domain analogy",
+        "idea": {
+          "title": "Gallery Labels",
+          "pitch": "Add clsx.exhibit(...args) to return the usual string plus labels like “active ← args[1][1].active” and “hidden skipped ← false”."
+        },
+        "check": {
+          "id": 3,
+          "novelty": 2,
+          "usefulness": 5,
+          "feasibility": 5,
+          "crossing": null,
+          "grounded": true,
+          "file": "src/index.js",
+          "grounding": "Array indices and object keys are available during traversal. Returning diagnostic labels alongside the string is unverified.",
+          "feedback": "Include the full input path on skipped labels too."
+        },
+        "critique": {
+          "id": 3,
+          "failure": "Skipped labels omit their paths, making repeated keys indistinguishable.",
+          "check": "Exhibit [{hidden:false}, [{hidden:false}]]. Expect separate skip labels for args[0][0].hidden and args[0][1][0].hidden."
+        },
+        "decision": {
+          "id": 3,
+          "novelty": 2,
+          "usefulness": 4,
+          "feasibility": 5,
+          "verdict": "kill",
+          "reason": "duplicate of #1",
+          "file": "src/index.js",
+          "grounding": "Traversal exposes array indices and object keys. Path labels and diagnostic returns are unverified."
+        }
+      }
+    ],
+    "integration": {
+      "experiment": "Trace 'btn', {hidden:false, disabled:false}, 'active'. Require 'btn active', spans [0,3) and [4,10), and two ordered markers at offset 3 for [1].hidden and [1].disabled, each with reason 'false'. One mismatch fails.",
+      "first_step": "Add one failing regression test in test covering shared-offset markers, emitted spans and unchanged ordinary clsx output."
+    }
+  },
+  "ideas": [
+    {
+      "title": "The Missing Space",
+      "pitch": "clsx.trace(...args) would map output spans to input paths, leaving zero-width markers where false conditions swallowed classes."
+    },
+    {
+      "title": "Class Interrogation",
+      "pitch": "clsx.why('hidden', ...args) would follow just that name through nested inputs and report every matching path and its verdict."
+    },
+    {
+      "title": "Condition Reports",
+      "pitch": "Add clsx.watch() to create a wrapper that returns normal strings and logs which nested conditions changed since its last call, including classes gained or lost."
+    }
+  ],
+  "verdicts": [
+    "keeper",
+    "keeper",
+    "wildcard"
+  ],
+  "status": "complete"
+}

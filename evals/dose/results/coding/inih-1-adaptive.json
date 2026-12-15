@@ -1,0 +1,666 @@
+{
+  "test": "coding",
+  "project": "inih",
+  "block": 1,
+  "arm": "adaptive",
+  "model": "gpt-6.3-astra",
+  "effort": "high",
+  "calls": [
+    {
+      "stage": "brief",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8197,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 193,
+        "reasoning_output_tokens": 57
+      },
+      "output": "{\"goal\":\"Propose small C features that help embedded developers pinpoint errors in streamed INI input.\",\"constraints\":\"Tight memory budget. Assume ini.c and ini.h contain the core parser. Exact memory ceiling unknown.\",\"success\":\"A malformed streamed INI example yields the correct line number and error reason using bounded memory. Existing API tests still pass.\",\"boundaries\":[\"No files explicitly off-limits.\",\"Preserve the existing parser API and behavior for current callers.\",\"No new dependencies.\",\"Keep proposals focused on streamed INI diagnostics.\",\"Avoid whole-input buffering and unbounded memory growth.\"],\"starting_doses\":{\"inversion\":2,\"cross-domain analogy\":2}}"
+    },
+    {
+      "stage": "psychonaut",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8280,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 270,
+        "reasoning_output_tokens": 170
+      },
+      "output": "[{\"title\":\"First Fault Wins\",\"pitch\":\"Add ini_parse_stream_ex() to lock the first failure into a caller-owned line/reason pair, so a hundred later errors can’t bury “line 3: missing ]”.\"},{\"title\":\"Blame the Split\",\"pitch\":\"Offer a reader wrapper that counts bytes across chunks and flags “line 7: too long” when the line exceeds its limit, before the parser can blame the severed tail.\"}]"
+    },
+    {
+      "stage": "psychonaut",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8285,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 229,
+        "reasoning_output_tokens": 139
+      },
+      "output": "[{\"title\":\"The Missing Piece\",\"pitch\":\"Borrow restoration’s visible infill. An opt-in error record exhibits the absent token, reporting `[net` on line 3 as `missing ]` without retaining input.\"},{\"title\":\"Loan Receipt\",\"pitch\":\"Borrow museum condition reports. A new stream wrapper lets handlers return a rejection code, pairing `invalid integer` with line 7 in a fixed-size receipt.\"}]"
+    },
+    {
+      "stage": "check",
+      "access": "read",
+      "usage": {
+        "input_tokens": 50606,
+        "cached_input_tokens": 41508,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 731,
+        "reasoning_output_tokens": 41
+      },
+      "output": "[\n  {\n    \"id\": 1,\n    \"novelty\": 2,\n    \"usefulness\": 5,\n    \"feasibility\": 5,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"ini.c\",\n    \"grounding\": \"The stream parser already preserves the first error line and distinguishes failure branches. The reason record is proposed.\",\n    \"feedback\": \"Define compact reason codes and specify how allocation failures take precedence.\"\n  },\n  {\n    \"id\": 2,\n    \"novelty\": 2,\n    \"usefulness\": 3,\n    \"feasibility\": 3,\n    \"crossing\": null,\n    \"grounded\": false,\n    \"file\": \"ini.c\",\n    \"grounding\": \"The parser already drains oversized lines and records their original line number. The claimed tail misattribution is unsupported.\",\n    \"feedback\": \"Focus on reporting overflow explicitly and handling exact-limit lines at EOF.\"\n  },\n  {\n    \"id\": 3,\n    \"novelty\": 2,\n    \"usefulness\": 5,\n    \"feasibility\": 5,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"ini.c\",\n    \"grounding\": \"A dedicated branch detects missing closing brackets and records the line. Expected-token reporting is proposed.\",\n    \"feedback\": \"Extend the record to distinguish missing delimiters without copying input.\"\n  },\n  {\n    \"id\": 4,\n    \"novelty\": 3,\n    \"usefulness\": 4,\n    \"feasibility\": 4,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"ini.h\",\n    \"grounding\": \"Handlers return integers with zero indicating failure and optional line numbers. Rich rejection codes require a new adapter.\",\n    \"feedback\": \"Define a separate callback contract and preserve legacy success semantics.\"\n  }\n]"
+    },
+    {
+      "stage": "psychonaut",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8516,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 379,
+        "reasoning_output_tokens": 254
+      },
+      "output": "[{\"title\":\"The Heckler\",\"pitch\":\"Add an opt-in compile-time hook that shouts each fault as (line, byte), 1 for missing ], 2 for missing separator, 3 for handler rejection. Code 255 means allocation failed and overrides all earlier faults.\"},{\"title\":\"Punch the Roll\",\"pitch\":\"Offer a stream scan that punches three 16-bit masks per 16 lines, one each for codes 1, 2 and 3. Read set bits as line offsets, then reuse the masks. Allocation failure returns 255 and invalidates the scan.\"}]"
+    },
+    {
+      "stage": "psychonaut",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8521,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 362,
+        "reasoning_output_tokens": 264
+      },
+      "output": "[{\"title\":\"Raking Light\",\"pitch\":\"Like a conservator exposing surface flaws, scan failed lines for lookalike punctuation and tell a separate void callback “line 4, column 5: fullwidth equals sign.”\"},{\"title\":\"Keep the Pair Together\",\"pitch\":\"Borrow paired accession tags. Track one key line number so a separate void callback can report “line 8: rejected continuation of line 6” without changing handler success rules.\"}]"
+    },
+    {
+      "stage": "check",
+      "access": "read",
+      "usage": {
+        "input_tokens": 50839,
+        "cached_input_tokens": 42098,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 674,
+        "reasoning_output_tokens": 13
+      },
+      "output": "[\n  {\n    \"id\": 5,\n    \"novelty\": 2,\n    \"usefulness\": 5,\n    \"feasibility\": 5,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"ini.c\",\n    \"grounding\": \"Distinct fault branches exist. Allocation failure returns -2 immediately. Hook and diagnostic codes are unverified.\",\n    \"feedback\": \"Cover overlong lines and keep diagnostic codes separate from return values.\"\n  },\n  {\n    \"id\": 6,\n    \"novelty\": 4,\n    \"usefulness\": 3,\n    \"feasibility\": 4,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"ini.c\",\n    \"grounding\": \"The stream loop counts lines and distinguishes all three faults. Mask delivery and scan invalidation are unverified.\",\n    \"feedback\": \"Specify block numbering, partial flushes and how consumers handle invalidated results.\"\n  },\n  {\n    \"id\": 7,\n    \"novelty\": 4,\n    \"usefulness\": 3,\n    \"feasibility\": 4,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"ini.c\",\n    \"grounding\": \"Separator detection scans buffered bytes for ASCII delimiters. Lookalike recognition and column reporting are unverified.\",\n    \"feedback\": \"Define byte columns and flag only likely delimiter mistakes using fixed byte patterns.\"\n  },\n  {\n    \"id\": 8,\n    \"novelty\": 3,\n    \"usefulness\": 4,\n    \"feasibility\": 5,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"ini.c\",\n    \"grounding\": \"Continuation handling retains the previous key and detects handler rejection. Origin tracking and paired reporting are unverified.\",\n    \"feedback\": \"Define when origin tracking resets and test continuations separated by comments.\"\n  }\n]"
+    },
+    {
+      "stage": "psychonaut",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8753,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 404,
+        "reasoning_output_tokens": 279
+      },
+      "output": "[{\"title\":\"Jam the Feed\",\"pitch\":\"Add an opt-in pull parser that pauses on each fault. Read block 1, offset 3 as line 3, missing ]. Resume to advance. Blocks span 16 lines, EOF seals a short block, and fatal errors void the open block.\"},{\"title\":\"Shred the Log\",\"pitch\":\"Offer a scanner that collapses consecutive identical faults into ranges like lines 4–9, missing separator. Number runs from 1, flush on a clean line, reason change or EOF, and discard the unfinished run on read failure.\"}]"
+    },
+    {
+      "stage": "psychonaut",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8753,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 400,
+        "reasoning_output_tokens": 270
+      },
+      "output": "[{\"title\":\"Lift the Overpaint\",\"pitch\":\"Add an opt-in check at the inline comment cutoff. On a missing separator, `port ;=80` would reveal “line 4, byte 7, equals hidden by comment” using the exact ` ;=` pattern and 1-based byte columns.\"},{\"title\":\"Rejoin the Shards\",\"pitch\":\"Like matching broken pottery, keep one failed bare-key line number. If the next line starts with `=` or `:`, an opt-in diagnostic would report “line 5, byte 1, possible separator split from line 4.”\"}]"
+    },
+    {
+      "stage": "check",
+      "access": "read",
+      "usage": {
+        "input_tokens": 50613,
+        "cached_input_tokens": 35089,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 786,
+        "reasoning_output_tokens": 100
+      },
+      "output": "[\n  {\n    \"id\": 9,\n    \"novelty\": 3,\n    \"usefulness\": 3,\n    \"feasibility\": 3,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"ini.c\",\n    \"grounding\": \"The stream loop tracks lines, sections and previous keys. Resumption and block invalidation are new and unverified.\",\n    \"feedback\": \"Report absolute line numbers directly and specify which faults invalidate earlier reports.\"\n  },\n  {\n    \"id\": 10,\n    \"novelty\": 3,\n    \"usefulness\": 4,\n    \"feasibility\": 3,\n    \"crossing\": null,\n    \"grounded\": false,\n    \"file\": \"ini.c\",\n    \"grounding\": \"The stream loop supports consecutive line tracking. Only the file wrapper checks read errors. Generic EOF versus failure detection is unsupported.\",\n    \"feedback\": \"Add an optional reader status signal so failed reads cannot seal misleading ranges.\"\n  },\n  {\n    \"id\": 11,\n    \"novelty\": 4,\n    \"usefulness\": 4,\n    \"feasibility\": 5,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"ini.c\",\n    \"grounding\": \"Separator scanning stops at a whitespace-prefixed inline comment. The example's equals sign occupies byte 7. Diagnostic output is unverified.\",\n    \"feedback\": \"Keep the hint conditional on active comment syntax and a genuine separator failure.\"\n  },\n  {\n    \"id\": 12,\n    \"novelty\": 4,\n    \"usefulness\": 4,\n    \"feasibility\": 5,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"ini.c\",\n    \"grounding\": \"The parser detects missing separators and accepts leading separators as empty names. Cross-line inference is proposed and unverified.\",\n    \"feedback\": \"Preserve the original error and clear the pending hint after exactly one physical line.\"\n  }\n]"
+    },
+    {
+      "stage": "critic",
+      "access": "none",
+      "usage": {
+        "input_tokens": 9970,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 474,
+        "reasoning_output_tokens": 45
+      },
+      "output": "[\n  {\"id\":1,\"failure\":\"A later fault overwrites the reason but leaves the first error line intact.\",\"check\":\"Trace `[net` then `port`. Expect line 1, missing ].\"},\n  {\"id\":3,\"failure\":\"A truncated section header looks like a missing closing bracket.\",\"check\":\"Place ] just beyond the line buffer. Check that truncation takes precedence.\"},\n  {\"id\":4,\"failure\":\"A nonzero rejection code passes through as legacy handler success.\",\"check\":\"Trace rejection code 2 through the adapter. Verify rejection there and success for legacy callers.\"},\n  {\"id\":5,\"failure\":\"Allocation failure returns -2 before the hook emits code 255.\",\"check\":\"Inspect every allocation failure exit for a hook call before return.\"},\n  {\"id\":6,\"failure\":\"EOF drops faults in the final partial block.\",\"check\":\"Trace 17 lines with a lone fault on line 17. Expect bit 0 in the second block.\"},\n  {\"id\":7,\"failure\":\"Multibyte characters before the lookalike skew the reported byte column.\",\"check\":\"Trace UTF-8 `é＝80`. Expect the fullwidth equals sign at byte 3.\"},\n  {\"id\":8,\"failure\":\"An intervening comment clears the origin while the parser retains the key.\",\"check\":\"Trace a key, a comment and a rejected indented continuation. Expect line 3 linked to line 1.\"},\n  {\"id\":9,\"failure\":\"Resuming after a fault skips the next malformed line.\",\"check\":\"Trace consecutive faults on lines 16 and 17 across a pause. Expect each exactly once.\"},\n  {\"id\":11,\"failure\":\"The hint blames a comment even when inline comments are disabled.\",\"check\":\"Trace `port ;=80` with inline comments disabled. Expect normal separator handling and no hint.\"},\n  {\"id\":12,\"failure\":\"A skipped blank line leaves a stale split-separator hint.\",\"check\":\"Trace `port`, a blank line, then `=80`. Expect only the original line 1 error.\"}\n]"
+    },
+    {
+      "stage": "sitter",
+      "access": "read",
+      "usage": {
+        "input_tokens": 56682,
+        "cached_input_tokens": 47186,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 1486,
+        "reasoning_output_tokens": 176
+      },
+      "output": "[\n  {\n    \"id\": 1,\n    \"best_id\": 1,\n    \"novelty\": 2,\n    \"usefulness\": 5,\n    \"feasibility\": 5,\n    \"verdict\": \"keeper\",\n    \"reason\": \"Latch line and reason together, prioritize truncation, and preserve fatal allocation returns.\",\n    \"file\": \"ini.c\",\n    \"grounding\": \"The parser preserves the first error line and returns -2 on allocation failure. Extended API and reason codes are unverified.\"\n  },\n  {\n    \"id\": 8,\n    \"best_id\": 8,\n    \"novelty\": 3,\n    \"usefulness\": 4,\n    \"feasibility\": 5,\n    \"verdict\": \"keeper\",\n    \"reason\": \"One extra line number links rejected continuations to their key, even across comments.\",\n    \"file\": \"ini.c\",\n    \"grounding\": \"Comments preserve prev_name and valid sections clear it. Origin tracking and paired diagnostics are unverified.\"\n  },\n  {\n    \"id\": 4,\n    \"best_id\": 4,\n    \"novelty\": 3,\n    \"usefulness\": 4,\n    \"feasibility\": 4,\n    \"verdict\": \"keeper\",\n    \"reason\": \"A separate callback contract can explain invalid values while preserving legacy nonzero success.\",\n    \"file\": \"ini.h\",\n    \"grounding\": \"Handlers return zero on failure and optionally receive line numbers. Typed rejection codes and their adapter are unverified.\"\n  },\n  {\n    \"id\": 12,\n    \"best_id\": 12,\n    \"novelty\": 4,\n    \"usefulness\": 3,\n    \"feasibility\": 5,\n    \"verdict\": \"wildcard\",\n    \"reason\": \"A one-line lookback could expose split assignments. Expire it on blanks and keep the original error.\",\n    \"file\": \"ini.c\",\n    \"grounding\": \"Missing separators can trigger errors and leading separators permit empty names. Cross-line inference and its accuracy are unverified.\"\n  },\n  {\n    \"id\": 3,\n    \"best_id\": 1,\n    \"novelty\": 2,\n    \"usefulness\": 4,\n    \"feasibility\": 5,\n    \"verdict\": \"kill\",\n    \"reason\": \"duplicate of #1\",\n    \"file\": \"ini.c\",\n    \"grounding\": \"A dedicated branch detects missing closing brackets after overlong-line handling. Expected-token reporting is unverified.\"\n  },\n  {\n    \"id\": 5,\n    \"best_id\": 5,\n    \"novelty\": 2,\n    \"usefulness\": 4,\n    \"feasibility\": 4,\n    \"verdict\": \"kill\",\n    \"reason\": \"Emitting every fault complicates first-error guards and leaves previously delivered events impossible to retract.\",\n    \"file\": \"ini.c\",\n    \"grounding\": \"Several error branches guard on !error and both allocation failures return -2 immediately. Hook delivery and override semantics are unverified.\"\n  },\n  {\n    \"id\": 6,\n    \"best_id\": 5,\n    \"novelty\": 4,\n    \"usefulness\": 2,\n    \"feasibility\": 4,\n    \"verdict\": \"kill\",\n    \"reason\": \"duplicate of #5\",\n    \"file\": \"ini.c\",\n    \"grounding\": \"The loop counts lines and distinguishes fault branches. Mask encoding, partial-block delivery and invalidation are unverified.\"\n  },\n  {\n    \"id\": 7,\n    \"best_id\": 7,\n    \"novelty\": 4,\n    \"usefulness\": 3,\n    \"feasibility\": 4,\n    \"verdict\": \"kill\",\n    \"reason\": \"Lookalike detection assumes an encoding and risks blaming legitimate punctuation in failed lines.\",\n    \"file\": \"ini.c\",\n    \"grounding\": \"Separator scanning checks literal equals and colon bytes. UTF-8 lookalike recognition and byte-column reporting are unverified.\"\n  },\n  {\n    \"id\": 9,\n    \"best_id\": 9,\n    \"novelty\": 3,\n    \"usefulness\": 2,\n    \"feasibility\": 2,\n    \"verdict\": \"kill\",\n    \"reason\": \"Resumption requires persistent parser state and block bookkeeping for little diagnostic gain.\",\n    \"file\": \"ini.c\",\n    \"grounding\": \"Line buffers, section names and previous keys are local to one parse call. Pause, resume and block invalidation are unverified.\"\n  },\n  {\n    \"id\": 11,\n    \"best_id\": 11,\n    \"novelty\": 3,\n    \"usefulness\": 2,\n    \"feasibility\": 5,\n    \"verdict\": \"kill\",\n    \"reason\": \"The exact punctuation pattern catches a narrow case and can mistake intentional comment text for an assignment.\",\n    \"file\": \"ini.c\",\n    \"grounding\": \"Enabled inline comments stop separator scanning at configured whitespace-prefixed markers. The proposed hint and its accuracy are unverified.\"\n  }\n]"
+    },
+    {
+      "stage": "integration",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8504,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 116,
+        "reasoning_output_tokens": 26
+      },
+      "output": "{\"experiment\":\"Stream `[net\\\\nport\\\\n` with parsing set to continue after errors. Expect return 1 and diagnostic {line:1, reason:MISSING_BRACKET}. Fail on any mismatch, any extra heap allocation, or any existing API test regression.\",\"first_step\":\"Add a two-line stream regression test and declare ini_parse_stream_ex() with a caller-owned line/reason pair in ini.h.\"}"
+    }
+  ],
+  "replacement_for": "failures/coding/inih-1-adaptive.json",
+  "report": {
+    "status": "complete",
+    "problem": "inih (C). Help embedded developers diagnose configuration mistakes in streamed INI input under tight memory limits. Keep the existing parser API working. Propose small, concrete features. No new dependencies.",
+    "ideas": [
+      {
+        "id": 1,
+        "round": 1,
+        "operator": "inversion",
+        "idea": {
+          "title": "First Fault Wins",
+          "pitch": "Add ini_parse_stream_ex() to lock the first failure into a caller-owned line/reason pair, so a hundred later errors can’t bury “line 3: missing ]”."
+        },
+        "check": {
+          "id": 1,
+          "novelty": 2,
+          "usefulness": 5,
+          "feasibility": 5,
+          "crossing": null,
+          "grounded": true,
+          "file": "ini.c",
+          "grounding": "The stream parser already preserves the first error line and distinguishes failure branches. The reason record is proposed.",
+          "feedback": "Define compact reason codes and specify how allocation failures take precedence."
+        },
+        "critique": {
+          "id": 1,
+          "failure": "A later fault overwrites the reason but leaves the first error line intact.",
+          "check": "Trace `[net` then `port`. Expect line 1, missing ]."
+        },
+        "decision": {
+          "id": 1,
+          "novelty": 2,
+          "usefulness": 5,
+          "feasibility": 5,
+          "verdict": "keeper",
+          "reason": "Latch line and reason together, prioritize truncation, and preserve fatal allocation returns.",
+          "file": "ini.c",
+          "grounding": "The parser preserves the first error line and returns -2 on allocation failure. Extended API and reason codes are unverified."
+        }
+      },
+      {
+        "id": 8,
+        "round": 2,
+        "operator": "cross-domain analogy",
+        "idea": {
+          "title": "Keep the Pair Together",
+          "pitch": "Borrow paired accession tags. Track one key line number so a separate void callback can report “line 8: rejected continuation of line 6” without changing handler success rules."
+        },
+        "check": {
+          "id": 8,
+          "novelty": 3,
+          "usefulness": 4,
+          "feasibility": 5,
+          "crossing": null,
+          "grounded": true,
+          "file": "ini.c",
+          "grounding": "Continuation handling retains the previous key and detects handler rejection. Origin tracking and paired reporting are unverified.",
+          "feedback": "Define when origin tracking resets and test continuations separated by comments."
+        },
+        "critique": {
+          "id": 8,
+          "failure": "An intervening comment clears the origin while the parser retains the key.",
+          "check": "Trace a key, a comment and a rejected indented continuation. Expect line 3 linked to line 1."
+        },
+        "decision": {
+          "id": 8,
+          "novelty": 3,
+          "usefulness": 4,
+          "feasibility": 5,
+          "verdict": "keeper",
+          "reason": "One extra line number links rejected continuations to their key, even across comments.",
+          "file": "ini.c",
+          "grounding": "Comments preserve prev_name and valid sections clear it. Origin tracking and paired diagnostics are unverified."
+        }
+      },
+      {
+        "id": 4,
+        "round": 1,
+        "operator": "cross-domain analogy",
+        "idea": {
+          "title": "Loan Receipt",
+          "pitch": "Borrow museum condition reports. A new stream wrapper lets handlers return a rejection code, pairing `invalid integer` with line 7 in a fixed-size receipt."
+        },
+        "check": {
+          "id": 4,
+          "novelty": 3,
+          "usefulness": 4,
+          "feasibility": 4,
+          "crossing": null,
+          "grounded": true,
+          "file": "ini.h",
+          "grounding": "Handlers return integers with zero indicating failure and optional line numbers. Rich rejection codes require a new adapter.",
+          "feedback": "Define a separate callback contract and preserve legacy success semantics."
+        },
+        "critique": {
+          "id": 4,
+          "failure": "A nonzero rejection code passes through as legacy handler success.",
+          "check": "Trace rejection code 2 through the adapter. Verify rejection there and success for legacy callers."
+        },
+        "decision": {
+          "id": 4,
+          "novelty": 3,
+          "usefulness": 4,
+          "feasibility": 4,
+          "verdict": "keeper",
+          "reason": "A separate callback contract can explain invalid values while preserving legacy nonzero success.",
+          "file": "ini.h",
+          "grounding": "Handlers return zero on failure and optionally receive line numbers. Typed rejection codes and their adapter are unverified."
+        }
+      },
+      {
+        "id": 12,
+        "round": 3,
+        "operator": "cross-domain analogy",
+        "idea": {
+          "title": "Rejoin the Shards",
+          "pitch": "Like matching broken pottery, keep one failed bare-key line number. If the next line starts with `=` or `:`, an opt-in diagnostic would report “line 5, byte 1, possible separator split from line 4.”"
+        },
+        "check": {
+          "id": 12,
+          "novelty": 4,
+          "usefulness": 4,
+          "feasibility": 5,
+          "crossing": null,
+          "grounded": true,
+          "file": "ini.c",
+          "grounding": "The parser detects missing separators and accepts leading separators as empty names. Cross-line inference is proposed and unverified.",
+          "feedback": "Preserve the original error and clear the pending hint after exactly one physical line."
+        },
+        "critique": {
+          "id": 12,
+          "failure": "A skipped blank line leaves a stale split-separator hint.",
+          "check": "Trace `port`, a blank line, then `=80`. Expect only the original line 1 error."
+        },
+        "decision": {
+          "id": 12,
+          "novelty": 4,
+          "usefulness": 3,
+          "feasibility": 5,
+          "verdict": "wildcard",
+          "reason": "A one-line lookback could expose split assignments. Expire it on blanks and keep the original error.",
+          "file": "ini.c",
+          "grounding": "Missing separators can trigger errors and leading separators permit empty names. Cross-line inference and its accuracy are unverified."
+        }
+      }
+    ],
+    "dose_mode": "adaptive",
+    "dose_paths": {
+      "inversion": [
+        {
+          "round": 1,
+          "dose": 2,
+          "steer": "trip more — Define compact reason codes and specify how allocation failures take precedence."
+        },
+        {
+          "round": 2,
+          "dose": 3,
+          "steer": "hold — Specify block numbering, partial flushes and how consumers handle invalidated results."
+        },
+        {
+          "round": 3,
+          "dose": 3,
+          "steer": "hold — Report absolute line numbers directly and specify which faults invalidate earlier reports."
+        }
+      ],
+      "cross-domain analogy": [
+        {
+          "round": 1,
+          "dose": 2,
+          "steer": "hold — Define a separate callback contract and preserve legacy success semantics."
+        },
+        {
+          "round": 2,
+          "dose": 2,
+          "steer": "hold — Define byte columns and flag only likely delimiter mistakes using fixed byte patterns."
+        },
+        {
+          "round": 3,
+          "dose": 2,
+          "steer": "hold — Keep the hint conditional on active comment syntax and a genuine separator failure."
+        }
+      ]
+    },
+    "rounds_used": 3,
+    "bad_trips": [],
+    "brief": {
+      "goal": "Propose small C features that help embedded developers pinpoint errors in streamed INI input.",
+      "constraints": "Tight memory budget. Assume ini.c and ini.h contain the core parser. Exact memory ceiling unknown.",
+      "success": "A malformed streamed INI example yields the correct line number and error reason using bounded memory. Existing API tests still pass.",
+      "boundaries": [
+        "No files explicitly off-limits.",
+        "Preserve the existing parser API and behavior for current callers.",
+        "No new dependencies.",
+        "Keep proposals focused on streamed INI diagnostics.",
+        "Avoid whole-input buffering and unbounded memory growth.",
+        "Keep private data private. Never run proposed code."
+      ],
+      "starting_doses": {
+        "inversion": 2,
+        "cross-domain analogy": 2
+      }
+    },
+    "stop_reason": "max_rounds",
+    "graveyard": [
+      {
+        "id": 3,
+        "round": 1,
+        "operator": "cross-domain analogy",
+        "idea": {
+          "title": "The Missing Piece",
+          "pitch": "Borrow restoration’s visible infill. An opt-in error record exhibits the absent token, reporting `[net` on line 3 as `missing ]` without retaining input."
+        },
+        "check": {
+          "id": 3,
+          "novelty": 2,
+          "usefulness": 5,
+          "feasibility": 5,
+          "crossing": null,
+          "grounded": true,
+          "file": "ini.c",
+          "grounding": "A dedicated branch detects missing closing brackets and records the line. Expected-token reporting is proposed.",
+          "feedback": "Extend the record to distinguish missing delimiters without copying input."
+        },
+        "critique": {
+          "id": 3,
+          "failure": "A truncated section header looks like a missing closing bracket.",
+          "check": "Place ] just beyond the line buffer. Check that truncation takes precedence."
+        },
+        "decision": {
+          "id": 3,
+          "novelty": 2,
+          "usefulness": 4,
+          "feasibility": 5,
+          "verdict": "kill",
+          "reason": "duplicate of #1",
+          "file": "ini.c",
+          "grounding": "A dedicated branch detects missing closing brackets after overlong-line handling. Expected-token reporting is unverified."
+        }
+      },
+      {
+        "id": 5,
+        "round": 2,
+        "operator": "inversion",
+        "idea": {
+          "title": "The Heckler",
+          "pitch": "Add an opt-in compile-time hook that shouts each fault as (line, byte), 1 for missing ], 2 for missing separator, 3 for handler rejection. Code 255 means allocation failed and overrides all earlier faults."
+        },
+        "check": {
+          "id": 5,
+          "novelty": 2,
+          "usefulness": 5,
+          "feasibility": 5,
+          "crossing": null,
+          "grounded": true,
+          "file": "ini.c",
+          "grounding": "Distinct fault branches exist. Allocation failure returns -2 immediately. Hook and diagnostic codes are unverified.",
+          "feedback": "Cover overlong lines and keep diagnostic codes separate from return values."
+        },
+        "critique": {
+          "id": 5,
+          "failure": "Allocation failure returns -2 before the hook emits code 255.",
+          "check": "Inspect every allocation failure exit for a hook call before return."
+        },
+        "decision": {
+          "id": 5,
+          "novelty": 2,
+          "usefulness": 4,
+          "feasibility": 4,
+          "verdict": "kill",
+          "reason": "Emitting every fault complicates first-error guards and leaves previously delivered events impossible to retract.",
+          "file": "ini.c",
+          "grounding": "Several error branches guard on !error and both allocation failures return -2 immediately. Hook delivery and override semantics are unverified."
+        }
+      },
+      {
+        "id": 6,
+        "round": 2,
+        "operator": "inversion",
+        "idea": {
+          "title": "Punch the Roll",
+          "pitch": "Offer a stream scan that punches three 16-bit masks per 16 lines, one each for codes 1, 2 and 3. Read set bits as line offsets, then reuse the masks. Allocation failure returns 255 and invalidates the scan."
+        },
+        "check": {
+          "id": 6,
+          "novelty": 4,
+          "usefulness": 3,
+          "feasibility": 4,
+          "crossing": null,
+          "grounded": true,
+          "file": "ini.c",
+          "grounding": "The stream loop counts lines and distinguishes all three faults. Mask delivery and scan invalidation are unverified.",
+          "feedback": "Specify block numbering, partial flushes and how consumers handle invalidated results."
+        },
+        "critique": {
+          "id": 6,
+          "failure": "EOF drops faults in the final partial block.",
+          "check": "Trace 17 lines with a lone fault on line 17. Expect bit 0 in the second block."
+        },
+        "decision": {
+          "id": 6,
+          "novelty": 4,
+          "usefulness": 2,
+          "feasibility": 4,
+          "verdict": "kill",
+          "reason": "duplicate of #5",
+          "file": "ini.c",
+          "grounding": "The loop counts lines and distinguishes fault branches. Mask encoding, partial-block delivery and invalidation are unverified."
+        }
+      },
+      {
+        "id": 7,
+        "round": 2,
+        "operator": "cross-domain analogy",
+        "idea": {
+          "title": "Raking Light",
+          "pitch": "Like a conservator exposing surface flaws, scan failed lines for lookalike punctuation and tell a separate void callback “line 4, column 5: fullwidth equals sign.”"
+        },
+        "check": {
+          "id": 7,
+          "novelty": 4,
+          "usefulness": 3,
+          "feasibility": 4,
+          "crossing": null,
+          "grounded": true,
+          "file": "ini.c",
+          "grounding": "Separator detection scans buffered bytes for ASCII delimiters. Lookalike recognition and column reporting are unverified.",
+          "feedback": "Define byte columns and flag only likely delimiter mistakes using fixed byte patterns."
+        },
+        "critique": {
+          "id": 7,
+          "failure": "Multibyte characters before the lookalike skew the reported byte column.",
+          "check": "Trace UTF-8 `é＝80`. Expect the fullwidth equals sign at byte 3."
+        },
+        "decision": {
+          "id": 7,
+          "novelty": 4,
+          "usefulness": 3,
+          "feasibility": 4,
+          "verdict": "kill",
+          "reason": "Lookalike detection assumes an encoding and risks blaming legitimate punctuation in failed lines.",
+          "file": "ini.c",
+          "grounding": "Separator scanning checks literal equals and colon bytes. UTF-8 lookalike recognition and byte-column reporting are unverified."
+        }
+      },
+      {
+        "id": 9,
+        "round": 3,
+        "operator": "inversion",
+        "idea": {
+          "title": "Jam the Feed",
+          "pitch": "Add an opt-in pull parser that pauses on each fault. Read block 1, offset 3 as line 3, missing ]. Resume to advance. Blocks span 16 lines, EOF seals a short block, and fatal errors void the open block."
+        },
+        "check": {
+          "id": 9,
+          "novelty": 3,
+          "usefulness": 3,
+          "feasibility": 3,
+          "crossing": null,
+          "grounded": true,
+          "file": "ini.c",
+          "grounding": "The stream loop tracks lines, sections and previous keys. Resumption and block invalidation are new and unverified.",
+          "feedback": "Report absolute line numbers directly and specify which faults invalidate earlier reports."
+        },
+        "critique": {
+          "id": 9,
+          "failure": "Resuming after a fault skips the next malformed line.",
+          "check": "Trace consecutive faults on lines 16 and 17 across a pause. Expect each exactly once."
+        },
+        "decision": {
+          "id": 9,
+          "novelty": 3,
+          "usefulness": 2,
+          "feasibility": 2,
+          "verdict": "kill",
+          "reason": "Resumption requires persistent parser state and block bookkeeping for little diagnostic gain.",
+          "file": "ini.c",
+          "grounding": "Line buffers, section names and previous keys are local to one parse call. Pause, resume and block invalidation are unverified."
+        }
+      },
+      {
+        "id": 11,
+        "round": 3,
+        "operator": "cross-domain analogy",
+        "idea": {
+          "title": "Lift the Overpaint",
+          "pitch": "Add an opt-in check at the inline comment cutoff. On a missing separator, `port ;=80` would reveal “line 4, byte 7, equals hidden by comment” using the exact ` ;=` pattern and 1-based byte columns."
+        },
+        "check": {
+          "id": 11,
+          "novelty": 4,
+          "usefulness": 4,
+          "feasibility": 5,
+          "crossing": null,
+          "grounded": true,
+          "file": "ini.c",
+          "grounding": "Separator scanning stops at a whitespace-prefixed inline comment. The example's equals sign occupies byte 7. Diagnostic output is unverified.",
+          "feedback": "Keep the hint conditional on active comment syntax and a genuine separator failure."
+        },
+        "critique": {
+          "id": 11,
+          "failure": "The hint blames a comment even when inline comments are disabled.",
+          "check": "Trace `port ;=80` with inline comments disabled. Expect normal separator handling and no hint."
+        },
+        "decision": {
+          "id": 11,
+          "novelty": 3,
+          "usefulness": 2,
+          "feasibility": 5,
+          "verdict": "kill",
+          "reason": "The exact punctuation pattern catches a narrow case and can mistake intentional comment text for an assignment.",
+          "file": "ini.c",
+          "grounding": "Enabled inline comments stop separator scanning at configured whitespace-prefixed markers. The proposed hint and its accuracy are unverified."
+        }
+      },
+      {
+        "id": 2,
+        "round": 1,
+        "operator": "inversion",
+        "idea": {
+          "title": "Blame the Split",
+          "pitch": "Offer a reader wrapper that counts bytes across chunks and flags “line 7: too long” when the line exceeds its limit, before the parser can blame the severed tail."
+        },
+        "check": {
+          "id": 2,
+          "novelty": 2,
+          "usefulness": 3,
+          "feasibility": 3,
+          "crossing": null,
+          "grounded": false,
+          "file": "ini.c",
+          "grounding": "The parser already drains oversized lines and records their original line number. The claimed tail misattribution is unsupported.",
+          "feedback": "Focus on reporting overflow explicitly and handling exact-limit lines at EOF."
+        },
+        "decision": {
+          "id": 2,
+          "novelty": 2,
+          "usefulness": 3,
+          "feasibility": 3,
+          "file": "ini.c",
+          "grounding": "The parser already drains oversized lines and records their original line number. The claimed tail misattribution is unsupported.",
+          "verdict": "kill",
+          "reason": "Unverified premise."
+        }
+      },
+      {
+        "id": 10,
+        "round": 3,
+        "operator": "inversion",
+        "idea": {
+          "title": "Shred the Log",
+          "pitch": "Offer a scanner that collapses consecutive identical faults into ranges like lines 4–9, missing separator. Number runs from 1, flush on a clean line, reason change or EOF, and discard the unfinished run on read failure."
+        },
+        "check": {
+          "id": 10,
+          "novelty": 3,
+          "usefulness": 4,
+          "feasibility": 3,
+          "crossing": null,
+          "grounded": false,
+          "file": "ini.c",
+          "grounding": "The stream loop supports consecutive line tracking. Only the file wrapper checks read errors. Generic EOF versus failure detection is unsupported.",
+          "feedback": "Add an optional reader status signal so failed reads cannot seal misleading ranges."
+        },
+        "decision": {
+          "id": 10,
+          "novelty": 3,
+          "usefulness": 4,
+          "feasibility": 3,
+          "file": "ini.c",
+          "grounding": "The stream loop supports consecutive line tracking. Only the file wrapper checks read errors. Generic EOF versus failure detection is unsupported.",
+          "verdict": "kill",
+          "reason": "Unverified premise."
+        }
+      }
+    ],
+    "integration": {
+      "experiment": "Stream `[net\\nport\\n` with parsing set to continue after errors. Expect return 1 and diagnostic {line:1, reason:MISSING_BRACKET}. Fail on any mismatch, any extra heap allocation, or any existing API test regression.",
+      "first_step": "Add a two-line stream regression test and declare ini_parse_stream_ex() with a caller-owned line/reason pair in ini.h."
+    }
+  },
+  "ideas": [
+    {
+      "title": "First Fault Wins",
+      "pitch": "Add ini_parse_stream_ex() to lock the first failure into a caller-owned line/reason pair, so a hundred later errors can’t bury “line 3: missing ]”."
+    },
+    {
+      "title": "Keep the Pair Together",
+      "pitch": "Borrow paired accession tags. Track one key line number so a separate void callback can report “line 8: rejected continuation of line 6” without changing handler success rules."
+    },
+    {
+      "title": "Loan Receipt",
+      "pitch": "Borrow museum condition reports. A new stream wrapper lets handlers return a rejection code, pairing `invalid integer` with line 7 in a fixed-size receipt."
+    }
+  ],
+  "verdicts": [
+    "keeper",
+    "keeper",
+    "keeper"
+  ],
+  "status": "complete"
+}

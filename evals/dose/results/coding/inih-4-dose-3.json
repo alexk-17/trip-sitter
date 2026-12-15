@@ -1,0 +1,488 @@
+{
+  "test": "coding",
+  "project": "inih",
+  "block": 4,
+  "arm": "dose-3",
+  "model": "gpt-6.3-astra",
+  "effort": "high",
+  "calls": [
+    {
+      "stage": "brief",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8194,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 170,
+        "reasoning_output_tokens": 25
+      },
+      "output": "{\"goal\":\"Propose small C features that help embedded developers pinpoint mistakes in streamed INI input.\",\"constraints\":\"Preserve the existing parser API. Keep memory use low. Add no dependencies. Assume ini.c and ini.h are the core, with tests and examples for validation.\",\"success\":\"A malformed streamed INI fixture yields a precise line number and actionable error reason. Existing callers still compile and pass tests. Diagnostic memory stays bounded as input grows.\",\"boundaries\":[\"No files explicitly off-limits.\",\"Do not break existing parser APIs or callbacks.\",\"Keep scope to small diagnostic features.\",\"No new dependencies or whole-input buffering.\"],\"starting_doses\":{\"inversion\":3,\"cross-domain analogy\":3}}"
+    },
+    {
+      "stage": "psychonaut",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8295,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 317,
+        "reasoning_output_tokens": 218
+      },
+      "output": "[\n  {\"title\":\"First Fault Fuse\",\"pitch\":\"Kill the log. Stream once. An opt-in parser wrapper locks the first failure into a caller-owned line number and reason code, immune to later errors.\"},\n  {\"title\":\"The Vanishing Tail\",\"pitch\":\"Feed an oversized line. An opt-in reader drains its excess one byte at a time, reports “line 7 exceeds 127 bytes,” then resumes cleanly at line 8.\"}\n]"
+    },
+    {
+      "stage": "psychonaut",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8294,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 274,
+        "reasoning_output_tokens": 178
+      },
+      "output": "[{\"title\":\"The Missing Shard\",\"pitch\":\"Borrow reversible restoration. An opt-in parser tries a virtual closing bracket on the current line and exhibits the fix as ‘Line 12: missing ]’ without changing the input.\"},{\"title\":\"The Loan Ledger\",\"pitch\":\"Borrow museum handoff receipts. An optional diagnostic wrapper stamps each callback with its source line and reports ‘Line 27: handler rejected entry’ without retaining keys or values.\"}]"
+    },
+    {
+      "stage": "check",
+      "access": "read",
+      "usage": {
+        "input_tokens": 50933,
+        "cached_input_tokens": 41601,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 723,
+        "reasoning_output_tokens": 48
+      },
+      "output": "[\n  {\n    \"id\": 1,\n    \"novelty\": 2,\n    \"usefulness\": 5,\n    \"feasibility\": 5,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"ini.c\",\n    \"grounding\": \"The stream parser already preserves the first parse error line. Caller-owned reason capture is proposed and unverified.\",\n    \"feedback\": \"Define reason codes and test two competing failures.\"\n  },\n  {\n    \"id\": 2,\n    \"novelty\": 2,\n    \"usefulness\": 4,\n    \"feasibility\": 4,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"ini.c\",\n    \"grounding\": \"The parser already drains oversized lines in bounded chunks. Bytewise draining, the example threshold and clean recovery are unverified.\",\n    \"feedback\": \"Derive the limit dynamically and prevent truncated entries reaching callbacks.\"\n  },\n  {\n    \"id\": 3,\n    \"novelty\": 3,\n    \"usefulness\": 4,\n    \"feasibility\": 5,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"ini.c\",\n    \"grounding\": \"A dedicated branch detects missing closing brackets. Virtual repair and the example diagnostic are unverified.\",\n    \"feedback\": \"Report the missing delimiter directly and test ambiguous comments.\"\n  },\n  {\n    \"id\": 4,\n    \"novelty\": 2,\n    \"usefulness\": 4,\n    \"feasibility\": 4,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"ini.c\",\n    \"grounding\": \"Optional callback line numbers and handler rejection detection already exist. The diagnostic wrapper and example output are unverified.\",\n    \"feedback\": \"Preserve both callback signatures and distinguish rejection from syntax errors.\"\n  }\n]"
+    },
+    {
+      "stage": "psychonaut",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8526,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 359,
+        "reasoning_output_tokens": 254
+      },
+      "output": "[{\"title\":\"Syntax Deathmatch\",\"pitch\":\"Pit two errors against each other. An optional diagnostic hook would report line 4 `[broken` as UNCLOSED_SECTION over MISSING_SEPARATOR, then line 5 `orphan` as MISSING_SEPARATOR.\"},{\"title\":\"Ghost Section\",\"pitch\":\"Sabotage a header. One opt-in warning bit would flag the next assignment as SUSPECT_SCOPE with its line number, survive intervening syntax errors, and clear at the next valid header.\"}]"
+    },
+    {
+      "stage": "psychonaut",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8522,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 390,
+        "reasoning_output_tokens": 283
+      },
+      "output": "[{\"title\":\"The Empty Mount\",\"pitch\":\"Borrow a museum’s silhouette mount. Let the separator scan flag a comment before a delimiter and emit ‘Line 7: missing = or : before comment’ without displaying the key.\"},{\"title\":\"The Study Pair\",\"pitch\":\"Borrow side-by-side conservation displays. Feed paired C test streams ‘port ;x=80’ and ‘port;x=80’ under default settings. Require a missing-delimiter diagnostic on line 1 only for the first.\"}]"
+    },
+    {
+      "stage": "check",
+      "access": "read",
+      "usage": {
+        "input_tokens": 50863,
+        "cached_input_tokens": 41518,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 619,
+        "reasoning_output_tokens": 7
+      },
+      "output": "[\n  {\n    \"id\": 5,\n    \"novelty\": 2,\n    \"usefulness\": 5,\n    \"feasibility\": 5,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"ini.c\",\n    \"grounding\": \"Section parsing precedes separator checks. Only the first error is recorded. The proposed hook is unverified.\",\n    \"feedback\": \"Specify how later diagnostics preserve the first error return.\"\n  },\n  {\n    \"id\": 6,\n    \"novelty\": 5,\n    \"usefulness\": 4,\n    \"feasibility\": 5,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"ini.c\",\n    \"grounding\": \"Malformed headers leave the previous section active. The proposed warning bit is unverified.\",\n    \"feedback\": \"Clarify whether subsequent assignments repeat the warning.\"\n  },\n  {\n    \"id\": 7,\n    \"novelty\": 3,\n    \"usefulness\": 5,\n    \"feasibility\": 5,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"ini.c\",\n    \"grounding\": \"The separator scan stops at whitespace-prefixed inline comments. The proposed diagnostic is unverified.\",\n    \"feedback\": \"Cover configurations that permit bare keys or disable inline comments.\"\n  },\n  {\n    \"id\": 8,\n    \"novelty\": 2,\n    \"usefulness\": 3,\n    \"feasibility\": 5,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"ini.c\",\n    \"grounding\": \"The scanner distinguishes whitespace-prefixed comments from embedded punctuation. Paired diagnostic results are unverified.\",\n    \"feedback\": \"Pair the regression test with a concrete diagnostic mechanism.\"\n  }\n]"
+    },
+    {
+      "stage": "critic",
+      "access": "none",
+      "usage": {
+        "input_tokens": 9552,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 502,
+        "reasoning_output_tokens": 96
+      },
+      "output": "[\n  {\"id\":1,\"failure\":\"The wrapper gets a line number but cannot recover the reason from the existing return value.\",\"check\":\"Trace `[broken` and `orphan` separately on line 1. Both return 1. Locate where each reason is captured.\"},\n  {\"id\":2,\"failure\":\"A one-byte reader buffer leaves no room for input plus the terminator, potentially stalling the drain.\",\"check\":\"Inspect the drain call with an fgets-style reader. Verify each successful read consumes input.\"},\n  {\"id\":3,\"failure\":\"A virtual bracket appended after an inline comment remains invisible to the section scanner.\",\"check\":\"Trace `[net ; note` with a virtual trailing `]`. Verify the missing-bracket diagnostic still fires.\"},\n  {\"id\":4,\"failure\":\"The wrapper assumes callback line numbers are enabled and breaks the default callback signature.\",\"check\":\"Compare the wrapper declaration against both INI_HANDLER_LINENO settings.\"},\n  {\"id\":5,\"failure\":\"The hook inherits the first-error guard and silently drops the second diagnostic.\",\"check\":\"Trace `[broken` then `orphan` with continued parsing enabled. Expect two diagnostics and return value 1.\"},\n  {\"id\":6,\"failure\":\"One bit cannot distinguish a pending warning from an already reported suspect scope.\",\"check\":\"Trace `[broken`, `orphan`, `a=1`, `b=2`, `[ok]`, `c=3`. Check warning count and reset.\"},\n  {\"id\":7,\"failure\":\"The diagnostic rejects valid bare keys when no-value entries are enabled.\",\"check\":\"Trace `port ; note` with INI_ALLOW_NO_VALUE enabled. Expect a bare-key callback without a syntax error.\"},\n  {\"id\":8,\"failure\":\"The paired test can pass on a generic parse error without proving the diagnostic identifies the missing delimiter.\",\"check\":\"Inspect assertions for the exact reason on the first stream and a successful `port;x` callback on the second.\"}\n]"
+    },
+    {
+      "stage": "sitter",
+      "access": "read",
+      "usage": {
+        "input_tokens": 77126,
+        "cached_input_tokens": 64890,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 1307,
+        "reasoning_output_tokens": 224
+      },
+      "output": "[\n  {\"id\":5,\"best_id\":5,\"novelty\":3,\"usefulness\":5,\"feasibility\":5,\"verdict\":\"keeper\",\"reason\":\"Emit reason codes at each failure branch while preserving the first-error return and stop setting.\",\"file\":\"ini.c\",\"grounding\":\"Section and separator failures have distinct branches guarded by !error. Independent diagnostic delivery is unverified.\"},\n  {\"id\":7,\"best_id\":7,\"novelty\":3,\"usefulness\":5,\"feasibility\":5,\"verdict\":\"keeper\",\"reason\":\"Inspect where the separator scan stopped to explain missing delimiters while respecting bare-key and comment settings.\",\"file\":\"ini.c\",\"grounding\":\"The scanner stops at whitespace-prefixed inline comments. INI_ALLOW_NO_VALUE accepts bare keys. Specific diagnostics are unverified.\"},\n  {\"id\":6,\"best_id\":6,\"novelty\":5,\"usefulness\":4,\"feasibility\":4,\"verdict\":\"wildcard\",\"reason\":\"Flag the first assignment after a malformed header, then clear the pending bit on warning or valid header.\",\"file\":\"ini.c\",\"grounding\":\"Malformed headers leave the previous section active. Pending warnings and their reset behavior are unverified.\"},\n  {\"id\":1,\"best_id\":5,\"novelty\":2,\"usefulness\":5,\"feasibility\":4,\"verdict\":\"kill\",\"reason\":\"duplicate of #5\",\"file\":\"ini.c\",\"grounding\":\"The parser retains the first error line but returns no syntax reason. Caller-owned reason capture is unverified.\"},\n  {\"id\":2,\"best_id\":2,\"novelty\":2,\"usefulness\":4,\"feasibility\":3,\"verdict\":\"kill\",\"reason\":\"Bytewise draining adds work and still needs explicit suppression of truncated callbacks.\",\"file\":\"ini.c\",\"grounding\":\"A 16-byte buffer already drains excess input. The string reader rejects buffers smaller than two bytes. Clean recovery is unverified.\"},\n  {\"id\":3,\"best_id\":3,\"novelty\":3,\"usefulness\":3,\"feasibility\":2,\"verdict\":\"kill\",\"reason\":\"A virtual closing bracket can disappear behind an inline comment, making repair simulation unreliable.\",\"file\":\"ini.c\",\"grounding\":\"The section scanner stops at inline comments and already detects missing closing brackets. Virtual repair is unverified.\"},\n  {\"id\":4,\"best_id\":4,\"novelty\":2,\"usefulness\":3,\"feasibility\":3,\"verdict\":\"kill\",\"reason\":\"A callback wrapper lacks the source line under the default signature and covers only handler failures.\",\"file\":\"ini.h\",\"grounding\":\"INI_HANDLER_LINENO defaults to zero. Only the alternate handler signature receives lineno. Wrapper compatibility is unverified.\"},\n  {\"id\":8,\"best_id\":7,\"novelty\":2,\"usefulness\":3,\"feasibility\":5,\"verdict\":\"kill\",\"reason\":\"duplicate of #7\",\"file\":\"ini.c\",\"grounding\":\"The scanner distinguishes whitespace-prefixed comments from embedded punctuation. Paired assertions for the exact reason and successful callback are unverified.\"}\n]"
+    },
+    {
+      "stage": "integration",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8504,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 121,
+        "reasoning_output_tokens": 35
+      },
+      "output": "{\"experiment\":\"Stream `[broken\\\\norphan\\\\n` with continued parsing enabled. Fail unless the hook emits exactly (1, UNCLOSED_SECTION), then (2, MISSING_SEPARATOR), and the parser returns 1.\",\"first_step\":\"Add the two-line regression test with a fixed two-event recorder and an overflow flag. Emit diagnostics outside the first-error guard while keeping the return value guarded.\"}"
+    }
+  ],
+  "status": "complete",
+  "report": {
+    "status": "complete",
+    "problem": "inih (C). Help embedded developers diagnose configuration mistakes in streamed INI input under tight memory limits. Keep the existing parser API working. Propose small, concrete features. No new dependencies.",
+    "ideas": [
+      {
+        "id": 5,
+        "round": 2,
+        "operator": "inversion",
+        "idea": {
+          "title": "Syntax Deathmatch",
+          "pitch": "Pit two errors against each other. An optional diagnostic hook would report line 4 `[broken` as UNCLOSED_SECTION over MISSING_SEPARATOR, then line 5 `orphan` as MISSING_SEPARATOR."
+        },
+        "check": {
+          "id": 5,
+          "novelty": 2,
+          "usefulness": 5,
+          "feasibility": 5,
+          "crossing": null,
+          "grounded": true,
+          "file": "ini.c",
+          "grounding": "Section parsing precedes separator checks. Only the first error is recorded. The proposed hook is unverified.",
+          "feedback": "Specify how later diagnostics preserve the first error return."
+        },
+        "critique": {
+          "id": 5,
+          "failure": "The hook inherits the first-error guard and silently drops the second diagnostic.",
+          "check": "Trace `[broken` then `orphan` with continued parsing enabled. Expect two diagnostics and return value 1."
+        },
+        "decision": {
+          "id": 5,
+          "novelty": 3,
+          "usefulness": 5,
+          "feasibility": 5,
+          "verdict": "keeper",
+          "reason": "Emit reason codes at each failure branch while preserving the first-error return and stop setting.",
+          "file": "ini.c",
+          "grounding": "Section and separator failures have distinct branches guarded by !error. Independent diagnostic delivery is unverified."
+        }
+      },
+      {
+        "id": 7,
+        "round": 2,
+        "operator": "cross-domain analogy",
+        "idea": {
+          "title": "The Empty Mount",
+          "pitch": "Borrow a museum’s silhouette mount. Let the separator scan flag a comment before a delimiter and emit ‘Line 7: missing = or : before comment’ without displaying the key."
+        },
+        "check": {
+          "id": 7,
+          "novelty": 3,
+          "usefulness": 5,
+          "feasibility": 5,
+          "crossing": null,
+          "grounded": true,
+          "file": "ini.c",
+          "grounding": "The separator scan stops at whitespace-prefixed inline comments. The proposed diagnostic is unverified.",
+          "feedback": "Cover configurations that permit bare keys or disable inline comments."
+        },
+        "critique": {
+          "id": 7,
+          "failure": "The diagnostic rejects valid bare keys when no-value entries are enabled.",
+          "check": "Trace `port ; note` with INI_ALLOW_NO_VALUE enabled. Expect a bare-key callback without a syntax error."
+        },
+        "decision": {
+          "id": 7,
+          "novelty": 3,
+          "usefulness": 5,
+          "feasibility": 5,
+          "verdict": "keeper",
+          "reason": "Inspect where the separator scan stopped to explain missing delimiters while respecting bare-key and comment settings.",
+          "file": "ini.c",
+          "grounding": "The scanner stops at whitespace-prefixed inline comments. INI_ALLOW_NO_VALUE accepts bare keys. Specific diagnostics are unverified."
+        }
+      },
+      {
+        "id": 6,
+        "round": 2,
+        "operator": "inversion",
+        "idea": {
+          "title": "Ghost Section",
+          "pitch": "Sabotage a header. One opt-in warning bit would flag the next assignment as SUSPECT_SCOPE with its line number, survive intervening syntax errors, and clear at the next valid header."
+        },
+        "check": {
+          "id": 6,
+          "novelty": 5,
+          "usefulness": 4,
+          "feasibility": 5,
+          "crossing": null,
+          "grounded": true,
+          "file": "ini.c",
+          "grounding": "Malformed headers leave the previous section active. The proposed warning bit is unverified.",
+          "feedback": "Clarify whether subsequent assignments repeat the warning."
+        },
+        "critique": {
+          "id": 6,
+          "failure": "One bit cannot distinguish a pending warning from an already reported suspect scope.",
+          "check": "Trace `[broken`, `orphan`, `a=1`, `b=2`, `[ok]`, `c=3`. Check warning count and reset."
+        },
+        "decision": {
+          "id": 6,
+          "novelty": 5,
+          "usefulness": 4,
+          "feasibility": 4,
+          "verdict": "wildcard",
+          "reason": "Flag the first assignment after a malformed header, then clear the pending bit on warning or valid header.",
+          "file": "ini.c",
+          "grounding": "Malformed headers leave the previous section active. Pending warnings and their reset behavior are unverified."
+        }
+      }
+    ],
+    "dose_mode": "fixed",
+    "dose_paths": {
+      "inversion": [
+        {
+          "round": 1,
+          "dose": 3,
+          "steer": "trip more — Define reason codes and test two competing failures."
+        },
+        {
+          "round": 2,
+          "dose": 3,
+          "steer": "hold — Clarify whether subsequent assignments repeat the warning."
+        }
+      ],
+      "cross-domain analogy": [
+        {
+          "round": 1,
+          "dose": 3,
+          "steer": "hold — Report the missing delimiter directly and test ambiguous comments."
+        },
+        {
+          "round": 2,
+          "dose": 3,
+          "steer": "hold — Cover configurations that permit bare keys or disable inline comments."
+        }
+      ]
+    },
+    "rounds_used": 2,
+    "bad_trips": [],
+    "brief": {
+      "goal": "Propose small C features that help embedded developers pinpoint mistakes in streamed INI input.",
+      "constraints": "Preserve the existing parser API. Keep memory use low. Add no dependencies. Assume ini.c and ini.h are the core, with tests and examples for validation.",
+      "success": "A malformed streamed INI fixture yields a precise line number and actionable error reason. Existing callers still compile and pass tests. Diagnostic memory stays bounded as input grows.",
+      "boundaries": [
+        "No files explicitly off-limits.",
+        "Do not break existing parser APIs or callbacks.",
+        "Keep scope to small diagnostic features.",
+        "No new dependencies or whole-input buffering.",
+        "Keep private data private. Never run proposed code."
+      ],
+      "starting_doses": {
+        "inversion": 3,
+        "cross-domain analogy": 3
+      }
+    },
+    "stop_reason": "novel_keeper",
+    "graveyard": [
+      {
+        "id": 1,
+        "round": 1,
+        "operator": "inversion",
+        "idea": {
+          "title": "First Fault Fuse",
+          "pitch": "Kill the log. Stream once. An opt-in parser wrapper locks the first failure into a caller-owned line number and reason code, immune to later errors."
+        },
+        "check": {
+          "id": 1,
+          "novelty": 2,
+          "usefulness": 5,
+          "feasibility": 5,
+          "crossing": null,
+          "grounded": true,
+          "file": "ini.c",
+          "grounding": "The stream parser already preserves the first parse error line. Caller-owned reason capture is proposed and unverified.",
+          "feedback": "Define reason codes and test two competing failures."
+        },
+        "critique": {
+          "id": 1,
+          "failure": "The wrapper gets a line number but cannot recover the reason from the existing return value.",
+          "check": "Trace `[broken` and `orphan` separately on line 1. Both return 1. Locate where each reason is captured."
+        },
+        "decision": {
+          "id": 1,
+          "novelty": 2,
+          "usefulness": 5,
+          "feasibility": 4,
+          "verdict": "kill",
+          "reason": "duplicate of #5",
+          "file": "ini.c",
+          "grounding": "The parser retains the first error line but returns no syntax reason. Caller-owned reason capture is unverified."
+        }
+      },
+      {
+        "id": 2,
+        "round": 1,
+        "operator": "inversion",
+        "idea": {
+          "title": "The Vanishing Tail",
+          "pitch": "Feed an oversized line. An opt-in reader drains its excess one byte at a time, reports “line 7 exceeds 127 bytes,” then resumes cleanly at line 8."
+        },
+        "check": {
+          "id": 2,
+          "novelty": 2,
+          "usefulness": 4,
+          "feasibility": 4,
+          "crossing": null,
+          "grounded": true,
+          "file": "ini.c",
+          "grounding": "The parser already drains oversized lines in bounded chunks. Bytewise draining, the example threshold and clean recovery are unverified.",
+          "feedback": "Derive the limit dynamically and prevent truncated entries reaching callbacks."
+        },
+        "critique": {
+          "id": 2,
+          "failure": "A one-byte reader buffer leaves no room for input plus the terminator, potentially stalling the drain.",
+          "check": "Inspect the drain call with an fgets-style reader. Verify each successful read consumes input."
+        },
+        "decision": {
+          "id": 2,
+          "novelty": 2,
+          "usefulness": 4,
+          "feasibility": 3,
+          "verdict": "kill",
+          "reason": "Bytewise draining adds work and still needs explicit suppression of truncated callbacks.",
+          "file": "ini.c",
+          "grounding": "A 16-byte buffer already drains excess input. The string reader rejects buffers smaller than two bytes. Clean recovery is unverified."
+        }
+      },
+      {
+        "id": 3,
+        "round": 1,
+        "operator": "cross-domain analogy",
+        "idea": {
+          "title": "The Missing Shard",
+          "pitch": "Borrow reversible restoration. An opt-in parser tries a virtual closing bracket on the current line and exhibits the fix as ‘Line 12: missing ]’ without changing the input."
+        },
+        "check": {
+          "id": 3,
+          "novelty": 3,
+          "usefulness": 4,
+          "feasibility": 5,
+          "crossing": null,
+          "grounded": true,
+          "file": "ini.c",
+          "grounding": "A dedicated branch detects missing closing brackets. Virtual repair and the example diagnostic are unverified.",
+          "feedback": "Report the missing delimiter directly and test ambiguous comments."
+        },
+        "critique": {
+          "id": 3,
+          "failure": "A virtual bracket appended after an inline comment remains invisible to the section scanner.",
+          "check": "Trace `[net ; note` with a virtual trailing `]`. Verify the missing-bracket diagnostic still fires."
+        },
+        "decision": {
+          "id": 3,
+          "novelty": 3,
+          "usefulness": 3,
+          "feasibility": 2,
+          "verdict": "kill",
+          "reason": "A virtual closing bracket can disappear behind an inline comment, making repair simulation unreliable.",
+          "file": "ini.c",
+          "grounding": "The section scanner stops at inline comments and already detects missing closing brackets. Virtual repair is unverified."
+        }
+      },
+      {
+        "id": 4,
+        "round": 1,
+        "operator": "cross-domain analogy",
+        "idea": {
+          "title": "The Loan Ledger",
+          "pitch": "Borrow museum handoff receipts. An optional diagnostic wrapper stamps each callback with its source line and reports ‘Line 27: handler rejected entry’ without retaining keys or values."
+        },
+        "check": {
+          "id": 4,
+          "novelty": 2,
+          "usefulness": 4,
+          "feasibility": 4,
+          "crossing": null,
+          "grounded": true,
+          "file": "ini.c",
+          "grounding": "Optional callback line numbers and handler rejection detection already exist. The diagnostic wrapper and example output are unverified.",
+          "feedback": "Preserve both callback signatures and distinguish rejection from syntax errors."
+        },
+        "critique": {
+          "id": 4,
+          "failure": "The wrapper assumes callback line numbers are enabled and breaks the default callback signature.",
+          "check": "Compare the wrapper declaration against both INI_HANDLER_LINENO settings."
+        },
+        "decision": {
+          "id": 4,
+          "novelty": 2,
+          "usefulness": 3,
+          "feasibility": 3,
+          "verdict": "kill",
+          "reason": "A callback wrapper lacks the source line under the default signature and covers only handler failures.",
+          "file": "ini.h",
+          "grounding": "INI_HANDLER_LINENO defaults to zero. Only the alternate handler signature receives lineno. Wrapper compatibility is unverified."
+        }
+      },
+      {
+        "id": 8,
+        "round": 2,
+        "operator": "cross-domain analogy",
+        "idea": {
+          "title": "The Study Pair",
+          "pitch": "Borrow side-by-side conservation displays. Feed paired C test streams ‘port ;x=80’ and ‘port;x=80’ under default settings. Require a missing-delimiter diagnostic on line 1 only for the first."
+        },
+        "check": {
+          "id": 8,
+          "novelty": 2,
+          "usefulness": 3,
+          "feasibility": 5,
+          "crossing": null,
+          "grounded": true,
+          "file": "ini.c",
+          "grounding": "The scanner distinguishes whitespace-prefixed comments from embedded punctuation. Paired diagnostic results are unverified.",
+          "feedback": "Pair the regression test with a concrete diagnostic mechanism."
+        },
+        "critique": {
+          "id": 8,
+          "failure": "The paired test can pass on a generic parse error without proving the diagnostic identifies the missing delimiter.",
+          "check": "Inspect assertions for the exact reason on the first stream and a successful `port;x` callback on the second."
+        },
+        "decision": {
+          "id": 8,
+          "novelty": 2,
+          "usefulness": 3,
+          "feasibility": 5,
+          "verdict": "kill",
+          "reason": "duplicate of #7",
+          "file": "ini.c",
+          "grounding": "The scanner distinguishes whitespace-prefixed comments from embedded punctuation. Paired assertions for the exact reason and successful callback are unverified."
+        }
+      }
+    ],
+    "integration": {
+      "experiment": "Stream `[broken\\norphan\\n` with continued parsing enabled. Fail unless the hook emits exactly (1, UNCLOSED_SECTION), then (2, MISSING_SEPARATOR), and the parser returns 1.",
+      "first_step": "Add the two-line regression test with a fixed two-event recorder and an overflow flag. Emit diagnostics outside the first-error guard while keeping the return value guarded."
+    }
+  },
+  "ideas": [
+    {
+      "title": "Syntax Deathmatch",
+      "pitch": "Pit two errors against each other. An optional diagnostic hook would report line 4 `[broken` as UNCLOSED_SECTION over MISSING_SEPARATOR, then line 5 `orphan` as MISSING_SEPARATOR."
+    },
+    {
+      "title": "The Empty Mount",
+      "pitch": "Borrow a museum’s silhouette mount. Let the separator scan flag a comment before a delimiter and emit ‘Line 7: missing = or : before comment’ without displaying the key."
+    },
+    {
+      "title": "Ghost Section",
+      "pitch": "Sabotage a header. One opt-in warning bit would flag the next assignment as SUSPECT_SCOPE with its line number, survive intervening syntax errors, and clear at the next valid header."
+    }
+  ],
+  "verdicts": [
+    "keeper",
+    "keeper",
+    "wildcard"
+  ]
+}

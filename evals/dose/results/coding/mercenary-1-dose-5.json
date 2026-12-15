@@ -1,0 +1,303 @@
+{
+  "test": "coding",
+  "project": "mercenary",
+  "block": 1,
+  "arm": "dose-5",
+  "model": "gpt-6.3-astra",
+  "effort": "high",
+  "calls": [
+    {
+      "stage": "brief",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8196,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 183,
+        "reasoning_output_tokens": 46
+      },
+      "output": "{\"goal\":\"Help infrequent Mercenary users recover from mistyped nested subcommands with contextual suggestions and explicit retry instructions.\",\"constraints\":\"Propose small Ruby features. Assume lib contains command routing and spec contains tests. Preserve valid command behavior.\",\"success\":\"A mistyped nested subcommand shows relevant alternatives and a copyable retry command, exits nonzero, and runs no command handler.\",\"boundaries\":[\"No new dependencies.\",\"Never autocorrect and execute.\",\"Never fall back to a parent command handler on invalid input.\",\"Keep scope to subcommand error recovery.\",\"No files or APIs explicitly excluded.\"],\"starting_doses\":{\"inversion\":5,\"cross-domain analogy\":5}}"
+    },
+    {
+      "stage": "psychonaut",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8293,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 301,
+        "reasoning_output_tokens": 212
+      },
+      "output": "[{\"title\":\"Shred the Typo\",\"pitch\":\"Delete one character from each sibling name and the typo, rank matching fragments, print full retry commands, then exit 1 before dispatch.\"},{\"title\":\"The Missing Floor\",\"pitch\":\"Treat a rejected subcommand as a skipped level, search each sibling’s children for it, print every matching route as a retry command, then exit 1 without dispatch.\"}]"
+    },
+    {
+      "stage": "psychonaut",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8292,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 297,
+        "reasoning_output_tokens": 210
+      },
+      "output": "[{\"title\":\"Reversible Inpainting\",\"pitch\":\"On a nested miss, rank siblings by fewest letter repairs and exhibit each restored route as `Retry: art print list`. Exit 1 before dispatch.\"},{\"title\":\"The Traveling Exhibit\",\"pitch\":\"Loan the remaining subcommands to each sibling. Display compatible hosts first with copyable retries like `art loan label`. Exit 1 without dispatch.\"}]"
+    },
+    {
+      "stage": "check",
+      "access": "read",
+      "usage": {
+        "input_tokens": 73392,
+        "cached_input_tokens": 65428,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 840,
+        "reasoning_output_tokens": 16
+      },
+      "output": "[\n  {\n    \"id\": 1,\n    \"novelty\": 3,\n    \"usefulness\": 3,\n    \"feasibility\": 5,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"lib/mercenary/command.rb\",\n    \"grounding\": \"The commands hash exposes siblings and full_name builds routes. Fragment ranking and early exit are proposed, unverified.\",\n    \"feedback\": \"Include unchanged names in comparisons to catch missing and extra letters.\"\n  },\n  {\n    \"id\": 2,\n    \"novelty\": 4,\n    \"usefulness\": 3,\n    \"feasibility\": 5,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"lib/mercenary/command.rb\",\n    \"grounding\": \"Each command exposes children and full_name. Skipped-level detection and safe rejection are proposed, unverified.\",\n    \"feedback\": \"Add spelling suggestions when no skipped level explains the mistake.\"\n  },\n  {\n    \"id\": 3,\n    \"novelty\": 2,\n    \"usefulness\": 5,\n    \"feasibility\": 5,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"lib/mercenary/command.rb\",\n    \"grounding\": \"Routing looks up sibling names and returns self on misses. Edit ranking and early rejection are proposed, unverified.\",\n    \"feedback\": \"Cap suggestions and reject distant matches to keep retries relevant.\"\n  },\n  {\n    \"id\": 4,\n    \"novelty\": 4,\n    \"usefulness\": 4,\n    \"feasibility\": 4,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"lib/mercenary/command.rb\",\n    \"grounding\": \"Recursive routing leaves unmatched arguments available. Suffix compatibility ranking and safe rejection are proposed, unverified.\",\n    \"feedback\": \"Handle final-token typos and distinguish trailing arguments from subcommands.\"\n  }\n]"
+    },
+    {
+      "stage": "critic",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8863,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 301,
+        "reasoning_output_tokens": 108
+      },
+      "output": "[\n  {\"id\":1,\"failure\":\"Deleting one character from both sides misses single-letter omissions because fragment lengths differ.\",\"check\":\"Compare fragments for `lst` and `list`. Check whether `art print list` appears.\"},\n  {\"id\":2,\"failure\":\"A simple spelling mistake yields no retry when no skipped level matches.\",\"check\":\"Use `art print lits` with `list` as a leaf. Check for `art print list`.\"},\n  {\"id\":3,\"failure\":\"Unbounded edit ranking recommends unrelated commands for gibberish.\",\"check\":\"Try `art print zzzz` against `list` and `show`. Check for misleading retries.\"},\n  {\"id\":4,\"failure\":\"Suffix matching mistakes positional arguments for subcommands and rejects the intended route.\",\"check\":\"Use `art prnit list poster` where `list` accepts a filename. Check that `art print list` ranks first.\"}\n]"
+    },
+    {
+      "stage": "sitter",
+      "access": "read",
+      "usage": {
+        "input_tokens": 73992,
+        "cached_input_tokens": 66126,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 1032,
+        "reasoning_output_tokens": 240
+      },
+      "output": "[\n  {\n    \"id\": 3,\n    \"best_id\": 3,\n    \"novelty\": 2,\n    \"usefulness\": 5,\n    \"feasibility\": 4,\n    \"verdict\": \"keeper\",\n    \"reason\": \"Rank nearby spellings, cap retries, and exit 1 before dispatch on confirmed subcommand misses.\",\n    \"file\": \"lib/mercenary/command.rb\",\n    \"grounding\": \"go returns self on misses and full_name builds routes. Edit ranking and safe rejection remain unverified.\"\n  },\n  {\n    \"id\": 2,\n    \"best_id\": 2,\n    \"novelty\": 4,\n    \"usefulness\": 3,\n    \"feasibility\": 4,\n    \"verdict\": \"wildcard\",\n    \"reason\": \"Exact child matches recover skipped levels cheaply, though ordinary typos need separate spelling suggestions.\",\n    \"file\": \"lib/mercenary/command.rb\",\n    \"grounding\": \"commands exposes nested children and full_name builds routes. Skipped-level recovery and early exit remain unverified.\"\n  },\n  {\n    \"id\": 1,\n    \"best_id\": 3,\n    \"novelty\": 3,\n    \"usefulness\": 3,\n    \"feasibility\": 4,\n    \"verdict\": \"kill\",\n    \"reason\": \"duplicate of #3\",\n    \"file\": \"lib/mercenary/command.rb\",\n    \"grounding\": \"commands exposes sibling names. Fragment matching is unverified and deleting from both sides misses unequal-length pairs.\"\n  },\n  {\n    \"id\": 4,\n    \"best_id\": 4,\n    \"novelty\": 4,\n    \"usefulness\": 2,\n    \"feasibility\": 2,\n    \"verdict\": \"kill\",\n    \"reason\": \"Suffix matching can mistake positional arguments for commands and offers no clue for final-token typos.\",\n    \"file\": \"lib/mercenary/command.rb\",\n    \"grounding\": \"go consumes matched names and execute passes remaining arguments to actions. Reliable suffix classification is unverified.\"\n  }\n]"
+    },
+    {
+      "stage": "integration",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8502,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 141,
+        "reasoning_output_tokens": 52
+      },
+      "output": "{\"experiment\":\"With siblings list and show, require `art print lis` to print only `Retry: art print list` and `art print zzzz` to offer no retries. Both must exit 1 and invoke zero handlers. Fail on any mismatch.\",\"first_step\":\"Add two routing specs with handler spies and exact retry assertions. Include valid `art print list` as a control. Leave routing unchanged.\"}"
+    }
+  ],
+  "report": {
+    "status": "complete",
+    "problem": "mercenary (Ruby). Help infrequent users recover from a mistaken subcommand in a multi-level command line app without accidentally executing anything. Propose small, concrete features. No new dependencies.",
+    "ideas": [
+      {
+        "id": 3,
+        "round": 1,
+        "operator": "cross-domain analogy",
+        "idea": {
+          "title": "Reversible Inpainting",
+          "pitch": "On a nested miss, rank siblings by fewest letter repairs and exhibit each restored route as `Retry: art print list`. Exit 1 before dispatch."
+        },
+        "check": {
+          "id": 3,
+          "novelty": 2,
+          "usefulness": 5,
+          "feasibility": 5,
+          "crossing": null,
+          "grounded": true,
+          "file": "lib/mercenary/command.rb",
+          "grounding": "Routing looks up sibling names and returns self on misses. Edit ranking and early rejection are proposed, unverified.",
+          "feedback": "Cap suggestions and reject distant matches to keep retries relevant."
+        },
+        "critique": {
+          "id": 3,
+          "failure": "Unbounded edit ranking recommends unrelated commands for gibberish.",
+          "check": "Try `art print zzzz` against `list` and `show`. Check for misleading retries."
+        },
+        "decision": {
+          "id": 3,
+          "novelty": 2,
+          "usefulness": 5,
+          "feasibility": 4,
+          "verdict": "keeper",
+          "reason": "Rank nearby spellings, cap retries, and exit 1 before dispatch on confirmed subcommand misses.",
+          "file": "lib/mercenary/command.rb",
+          "grounding": "go returns self on misses and full_name builds routes. Edit ranking and safe rejection remain unverified."
+        }
+      },
+      {
+        "id": 2,
+        "round": 1,
+        "operator": "inversion",
+        "idea": {
+          "title": "The Missing Floor",
+          "pitch": "Treat a rejected subcommand as a skipped level, search each sibling’s children for it, print every matching route as a retry command, then exit 1 without dispatch."
+        },
+        "check": {
+          "id": 2,
+          "novelty": 4,
+          "usefulness": 3,
+          "feasibility": 5,
+          "crossing": null,
+          "grounded": true,
+          "file": "lib/mercenary/command.rb",
+          "grounding": "Each command exposes children and full_name. Skipped-level detection and safe rejection are proposed, unverified.",
+          "feedback": "Add spelling suggestions when no skipped level explains the mistake."
+        },
+        "critique": {
+          "id": 2,
+          "failure": "A simple spelling mistake yields no retry when no skipped level matches.",
+          "check": "Use `art print lits` with `list` as a leaf. Check for `art print list`."
+        },
+        "decision": {
+          "id": 2,
+          "novelty": 4,
+          "usefulness": 3,
+          "feasibility": 4,
+          "verdict": "wildcard",
+          "reason": "Exact child matches recover skipped levels cheaply, though ordinary typos need separate spelling suggestions.",
+          "file": "lib/mercenary/command.rb",
+          "grounding": "commands exposes nested children and full_name builds routes. Skipped-level recovery and early exit remain unverified."
+        }
+      }
+    ],
+    "dose_mode": "fixed",
+    "dose_paths": {
+      "inversion": [
+        {
+          "round": 1,
+          "dose": 5,
+          "steer": "hold — Include unchanged names in comparisons to catch missing and extra letters."
+        }
+      ],
+      "cross-domain analogy": [
+        {
+          "round": 1,
+          "dose": 5,
+          "steer": "hold — Handle final-token typos and distinguish trailing arguments from subcommands."
+        }
+      ]
+    },
+    "rounds_used": 1,
+    "bad_trips": [],
+    "brief": {
+      "goal": "Help infrequent Mercenary users recover from mistyped nested subcommands with contextual suggestions and explicit retry instructions.",
+      "constraints": "Propose small Ruby features. Assume lib contains command routing and spec contains tests. Preserve valid command behavior.",
+      "success": "A mistyped nested subcommand shows relevant alternatives and a copyable retry command, exits nonzero, and runs no command handler.",
+      "boundaries": [
+        "No new dependencies.",
+        "Never autocorrect and execute.",
+        "Never fall back to a parent command handler on invalid input.",
+        "Keep scope to subcommand error recovery.",
+        "No files or APIs explicitly excluded.",
+        "Keep private data private. Never run proposed code."
+      ],
+      "starting_doses": {
+        "inversion": 5,
+        "cross-domain analogy": 5
+      }
+    },
+    "stop_reason": "max_dose",
+    "graveyard": [
+      {
+        "id": 1,
+        "round": 1,
+        "operator": "inversion",
+        "idea": {
+          "title": "Shred the Typo",
+          "pitch": "Delete one character from each sibling name and the typo, rank matching fragments, print full retry commands, then exit 1 before dispatch."
+        },
+        "check": {
+          "id": 1,
+          "novelty": 3,
+          "usefulness": 3,
+          "feasibility": 5,
+          "crossing": null,
+          "grounded": true,
+          "file": "lib/mercenary/command.rb",
+          "grounding": "The commands hash exposes siblings and full_name builds routes. Fragment ranking and early exit are proposed, unverified.",
+          "feedback": "Include unchanged names in comparisons to catch missing and extra letters."
+        },
+        "critique": {
+          "id": 1,
+          "failure": "Deleting one character from both sides misses single-letter omissions because fragment lengths differ.",
+          "check": "Compare fragments for `lst` and `list`. Check whether `art print list` appears."
+        },
+        "decision": {
+          "id": 1,
+          "novelty": 3,
+          "usefulness": 3,
+          "feasibility": 4,
+          "verdict": "kill",
+          "reason": "duplicate of #3",
+          "file": "lib/mercenary/command.rb",
+          "grounding": "commands exposes sibling names. Fragment matching is unverified and deleting from both sides misses unequal-length pairs."
+        }
+      },
+      {
+        "id": 4,
+        "round": 1,
+        "operator": "cross-domain analogy",
+        "idea": {
+          "title": "The Traveling Exhibit",
+          "pitch": "Loan the remaining subcommands to each sibling. Display compatible hosts first with copyable retries like `art loan label`. Exit 1 without dispatch."
+        },
+        "check": {
+          "id": 4,
+          "novelty": 4,
+          "usefulness": 4,
+          "feasibility": 4,
+          "crossing": null,
+          "grounded": true,
+          "file": "lib/mercenary/command.rb",
+          "grounding": "Recursive routing leaves unmatched arguments available. Suffix compatibility ranking and safe rejection are proposed, unverified.",
+          "feedback": "Handle final-token typos and distinguish trailing arguments from subcommands."
+        },
+        "critique": {
+          "id": 4,
+          "failure": "Suffix matching mistakes positional arguments for subcommands and rejects the intended route.",
+          "check": "Use `art prnit list poster` where `list` accepts a filename. Check that `art print list` ranks first."
+        },
+        "decision": {
+          "id": 4,
+          "novelty": 4,
+          "usefulness": 2,
+          "feasibility": 2,
+          "verdict": "kill",
+          "reason": "Suffix matching can mistake positional arguments for commands and offers no clue for final-token typos.",
+          "file": "lib/mercenary/command.rb",
+          "grounding": "go consumes matched names and execute passes remaining arguments to actions. Reliable suffix classification is unverified."
+        }
+      }
+    ],
+    "integration": {
+      "experiment": "With siblings list and show, require `art print lis` to print only `Retry: art print list` and `art print zzzz` to offer no retries. Both must exit 1 and invoke zero handlers. Fail on any mismatch.",
+      "first_step": "Add two routing specs with handler spies and exact retry assertions. Include valid `art print list` as a control. Leave routing unchanged."
+    }
+  },
+  "ideas": [
+    {
+      "title": "Reversible Inpainting",
+      "pitch": "On a nested miss, rank siblings by fewest letter repairs and exhibit each restored route as `Retry: art print list`. Exit 1 before dispatch."
+    },
+    {
+      "title": "The Missing Floor",
+      "pitch": "Treat a rejected subcommand as a skipped level, search each sibling’s children for it, print every matching route as a retry command, then exit 1 without dispatch."
+    },
+    {
+      "title": "Shred the Typo",
+      "pitch": "Delete one character from each sibling name and the typo, rank matching fragments, print full retry commands, then exit 1 before dispatch."
+    }
+  ],
+  "verdicts": [
+    "keeper",
+    "wildcard",
+    "kill"
+  ],
+  "status": "complete"
+}

@@ -1,0 +1,674 @@
+{
+  "test": "coding",
+  "project": "schedule",
+  "block": 4,
+  "arm": "dose-1",
+  "model": "gpt-6.3-astra",
+  "effort": "high",
+  "calls": [
+    {
+      "stage": "brief",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8211,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 255,
+        "reasoning_output_tokens": 125
+      },
+      "output": "{\"goal\":\"Help maintainers explain missed or late jobs with small, concrete diagnostic features for schedule.\",\"constraints\":\"Preserve scheduling behavior by default. Assume schedule contains the runtime and test_schedule.py covers it.\",\"success\":\"Simulate a job due at 10:00 with polls at 09:59 and 10:05. Diagnostics reveal the polling gap and late run. Existing tests pass with diagnostics disabled.\",\"boundaries\":[\"No new dependencies.\",\"Keep the scheduler in-process.\",\"Preserve default scheduling semantics.\",\"No explicit file or API exclusions.\"],\"starting_doses\":{\"inversion\":1,\"cross-domain analogy\":1}}"
+    },
+    {
+      "stage": "psychonaut",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8284,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 162,
+        "reasoning_output_tokens": 74
+      },
+      "output": "[{\"title\":\"Mind the Gap\",\"pitch\":\"Add an opt-in debug line when polls straddle a deadline: last poll 09:59, due 10:00, next poll 10:05.\"},{\"title\":\"Late Slip\",\"pitch\":\"Before calling a job, optionally save its start time minus its scheduled deadline as job.last_lateness: five minutes for a 10:05 start.\"}]"
+    },
+    {
+      "stage": "psychonaut",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8283,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 296,
+        "reasoning_output_tokens": 215
+      },
+      "output": "[{\"title\":\"Loan Ledger\",\"pitch\":\"An opt-in ledger would stamp consecutive polls, exposing the 09:59–10:05 gap that swallowed the 10:00 deadline.\"},{\"title\":\"Condition Report\",\"pitch\":\"An opt-in check would compare the scheduled time with the actual start before rescheduling, marking the 10:00 job five minutes late.\"}]"
+    },
+    {
+      "stage": "check",
+      "access": "read",
+      "usage": {
+        "input_tokens": 47018,
+        "cached_input_tokens": 39731,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 894,
+        "reasoning_output_tokens": 66
+      },
+      "output": "[\n  {\n    \"id\": 1,\n    \"novelty\": 3,\n    \"usefulness\": 4,\n    \"feasibility\": 5,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"schedule/__init__.py\",\n    \"grounding\": \"run_pending checks due jobs and a debug logger exists. Previous poll tracking is proposed. Test results unverified.\",\n    \"feedback\": \"Include actual start time to confirm the late run.\"\n  },\n  {\n    \"id\": 2,\n    \"novelty\": 2,\n    \"usefulness\": 3,\n    \"feasibility\": 5,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"schedule/__init__.py\",\n    \"grounding\": \"Job.run retains next_run through invocation and records last_run afterward. last_lateness is proposed. Test results unverified.\",\n    \"feedback\": \"Pair lateness with the preceding poll gap to explain the delay.\"\n  },\n  {\n    \"id\": 3,\n    \"novelty\": 2,\n    \"usefulness\": 3,\n    \"feasibility\": 5,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"schedule/__init__.py\",\n    \"grounding\": \"Scheduler.run_pending provides a poll entry point. Poll history is proposed. Test results unverified.\",\n    \"feedback\": \"Keep history bounded and link each gap to the affected run.\"\n  },\n  {\n    \"id\": 4,\n    \"novelty\": 1,\n    \"usefulness\": 3,\n    \"feasibility\": 5,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"schedule/__init__.py\",\n    \"grounding\": \"Job.run invokes the callback before rescheduling. Start-time capture and lateness reporting are proposed. Test results unverified.\",\n    \"feedback\": \"Separate polling delay from time spent waiting behind earlier jobs.\"\n  }\n]"
+    },
+    {
+      "stage": "psychonaut",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8472,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 420,
+        "reasoning_output_tokens": 312
+      },
+      "output": "[{\"title\":\"Dead Air\",\"pitch\":\"An opt-in minute grid would show polls at 09:59 and 10:05, five blank minutes, and the 10:00 job starting at 10:05.\"},{\"title\":\"Restore One Poll\",\"pitch\":\"A fake-clock test helper would replay the 09:59 and 10:05 polls, then insert one 10:00 poll to show a dummy job’s start shift from 10:05 to 10:00.\"}]"
+    },
+    {
+      "stage": "psychonaut",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8474,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 350,
+        "reasoning_output_tokens": 248
+      },
+      "output": "[{\"title\":\"Poll Contact Sheet\",\"pitch\":\"Opt in to a rolling 60-minute strip of poll marks, pinning each job’s latest run beside its deadline and the blank minutes between 09:59 and 10:05.\"},{\"title\":\"Exhibition Crate\",\"pitch\":\"Give each overdue batch a shared accession number and keep its last eight manifests, linking the 09:59–10:05 polling gap to each affected run and its place in line.\"}]"
+    },
+    {
+      "stage": "check",
+      "access": "read",
+      "usage": {
+        "input_tokens": 61137,
+        "cached_input_tokens": 51588,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 850,
+        "reasoning_output_tokens": 7
+      },
+      "output": "[\n  {\n    \"id\": 5,\n    \"novelty\": 3,\n    \"usefulness\": 5,\n    \"feasibility\": 4,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"schedule/__init__.py\",\n    \"grounding\": \"run_pending checks due jobs and Job.run invokes callbacks before rescheduling. Grid output and test results remain unverified.\",\n    \"feedback\": \"Bound the grid and distinguish empty minutes from unrecorded history.\"\n  },\n  {\n    \"id\": 6,\n    \"novelty\": 4,\n    \"usefulness\": 3,\n    \"feasibility\": 5,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"test_schedule.py\",\n    \"grounding\": \"Existing tests use mock_datetime and dummy jobs across successive polls. The paired replay and exact results remain unverified.\",\n    \"feedback\": \"Show both timelines side by side and isolate each replay.\"\n  },\n  {\n    \"id\": 7,\n    \"novelty\": 2,\n    \"usefulness\": 5,\n    \"feasibility\": 4,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"schedule/__init__.py\",\n    \"grounding\": \"Job.run records last_run after callback completion and replaces next_run. The rolling strip and test results remain unverified.\",\n    \"feedback\": \"Capture actual starts and flag gaps extending beyond the visible hour.\"\n  },\n  {\n    \"id\": 8,\n    \"novelty\": 4,\n    \"usefulness\": 4,\n    \"feasibility\": 3,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"schedule/__init__.py\",\n    \"grounding\": \"run_pending sorts eligible jobs by next_run and dispatches them sequentially. Batch records and test results remain unverified.\",\n    \"feedback\": \"Separate polling delay from time spent waiting behind earlier jobs.\"\n  }\n]"
+    },
+    {
+      "stage": "psychonaut",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8689,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 360,
+        "reasoning_output_tokens": 277
+      },
+      "output": "[{\"title\":\"No Fake Zeros\",\"pitch\":\"Keep eight recording windows and mark uncovered minutes in the last hour as unknown, reserving zero for confirmed silence.\"},{\"title\":\"Snooze Audit\",\"pitch\":\"Optionally retain one idle_seconds() hint and report when a 60-second wait suggested at 09:59 ends with the job running at 10:05.\"}]"
+    },
+    {
+      "stage": "psychonaut",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8695,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 498,
+        "reasoning_output_tokens": 399
+      },
+      "output": "[{\"title\":\"Return By\",\"pitch\":\"An opt-in loan slip would compare the 60s idle allowance at 09:59 with the caller’s six-minute break, flagging five minutes lost before dispatch.\"},{\"title\":\"Exposure Meter\",\"pitch\":\"An opt-in museum light meter would tally time spent behind earlier callbacks, showing 12s of queue delay for a job picked up at 10:05 and started at 10:05:12.\"}]"
+    },
+    {
+      "stage": "check",
+      "access": "read",
+      "usage": {
+        "input_tokens": 68498,
+        "cached_input_tokens": 61627,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 948,
+        "reasoning_output_tokens": 47
+      },
+      "output": "[\n  {\n    \"id\": 9,\n    \"novelty\": 3,\n    \"usefulness\": 2,\n    \"feasibility\": 4,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"schedule/__init__.py\",\n    \"grounding\": \"run_pending() provides a poll observation point. Recording windows and coverage tracking are new and unverified.\",\n    \"feedback\": \"Pair confirmed silence with the missed deadline and actual start.\"\n  },\n  {\n    \"id\": 10,\n    \"novelty\": 3,\n    \"usefulness\": 4,\n    \"feasibility\": 5,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"schedule/__init__.py\",\n    \"grounding\": \"idle_seconds() returns time until the earliest scheduled run. Hint retention and late-run reporting are unverified.\",\n    \"feedback\": \"Cover callers that poll without requesting a wait hint.\"\n  },\n  {\n    \"id\": 11,\n    \"novelty\": 2,\n    \"usefulness\": 4,\n    \"feasibility\": 5,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"schedule/__init__.py\",\n    \"grounding\": \"idle_seconds() exposes the next deadline offset. Comparing it with elapsed time is feasible. Actual caller activity is unverified.\",\n    \"feedback\": \"Distinguish observed polling gaps from assumptions about caller activity.\"\n  },\n  {\n    \"id\": 12,\n    \"novelty\": 3,\n    \"usefulness\": 3,\n    \"feasibility\": 4,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"schedule/__init__.py\",\n    \"grounding\": \"run_pending() executes sorted due jobs sequentially. Callback timing and the illustrative 12-second delay are unverified.\",\n    \"feedback\": \"Separate polling lateness from callback delay in one report.\"\n  }\n]"
+    },
+    {
+      "stage": "critic",
+      "access": "none",
+      "usage": {
+        "input_tokens": 10209,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 629,
+        "reasoning_output_tokens": 79
+      },
+      "output": "[\n  {\"id\":1,\"failure\":\"The gap log implies the job ran at 10:05 even if dispatch stalled.\",\"check\":\"Put a 12-second callback first. Compare the logged poll with the actual start.\"},\n  {\"id\":2,\"failure\":\"Identical lateness hides whether polling or earlier callbacks caused the delay.\",\"check\":\"Compare a 10:05 poll with a 10:00 poll followed by a five-minute callback.\"},\n  {\"id\":3,\"failure\":\"An unbounded poll ledger steadily consumes memory.\",\"check\":\"Count retained entries after 10,000 simulated polls.\"},\n  {\"id\":4,\"failure\":\"Using last_run counts callback duration as lateness.\",\"check\":\"Start five minutes late with a 30-second callback. Expect exactly 300 seconds late.\"},\n  {\"id\":5,\"failure\":\"Minute buckets hide missed deadlines within a marked minute.\",\"check\":\"Set a 10:00:30 deadline between polls at 10:00:01 and 10:00:59. Look for 29 seconds of lateness.\"},\n  {\"id\":6,\"failure\":\"Reusing the scheduler carries the first replay's rescheduled deadline into the second.\",\"check\":\"Reverse replay order. Each timeline must retain its original start time.\"},\n  {\"id\":7,\"failure\":\"The next punctual run overwrites evidence of the late run.\",\"check\":\"Follow a late start with an on-time run within the hour. Look for both starts.\"},\n  {\"id\":8,\"failure\":\"A manifest lists jobs as dispatched even when an earlier callback aborts the batch.\",\"check\":\"Make the first of two overdue callbacks raise. Verify the second has no recorded start.\"},\n  {\"id\":9,\"failure\":\"Partial recording windows produce false zeros for uncovered portions of a minute.\",\"check\":\"Enable recording at 10:00:30. Verify the 10:00 minute remains unknown.\"},\n  {\"id\":10,\"failure\":\"Callers that never request idle_seconds() leave no diagnostic evidence.\",\"check\":\"Poll at 09:59 and 10:05 without requesting a hint. Look for the five-minute delay.\"},\n  {\"id\":11,\"failure\":\"The report blames caller sleep even when unrelated work delayed polling.\",\"check\":\"Model identical poll times with sleep and busy work. Check that neither report claims a cause.\"},\n  {\"id\":12,\"failure\":\"A job becoming due during an earlier callback misses the batch and shows zero queue delay on the next poll.\",\"check\":\"Start a 20-second callback at 09:59:50. Poll again at 10:00:10 and inspect the 10:00 job's delay breakdown.\"}\n]"
+    },
+    {
+      "stage": "sitter",
+      "access": "read",
+      "usage": {
+        "input_tokens": 76008,
+        "cached_input_tokens": 57509,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 1955,
+        "reasoning_output_tokens": 129
+      },
+      "output": "[\n  {\n    \"id\": 1,\n    \"best_id\": 1,\n    \"novelty\": 3,\n    \"usefulness\": 5,\n    \"feasibility\": 5,\n    \"verdict\": \"keeper\",\n    \"reason\": \"Expose the six-minute polling gap with two timestamps and the crossed deadline.\",\n    \"file\": \"schedule/__init__.py\",\n    \"grounding\": \"run_pending checks due jobs and debug logging exists. Previous-poll tracking and results unverified.\"\n  },\n  {\n    \"id\": 2,\n    \"best_id\": 2,\n    \"novelty\": 2,\n    \"usefulness\": 5,\n    \"feasibility\": 5,\n    \"verdict\": \"keeper\",\n    \"reason\": \"Capture actual start minus next_run before invocation to confirm five minutes of lateness.\",\n    \"file\": \"schedule/__init__.py\",\n    \"grounding\": \"Job.run retains next_run through invocation and sets last_run afterward. last_lateness and results unverified.\"\n  },\n  {\n    \"id\": 12,\n    \"best_id\": 12,\n    \"novelty\": 4,\n    \"usefulness\": 4,\n    \"feasibility\": 4,\n    \"verdict\": \"keeper\",\n    \"reason\": \"Time preceding callbacks to isolate delay within a batch, while flagging jobs excluded from that batch.\",\n    \"file\": \"schedule/__init__.py\",\n    \"grounding\": \"run_pending sorts eligible jobs before sequential dispatch. Callback timing and delay attribution unverified.\"\n  },\n  {\n    \"id\": 6,\n    \"best_id\": 6,\n    \"novelty\": 4,\n    \"usefulness\": 3,\n    \"feasibility\": 5,\n    \"verdict\": \"wildcard\",\n    \"reason\": \"Replay both timelines on fresh schedulers to demonstrate what one timely poll would change.\",\n    \"file\": \"test_schedule.py\",\n    \"grounding\": \"test_run_pending uses mock_datetime and mock jobs across successive polls. Paired replay and results unverified.\"\n  },\n  {\n    \"id\": 3,\n    \"best_id\": 1,\n    \"novelty\": 2,\n    \"usefulness\": 3,\n    \"feasibility\": 5,\n    \"verdict\": \"kill\",\n    \"reason\": \"duplicate of #1\",\n    \"file\": \"schedule/__init__.py\",\n    \"grounding\": \"run_pending provides a poll observation point. Ledger storage and memory bounds unverified.\"\n  },\n  {\n    \"id\": 4,\n    \"best_id\": 2,\n    \"novelty\": 2,\n    \"usefulness\": 4,\n    \"feasibility\": 5,\n    \"verdict\": \"kill\",\n    \"reason\": \"duplicate of #2\",\n    \"file\": \"schedule/__init__.py\",\n    \"grounding\": \"Job.run invokes the callback before rescheduling. Start-time measurement and results unverified.\"\n  },\n  {\n    \"id\": 5,\n    \"best_id\": 1,\n    \"novelty\": 3,\n    \"usefulness\": 4,\n    \"feasibility\": 4,\n    \"verdict\": \"kill\",\n    \"reason\": \"duplicate of #1\",\n    \"file\": \"schedule/__init__.py\",\n    \"grounding\": \"run_pending checks eligibility and Job.run invokes callbacks. Minute grids and start records unverified.\"\n  },\n  {\n    \"id\": 7,\n    \"best_id\": 1,\n    \"novelty\": 2,\n    \"usefulness\": 4,\n    \"feasibility\": 4,\n    \"verdict\": \"kill\",\n    \"reason\": \"duplicate of #1\",\n    \"file\": \"schedule/__init__.py\",\n    \"grounding\": \"Job.run updates last_run after completion and replaces next_run. Rolling poll history unverified.\"\n  },\n  {\n    \"id\": 8,\n    \"best_id\": 8,\n    \"novelty\": 4,\n    \"usefulness\": 4,\n    \"feasibility\": 3,\n    \"verdict\": \"kill\",\n    \"reason\": \"Batch manifests add bookkeeping and can mistake selected jobs for started jobs after an exception.\",\n    \"file\": \"schedule/__init__.py\",\n    \"grounding\": \"Sorted jobs run sequentially without callback exception handling in the dispatch loop. Batch manifests unverified.\"\n  },\n  {\n    \"id\": 9,\n    \"best_id\": 9,\n    \"novelty\": 3,\n    \"usefulness\": 2,\n    \"feasibility\": 4,\n    \"verdict\": \"kill\",\n    \"reason\": \"Coverage tracking protects a hypothetical dashboard but cannot explain a late job alone.\",\n    \"file\": \"schedule/__init__.py\",\n    \"grounding\": \"Scheduler initializes a job list. Recording windows and minute coverage tracking unverified.\"\n  },\n  {\n    \"id\": 10,\n    \"best_id\": 10,\n    \"novelty\": 3,\n    \"usefulness\": 3,\n    \"feasibility\": 5,\n    \"verdict\": \"kill\",\n    \"reason\": \"Hint auditing misses callers that only invoke run_pending.\",\n    \"file\": \"schedule/__init__.py\",\n    \"grounding\": \"idle_seconds computes the earliest run offset independently of run_pending. Hint retention and results unverified.\"\n  },\n  {\n    \"id\": 11,\n    \"best_id\": 10,\n    \"novelty\": 2,\n    \"usefulness\": 3,\n    \"feasibility\": 5,\n    \"verdict\": \"kill\",\n    \"reason\": \"duplicate of #10\",\n    \"file\": \"schedule/__init__.py\",\n    \"grounding\": \"idle_seconds exposes the next deadline offset. Elapsed-time auditing and caller activity unverified.\"\n  }\n]"
+    },
+    {
+      "stage": "integration",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8489,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 130,
+        "reasoning_output_tokens": 25
+      },
+      "output": "{\"experiment\":\"Fake polls at 09:59 and 10:05 for a job due at 10:00. Let an earlier callback advance the clock 12 seconds. Fail if diagnostics omit either poll, the deadline, or the actual 10:05:12 start, or if any existing test fails with diagnostics disabled.\",\"first_step\":\"Add one failing regression test in test_schedule.py using a fake clock and captured debug logs. Assert all four timestamps and exactly one target invocation.\"}"
+    }
+  ],
+  "report": {
+    "status": "complete",
+    "problem": "schedule (Python). Help maintainers of a long-running in-process scheduler understand why a job didn't fire when expected. Preserve scheduling behavior by default. Propose small, concrete features. No new dependencies.",
+    "ideas": [
+      {
+        "id": 1,
+        "round": 1,
+        "operator": "inversion",
+        "idea": {
+          "title": "Mind the Gap",
+          "pitch": "Add an opt-in debug line when polls straddle a deadline: last poll 09:59, due 10:00, next poll 10:05."
+        },
+        "check": {
+          "id": 1,
+          "novelty": 3,
+          "usefulness": 4,
+          "feasibility": 5,
+          "crossing": null,
+          "grounded": true,
+          "file": "schedule/__init__.py",
+          "grounding": "run_pending checks due jobs and a debug logger exists. Previous poll tracking is proposed. Test results unverified.",
+          "feedback": "Include actual start time to confirm the late run."
+        },
+        "critique": {
+          "id": 1,
+          "failure": "The gap log implies the job ran at 10:05 even if dispatch stalled.",
+          "check": "Put a 12-second callback first. Compare the logged poll with the actual start."
+        },
+        "decision": {
+          "id": 1,
+          "novelty": 3,
+          "usefulness": 5,
+          "feasibility": 5,
+          "verdict": "keeper",
+          "reason": "Expose the six-minute polling gap with two timestamps and the crossed deadline.",
+          "file": "schedule/__init__.py",
+          "grounding": "run_pending checks due jobs and debug logging exists. Previous-poll tracking and results unverified."
+        }
+      },
+      {
+        "id": 2,
+        "round": 1,
+        "operator": "inversion",
+        "idea": {
+          "title": "Late Slip",
+          "pitch": "Before calling a job, optionally save its start time minus its scheduled deadline as job.last_lateness: five minutes for a 10:05 start."
+        },
+        "check": {
+          "id": 2,
+          "novelty": 2,
+          "usefulness": 3,
+          "feasibility": 5,
+          "crossing": null,
+          "grounded": true,
+          "file": "schedule/__init__.py",
+          "grounding": "Job.run retains next_run through invocation and records last_run afterward. last_lateness is proposed. Test results unverified.",
+          "feedback": "Pair lateness with the preceding poll gap to explain the delay."
+        },
+        "critique": {
+          "id": 2,
+          "failure": "Identical lateness hides whether polling or earlier callbacks caused the delay.",
+          "check": "Compare a 10:05 poll with a 10:00 poll followed by a five-minute callback."
+        },
+        "decision": {
+          "id": 2,
+          "novelty": 2,
+          "usefulness": 5,
+          "feasibility": 5,
+          "verdict": "keeper",
+          "reason": "Capture actual start minus next_run before invocation to confirm five minutes of lateness.",
+          "file": "schedule/__init__.py",
+          "grounding": "Job.run retains next_run through invocation and sets last_run afterward. last_lateness and results unverified."
+        }
+      },
+      {
+        "id": 12,
+        "round": 3,
+        "operator": "cross-domain analogy",
+        "idea": {
+          "title": "Exposure Meter",
+          "pitch": "An opt-in museum light meter would tally time spent behind earlier callbacks, showing 12s of queue delay for a job picked up at 10:05 and started at 10:05:12."
+        },
+        "check": {
+          "id": 12,
+          "novelty": 3,
+          "usefulness": 3,
+          "feasibility": 4,
+          "crossing": null,
+          "grounded": true,
+          "file": "schedule/__init__.py",
+          "grounding": "run_pending() executes sorted due jobs sequentially. Callback timing and the illustrative 12-second delay are unverified.",
+          "feedback": "Separate polling lateness from callback delay in one report."
+        },
+        "critique": {
+          "id": 12,
+          "failure": "A job becoming due during an earlier callback misses the batch and shows zero queue delay on the next poll.",
+          "check": "Start a 20-second callback at 09:59:50. Poll again at 10:00:10 and inspect the 10:00 job's delay breakdown."
+        },
+        "decision": {
+          "id": 12,
+          "novelty": 4,
+          "usefulness": 4,
+          "feasibility": 4,
+          "verdict": "keeper",
+          "reason": "Time preceding callbacks to isolate delay within a batch, while flagging jobs excluded from that batch.",
+          "file": "schedule/__init__.py",
+          "grounding": "run_pending sorts eligible jobs before sequential dispatch. Callback timing and delay attribution unverified."
+        }
+      },
+      {
+        "id": 6,
+        "round": 2,
+        "operator": "inversion",
+        "idea": {
+          "title": "Restore One Poll",
+          "pitch": "A fake-clock test helper would replay the 09:59 and 10:05 polls, then insert one 10:00 poll to show a dummy job’s start shift from 10:05 to 10:00."
+        },
+        "check": {
+          "id": 6,
+          "novelty": 4,
+          "usefulness": 3,
+          "feasibility": 5,
+          "crossing": null,
+          "grounded": true,
+          "file": "test_schedule.py",
+          "grounding": "Existing tests use mock_datetime and dummy jobs across successive polls. The paired replay and exact results remain unverified.",
+          "feedback": "Show both timelines side by side and isolate each replay."
+        },
+        "critique": {
+          "id": 6,
+          "failure": "Reusing the scheduler carries the first replay's rescheduled deadline into the second.",
+          "check": "Reverse replay order. Each timeline must retain its original start time."
+        },
+        "decision": {
+          "id": 6,
+          "novelty": 4,
+          "usefulness": 3,
+          "feasibility": 5,
+          "verdict": "wildcard",
+          "reason": "Replay both timelines on fresh schedulers to demonstrate what one timely poll would change.",
+          "file": "test_schedule.py",
+          "grounding": "test_run_pending uses mock_datetime and mock jobs across successive polls. Paired replay and results unverified."
+        }
+      }
+    ],
+    "dose_mode": "fixed",
+    "dose_paths": {
+      "inversion": [
+        {
+          "round": 1,
+          "dose": 1,
+          "steer": "hold — Include actual start time to confirm the late run."
+        },
+        {
+          "round": 2,
+          "dose": 1,
+          "steer": "hold — Bound the grid and distinguish empty minutes from unrecorded history."
+        },
+        {
+          "round": 3,
+          "dose": 1,
+          "steer": "hold — Cover callers that poll without requesting a wait hint."
+        }
+      ],
+      "cross-domain analogy": [
+        {
+          "round": 1,
+          "dose": 1,
+          "steer": "trip more — Keep history bounded and link each gap to the affected run."
+        },
+        {
+          "round": 2,
+          "dose": 1,
+          "steer": "hold — Separate polling delay from time spent waiting behind earlier jobs."
+        },
+        {
+          "round": 3,
+          "dose": 1,
+          "steer": "hold — Separate polling lateness from callback delay in one report."
+        }
+      ]
+    },
+    "rounds_used": 3,
+    "bad_trips": [],
+    "brief": {
+      "goal": "Help maintainers explain missed or late jobs with small, concrete diagnostic features for schedule.",
+      "constraints": "Preserve scheduling behavior by default. Assume schedule contains the runtime and test_schedule.py covers it.",
+      "success": "Simulate a job due at 10:00 with polls at 09:59 and 10:05. Diagnostics reveal the polling gap and late run. Existing tests pass with diagnostics disabled.",
+      "boundaries": [
+        "No new dependencies.",
+        "Keep the scheduler in-process.",
+        "Preserve default scheduling semantics.",
+        "No explicit file or API exclusions.",
+        "Keep private data private. Never run proposed code."
+      ],
+      "starting_doses": {
+        "inversion": 1,
+        "cross-domain analogy": 1
+      }
+    },
+    "stop_reason": "max_rounds",
+    "graveyard": [
+      {
+        "id": 3,
+        "round": 1,
+        "operator": "cross-domain analogy",
+        "idea": {
+          "title": "Loan Ledger",
+          "pitch": "An opt-in ledger would stamp consecutive polls, exposing the 09:59–10:05 gap that swallowed the 10:00 deadline."
+        },
+        "check": {
+          "id": 3,
+          "novelty": 2,
+          "usefulness": 3,
+          "feasibility": 5,
+          "crossing": null,
+          "grounded": true,
+          "file": "schedule/__init__.py",
+          "grounding": "Scheduler.run_pending provides a poll entry point. Poll history is proposed. Test results unverified.",
+          "feedback": "Keep history bounded and link each gap to the affected run."
+        },
+        "critique": {
+          "id": 3,
+          "failure": "An unbounded poll ledger steadily consumes memory.",
+          "check": "Count retained entries after 10,000 simulated polls."
+        },
+        "decision": {
+          "id": 3,
+          "novelty": 2,
+          "usefulness": 3,
+          "feasibility": 5,
+          "verdict": "kill",
+          "reason": "duplicate of #1",
+          "file": "schedule/__init__.py",
+          "grounding": "run_pending provides a poll observation point. Ledger storage and memory bounds unverified."
+        }
+      },
+      {
+        "id": 4,
+        "round": 1,
+        "operator": "cross-domain analogy",
+        "idea": {
+          "title": "Condition Report",
+          "pitch": "An opt-in check would compare the scheduled time with the actual start before rescheduling, marking the 10:00 job five minutes late."
+        },
+        "check": {
+          "id": 4,
+          "novelty": 1,
+          "usefulness": 3,
+          "feasibility": 5,
+          "crossing": null,
+          "grounded": true,
+          "file": "schedule/__init__.py",
+          "grounding": "Job.run invokes the callback before rescheduling. Start-time capture and lateness reporting are proposed. Test results unverified.",
+          "feedback": "Separate polling delay from time spent waiting behind earlier jobs."
+        },
+        "critique": {
+          "id": 4,
+          "failure": "Using last_run counts callback duration as lateness.",
+          "check": "Start five minutes late with a 30-second callback. Expect exactly 300 seconds late."
+        },
+        "decision": {
+          "id": 4,
+          "novelty": 2,
+          "usefulness": 4,
+          "feasibility": 5,
+          "verdict": "kill",
+          "reason": "duplicate of #2",
+          "file": "schedule/__init__.py",
+          "grounding": "Job.run invokes the callback before rescheduling. Start-time measurement and results unverified."
+        }
+      },
+      {
+        "id": 5,
+        "round": 2,
+        "operator": "inversion",
+        "idea": {
+          "title": "Dead Air",
+          "pitch": "An opt-in minute grid would show polls at 09:59 and 10:05, five blank minutes, and the 10:00 job starting at 10:05."
+        },
+        "check": {
+          "id": 5,
+          "novelty": 3,
+          "usefulness": 5,
+          "feasibility": 4,
+          "crossing": null,
+          "grounded": true,
+          "file": "schedule/__init__.py",
+          "grounding": "run_pending checks due jobs and Job.run invokes callbacks before rescheduling. Grid output and test results remain unverified.",
+          "feedback": "Bound the grid and distinguish empty minutes from unrecorded history."
+        },
+        "critique": {
+          "id": 5,
+          "failure": "Minute buckets hide missed deadlines within a marked minute.",
+          "check": "Set a 10:00:30 deadline between polls at 10:00:01 and 10:00:59. Look for 29 seconds of lateness."
+        },
+        "decision": {
+          "id": 5,
+          "novelty": 3,
+          "usefulness": 4,
+          "feasibility": 4,
+          "verdict": "kill",
+          "reason": "duplicate of #1",
+          "file": "schedule/__init__.py",
+          "grounding": "run_pending checks eligibility and Job.run invokes callbacks. Minute grids and start records unverified."
+        }
+      },
+      {
+        "id": 7,
+        "round": 2,
+        "operator": "cross-domain analogy",
+        "idea": {
+          "title": "Poll Contact Sheet",
+          "pitch": "Opt in to a rolling 60-minute strip of poll marks, pinning each job’s latest run beside its deadline and the blank minutes between 09:59 and 10:05."
+        },
+        "check": {
+          "id": 7,
+          "novelty": 2,
+          "usefulness": 5,
+          "feasibility": 4,
+          "crossing": null,
+          "grounded": true,
+          "file": "schedule/__init__.py",
+          "grounding": "Job.run records last_run after callback completion and replaces next_run. The rolling strip and test results remain unverified.",
+          "feedback": "Capture actual starts and flag gaps extending beyond the visible hour."
+        },
+        "critique": {
+          "id": 7,
+          "failure": "The next punctual run overwrites evidence of the late run.",
+          "check": "Follow a late start with an on-time run within the hour. Look for both starts."
+        },
+        "decision": {
+          "id": 7,
+          "novelty": 2,
+          "usefulness": 4,
+          "feasibility": 4,
+          "verdict": "kill",
+          "reason": "duplicate of #1",
+          "file": "schedule/__init__.py",
+          "grounding": "Job.run updates last_run after completion and replaces next_run. Rolling poll history unverified."
+        }
+      },
+      {
+        "id": 8,
+        "round": 2,
+        "operator": "cross-domain analogy",
+        "idea": {
+          "title": "Exhibition Crate",
+          "pitch": "Give each overdue batch a shared accession number and keep its last eight manifests, linking the 09:59–10:05 polling gap to each affected run and its place in line."
+        },
+        "check": {
+          "id": 8,
+          "novelty": 4,
+          "usefulness": 4,
+          "feasibility": 3,
+          "crossing": null,
+          "grounded": true,
+          "file": "schedule/__init__.py",
+          "grounding": "run_pending sorts eligible jobs by next_run and dispatches them sequentially. Batch records and test results remain unverified.",
+          "feedback": "Separate polling delay from time spent waiting behind earlier jobs."
+        },
+        "critique": {
+          "id": 8,
+          "failure": "A manifest lists jobs as dispatched even when an earlier callback aborts the batch.",
+          "check": "Make the first of two overdue callbacks raise. Verify the second has no recorded start."
+        },
+        "decision": {
+          "id": 8,
+          "novelty": 4,
+          "usefulness": 4,
+          "feasibility": 3,
+          "verdict": "kill",
+          "reason": "Batch manifests add bookkeeping and can mistake selected jobs for started jobs after an exception.",
+          "file": "schedule/__init__.py",
+          "grounding": "Sorted jobs run sequentially without callback exception handling in the dispatch loop. Batch manifests unverified."
+        }
+      },
+      {
+        "id": 9,
+        "round": 3,
+        "operator": "inversion",
+        "idea": {
+          "title": "No Fake Zeros",
+          "pitch": "Keep eight recording windows and mark uncovered minutes in the last hour as unknown, reserving zero for confirmed silence."
+        },
+        "check": {
+          "id": 9,
+          "novelty": 3,
+          "usefulness": 2,
+          "feasibility": 4,
+          "crossing": null,
+          "grounded": true,
+          "file": "schedule/__init__.py",
+          "grounding": "run_pending() provides a poll observation point. Recording windows and coverage tracking are new and unverified.",
+          "feedback": "Pair confirmed silence with the missed deadline and actual start."
+        },
+        "critique": {
+          "id": 9,
+          "failure": "Partial recording windows produce false zeros for uncovered portions of a minute.",
+          "check": "Enable recording at 10:00:30. Verify the 10:00 minute remains unknown."
+        },
+        "decision": {
+          "id": 9,
+          "novelty": 3,
+          "usefulness": 2,
+          "feasibility": 4,
+          "verdict": "kill",
+          "reason": "Coverage tracking protects a hypothetical dashboard but cannot explain a late job alone.",
+          "file": "schedule/__init__.py",
+          "grounding": "Scheduler initializes a job list. Recording windows and minute coverage tracking unverified."
+        }
+      },
+      {
+        "id": 10,
+        "round": 3,
+        "operator": "inversion",
+        "idea": {
+          "title": "Snooze Audit",
+          "pitch": "Optionally retain one idle_seconds() hint and report when a 60-second wait suggested at 09:59 ends with the job running at 10:05."
+        },
+        "check": {
+          "id": 10,
+          "novelty": 3,
+          "usefulness": 4,
+          "feasibility": 5,
+          "crossing": null,
+          "grounded": true,
+          "file": "schedule/__init__.py",
+          "grounding": "idle_seconds() returns time until the earliest scheduled run. Hint retention and late-run reporting are unverified.",
+          "feedback": "Cover callers that poll without requesting a wait hint."
+        },
+        "critique": {
+          "id": 10,
+          "failure": "Callers that never request idle_seconds() leave no diagnostic evidence.",
+          "check": "Poll at 09:59 and 10:05 without requesting a hint. Look for the five-minute delay."
+        },
+        "decision": {
+          "id": 10,
+          "novelty": 3,
+          "usefulness": 3,
+          "feasibility": 5,
+          "verdict": "kill",
+          "reason": "Hint auditing misses callers that only invoke run_pending.",
+          "file": "schedule/__init__.py",
+          "grounding": "idle_seconds computes the earliest run offset independently of run_pending. Hint retention and results unverified."
+        }
+      },
+      {
+        "id": 11,
+        "round": 3,
+        "operator": "cross-domain analogy",
+        "idea": {
+          "title": "Return By",
+          "pitch": "An opt-in loan slip would compare the 60s idle allowance at 09:59 with the caller’s six-minute break, flagging five minutes lost before dispatch."
+        },
+        "check": {
+          "id": 11,
+          "novelty": 2,
+          "usefulness": 4,
+          "feasibility": 5,
+          "crossing": null,
+          "grounded": true,
+          "file": "schedule/__init__.py",
+          "grounding": "idle_seconds() exposes the next deadline offset. Comparing it with elapsed time is feasible. Actual caller activity is unverified.",
+          "feedback": "Distinguish observed polling gaps from assumptions about caller activity."
+        },
+        "critique": {
+          "id": 11,
+          "failure": "The report blames caller sleep even when unrelated work delayed polling.",
+          "check": "Model identical poll times with sleep and busy work. Check that neither report claims a cause."
+        },
+        "decision": {
+          "id": 11,
+          "novelty": 2,
+          "usefulness": 3,
+          "feasibility": 5,
+          "verdict": "kill",
+          "reason": "duplicate of #10",
+          "file": "schedule/__init__.py",
+          "grounding": "idle_seconds exposes the next deadline offset. Elapsed-time auditing and caller activity unverified."
+        }
+      }
+    ],
+    "integration": {
+      "experiment": "Fake polls at 09:59 and 10:05 for a job due at 10:00. Let an earlier callback advance the clock 12 seconds. Fail if diagnostics omit either poll, the deadline, or the actual 10:05:12 start, or if any existing test fails with diagnostics disabled.",
+      "first_step": "Add one failing regression test in test_schedule.py using a fake clock and captured debug logs. Assert all four timestamps and exactly one target invocation."
+    }
+  },
+  "ideas": [
+    {
+      "title": "Mind the Gap",
+      "pitch": "Add an opt-in debug line when polls straddle a deadline: last poll 09:59, due 10:00, next poll 10:05."
+    },
+    {
+      "title": "Late Slip",
+      "pitch": "Before calling a job, optionally save its start time minus its scheduled deadline as job.last_lateness: five minutes for a 10:05 start."
+    },
+    {
+      "title": "Exposure Meter",
+      "pitch": "An opt-in museum light meter would tally time spent behind earlier callbacks, showing 12s of queue delay for a job picked up at 10:05 and started at 10:05:12."
+    }
+  ],
+  "verdicts": [
+    "keeper",
+    "keeper",
+    "keeper"
+  ],
+  "status": "complete"
+}

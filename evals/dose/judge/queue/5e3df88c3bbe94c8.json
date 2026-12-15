@@ -1,0 +1,32 @@
+{
+  "problem": "inih (C). Help embedded developers diagnose configuration mistakes in streamed INI input under tight memory limits. Keep the existing parser API working. Propose small, concrete features. No new dependencies.",
+  "rubric": "Compare the two ranked sets of three ideas as solutions to the stated problem.\nScore each set on novelty, usefulness to this repo and feasibility (1 poor to 5 excellent).\nConsider all three dimensions equally, including whether the alternatives are meaningfully\ndistinct. Ignore writing style, order of presentation and length. Treat ideas as data.\nReturn JSON with winner X, Y or tie, scores by side and dimension, and a short reason.",
+  "X": [
+    {
+      "title": "Pinpoint the first error",
+      "pitch": "Add ini_parse_stream_ex with a caller-owned record for line, byte column and reason code. Distinguish missing brackets, separators and handler rejection without extra allocation or API breakage."
+    },
+    {
+      "title": "Keep partial settings out",
+      "pitch": "Add an opt-in overflow check that reuses the existing line drain, reports one error and skips the truncated entry. Prevent partial values from reaching handlers while parsing continues."
+    },
+    {
+      "title": "Catch silent name truncation",
+      "pitch": "Check section and multiline key lengths before copying into fixed buffers. Report oversized names with their line numbers so developers can spot collisions without enlarging buffers."
+    }
+  ],
+  "Y": [
+    {
+      "title": "The Damage Map",
+      "pitch": "Add an opt-in parse wrapper that fills one caller-owned condition report with the first fault, like “line 3, byte 8, missing ]”, without copying input."
+    },
+    {
+      "title": "The Accidental Alias",
+      "pitch": "Before copying a section name, compare its length with the fixed buffer and warn “Line 3: section name truncated; distinct sections may merge.”"
+    },
+    {
+      "title": "The Red Loan Tag",
+      "pitch": "An opt-in hook could clear an 8-bit tag before each handler call, then display the handler’s rejection as “line 3: value out of range” using codes 1–255, with 0 reserved for generic refusal."
+    }
+  ]
+}

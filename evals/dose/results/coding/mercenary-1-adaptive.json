@@ -1,0 +1,488 @@
+{
+  "test": "coding",
+  "project": "mercenary",
+  "block": 1,
+  "arm": "adaptive",
+  "model": "gpt-6.3-astra",
+  "effort": "high",
+  "calls": [
+    {
+      "stage": "brief",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8196,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 199,
+        "reasoning_output_tokens": 42
+      },
+      "output": "{\"goal\":\"Propose small Ruby CLI features that help occasional mercenary users recover from mistaken nested subcommands safely.\",\"constraints\":\"No new dependencies. Assume lib holds command resolution, spec holds tests, and README.md and examples document usage. Verify these assumptions before implementation.\",\"success\":\"A mistyped nested subcommand shows the current command path, relevant alternatives and a help hint, exits unsuccessfully and runs no command handler. Valid commands behave unchanged.\",\"boundaries\":[\"No files or APIs are explicitly off-limits.\",\"Keep proposals focused on subcommand recovery.\",\"Never auto-correct, execute a suggestion or fall back to a parent action.\",\"Preserve existing public APIs and valid command behavior.\"],\"starting_doses\":{\"inversion\":2,\"cross-domain analogy\":2}}"
+    },
+    {
+      "stage": "psychonaut",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8305,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 283,
+        "reasoning_output_tokens": 178
+      },
+      "output": "[\n  {\n    \"title\": \"Backspace Preview\",\n    \"pitch\": \"On a typo, virtually erase trailing letters until sibling names match. Show the current path, matches and help hint, then exit 1 without dispatch.\"\n  },\n  {\n    \"title\": \"Wrong Floor\",\n    \"pitch\": \"When an unknown subcommand belongs to an ancestor menu, show where it lives alongside the current path, local choices and help hint. Exit 1 without dispatch.\"\n  }\n]"
+    },
+    {
+      "stage": "psychonaut",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8307,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 328,
+        "reasoning_output_tokens": 244
+      },
+      "output": "[{\"title\":\"Restoration Overlay\",\"pitch\":\"On a typo, overlay one-letter repairs on the rejected word, show the resolved path and local help hint, then exit 1 without dispatch.\"},{\"title\":\"The Loan Register\",\"pitch\":\"On a misplaced subcommand, exhibit its registered paths alongside the current path, valid siblings and local help hint, then exit 1 without dispatch.\"}]"
+    },
+    {
+      "stage": "check",
+      "access": "read",
+      "usage": {
+        "input_tokens": 59146,
+        "cached_input_tokens": 49723,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 749,
+        "reasoning_output_tokens": 38
+      },
+      "output": "[\n  {\n    \"id\": 1,\n    \"novelty\": 3,\n    \"usefulness\": 4,\n    \"feasibility\": 5,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"lib/mercenary/command.rb\",\n    \"grounding\": \"Command#go resolves names through commands. full_name supplies the path. Prefix matching and safe failure are proposed, unverified.\",\n    \"feedback\": \"Handle first-letter mistakes and preserve valid positional arguments.\"\n  },\n  {\n    \"id\": 2,\n    \"novelty\": 4,\n    \"usefulness\": 3,\n    \"feasibility\": 5,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"lib/mercenary/command.rb\",\n    \"grounding\": \"Each command exposes parent, commands and full_name. Ancestor lookup and safe failure are proposed, unverified.\",\n    \"feedback\": \"Cover ordinary typos even when no ancestor recognizes the name.\"\n  },\n  {\n    \"id\": 3,\n    \"novelty\": 3,\n    \"usefulness\": 4,\n    \"feasibility\": 4,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"lib/mercenary/command.rb\",\n    \"grounding\": \"The commands hash contains registered names and aliases. full_name supplies the path. Repair highlighting and safe failure are unverified.\",\n    \"feedback\": \"Show valid alternatives when one-letter repairs fail, including transpositions.\"\n  },\n  {\n    \"id\": 4,\n    \"novelty\": 3,\n    \"usefulness\": 3,\n    \"feasibility\": 4,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"lib/mercenary/command.rb\",\n    \"grounding\": \"Parent links and child command hashes support tree traversal. Aliases share command objects. Global path lookup and safe failure are unverified.\",\n    \"feedback\": \"Deduplicate paths, prioritize nearby matches and cover unfamiliar misspellings.\"\n  }\n]"
+    },
+    {
+      "stage": "psychonaut",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8503,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 238,
+        "reasoning_output_tokens": 127
+      },
+      "output": "[\n  {\"title\":\"The Blackout Menu\",\"pitch\":\"On a rejected subcommand, forget the typo entirely. Show the current path, every child with its help summary and a local help hint. Exit 1 without dispatch. Leave valid arguments alone.\"},\n  {\"title\":\"The Accomplice\",\"pitch\":\"On a rejected subcommand, spotlight siblings whose children match the next word. Show all siblings if none match, plus the current path and help hint. Exit 1 without dispatch. Preserve valid arguments.\"}\n]"
+    },
+    {
+      "stage": "psychonaut",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8502,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 237,
+        "reasoning_output_tokens": 147
+      },
+      "output": "[{\"title\":\"The Fragment Tray\",\"pitch\":\"On a typo, sort local commands by matching letter inventories, putting transpositions first. Show all choices, current path and help hint, then exit 1 before dispatch.\"},{\"title\":\"Open Storage\",\"pitch\":\"When one-letter repairs fail, exhibit every valid child with its short description beneath the current path. Print the local help hint and exit 1 before dispatch.\"}]"
+    },
+    {
+      "stage": "check",
+      "access": "read",
+      "usage": {
+        "input_tokens": 60534,
+        "cached_input_tokens": 50277,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 749,
+        "reasoning_output_tokens": 60
+      },
+      "output": "[\n  {\n    \"id\": 5,\n    \"novelty\": 2,\n    \"usefulness\": 5,\n    \"feasibility\": 5,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"lib/mercenary/presenter.rb\",\n    \"grounding\": \"subcommands_presentation already lists unique child summaries. Safe rejection and exit behavior remain unverified.\",\n    \"feedback\": \"Specify how rejection distinguishes typos from valid positional arguments.\"\n  },\n  {\n    \"id\": 6,\n    \"novelty\": 5,\n    \"usefulness\": 4,\n    \"feasibility\": 4,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"lib/mercenary/command.rb\",\n    \"grounding\": \"Nested command maps support child lookups. Lookahead ranking and safe rejection remain unverified.\",\n    \"feedback\": \"Handle ambiguous matches and ignore option values during lookahead.\"\n  },\n  {\n    \"id\": 7,\n    \"novelty\": 3,\n    \"usefulness\": 4,\n    \"feasibility\": 4,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"lib/mercenary/command.rb\",\n    \"grounding\": \"Command names and aliases are available for comparison. Inventory ranking and transposition detection remain unverified.\",\n    \"feedback\": \"Check actual swaps separately so unrelated anagrams cannot tie for first.\"\n  },\n  {\n    \"id\": 8,\n    \"novelty\": 1,\n    \"usefulness\": 3,\n    \"feasibility\": 4,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"lib/mercenary/presenter.rb\",\n    \"grounding\": \"Child summaries already support the fallback display. A one-letter repair stage and safe rejection remain unverified.\",\n    \"feedback\": \"Define the successful repair branch and guarantee safe failure there too.\"\n  }\n]"
+    },
+    {
+      "stage": "critic",
+      "access": "none",
+      "usage": {
+        "input_tokens": 9568,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 485,
+        "reasoning_output_tokens": 153
+      },
+      "output": "[\n  {\"id\":1,\"failure\":\"A first-letter typo erases the entire prefix, matching every sibling.\",\"check\":\"Compare xeploy against deploy, delete and status. Check whether deploy stands out.\"},\n  {\"id\":2,\"failure\":\"An ordinary typo misses every ancestor and falls through to the parent action.\",\"check\":\"Trace deply with deploy local and no ancestor match. Expect local choices, exit 1 and zero handlers.\"},\n  {\"id\":3,\"failure\":\"A swapped pair defeats one-letter repairs and leaves no alternatives.\",\"check\":\"Compare lsit against list. Expect list in the recovery output.\"},\n  {\"id\":4,\"failure\":\"Aliases multiply identical paths and bury nearby matches.\",\"check\":\"Sketch a tree with aliases on both parent and child. Count each canonical path once.\"},\n  {\"id\":5,\"failure\":\"A command accepting both children and positional arguments rejects valid arguments as typos.\",\"check\":\"Trace a valid positional argument that matches no child. Confirm existing dispatch stays unchanged.\"},\n  {\"id\":6,\"failure\":\"Several siblings share the next word, making the spotlight misleading.\",\"check\":\"Compare remtoe list against remote list and branch list. Check that both matches remain visible.\"},\n  {\"id\":7,\"failure\":\"An unrelated anagram ties with a genuine adjacent swap.\",\"check\":\"Rank list and silt against lits. Expect list first.\"},\n  {\"id\":8,\"failure\":\"A unique one-letter repair bypasses the safe fallback and triggers dispatch.\",\"check\":\"Trace deply with deploy as the sole repair. Expect a suggestion, exit 1 and zero handlers.\"}\n]"
+    },
+    {
+      "stage": "sitter",
+      "access": "read",
+      "usage": {
+        "input_tokens": 68726,
+        "cached_input_tokens": 56512,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 1246,
+        "reasoning_output_tokens": 77
+      },
+      "output": "[\n  {\n    \"id\": 5,\n    \"best_id\": 5,\n    \"novelty\": 2,\n    \"usefulness\": 5,\n    \"feasibility\": 4,\n    \"verdict\": \"keeper\",\n    \"reason\": \"Reuse the local help menu for every typo. Restrict rejection to branches where positional arguments are invalid.\",\n    \"file\": \"lib/mercenary/presenter.rb\",\n    \"grounding\": \"subcommands_presentation already deduplicates children and prints summaries. Argument classification and safe exit are unverified.\"\n  },\n  {\n    \"id\": 2,\n    \"best_id\": 2,\n    \"novelty\": 4,\n    \"usefulness\": 4,\n    \"feasibility\": 4,\n    \"verdict\": \"keeper\",\n    \"reason\": \"Show the nearest ancestor match while retaining local choices and failing safely on every rejection.\",\n    \"file\": \"lib/mercenary/command.rb\",\n    \"grounding\": \"parent, commands and full_name support ancestor lookup. go currently returns self on misses. Safe rejection is unverified.\"\n  },\n  {\n    \"id\": 7,\n    \"best_id\": 7,\n    \"novelty\": 3,\n    \"usefulness\": 4,\n    \"feasibility\": 4,\n    \"verdict\": \"keeper\",\n    \"reason\": \"Rank actual adjacent swaps above anagrams and retain every local choice when spelling clues fail.\",\n    \"file\": \"lib/mercenary/command.rb\",\n    \"grounding\": \"commands contains registered names and aliases. Swap detection, inventory ranking and safe exit are unverified.\"\n  },\n  {\n    \"id\": 6,\n    \"best_id\": 6,\n    \"novelty\": 5,\n    \"usefulness\": 4,\n    \"feasibility\": 3,\n    \"verdict\": \"wildcard\",\n    \"reason\": \"The next word can reveal intent across severe typos. Preserve ties and skip ambiguous option values.\",\n    \"file\": \"lib/mercenary/program.rb\",\n    \"grounding\": \"Program#go resolves commands before parsing options and executing handlers. Reliable lookahead and safe rejection are unverified.\"\n  },\n  {\n    \"id\": 1,\n    \"best_id\": 1,\n    \"novelty\": 3,\n    \"usefulness\": 3,\n    \"feasibility\": 4,\n    \"verdict\": \"kill\",\n    \"reason\": \"A wrong first letter erases every useful prefix and leaves the entire menu tied.\",\n    \"file\": \"lib/mercenary/command.rb\",\n    \"grounding\": \"go performs exact child lookup and full_name supplies the path. Prefix recovery and safe exit are unverified.\"\n  },\n  {\n    \"id\": 3,\n    \"best_id\": 3,\n    \"novelty\": 3,\n    \"usefulness\": 3,\n    \"feasibility\": 3,\n    \"verdict\": \"kill\",\n    \"reason\": \"Single-letter repairs miss common swaps and leave larger mistakes without alternatives.\",\n    \"file\": \"lib/mercenary/command.rb\",\n    \"grounding\": \"commands exposes names and aliases. Repair matching, highlighting and safe rejection are unverified.\"\n  },\n  {\n    \"id\": 4,\n    \"best_id\": 2,\n    \"novelty\": 3,\n    \"usefulness\": 3,\n    \"feasibility\": 3,\n    \"verdict\": \"kill\",\n    \"reason\": \"duplicate of #2\",\n    \"file\": \"lib/mercenary/command.rb\",\n    \"grounding\": \"Parent links and child maps permit traversal. Aliases reference the same command. Global lookup and safe exit are unverified.\"\n  },\n  {\n    \"id\": 8,\n    \"best_id\": 5,\n    \"novelty\": 1,\n    \"usefulness\": 3,\n    \"feasibility\": 3,\n    \"verdict\": \"kill\",\n    \"reason\": \"duplicate of #5\",\n    \"file\": \"lib/mercenary/presenter.rb\",\n    \"grounding\": \"subcommands_presentation supplies the fallback menu. Repair handling and safe failure on both branches are unverified.\"\n  }\n]"
+    },
+    {
+      "stage": "integration",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8532,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 133,
+        "reasoning_output_tokens": 42
+      },
+      "output": "{\"experiment\":\"Try `tool repo lst` on two branches with identical children. A strict branch must show the path, child summaries and local help hint, exit 1 and invoke zero handlers. A branch accepting positional arguments must preserve existing dispatch. One mismatch disproves the design.\",\"first_step\":\"Verify the resolver and spec locations. Add two regression specs using handler spies and the same unmatched token. Leave production code unchanged.\"}"
+    }
+  ],
+  "report": {
+    "status": "complete",
+    "problem": "mercenary (Ruby). Help infrequent users recover from a mistaken subcommand in a multi-level command line app without accidentally executing anything. Propose small, concrete features. No new dependencies.",
+    "ideas": [
+      {
+        "id": 5,
+        "round": 2,
+        "operator": "inversion",
+        "idea": {
+          "title": "The Blackout Menu",
+          "pitch": "On a rejected subcommand, forget the typo entirely. Show the current path, every child with its help summary and a local help hint. Exit 1 without dispatch. Leave valid arguments alone."
+        },
+        "check": {
+          "id": 5,
+          "novelty": 2,
+          "usefulness": 5,
+          "feasibility": 5,
+          "crossing": null,
+          "grounded": true,
+          "file": "lib/mercenary/presenter.rb",
+          "grounding": "subcommands_presentation already lists unique child summaries. Safe rejection and exit behavior remain unverified.",
+          "feedback": "Specify how rejection distinguishes typos from valid positional arguments."
+        },
+        "critique": {
+          "id": 5,
+          "failure": "A command accepting both children and positional arguments rejects valid arguments as typos.",
+          "check": "Trace a valid positional argument that matches no child. Confirm existing dispatch stays unchanged."
+        },
+        "decision": {
+          "id": 5,
+          "novelty": 2,
+          "usefulness": 5,
+          "feasibility": 4,
+          "verdict": "keeper",
+          "reason": "Reuse the local help menu for every typo. Restrict rejection to branches where positional arguments are invalid.",
+          "file": "lib/mercenary/presenter.rb",
+          "grounding": "subcommands_presentation already deduplicates children and prints summaries. Argument classification and safe exit are unverified."
+        }
+      },
+      {
+        "id": 2,
+        "round": 1,
+        "operator": "inversion",
+        "idea": {
+          "title": "Wrong Floor",
+          "pitch": "When an unknown subcommand belongs to an ancestor menu, show where it lives alongside the current path, local choices and help hint. Exit 1 without dispatch."
+        },
+        "check": {
+          "id": 2,
+          "novelty": 4,
+          "usefulness": 3,
+          "feasibility": 5,
+          "crossing": null,
+          "grounded": true,
+          "file": "lib/mercenary/command.rb",
+          "grounding": "Each command exposes parent, commands and full_name. Ancestor lookup and safe failure are proposed, unverified.",
+          "feedback": "Cover ordinary typos even when no ancestor recognizes the name."
+        },
+        "critique": {
+          "id": 2,
+          "failure": "An ordinary typo misses every ancestor and falls through to the parent action.",
+          "check": "Trace deply with deploy local and no ancestor match. Expect local choices, exit 1 and zero handlers."
+        },
+        "decision": {
+          "id": 2,
+          "novelty": 4,
+          "usefulness": 4,
+          "feasibility": 4,
+          "verdict": "keeper",
+          "reason": "Show the nearest ancestor match while retaining local choices and failing safely on every rejection.",
+          "file": "lib/mercenary/command.rb",
+          "grounding": "parent, commands and full_name support ancestor lookup. go currently returns self on misses. Safe rejection is unverified."
+        }
+      },
+      {
+        "id": 7,
+        "round": 2,
+        "operator": "cross-domain analogy",
+        "idea": {
+          "title": "The Fragment Tray",
+          "pitch": "On a typo, sort local commands by matching letter inventories, putting transpositions first. Show all choices, current path and help hint, then exit 1 before dispatch."
+        },
+        "check": {
+          "id": 7,
+          "novelty": 3,
+          "usefulness": 4,
+          "feasibility": 4,
+          "crossing": null,
+          "grounded": true,
+          "file": "lib/mercenary/command.rb",
+          "grounding": "Command names and aliases are available for comparison. Inventory ranking and transposition detection remain unverified.",
+          "feedback": "Check actual swaps separately so unrelated anagrams cannot tie for first."
+        },
+        "critique": {
+          "id": 7,
+          "failure": "An unrelated anagram ties with a genuine adjacent swap.",
+          "check": "Rank list and silt against lits. Expect list first."
+        },
+        "decision": {
+          "id": 7,
+          "novelty": 3,
+          "usefulness": 4,
+          "feasibility": 4,
+          "verdict": "keeper",
+          "reason": "Rank actual adjacent swaps above anagrams and retain every local choice when spelling clues fail.",
+          "file": "lib/mercenary/command.rb",
+          "grounding": "commands contains registered names and aliases. Swap detection, inventory ranking and safe exit are unverified."
+        }
+      },
+      {
+        "id": 6,
+        "round": 2,
+        "operator": "inversion",
+        "idea": {
+          "title": "The Accomplice",
+          "pitch": "On a rejected subcommand, spotlight siblings whose children match the next word. Show all siblings if none match, plus the current path and help hint. Exit 1 without dispatch. Preserve valid arguments."
+        },
+        "check": {
+          "id": 6,
+          "novelty": 5,
+          "usefulness": 4,
+          "feasibility": 4,
+          "crossing": null,
+          "grounded": true,
+          "file": "lib/mercenary/command.rb",
+          "grounding": "Nested command maps support child lookups. Lookahead ranking and safe rejection remain unverified.",
+          "feedback": "Handle ambiguous matches and ignore option values during lookahead."
+        },
+        "critique": {
+          "id": 6,
+          "failure": "Several siblings share the next word, making the spotlight misleading.",
+          "check": "Compare remtoe list against remote list and branch list. Check that both matches remain visible."
+        },
+        "decision": {
+          "id": 6,
+          "novelty": 5,
+          "usefulness": 4,
+          "feasibility": 3,
+          "verdict": "wildcard",
+          "reason": "The next word can reveal intent across severe typos. Preserve ties and skip ambiguous option values.",
+          "file": "lib/mercenary/program.rb",
+          "grounding": "Program#go resolves commands before parsing options and executing handlers. Reliable lookahead and safe rejection are unverified."
+        }
+      }
+    ],
+    "dose_mode": "adaptive",
+    "dose_paths": {
+      "inversion": [
+        {
+          "round": 1,
+          "dose": 2,
+          "steer": "hold — Handle first-letter mistakes and preserve valid positional arguments."
+        },
+        {
+          "round": 2,
+          "dose": 2,
+          "steer": "hold — Handle ambiguous matches and ignore option values during lookahead."
+        }
+      ],
+      "cross-domain analogy": [
+        {
+          "round": 1,
+          "dose": 2,
+          "steer": "hold — Show valid alternatives when one-letter repairs fail, including transpositions."
+        },
+        {
+          "round": 2,
+          "dose": 2,
+          "steer": "hold — Check actual swaps separately so unrelated anagrams cannot tie for first."
+        }
+      ]
+    },
+    "rounds_used": 2,
+    "bad_trips": [],
+    "brief": {
+      "goal": "Propose small Ruby CLI features that help occasional mercenary users recover from mistaken nested subcommands safely.",
+      "constraints": "No new dependencies. Assume lib holds command resolution, spec holds tests, and README.md and examples document usage. Verify these assumptions before implementation.",
+      "success": "A mistyped nested subcommand shows the current command path, relevant alternatives and a help hint, exits unsuccessfully and runs no command handler. Valid commands behave unchanged.",
+      "boundaries": [
+        "No files or APIs are explicitly off-limits.",
+        "Keep proposals focused on subcommand recovery.",
+        "Never auto-correct, execute a suggestion or fall back to a parent action.",
+        "Preserve existing public APIs and valid command behavior.",
+        "Keep private data private. Never run proposed code."
+      ],
+      "starting_doses": {
+        "inversion": 2,
+        "cross-domain analogy": 2
+      }
+    },
+    "stop_reason": "novel_keeper",
+    "graveyard": [
+      {
+        "id": 1,
+        "round": 1,
+        "operator": "inversion",
+        "idea": {
+          "title": "Backspace Preview",
+          "pitch": "On a typo, virtually erase trailing letters until sibling names match. Show the current path, matches and help hint, then exit 1 without dispatch."
+        },
+        "check": {
+          "id": 1,
+          "novelty": 3,
+          "usefulness": 4,
+          "feasibility": 5,
+          "crossing": null,
+          "grounded": true,
+          "file": "lib/mercenary/command.rb",
+          "grounding": "Command#go resolves names through commands. full_name supplies the path. Prefix matching and safe failure are proposed, unverified.",
+          "feedback": "Handle first-letter mistakes and preserve valid positional arguments."
+        },
+        "critique": {
+          "id": 1,
+          "failure": "A first-letter typo erases the entire prefix, matching every sibling.",
+          "check": "Compare xeploy against deploy, delete and status. Check whether deploy stands out."
+        },
+        "decision": {
+          "id": 1,
+          "novelty": 3,
+          "usefulness": 3,
+          "feasibility": 4,
+          "verdict": "kill",
+          "reason": "A wrong first letter erases every useful prefix and leaves the entire menu tied.",
+          "file": "lib/mercenary/command.rb",
+          "grounding": "go performs exact child lookup and full_name supplies the path. Prefix recovery and safe exit are unverified."
+        }
+      },
+      {
+        "id": 3,
+        "round": 1,
+        "operator": "cross-domain analogy",
+        "idea": {
+          "title": "Restoration Overlay",
+          "pitch": "On a typo, overlay one-letter repairs on the rejected word, show the resolved path and local help hint, then exit 1 without dispatch."
+        },
+        "check": {
+          "id": 3,
+          "novelty": 3,
+          "usefulness": 4,
+          "feasibility": 4,
+          "crossing": null,
+          "grounded": true,
+          "file": "lib/mercenary/command.rb",
+          "grounding": "The commands hash contains registered names and aliases. full_name supplies the path. Repair highlighting and safe failure are unverified.",
+          "feedback": "Show valid alternatives when one-letter repairs fail, including transpositions."
+        },
+        "critique": {
+          "id": 3,
+          "failure": "A swapped pair defeats one-letter repairs and leaves no alternatives.",
+          "check": "Compare lsit against list. Expect list in the recovery output."
+        },
+        "decision": {
+          "id": 3,
+          "novelty": 3,
+          "usefulness": 3,
+          "feasibility": 3,
+          "verdict": "kill",
+          "reason": "Single-letter repairs miss common swaps and leave larger mistakes without alternatives.",
+          "file": "lib/mercenary/command.rb",
+          "grounding": "commands exposes names and aliases. Repair matching, highlighting and safe rejection are unverified."
+        }
+      },
+      {
+        "id": 4,
+        "round": 1,
+        "operator": "cross-domain analogy",
+        "idea": {
+          "title": "The Loan Register",
+          "pitch": "On a misplaced subcommand, exhibit its registered paths alongside the current path, valid siblings and local help hint, then exit 1 without dispatch."
+        },
+        "check": {
+          "id": 4,
+          "novelty": 3,
+          "usefulness": 3,
+          "feasibility": 4,
+          "crossing": null,
+          "grounded": true,
+          "file": "lib/mercenary/command.rb",
+          "grounding": "Parent links and child command hashes support tree traversal. Aliases share command objects. Global path lookup and safe failure are unverified.",
+          "feedback": "Deduplicate paths, prioritize nearby matches and cover unfamiliar misspellings."
+        },
+        "critique": {
+          "id": 4,
+          "failure": "Aliases multiply identical paths and bury nearby matches.",
+          "check": "Sketch a tree with aliases on both parent and child. Count each canonical path once."
+        },
+        "decision": {
+          "id": 4,
+          "novelty": 3,
+          "usefulness": 3,
+          "feasibility": 3,
+          "verdict": "kill",
+          "reason": "duplicate of #2",
+          "file": "lib/mercenary/command.rb",
+          "grounding": "Parent links and child maps permit traversal. Aliases reference the same command. Global lookup and safe exit are unverified."
+        }
+      },
+      {
+        "id": 8,
+        "round": 2,
+        "operator": "cross-domain analogy",
+        "idea": {
+          "title": "Open Storage",
+          "pitch": "When one-letter repairs fail, exhibit every valid child with its short description beneath the current path. Print the local help hint and exit 1 before dispatch."
+        },
+        "check": {
+          "id": 8,
+          "novelty": 1,
+          "usefulness": 3,
+          "feasibility": 4,
+          "crossing": null,
+          "grounded": true,
+          "file": "lib/mercenary/presenter.rb",
+          "grounding": "Child summaries already support the fallback display. A one-letter repair stage and safe rejection remain unverified.",
+          "feedback": "Define the successful repair branch and guarantee safe failure there too."
+        },
+        "critique": {
+          "id": 8,
+          "failure": "A unique one-letter repair bypasses the safe fallback and triggers dispatch.",
+          "check": "Trace deply with deploy as the sole repair. Expect a suggestion, exit 1 and zero handlers."
+        },
+        "decision": {
+          "id": 8,
+          "novelty": 1,
+          "usefulness": 3,
+          "feasibility": 3,
+          "verdict": "kill",
+          "reason": "duplicate of #5",
+          "file": "lib/mercenary/presenter.rb",
+          "grounding": "subcommands_presentation supplies the fallback menu. Repair handling and safe failure on both branches are unverified."
+        }
+      }
+    ],
+    "integration": {
+      "experiment": "Try `tool repo lst` on two branches with identical children. A strict branch must show the path, child summaries and local help hint, exit 1 and invoke zero handlers. A branch accepting positional arguments must preserve existing dispatch. One mismatch disproves the design.",
+      "first_step": "Verify the resolver and spec locations. Add two regression specs using handler spies and the same unmatched token. Leave production code unchanged."
+    }
+  },
+  "ideas": [
+    {
+      "title": "The Blackout Menu",
+      "pitch": "On a rejected subcommand, forget the typo entirely. Show the current path, every child with its help summary and a local help hint. Exit 1 without dispatch. Leave valid arguments alone."
+    },
+    {
+      "title": "Wrong Floor",
+      "pitch": "When an unknown subcommand belongs to an ancestor menu, show where it lives alongside the current path, local choices and help hint. Exit 1 without dispatch."
+    },
+    {
+      "title": "The Fragment Tray",
+      "pitch": "On a typo, sort local commands by matching letter inventories, putting transpositions first. Show all choices, current path and help hint, then exit 1 before dispatch."
+    }
+  ],
+  "verdicts": [
+    "keeper",
+    "keeper",
+    "keeper"
+  ],
+  "status": "complete"
+}

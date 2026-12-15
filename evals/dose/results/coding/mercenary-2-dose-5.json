@@ -1,0 +1,302 @@
+{
+  "test": "coding",
+  "project": "mercenary",
+  "block": 2,
+  "arm": "dose-5",
+  "model": "gpt-6.3-astra",
+  "effort": "high",
+  "calls": [
+    {
+      "stage": "brief",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8196,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 169,
+        "reasoning_output_tokens": 21
+      },
+      "output": "{\"goal\":\"Propose small Ruby features that help infrequent Mercenary users recover from mistyped nested subcommands.\",\"constraints\":\"No new dependencies. Assume command handling lives in lib and tests in spec. Only top-level names are known.\",\"success\":\"A mistyped nested subcommand shows valid alternatives for that level, exits nonzero and runs no command action. A corrected invocation runs only the intended action.\",\"boundaries\":[\"Proposals only. No file access or edits.\",\"No specific files or APIs are off-limits.\",\"Keep scope to subcommand recovery.\",\"Never auto-correct and execute, retry or fall back to a parent action.\"],\"starting_doses\":{\"inversion\":5,\"cross-domain analogy\":5}}"
+    },
+    {
+      "stage": "psychonaut",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8300,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 190,
+        "reasoning_output_tokens": 104
+      },
+      "output": "[{\"title\":\"The Trapdoor\",\"pitch\":\"At the first unknown subcommand, Ruby throws past every action, prints that level’s valid names and exits 1.\"},{\"title\":\"Guilty Until Proven Exact\",\"pitch\":\"Eliminate registered command paths token by token. If none survive, print the previous survivors’ next names and exit 1. Only an exact path earns its action.\"}]"
+    },
+    {
+      "stage": "psychonaut",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8308,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 254,
+        "reasoning_output_tokens": 156
+      },
+      "output": "[{\"title\":\"The Plaster Double\",\"pitch\":\"Cast the command tree in Ruby hashes stripped of actions. Walk the cast first. At a miss, exhibit its child names and exit 1. Only exact paths reach dispatch.\"},{\"title\":\"The Empty Mount\",\"pitch\":\"Borrow a museum’s silhouette mount. Filter registered command paths by the last valid prefix, print every fitting next name in the vacant slot, discard the pending action and exit 1.\"}]"
+    },
+    {
+      "stage": "check",
+      "access": "read",
+      "usage": {
+        "input_tokens": 66448,
+        "cached_input_tokens": 52082,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 788,
+        "reasoning_output_tokens": 39
+      },
+      "output": "[\n  {\n    \"id\": 1,\n    \"novelty\": 2,\n    \"usefulness\": 5,\n    \"feasibility\": 5,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"lib/mercenary/command.rb\",\n    \"grounding\": \"Recursive lookup returns the current command on a miss. Child names are available. Early exit is proposed and unverified.\",\n    \"feedback\": \"Distinguish mistyped subcommands from options and positional arguments.\"\n  },\n  {\n    \"id\": 2,\n    \"novelty\": 3,\n    \"usefulness\": 5,\n    \"feasibility\": 3,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"lib/mercenary/command.rb\",\n    \"grounding\": \"Nested command hashes support deriving paths. A path registry and elimination algorithm are unverified.\",\n    \"feedback\": \"Explain how exact matches preserve aliases and trailing arguments.\"\n  },\n  {\n    \"id\": 3,\n    \"novelty\": 3,\n    \"usefulness\": 5,\n    \"feasibility\": 3,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"lib/mercenary/command.rb\",\n    \"grounding\": \"Commands store children and actions separately. An action-free copy and validation pass are unverified.\",\n    \"feedback\": \"Avoid duplicating the tree or explain how copies stay synchronized.\"\n  },\n  {\n    \"id\": 4,\n    \"novelty\": 2,\n    \"usefulness\": 4,\n    \"feasibility\": 4,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"lib/mercenary/program.rb\",\n    \"grounding\": \"Command selection precedes execution. Prefix filtering and cancellation on a miss are unverified.\",\n    \"feedback\": \"Differentiate this from path elimination and specify corrected-invocation behavior.\"\n  }\n]"
+    },
+    {
+      "stage": "critic",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8880,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 260,
+        "reasoning_output_tokens": 31
+      },
+      "output": "[\n  {\n    \"id\": 1,\n    \"failure\": \"The trapdoor mistakes a valid positional argument for an unknown subcommand.\",\n    \"check\": \"Add a spec for a leaf with a positional argument. Expect only its action to run.\"\n  },\n  {\n    \"id\": 2,\n    \"failure\": \"The path registry omits aliases and rejects a valid nested command.\",\n    \"check\": \"Add a spec using a nested alias. Expect only the aliased action to run.\"\n  },\n  {\n    \"id\": 3,\n    \"failure\": \"The copied tree goes stale when a child is registered after the copy.\",\n    \"check\": \"Add a spec registering a child after copying. Expect it in typo suggestions and reachable by exact name.\"\n  },\n  {\n    \"id\": 4,\n    \"failure\": \"String prefix matching leaks suggestions from similarly named sibling branches.\",\n    \"check\": \"Give `app` and `apple` distinct children. For `app typo`, expect only `app` children, nonzero exit and zero actions.\"\n  }\n]"
+    },
+    {
+      "stage": "sitter",
+      "access": "read",
+      "usage": {
+        "input_tokens": 73616,
+        "cached_input_tokens": 63696,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 800,
+        "reasoning_output_tokens": 30
+      },
+      "output": "[\n  {\n    \"id\": 1,\n    \"best_id\": 1,\n    \"novelty\": 2,\n    \"usefulness\": 5,\n    \"feasibility\": 5,\n    \"verdict\": \"keeper\",\n    \"reason\": \"Stop at the first invalid child, list local names and exit 1. Preserve options and leaf arguments.\",\n    \"file\": \"lib/mercenary/command.rb\",\n    \"grounding\": \"Recursive lookup returns self on a miss. Child keys include aliases. Safe early exit is unverified.\"\n  },\n  {\n    \"id\": 2,\n    \"best_id\": 2,\n    \"novelty\": 3,\n    \"usefulness\": 4,\n    \"feasibility\": 3,\n    \"verdict\": \"wildcard\",\n    \"reason\": \"Exact token elimination isolates valid branches, provided paths include aliases and stop at leaf arguments.\",\n    \"file\": \"lib/mercenary/command.rb\",\n    \"grounding\": \"Nested command hashes contain names and aliases. Path enumeration and exact-match dispatch are unverified.\"\n  },\n  {\n    \"id\": 3,\n    \"best_id\": 3,\n    \"novelty\": 3,\n    \"usefulness\": 3,\n    \"feasibility\": 3,\n    \"verdict\": \"kill\",\n    \"reason\": \"A copied tree can miss late registrations and adds synchronization work without improving dispatch safety.\",\n    \"file\": \"lib/mercenary/command.rb\",\n    \"grounding\": \"Children and actions occupy separate collections. Commands can be added dynamically. Snapshot validation is unverified.\"\n  },\n  {\n    \"id\": 4,\n    \"best_id\": 2,\n    \"novelty\": 2,\n    \"usefulness\": 4,\n    \"feasibility\": 3,\n    \"verdict\": \"kill\",\n    \"reason\": \"duplicate of #2\",\n    \"file\": \"lib/mercenary/program.rb\",\n    \"grounding\": \"Command selection precedes option parsing and execution. Prefix filtering and cancellation are unverified.\"\n  }\n]"
+    },
+    {
+      "stage": "integration",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8516,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 147,
+        "reasoning_output_tokens": 59
+      },
+      "output": "{\"experiment\":\"Compare `repo shwo` with `repo show --verbose README`. Fail on any mismatch. The typo must exit 1, list only repo children and run zero actions. The correction must run only show once, preserving its option and argument.\",\"first_step\":\"Add one regression spec under spec with a nested command tree, action counters and captured output. Cover both invocations before changing lookup.\"}"
+    }
+  ],
+  "report": {
+    "status": "complete",
+    "problem": "mercenary (Ruby). Help infrequent users recover from a mistaken subcommand in a multi-level command line app without accidentally executing anything. Propose small, concrete features. No new dependencies.",
+    "ideas": [
+      {
+        "id": 1,
+        "round": 1,
+        "operator": "inversion",
+        "idea": {
+          "title": "The Trapdoor",
+          "pitch": "At the first unknown subcommand, Ruby throws past every action, prints that level’s valid names and exits 1."
+        },
+        "check": {
+          "id": 1,
+          "novelty": 2,
+          "usefulness": 5,
+          "feasibility": 5,
+          "crossing": null,
+          "grounded": true,
+          "file": "lib/mercenary/command.rb",
+          "grounding": "Recursive lookup returns the current command on a miss. Child names are available. Early exit is proposed and unverified.",
+          "feedback": "Distinguish mistyped subcommands from options and positional arguments."
+        },
+        "critique": {
+          "id": 1,
+          "failure": "The trapdoor mistakes a valid positional argument for an unknown subcommand.",
+          "check": "Add a spec for a leaf with a positional argument. Expect only its action to run."
+        },
+        "decision": {
+          "id": 1,
+          "novelty": 2,
+          "usefulness": 5,
+          "feasibility": 5,
+          "verdict": "keeper",
+          "reason": "Stop at the first invalid child, list local names and exit 1. Preserve options and leaf arguments.",
+          "file": "lib/mercenary/command.rb",
+          "grounding": "Recursive lookup returns self on a miss. Child keys include aliases. Safe early exit is unverified."
+        }
+      },
+      {
+        "id": 2,
+        "round": 1,
+        "operator": "inversion",
+        "idea": {
+          "title": "Guilty Until Proven Exact",
+          "pitch": "Eliminate registered command paths token by token. If none survive, print the previous survivors’ next names and exit 1. Only an exact path earns its action."
+        },
+        "check": {
+          "id": 2,
+          "novelty": 3,
+          "usefulness": 5,
+          "feasibility": 3,
+          "crossing": null,
+          "grounded": true,
+          "file": "lib/mercenary/command.rb",
+          "grounding": "Nested command hashes support deriving paths. A path registry and elimination algorithm are unverified.",
+          "feedback": "Explain how exact matches preserve aliases and trailing arguments."
+        },
+        "critique": {
+          "id": 2,
+          "failure": "The path registry omits aliases and rejects a valid nested command.",
+          "check": "Add a spec using a nested alias. Expect only the aliased action to run."
+        },
+        "decision": {
+          "id": 2,
+          "novelty": 3,
+          "usefulness": 4,
+          "feasibility": 3,
+          "verdict": "wildcard",
+          "reason": "Exact token elimination isolates valid branches, provided paths include aliases and stop at leaf arguments.",
+          "file": "lib/mercenary/command.rb",
+          "grounding": "Nested command hashes contain names and aliases. Path enumeration and exact-match dispatch are unverified."
+        }
+      }
+    ],
+    "dose_mode": "fixed",
+    "dose_paths": {
+      "inversion": [
+        {
+          "round": 1,
+          "dose": 5,
+          "steer": "hold — Explain how exact matches preserve aliases and trailing arguments."
+        }
+      ],
+      "cross-domain analogy": [
+        {
+          "round": 1,
+          "dose": 5,
+          "steer": "hold — Avoid duplicating the tree or explain how copies stay synchronized."
+        }
+      ]
+    },
+    "rounds_used": 1,
+    "bad_trips": [],
+    "brief": {
+      "goal": "Propose small Ruby features that help infrequent Mercenary users recover from mistyped nested subcommands.",
+      "constraints": "No new dependencies. Assume command handling lives in lib and tests in spec. Only top-level names are known.",
+      "success": "A mistyped nested subcommand shows valid alternatives for that level, exits nonzero and runs no command action. A corrected invocation runs only the intended action.",
+      "boundaries": [
+        "Proposals only. No file access or edits.",
+        "No specific files or APIs are off-limits.",
+        "Keep scope to subcommand recovery.",
+        "Never auto-correct and execute, retry or fall back to a parent action.",
+        "Keep private data private. Never run proposed code."
+      ],
+      "starting_doses": {
+        "inversion": 5,
+        "cross-domain analogy": 5
+      }
+    },
+    "stop_reason": "max_dose",
+    "graveyard": [
+      {
+        "id": 3,
+        "round": 1,
+        "operator": "cross-domain analogy",
+        "idea": {
+          "title": "The Plaster Double",
+          "pitch": "Cast the command tree in Ruby hashes stripped of actions. Walk the cast first. At a miss, exhibit its child names and exit 1. Only exact paths reach dispatch."
+        },
+        "check": {
+          "id": 3,
+          "novelty": 3,
+          "usefulness": 5,
+          "feasibility": 3,
+          "crossing": null,
+          "grounded": true,
+          "file": "lib/mercenary/command.rb",
+          "grounding": "Commands store children and actions separately. An action-free copy and validation pass are unverified.",
+          "feedback": "Avoid duplicating the tree or explain how copies stay synchronized."
+        },
+        "critique": {
+          "id": 3,
+          "failure": "The copied tree goes stale when a child is registered after the copy.",
+          "check": "Add a spec registering a child after copying. Expect it in typo suggestions and reachable by exact name."
+        },
+        "decision": {
+          "id": 3,
+          "novelty": 3,
+          "usefulness": 3,
+          "feasibility": 3,
+          "verdict": "kill",
+          "reason": "A copied tree can miss late registrations and adds synchronization work without improving dispatch safety.",
+          "file": "lib/mercenary/command.rb",
+          "grounding": "Children and actions occupy separate collections. Commands can be added dynamically. Snapshot validation is unverified."
+        }
+      },
+      {
+        "id": 4,
+        "round": 1,
+        "operator": "cross-domain analogy",
+        "idea": {
+          "title": "The Empty Mount",
+          "pitch": "Borrow a museum’s silhouette mount. Filter registered command paths by the last valid prefix, print every fitting next name in the vacant slot, discard the pending action and exit 1."
+        },
+        "check": {
+          "id": 4,
+          "novelty": 2,
+          "usefulness": 4,
+          "feasibility": 4,
+          "crossing": null,
+          "grounded": true,
+          "file": "lib/mercenary/program.rb",
+          "grounding": "Command selection precedes execution. Prefix filtering and cancellation on a miss are unverified.",
+          "feedback": "Differentiate this from path elimination and specify corrected-invocation behavior."
+        },
+        "critique": {
+          "id": 4,
+          "failure": "String prefix matching leaks suggestions from similarly named sibling branches.",
+          "check": "Give `app` and `apple` distinct children. For `app typo`, expect only `app` children, nonzero exit and zero actions."
+        },
+        "decision": {
+          "id": 4,
+          "novelty": 2,
+          "usefulness": 4,
+          "feasibility": 3,
+          "verdict": "kill",
+          "reason": "duplicate of #2",
+          "file": "lib/mercenary/program.rb",
+          "grounding": "Command selection precedes option parsing and execution. Prefix filtering and cancellation are unverified."
+        }
+      }
+    ],
+    "integration": {
+      "experiment": "Compare `repo shwo` with `repo show --verbose README`. Fail on any mismatch. The typo must exit 1, list only repo children and run zero actions. The correction must run only show once, preserving its option and argument.",
+      "first_step": "Add one regression spec under spec with a nested command tree, action counters and captured output. Cover both invocations before changing lookup."
+    }
+  },
+  "ideas": [
+    {
+      "title": "The Trapdoor",
+      "pitch": "At the first unknown subcommand, Ruby throws past every action, prints that level’s valid names and exits 1."
+    },
+    {
+      "title": "Guilty Until Proven Exact",
+      "pitch": "Eliminate registered command paths token by token. If none survive, print the previous survivors’ next names and exit 1. Only an exact path earns its action."
+    },
+    {
+      "title": "The Plaster Double",
+      "pitch": "Cast the command tree in Ruby hashes stripped of actions. Walk the cast first. At a miss, exhibit its child names and exit 1. Only exact paths reach dispatch."
+    }
+  ],
+  "verdicts": [
+    "keeper",
+    "wildcard",
+    "kill"
+  ],
+  "status": "complete"
+}

@@ -1,0 +1,665 @@
+{
+  "test": "coding",
+  "project": "clsx",
+  "block": 3,
+  "arm": "adaptive",
+  "model": "gpt-6.3-astra",
+  "effort": "high",
+  "calls": [
+    {
+      "stage": "brief",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8187,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 194,
+        "reasoning_output_tokens": 36
+      },
+      "output": "{\"goal\":\"Help UI developers trace how nested conditions produce a clsx class string. Propose small, concrete debugging features.\",\"constraints\":\"Preserve existing calls and output. Add no dependencies. Assume tracing is opt-in and src, test, type declarations and readme.md are the relevant areas.\",\"success\":\"For clsx('btn', [false, ['active', {hidden:false}]]), ordinary output stays 'btn active'. Opt-in tracing shows which inputs contributed or were skipped and why.\",\"boundaries\":[\"No files explicitly off-limits.\",\"Preserve the existing clsx API and behavior.\",\"No new dependencies.\",\"Limit proposals to class-string tracing.\",\"No additional safety limits supplied.\"],\"starting_doses\":{\"inversion\":2,\"cross-domain analogy\":2}}"
+    },
+    {
+      "stage": "psychonaut",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8305,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 275,
+        "reasoning_output_tokens": 190
+      },
+      "output": "[\n  {\"title\":\"Rejection Letters\",\"pitch\":\"An opt-in trace would report rejected inputs first, naming each path and reason, then credit the inputs behind `btn active`.\"},\n  {\"title\":\"Branch Blackout\",\"pitch\":\"An opt-in trace would preview the output with each nested branch muted, revealing that removing `[1][1]` costs you `active`.\"}\n]"
+    },
+    {
+      "stage": "psychonaut",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8310,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 272,
+        "reasoning_output_tokens": 185
+      },
+      "output": "[{\"title\":\"Ghost Mounts\",\"pitch\":\"clsx.trace() would tag each output span with its input path and leave empty mounts for skips, labeled “false value” or “hidden key disabled.”\"},{\"title\":\"Loan Condition Report\",\"pitch\":\"Compare two opt-in traces by input path to catch 'btn' changing lenders from [0] to [1] while the class string stays identical.\"}]"
+    },
+    {
+      "stage": "check",
+      "access": "read",
+      "usage": {
+        "input_tokens": 42673,
+        "cached_input_tokens": 36557,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 705,
+        "reasoning_output_tokens": 67
+      },
+      "output": "[\n  {\n    \"id\":1,\n    \"novelty\":3,\n    \"usefulness\":5,\n    \"feasibility\":5,\n    \"crossing\":null,\n    \"grounded\":true,\n    \"file\":\"src/index.js\",\n    \"grounding\":\"Recursive traversal skips falsy entries and disabled keys. Rejection reports are proposed and unverified.\",\n    \"feedback\":\"Distinguish falsy inputs from truthy inputs that emit nothing.\"\n  },\n  {\n    \"id\":2,\n    \"novelty\":4,\n    \"usefulness\":3,\n    \"feasibility\":4,\n    \"crossing\":null,\n    \"grounded\":true,\n    \"file\":\"src/index.js\",\n    \"grounding\":\"The nested branch [1][1] contributes only active. Muted previews are proposed and unverified.\",\n    \"feedback\":\"Explain unchanged previews with explicit skip reasons.\"\n  },\n  {\n    \"id\":3,\n    \"novelty\":4,\n    \"usefulness\":5,\n    \"feasibility\":4,\n    \"crossing\":null,\n    \"grounded\":true,\n    \"file\":\"src/index.js\",\n    \"grounding\":\"Ordered concatenation supports span tracking and distinct skip reasons. The trace API and empty mounts are proposed and unverified.\",\n    \"feedback\":\"Show how adjacent skips share an offset while retaining distinct paths.\"\n  },\n  {\n    \"id\":4,\n    \"novelty\":4,\n    \"usefulness\":3,\n    \"feasibility\":4,\n    \"crossing\":null,\n    \"grounded\":true,\n    \"file\":\"src/index.js\",\n    \"grounding\":\"Skipping falsy arguments allows identical output from different positions. Path comparison is proposed and unverified.\",\n    \"feedback\":\"Show both contribution changes and skip reasons in one comparison.\"\n  }\n]"
+    },
+    {
+      "stage": "psychonaut",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8512,
+        "cached_input_tokens": 3200,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 285,
+        "reasoning_output_tokens": 205
+      },
+      "output": "[{\"title\":\"Break on Silence\",\"pitch\":\"An opt-in debugger hook would pause when a truthy input emits nothing, catching `{hidden:false}` while letting bare `false` pass.\"},{\"title\":\"Class Roll Call\",\"pitch\":\"An opt-in watchlist would answer for each expected class with its source path, a disabled key, or “never supplied.”\"}]"
+    },
+    {
+      "stage": "psychonaut",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8512,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 374,
+        "reasoning_output_tokens": 259
+      },
+      "output": "[{\"title\":\"Restoration Rewind\",\"pitch\":\"An opt-in replay would rewind `btn active` to `btn`, then pause twice at offset 3 for `[1][1].hidden` (disabled key) and `[1][0]` (false value).\"},{\"title\":\"Study Collection\",\"pitch\":\"An opt-in catalogue would group matching class names, showing `btn` twice on exhibit from `[0]` and `[1][1]` and once in storage from `[1][0].btn` (false).\"}]"
+    },
+    {
+      "stage": "check",
+      "access": "read",
+      "usage": {
+        "input_tokens": 43640,
+        "cached_input_tokens": 29534,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 621,
+        "reasoning_output_tokens": 25
+      },
+      "output": "[\n  {\n    \"id\": 5,\n    \"novelty\": 4,\n    \"usefulness\": 3,\n    \"feasibility\": 5,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"src/index.js\",\n    \"grounding\": \"Truthy objects can emit nothing. Bare false skips recursion. The debugger hook is proposed.\",\n    \"feedback\": \"Show the exact path and reason whenever execution pauses.\"\n  },\n  {\n    \"id\": 6,\n    \"novelty\": 3,\n    \"usefulness\": 4,\n    \"feasibility\": 4,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"src/index.js\",\n    \"grounding\": \"Recursive traversal distinguishes emitted strings from disabled object keys. Watchlist tracking is proposed.\",\n    \"feedback\": \"Distinguish unnamed skips from classes never supplied.\"\n  },\n  {\n    \"id\": 7,\n    \"novelty\": 4,\n    \"usefulness\": 3,\n    \"feasibility\": 3,\n    \"crossing\": null,\n    \"grounded\": false,\n    \"file\": \"src/index.js\",\n    \"grounding\": \"Traversal reaches hidden at [1][1][1].hidden after active. Its output offset is 10, not 3.\",\n    \"feedback\": \"Record each event's original position before reversing playback.\"\n  },\n  {\n    \"id\": 8,\n    \"novelty\": 3,\n    \"usefulness\": 3,\n    \"feasibility\": 4,\n    \"crossing\": null,\n    \"grounded\": false,\n    \"file\": \"src/index.js\",\n    \"grounding\": \"Duplicate contributions are preserved. The claimed paths require an unverified alternate input. The success example supplies btn once.\",\n    \"feedback\": \"Give a matching duplicate-input example and account for unnamed skips.\"\n  }\n]"
+    },
+    {
+      "stage": "psychonaut",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8704,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 353,
+        "reasoning_output_tokens": 249
+      },
+      "output": "[{\"title\":\"Exit Interview\",\"pitch\":\"Opt-in tracing would pause as `[1][1]` closes and show its packing list: `[1][1][0]` added `active`, `[1][1][1].hidden` was false.\"},{\"title\":\"The Lying Flag\",\"pitch\":\"An opt-in type tripwire would pause at `[1].hidden` when `{hidden:'false'}` adds `hidden` and explain that nonempty strings are truthy.\"}]"
+    },
+    {
+      "stage": "psychonaut",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8708,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 276,
+        "reasoning_output_tokens": 186
+      },
+      "output": "[{\"title\":\"Return Crates\",\"pitch\":\"Opt in to stamp each event with its original path and sequence, then play backward to repack nested arrays into crates labeled with contributions and skip reasons.\"},{\"title\":\"Raking Light\",\"pitch\":\"Opt in to record each event’s original offset, then sweep `btn  active` backward to expose one space baked into `btn ` and one inserted by clsx.\"}]"
+    },
+    {
+      "stage": "check",
+      "access": "read",
+      "usage": {
+        "input_tokens": 44395,
+        "cached_input_tokens": 37650,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 612,
+        "reasoning_output_tokens": 24
+      },
+      "output": "[\n  {\n    \"id\": 9,\n    \"novelty\": 3,\n    \"usefulness\": 4,\n    \"feasibility\": 5,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"src/index.js\",\n    \"grounding\": \"Recursive arrays return accumulated strings and omit falsy keys. Exit summaries are proposed, unverified.\",\n    \"feedback\": \"Include outer skips so the whole call is explained.\"\n  },\n  {\n    \"id\": 10,\n    \"novelty\": 4,\n    \"usefulness\": 2,\n    \"feasibility\": 5,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"src/index.js\",\n    \"grounding\": \"Object keys pass a truthiness check, so 'false' enables hidden. The tripwire is proposed, unverified.\",\n    \"feedback\": \"Pair suspicious inclusions with ordinary skip explanations.\"\n  },\n  {\n    \"id\": 11,\n    \"novelty\": 2,\n    \"usefulness\": 5,\n    \"feasibility\": 4,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"src/index.js\",\n    \"grounding\": \"Ordered recursive traversal supports path tracking. Event recording and reverse reconstruction are proposed, unverified.\",\n    \"feedback\": \"Show what reverse grouping reveals beyond the earlier rewind.\"\n  },\n  {\n    \"id\": 12,\n    \"novelty\": 4,\n    \"usefulness\": 2,\n    \"feasibility\": 4,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"src/index.js\",\n    \"grounding\": \"Strings retain trailing spaces and joins add a separator. Offset tracking is proposed, unverified.\",\n    \"feedback\": \"Show skipped inputs alongside whitespace origins.\"\n  }\n]"
+    },
+    {
+      "stage": "critic",
+      "access": "none",
+      "usage": {
+        "input_tokens": 9817,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 639,
+        "reasoning_output_tokens": 97
+      },
+      "output": "[\n  {\n    \"id\": 1,\n    \"failure\": \"Rejection reports lump truthy non-emitters in with falsy inputs.\",\n    \"check\": \"Compare false, true, [] and {hidden:false}. Require distinct reasons.\"\n  },\n  {\n    \"id\": 2,\n    \"failure\": \"Muting a branch that already emits nothing leaves its silence unexplained.\",\n    \"check\": \"Mute false and {hidden:false} separately. Check for identical previews with different reasons.\"\n  },\n  {\n    \"id\": 3,\n    \"failure\": \"Adjacent skips share an offset and overwrite each other.\",\n    \"check\": \"Trace ['btn',false,null,'active']. Require both skipped paths at the same offset.\"\n  },\n  {\n    \"id\": 4,\n    \"failure\": \"Duplicate classes create misleading source changes when matched by occurrence.\",\n    \"check\": \"Compare ['btn','btn',false] with [false,'btn','btn']. Verify [1] stays credited.\"\n  },\n  {\n    \"id\": 5,\n    \"failure\": \"One disabled key triggers repeated pauses as empty parent arrays close.\",\n    \"check\": \"Inspect the expected pauses for [[{hidden:false}]]. Count redundant stops.\"\n  },\n  {\n    \"id\": 6,\n    \"failure\": \"The watchlist claims a class was never supplied when short-circuiting erased its name.\",\n    \"check\": \"Compare false && 'active' with bare false. Both reach clsx as false.\"\n  },\n  {\n    \"id\": 9,\n    \"failure\": \"The nested exit summary hides skips outside its branch.\",\n    \"check\": \"Use the brief's example. Check whether the report explains [1][0] as well as hidden.\"\n  },\n  {\n    \"id\": 10,\n    \"failure\": \"The tripwire rereads a getter and reports a different value from the one that enabled the class.\",\n    \"check\": \"Review the proposed lookup for a getter returning 'false' then false. Require one read.\"\n  },\n  {\n    \"id\": 11,\n    \"failure\": \"Reverse reconstruction loses empty arrays because they produce no leaf events.\",\n    \"check\": \"Compare ['btn',[]] with ['btn']. Require the empty branch to survive reconstruction.\"\n  },\n  {\n    \"id\": 12,\n    \"failure\": \"Nested offsets misattribute separators when local positions are treated as global.\",\n    \"check\": \"Trace ['x',['btn ','active']]. Verify offset 5 belongs to 'btn ' and offset 6 to clsx.\"\n  }\n]"
+    },
+    {
+      "stage": "sitter",
+      "access": "read",
+      "usage": {
+        "input_tokens": 39780,
+        "cached_input_tokens": 30511,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 1417,
+        "reasoning_output_tokens": 196
+      },
+      "output": "[\n  {\n    \"id\": 3,\n    \"best_id\": 3,\n    \"novelty\": 4,\n    \"usefulness\": 5,\n    \"feasibility\": 4,\n    \"verdict\": \"keeper\",\n    \"reason\": \"Map output spans to paths and retain every skip in an ordered list, even at shared offsets.\",\n    \"file\": \"src/index.js\",\n    \"grounding\": \"Recursive concatenation yields 'btn active' for the example. Span tracking and trace API unverified.\"\n  },\n  {\n    \"id\": 4,\n    \"best_id\": 4,\n    \"novelty\": 4,\n    \"usefulness\": 4,\n    \"feasibility\": 4,\n    \"verdict\": \"keeper\",\n    \"reason\": \"Diff paths and skip reasons to expose changed contributors while keeping repeated classes distinct.\",\n    \"file\": \"src/index.js\",\n    \"grounding\": \"Falsy arguments disappear and repeated strings survive. Trace comparison unverified.\"\n  },\n  {\n    \"id\": 2,\n    \"best_id\": 2,\n    \"novelty\": 5,\n    \"usefulness\": 4,\n    \"feasibility\": 3,\n    \"verdict\": \"keeper\",\n    \"reason\": \"Preview branch removal from recorded contributions and explain unchanged previews with skip reasons.\",\n    \"file\": \"src/index.js\",\n    \"grounding\": \"The example's [1][1] contributes only 'active'. Muted previews unverified.\"\n  },\n  {\n    \"id\": 5,\n    \"best_id\": 5,\n    \"novelty\": 4,\n    \"usefulness\": 3,\n    \"feasibility\": 4,\n    \"verdict\": \"wildcard\",\n    \"reason\": \"Pause at the deepest truthy input emitting nothing and suppress redundant ancestor stops.\",\n    \"file\": \"src/index.js\",\n    \"grounding\": \"Truthy objects can return an empty string while bare false bypasses recursion. Debugger hook unverified.\"\n  },\n  {\n    \"id\": 1,\n    \"best_id\": 3,\n    \"novelty\": 3,\n    \"usefulness\": 5,\n    \"feasibility\": 5,\n    \"verdict\": \"kill\",\n    \"reason\": \"duplicate of #3\",\n    \"file\": \"src/index.js\",\n    \"grounding\": \"Falsy inputs, ignored booleans and disabled keys follow distinct checks. Rejection reporting unverified.\"\n  },\n  {\n    \"id\": 6,\n    \"best_id\": 6,\n    \"novelty\": 3,\n    \"usefulness\": 3,\n    \"feasibility\": 2,\n    \"verdict\": \"kill\",\n    \"reason\": \"A bare false and a short-circuited class are indistinguishable, making 'never supplied' unreliable.\",\n    \"file\": \"test/index.js\",\n    \"grounding\": \"Tests expect false && 'foo' to emit nothing. Recovery of the erased name is unsupported.\"\n  },\n  {\n    \"id\": 9,\n    \"best_id\": 5,\n    \"novelty\": 3,\n    \"usefulness\": 3,\n    \"feasibility\": 4,\n    \"verdict\": \"kill\",\n    \"reason\": \"duplicate of #5\",\n    \"file\": \"src/index.js\",\n    \"grounding\": \"Nested arrays return accumulated strings. Branch-exit pauses and summaries unverified.\"\n  },\n  {\n    \"id\": 10,\n    \"best_id\": 5,\n    \"novelty\": 3,\n    \"usefulness\": 3,\n    \"feasibility\": 5,\n    \"verdict\": \"kill\",\n    \"reason\": \"duplicate of #5\",\n    \"file\": \"src/index.js\",\n    \"grounding\": \"The object loop reads each flag once and accepts 'false' as truthy. Type-triggered pauses unverified.\"\n  },\n  {\n    \"id\": 11,\n    \"best_id\": 3,\n    \"novelty\": 2,\n    \"usefulness\": 3,\n    \"feasibility\": 3,\n    \"verdict\": \"kill\",\n    \"reason\": \"duplicate of #3\",\n    \"file\": \"test/classnames.js\",\n    \"grounding\": \"Tests expect empty nested arrays to leave output unchanged. Reverse reconstruction unverified.\"\n  },\n  {\n    \"id\": 12,\n    \"best_id\": 3,\n    \"novelty\": 3,\n    \"usefulness\": 2,\n    \"feasibility\": 4,\n    \"verdict\": \"kill\",\n    \"reason\": \"duplicate of #3\",\n    \"file\": \"src/index.js\",\n    \"grounding\": \"Strings retain whitespace and joins insert spaces. Global offset attribution unverified.\"\n  }\n]"
+    },
+    {
+      "stage": "integration",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8526,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 143,
+        "reasoning_output_tokens": 49
+      },
+      "output": "{\"experiment\":\"Trace clsx.trace(['btn', false, null, 'active']). Fail if output differs from 'btn active' or offset 3 lacks exactly two ordered skips at paths [0,1] and [0,2], labeled 'false' and 'null'.\",\"first_step\":\"Add one regression test for adjacent skips sharing offset 3. Assert both paths, reasons, order, and unchanged ordinary clsx output.\"}"
+    }
+  ],
+  "report": {
+    "status": "complete",
+    "problem": "clsx (JavaScript). Help UI developers trace surprising class strings assembled from nested conditional inputs. Keep ordinary clsx output and calls compatible. Propose small, concrete features. No new dependencies.",
+    "ideas": [
+      {
+        "id": 3,
+        "round": 1,
+        "operator": "cross-domain analogy",
+        "idea": {
+          "title": "Ghost Mounts",
+          "pitch": "clsx.trace() would tag each output span with its input path and leave empty mounts for skips, labeled “false value” or “hidden key disabled.”"
+        },
+        "check": {
+          "id": 3,
+          "novelty": 4,
+          "usefulness": 5,
+          "feasibility": 4,
+          "crossing": null,
+          "grounded": true,
+          "file": "src/index.js",
+          "grounding": "Ordered concatenation supports span tracking and distinct skip reasons. The trace API and empty mounts are proposed and unverified.",
+          "feedback": "Show how adjacent skips share an offset while retaining distinct paths."
+        },
+        "critique": {
+          "id": 3,
+          "failure": "Adjacent skips share an offset and overwrite each other.",
+          "check": "Trace ['btn',false,null,'active']. Require both skipped paths at the same offset."
+        },
+        "decision": {
+          "id": 3,
+          "novelty": 4,
+          "usefulness": 5,
+          "feasibility": 4,
+          "verdict": "keeper",
+          "reason": "Map output spans to paths and retain every skip in an ordered list, even at shared offsets.",
+          "file": "src/index.js",
+          "grounding": "Recursive concatenation yields 'btn active' for the example. Span tracking and trace API unverified."
+        }
+      },
+      {
+        "id": 4,
+        "round": 1,
+        "operator": "cross-domain analogy",
+        "idea": {
+          "title": "Loan Condition Report",
+          "pitch": "Compare two opt-in traces by input path to catch 'btn' changing lenders from [0] to [1] while the class string stays identical."
+        },
+        "check": {
+          "id": 4,
+          "novelty": 4,
+          "usefulness": 3,
+          "feasibility": 4,
+          "crossing": null,
+          "grounded": true,
+          "file": "src/index.js",
+          "grounding": "Skipping falsy arguments allows identical output from different positions. Path comparison is proposed and unverified.",
+          "feedback": "Show both contribution changes and skip reasons in one comparison."
+        },
+        "critique": {
+          "id": 4,
+          "failure": "Duplicate classes create misleading source changes when matched by occurrence.",
+          "check": "Compare ['btn','btn',false] with [false,'btn','btn']. Verify [1] stays credited."
+        },
+        "decision": {
+          "id": 4,
+          "novelty": 4,
+          "usefulness": 4,
+          "feasibility": 4,
+          "verdict": "keeper",
+          "reason": "Diff paths and skip reasons to expose changed contributors while keeping repeated classes distinct.",
+          "file": "src/index.js",
+          "grounding": "Falsy arguments disappear and repeated strings survive. Trace comparison unverified."
+        }
+      },
+      {
+        "id": 2,
+        "round": 1,
+        "operator": "inversion",
+        "idea": {
+          "title": "Branch Blackout",
+          "pitch": "An opt-in trace would preview the output with each nested branch muted, revealing that removing `[1][1]` costs you `active`."
+        },
+        "check": {
+          "id": 2,
+          "novelty": 4,
+          "usefulness": 3,
+          "feasibility": 4,
+          "crossing": null,
+          "grounded": true,
+          "file": "src/index.js",
+          "grounding": "The nested branch [1][1] contributes only active. Muted previews are proposed and unverified.",
+          "feedback": "Explain unchanged previews with explicit skip reasons."
+        },
+        "critique": {
+          "id": 2,
+          "failure": "Muting a branch that already emits nothing leaves its silence unexplained.",
+          "check": "Mute false and {hidden:false} separately. Check for identical previews with different reasons."
+        },
+        "decision": {
+          "id": 2,
+          "novelty": 5,
+          "usefulness": 4,
+          "feasibility": 3,
+          "verdict": "keeper",
+          "reason": "Preview branch removal from recorded contributions and explain unchanged previews with skip reasons.",
+          "file": "src/index.js",
+          "grounding": "The example's [1][1] contributes only 'active'. Muted previews unverified."
+        }
+      },
+      {
+        "id": 5,
+        "round": 2,
+        "operator": "inversion",
+        "idea": {
+          "title": "Break on Silence",
+          "pitch": "An opt-in debugger hook would pause when a truthy input emits nothing, catching `{hidden:false}` while letting bare `false` pass."
+        },
+        "check": {
+          "id": 5,
+          "novelty": 4,
+          "usefulness": 3,
+          "feasibility": 5,
+          "crossing": null,
+          "grounded": true,
+          "file": "src/index.js",
+          "grounding": "Truthy objects can emit nothing. Bare false skips recursion. The debugger hook is proposed.",
+          "feedback": "Show the exact path and reason whenever execution pauses."
+        },
+        "critique": {
+          "id": 5,
+          "failure": "One disabled key triggers repeated pauses as empty parent arrays close.",
+          "check": "Inspect the expected pauses for [[{hidden:false}]]. Count redundant stops."
+        },
+        "decision": {
+          "id": 5,
+          "novelty": 4,
+          "usefulness": 3,
+          "feasibility": 4,
+          "verdict": "wildcard",
+          "reason": "Pause at the deepest truthy input emitting nothing and suppress redundant ancestor stops.",
+          "file": "src/index.js",
+          "grounding": "Truthy objects can return an empty string while bare false bypasses recursion. Debugger hook unverified."
+        }
+      }
+    ],
+    "dose_mode": "adaptive",
+    "dose_paths": {
+      "inversion": [
+        {
+          "round": 1,
+          "dose": 2,
+          "steer": "hold — Distinguish falsy inputs from truthy inputs that emit nothing."
+        },
+        {
+          "round": 2,
+          "dose": 2,
+          "steer": "hold — Show the exact path and reason whenever execution pauses."
+        },
+        {
+          "round": 3,
+          "dose": 2,
+          "steer": "hold — Include outer skips so the whole call is explained."
+        }
+      ],
+      "cross-domain analogy": [
+        {
+          "round": 1,
+          "dose": 2,
+          "steer": "hold — Show how adjacent skips share an offset while retaining distinct paths."
+        },
+        {
+          "round": 2,
+          "dose": 2,
+          "steer": "trip more — Record each event's original position before reversing playback."
+        },
+        {
+          "round": 3,
+          "dose": 3,
+          "steer": "trip more — Show what reverse grouping reveals beyond the earlier rewind."
+        }
+      ]
+    },
+    "rounds_used": 3,
+    "bad_trips": [],
+    "brief": {
+      "goal": "Help UI developers trace how nested conditions produce a clsx class string. Propose small, concrete debugging features.",
+      "constraints": "Preserve existing calls and output. Add no dependencies. Assume tracing is opt-in and src, test, type declarations and readme.md are the relevant areas.",
+      "success": "For clsx('btn', [false, ['active', {hidden:false}]]), ordinary output stays 'btn active'. Opt-in tracing shows which inputs contributed or were skipped and why.",
+      "boundaries": [
+        "No files explicitly off-limits.",
+        "Preserve the existing clsx API and behavior.",
+        "No new dependencies.",
+        "Limit proposals to class-string tracing.",
+        "No additional safety limits supplied.",
+        "Keep private data private. Never run proposed code."
+      ],
+      "starting_doses": {
+        "inversion": 2,
+        "cross-domain analogy": 2
+      }
+    },
+    "stop_reason": "max_rounds",
+    "graveyard": [
+      {
+        "id": 1,
+        "round": 1,
+        "operator": "inversion",
+        "idea": {
+          "title": "Rejection Letters",
+          "pitch": "An opt-in trace would report rejected inputs first, naming each path and reason, then credit the inputs behind `btn active`."
+        },
+        "check": {
+          "id": 1,
+          "novelty": 3,
+          "usefulness": 5,
+          "feasibility": 5,
+          "crossing": null,
+          "grounded": true,
+          "file": "src/index.js",
+          "grounding": "Recursive traversal skips falsy entries and disabled keys. Rejection reports are proposed and unverified.",
+          "feedback": "Distinguish falsy inputs from truthy inputs that emit nothing."
+        },
+        "critique": {
+          "id": 1,
+          "failure": "Rejection reports lump truthy non-emitters in with falsy inputs.",
+          "check": "Compare false, true, [] and {hidden:false}. Require distinct reasons."
+        },
+        "decision": {
+          "id": 1,
+          "novelty": 3,
+          "usefulness": 5,
+          "feasibility": 5,
+          "verdict": "kill",
+          "reason": "duplicate of #3",
+          "file": "src/index.js",
+          "grounding": "Falsy inputs, ignored booleans and disabled keys follow distinct checks. Rejection reporting unverified."
+        }
+      },
+      {
+        "id": 6,
+        "round": 2,
+        "operator": "inversion",
+        "idea": {
+          "title": "Class Roll Call",
+          "pitch": "An opt-in watchlist would answer for each expected class with its source path, a disabled key, or “never supplied.”"
+        },
+        "check": {
+          "id": 6,
+          "novelty": 3,
+          "usefulness": 4,
+          "feasibility": 4,
+          "crossing": null,
+          "grounded": true,
+          "file": "src/index.js",
+          "grounding": "Recursive traversal distinguishes emitted strings from disabled object keys. Watchlist tracking is proposed.",
+          "feedback": "Distinguish unnamed skips from classes never supplied."
+        },
+        "critique": {
+          "id": 6,
+          "failure": "The watchlist claims a class was never supplied when short-circuiting erased its name.",
+          "check": "Compare false && 'active' with bare false. Both reach clsx as false."
+        },
+        "decision": {
+          "id": 6,
+          "novelty": 3,
+          "usefulness": 3,
+          "feasibility": 2,
+          "verdict": "kill",
+          "reason": "A bare false and a short-circuited class are indistinguishable, making 'never supplied' unreliable.",
+          "file": "test/index.js",
+          "grounding": "Tests expect false && 'foo' to emit nothing. Recovery of the erased name is unsupported."
+        }
+      },
+      {
+        "id": 9,
+        "round": 3,
+        "operator": "inversion",
+        "idea": {
+          "title": "Exit Interview",
+          "pitch": "Opt-in tracing would pause as `[1][1]` closes and show its packing list: `[1][1][0]` added `active`, `[1][1][1].hidden` was false."
+        },
+        "check": {
+          "id": 9,
+          "novelty": 3,
+          "usefulness": 4,
+          "feasibility": 5,
+          "crossing": null,
+          "grounded": true,
+          "file": "src/index.js",
+          "grounding": "Recursive arrays return accumulated strings and omit falsy keys. Exit summaries are proposed, unverified.",
+          "feedback": "Include outer skips so the whole call is explained."
+        },
+        "critique": {
+          "id": 9,
+          "failure": "The nested exit summary hides skips outside its branch.",
+          "check": "Use the brief's example. Check whether the report explains [1][0] as well as hidden."
+        },
+        "decision": {
+          "id": 9,
+          "novelty": 3,
+          "usefulness": 3,
+          "feasibility": 4,
+          "verdict": "kill",
+          "reason": "duplicate of #5",
+          "file": "src/index.js",
+          "grounding": "Nested arrays return accumulated strings. Branch-exit pauses and summaries unverified."
+        }
+      },
+      {
+        "id": 10,
+        "round": 3,
+        "operator": "inversion",
+        "idea": {
+          "title": "The Lying Flag",
+          "pitch": "An opt-in type tripwire would pause at `[1].hidden` when `{hidden:'false'}` adds `hidden` and explain that nonempty strings are truthy."
+        },
+        "check": {
+          "id": 10,
+          "novelty": 4,
+          "usefulness": 2,
+          "feasibility": 5,
+          "crossing": null,
+          "grounded": true,
+          "file": "src/index.js",
+          "grounding": "Object keys pass a truthiness check, so 'false' enables hidden. The tripwire is proposed, unverified.",
+          "feedback": "Pair suspicious inclusions with ordinary skip explanations."
+        },
+        "critique": {
+          "id": 10,
+          "failure": "The tripwire rereads a getter and reports a different value from the one that enabled the class.",
+          "check": "Review the proposed lookup for a getter returning 'false' then false. Require one read."
+        },
+        "decision": {
+          "id": 10,
+          "novelty": 3,
+          "usefulness": 3,
+          "feasibility": 5,
+          "verdict": "kill",
+          "reason": "duplicate of #5",
+          "file": "src/index.js",
+          "grounding": "The object loop reads each flag once and accepts 'false' as truthy. Type-triggered pauses unverified."
+        }
+      },
+      {
+        "id": 11,
+        "round": 3,
+        "operator": "cross-domain analogy",
+        "idea": {
+          "title": "Return Crates",
+          "pitch": "Opt in to stamp each event with its original path and sequence, then play backward to repack nested arrays into crates labeled with contributions and skip reasons."
+        },
+        "check": {
+          "id": 11,
+          "novelty": 2,
+          "usefulness": 5,
+          "feasibility": 4,
+          "crossing": null,
+          "grounded": true,
+          "file": "src/index.js",
+          "grounding": "Ordered recursive traversal supports path tracking. Event recording and reverse reconstruction are proposed, unverified.",
+          "feedback": "Show what reverse grouping reveals beyond the earlier rewind."
+        },
+        "critique": {
+          "id": 11,
+          "failure": "Reverse reconstruction loses empty arrays because they produce no leaf events.",
+          "check": "Compare ['btn',[]] with ['btn']. Require the empty branch to survive reconstruction."
+        },
+        "decision": {
+          "id": 11,
+          "novelty": 2,
+          "usefulness": 3,
+          "feasibility": 3,
+          "verdict": "kill",
+          "reason": "duplicate of #3",
+          "file": "test/classnames.js",
+          "grounding": "Tests expect empty nested arrays to leave output unchanged. Reverse reconstruction unverified."
+        }
+      },
+      {
+        "id": 12,
+        "round": 3,
+        "operator": "cross-domain analogy",
+        "idea": {
+          "title": "Raking Light",
+          "pitch": "Opt in to record each event’s original offset, then sweep `btn  active` backward to expose one space baked into `btn ` and one inserted by clsx."
+        },
+        "check": {
+          "id": 12,
+          "novelty": 4,
+          "usefulness": 2,
+          "feasibility": 4,
+          "crossing": null,
+          "grounded": true,
+          "file": "src/index.js",
+          "grounding": "Strings retain trailing spaces and joins add a separator. Offset tracking is proposed, unverified.",
+          "feedback": "Show skipped inputs alongside whitespace origins."
+        },
+        "critique": {
+          "id": 12,
+          "failure": "Nested offsets misattribute separators when local positions are treated as global.",
+          "check": "Trace ['x',['btn ','active']]. Verify offset 5 belongs to 'btn ' and offset 6 to clsx."
+        },
+        "decision": {
+          "id": 12,
+          "novelty": 3,
+          "usefulness": 2,
+          "feasibility": 4,
+          "verdict": "kill",
+          "reason": "duplicate of #3",
+          "file": "src/index.js",
+          "grounding": "Strings retain whitespace and joins insert spaces. Global offset attribution unverified."
+        }
+      },
+      {
+        "id": 7,
+        "round": 2,
+        "operator": "cross-domain analogy",
+        "idea": {
+          "title": "Restoration Rewind",
+          "pitch": "An opt-in replay would rewind `btn active` to `btn`, then pause twice at offset 3 for `[1][1].hidden` (disabled key) and `[1][0]` (false value)."
+        },
+        "check": {
+          "id": 7,
+          "novelty": 4,
+          "usefulness": 3,
+          "feasibility": 3,
+          "crossing": null,
+          "grounded": false,
+          "file": "src/index.js",
+          "grounding": "Traversal reaches hidden at [1][1][1].hidden after active. Its output offset is 10, not 3.",
+          "feedback": "Record each event's original position before reversing playback."
+        },
+        "decision": {
+          "id": 7,
+          "novelty": 4,
+          "usefulness": 3,
+          "feasibility": 3,
+          "file": "src/index.js",
+          "grounding": "Traversal reaches hidden at [1][1][1].hidden after active. Its output offset is 10, not 3.",
+          "verdict": "kill",
+          "reason": "Unverified premise."
+        }
+      },
+      {
+        "id": 8,
+        "round": 2,
+        "operator": "cross-domain analogy",
+        "idea": {
+          "title": "Study Collection",
+          "pitch": "An opt-in catalogue would group matching class names, showing `btn` twice on exhibit from `[0]` and `[1][1]` and once in storage from `[1][0].btn` (false)."
+        },
+        "check": {
+          "id": 8,
+          "novelty": 3,
+          "usefulness": 3,
+          "feasibility": 4,
+          "crossing": null,
+          "grounded": false,
+          "file": "src/index.js",
+          "grounding": "Duplicate contributions are preserved. The claimed paths require an unverified alternate input. The success example supplies btn once.",
+          "feedback": "Give a matching duplicate-input example and account for unnamed skips."
+        },
+        "decision": {
+          "id": 8,
+          "novelty": 3,
+          "usefulness": 3,
+          "feasibility": 4,
+          "file": "src/index.js",
+          "grounding": "Duplicate contributions are preserved. The claimed paths require an unverified alternate input. The success example supplies btn once.",
+          "verdict": "kill",
+          "reason": "Unverified premise."
+        }
+      }
+    ],
+    "integration": {
+      "experiment": "Trace clsx.trace(['btn', false, null, 'active']). Fail if output differs from 'btn active' or offset 3 lacks exactly two ordered skips at paths [0,1] and [0,2], labeled 'false' and 'null'.",
+      "first_step": "Add one regression test for adjacent skips sharing offset 3. Assert both paths, reasons, order, and unchanged ordinary clsx output."
+    }
+  },
+  "ideas": [
+    {
+      "title": "Ghost Mounts",
+      "pitch": "clsx.trace() would tag each output span with its input path and leave empty mounts for skips, labeled “false value” or “hidden key disabled.”"
+    },
+    {
+      "title": "Loan Condition Report",
+      "pitch": "Compare two opt-in traces by input path to catch 'btn' changing lenders from [0] to [1] while the class string stays identical."
+    },
+    {
+      "title": "Branch Blackout",
+      "pitch": "An opt-in trace would preview the output with each nested branch muted, revealing that removing `[1][1]` costs you `active`."
+    }
+  ],
+  "verdicts": [
+    "keeper",
+    "keeper",
+    "keeper"
+  ],
+  "status": "complete"
+}

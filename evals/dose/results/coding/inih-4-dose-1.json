@@ -1,0 +1,120 @@
+{
+  "test": "coding",
+  "project": "inih",
+  "block": 4,
+  "arm": "dose-1",
+  "model": "gpt-6.3-astra",
+  "effort": "high",
+  "calls": [
+    {
+      "stage": "brief",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8197,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 141,
+        "reasoning_output_tokens": 8
+      },
+      "output": "{\"goal\":\"Propose small, concrete diagnostics for streamed INI mistakes in inih (C).\",\"constraints\":\"Target embedded systems with tight memory budgets. Assume single-pass parsing and bounded diagnostic storage. Focus on ini.c, ini.h and tests.\",\"success\":\"Show how each feature identifies a malformed streamed input, report its memory cost, and demonstrate that existing callers and tests still work.\",\"boundaries\":[\"Preserve the existing parser API.\",\"Add no dependencies.\",\"Keep proposals small and focused on diagnostics.\",\"Avoid unbounded buffering.\",\"No files explicitly off-limits.\"],\"starting_doses\":{\"inversion\":1,\"cross-domain analogy\":1}}"
+    },
+    {
+      "stage": "psychonaut",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8281,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 314,
+        "reasoning_output_tokens": 203
+      },
+      "output": "[{\"title\":\"Name the Missing Bracket\",\"pitch\":\"On `[radio` without `]`, fire an optional compile-time hook with the line and MISSING_RBRACKET. Zero retained bytes. Test that the usual error line stays unchanged.\"},{\"title\":\"Catch Swallowed Lines\",\"pitch\":\"After trimming line endings, scan for a stray CR in `a=1\\\\rb=2` and flag a likely merged line through an optional hook. Zero retained bytes. Test that legacy handlers still receive the original value.\"}]"
+    },
+    {
+      "stage": "psychonaut",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8283,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 279,
+        "reasoning_output_tokens": 182
+      },
+      "output": "[\n  {\"title\":\"Condition Report\",\"pitch\":\"Borrow a curator’s damage codes. An optional hook would flag a missing ] with the existing line number. Zero persistent bytes. Test malformed streams and unchanged default returns.\"},\n  {\"title\":\"Raking Light\",\"pitch\":\"Expose hidden defects like a conservator. An opt-in key scan would report the column of a stray control byte using one pointer. Test a corrupted key and unchanged legacy callbacks.\"}\n]"
+    },
+    {
+      "stage": "check",
+      "access": "read",
+      "usage": {
+        "input_tokens": 49343,
+        "cached_input_tokens": 33292,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 690,
+        "reasoning_output_tokens": 8
+      },
+      "output": "[\n  {\n    \"id\": 1,\n    \"novelty\": 2,\n    \"usefulness\": 5,\n    \"feasibility\": 5,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"ini.c\",\n    \"grounding\": \"Missing brackets already trigger a first-error line assignment. Hook, storage cost and compatibility tests remain unverified.\",\n    \"feedback\": \"Specify whether subsequent malformed sections also trigger diagnostics.\"\n  },\n  {\n    \"id\": 2,\n    \"novelty\": 4,\n    \"usefulness\": 4,\n    \"feasibility\": 5,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"ini.c\",\n    \"grounding\": \"Whitespace trimming preserves interior CR bytes in the example value. Hook, storage cost and compatibility tests remain unverified.\",\n    \"feedback\": \"Distinguish merged assignments from intentional control bytes and normal CRLF endings.\"\n  },\n  {\n    \"id\": 3,\n    \"novelty\": 1,\n    \"usefulness\": 4,\n    \"feasibility\": 5,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"ini.c\",\n    \"grounding\": \"The section parser detects missing brackets and tracks line numbers. Hook, storage cost and compatibility tests remain unverified.\",\n    \"feedback\": \"Choose a different failure mode to distinguish this from pitch 1.\"\n  },\n  {\n    \"id\": 4,\n    \"novelty\": 3,\n    \"usefulness\": 4,\n    \"feasibility\": 4,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"ini.c\",\n    \"grounding\": \"The parser exposes key boundaries and the line buffer before key copying. Column reporting, pointer cost and compatibility tests remain unverified.\",\n    \"feedback\": \"Define forbidden bytes and column numbering, then give one corrupted-key example.\"\n  }\n]"
+    },
+    {
+      "stage": "psychonaut",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8517,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 295,
+        "reasoning_output_tokens": 190
+      },
+      "output": "[{\"title\":\"Spot the Weld\",\"pitch\":\"An opt-in numeric-field check would flag `port=80baud=9600` only when digits lead into another key and `=`. One pointer. Test control bytes, CRLF and unchanged callbacks.\"},{\"title\":\"Expose the Impostor\",\"pitch\":\"Before accepting an indented continuation, optionally warn if it starts with a known key and `=`. Zero retained bytes. Test accidental indentation, intentional multiline values and unchanged legacy returns.\"}]"
+    },
+    {
+      "stage": "psychonaut",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8518,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 558,
+        "reasoning_output_tokens": 433
+      },
+      "output": "[{\"title\":\"Accession Label\",\"pitch\":\"An opt-in equals-only rule would flag forbidden 0x3A at the existing delimiter check. `po:rt=3` reports byte column 3, counting from 1. Zero extra storage. Test unchanged callbacks.\"},{\"title\":\"Mounting Margin\",\"pitch\":\"An optional hook would flag forbidden leading 0x20 or 0x09 at byte column 1 when an apparent assignment becomes a continuation. `mode=on\\\\n port=3` flags line 2. One pointer. Test unchanged returns and callbacks.\"}]"
+    },
+    {
+      "stage": "check",
+      "access": "read",
+      "usage": {
+        "input_tokens": 51109,
+        "cached_input_tokens": 41559,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 707,
+        "reasoning_output_tokens": 39
+      },
+      "output": "[\n  {\n    \"id\": 5,\n    \"novelty\": 4,\n    \"usefulness\": 4,\n    \"feasibility\": 4,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"ini.c\",\n    \"grounding\": \"The first delimiter splits the assignment, leaving subsequent equals signs in the value. Numeric selection, pointer cost and regression results are unverified.\",\n    \"feedback\": \"Define numeric-field selection and show a legitimate lookalike that stays silent.\"\n  },\n  {\n    \"id\": 6,\n    \"novelty\": 4,\n    \"usefulness\": 4,\n    \"feasibility\": 3,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"ini.c\",\n    \"grounding\": \"Indented continuations reach the previous key's handler before assignment detection. Known-key lookup, storage cost and regression results are unverified.\",\n    \"feedback\": \"Specify who supplies known keys and account for lookup memory.\"\n  },\n  {\n    \"id\": 7,\n    \"novelty\": 2,\n    \"usefulness\": 4,\n    \"feasibility\": 5,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"ini.c\",\n    \"grounding\": \"Delimiter detection accepts colon or equals. Existing pointers locate the example's colon at byte three. Storage and regression results are unverified.\",\n    \"feedback\": \"Show how the warning preserves parsing and ignores colons inside values.\"\n  },\n  {\n    \"id\": 8,\n    \"novelty\": 3,\n    \"usefulness\": 5,\n    \"feasibility\": 5,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"ini.c\",\n    \"grounding\": \"The original line and trimmed start remain available when line two becomes a continuation. Pointer cost and regression results are unverified.\",\n    \"feedback\": \"Define apparent assignments precisely and test intentional indented equations.\"\n  }\n]"
+    },
+    {
+      "stage": "psychonaut",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8750,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 314,
+        "reasoning_output_tokens": 187
+      },
+      "output": "[\n  {\"title\":\"The Vanishing Port\",\"pitch\":\"Opt in for [net] port only. Check decimal overflow before each multiply. Warn on 65536, stay silent on 65535 and label=65536. One unsigned short and one pointer. Test unchanged callbacks and returns.\"},\n  {\"title\":\"The Silent Rewrite\",\"pitch\":\"Opt in for [uart] baud only. Set a flag on assignment and reset it at each section header. Warn on a second baud in the same block, stay silent in [backup]. One byte. Test both callbacks and the legacy return.\"}\n]"
+    },
+    {
+      "stage": "psychonaut",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8745,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 384,
+        "reasoning_output_tokens": 245
+      },
+      "output": "[{\"title\":\"Window Mat\",\"pitch\":\"Mask the section header like a print mount. An opt-in scan would flag `[net]port=3` only if `]` is followed by optional spaces, an ASCII identifier and `=`. One pointer. Test that indented ` x = y` stays quiet and legacy callbacks match.\"},{\"title\":\"Loan Tag\",\"pitch\":\"Like checking a loan tag against the original label, an opt-in length check would flag `speed=1\\\\n fast` when a four-byte continuation key buffer turns `speed` into `spe`. Zero retained bytes. Test unchanged callbacks and returns, including intentional indented equations.\"}"
+    }
+  ],
+  "status": "failed",
+  "failure": "ValueError"
+}

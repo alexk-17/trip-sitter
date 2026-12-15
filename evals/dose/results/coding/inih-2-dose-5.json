@@ -1,0 +1,303 @@
+{
+  "test": "coding",
+  "project": "inih",
+  "block": 2,
+  "arm": "dose-5",
+  "model": "gpt-6.3-astra",
+  "effort": "high",
+  "calls": [
+    {
+      "stage": "brief",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8194,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 231,
+        "reasoning_output_tokens": 84
+      },
+      "output": "{\"goal\":\"Propose small C features that help embedded developers pinpoint mistakes in streamed INI input.\",\"constraints\":\"Preserve the parser API. Keep memory overhead low. Assume ini.c and ini.h are the core and tests holds regression cases. No memory budget was specified.\",\"success\":\"Stream a malformed section header on line 3. Verify the diagnostic identifies line 3 and the error type, memory use stays bounded, and existing callers retain their behavior.\",\"boundaries\":[\"No files explicitly off-limits.\",\"No breaking parser API changes.\",\"No new dependencies.\",\"Keep proposals focused on streamed INI diagnostics.\",\"Avoid buffering the entire input.\"],\"starting_doses\":{\"inversion\":5,\"cross-domain analogy\":5}}"
+    },
+    {
+      "stage": "psychonaut",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8304,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 241,
+        "reasoning_output_tokens": 150
+      },
+      "output": "[{\"title\":\"Crash Receipt\",\"pitch\":\"Let an opt-in macro intercept each parser rejection and stamp its line and reason into one fixed-size record, e.g. 3 | UNCLOSED_SECTION.\"},{\"title\":\"Ghost Bracket\",\"pitch\":\"On a rejected header, virtually append ] and retry just the syntax check; if it passes, flag line 3 as MISSING_BRACKET without touching input or firing callbacks.\"}]"
+    },
+    {
+      "stage": "psychonaut",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8306,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 383,
+        "reasoning_output_tokens": 290
+      },
+      "output": "[{\"title\":\"The Damage Roll\",\"pitch\":\"Punch a museum condition code per line into a four-byte circular strip. An opt-in hook could decode the third mark as line 3, malformed section.\"},{\"title\":\"The Ghost Bracket\",\"pitch\":\"Borrow reversible restoration. Trial a phantom ] at the failed header’s end. If it fits, report line 3, missing ], without touching the stream or changing parser behavior.\"}]"
+    },
+    {
+      "stage": "check",
+      "access": "read",
+      "usage": {
+        "input_tokens": 48460,
+        "cached_input_tokens": 40758,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 742,
+        "reasoning_output_tokens": 6
+      },
+      "output": "[\n  {\n    \"id\": 1,\n    \"novelty\": 2,\n    \"usefulness\": 5,\n    \"feasibility\": 5,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"ini.c\",\n    \"grounding\": \"The stream parser tracks line numbers and distinguishes missing brackets. The diagnostic macro and record are proposed.\",\n    \"feedback\": \"Preserve the first failure so later errors cannot overwrite it.\"\n  },\n  {\n    \"id\": 2,\n    \"novelty\": 4,\n    \"usefulness\": 4,\n    \"feasibility\": 4,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"ini.c\",\n    \"grounding\": \"The header scan stops at a closing bracket, inline comment or string end. Virtual retry is unverified.\",\n    \"feedback\": \"Handle inline comments and truncated headers before suggesting a repair.\"\n  },\n  {\n    \"id\": 3,\n    \"novelty\": 4,\n    \"usefulness\": 3,\n    \"feasibility\": 4,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"ini.c\",\n    \"grounding\": \"The stream loop counts lines and detects malformed headers. Four-byte encoding and wraparound recovery are unverified.\",\n    \"feedback\": \"Explain how the original line number survives ring wraparound.\"\n  },\n  {\n    \"id\": 4,\n    \"novelty\": 1,\n    \"usefulness\": 4,\n    \"feasibility\": 4,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"ini.c\",\n    \"grounding\": \"Missing closing brackets have a dedicated rejection branch. The phantom bracket trial is unverified.\",\n    \"feedback\": \"Differentiate this from pitch 2 with a distinct diagnostic mechanism.\"\n  }\n]"
+    },
+    {
+      "stage": "critic",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8855,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 265,
+        "reasoning_output_tokens": 58
+      },
+      "output": "[\n  {\"id\":1,\"failure\":\"A later rejection overwrites the first error record.\",\"check\":\"Trace a malformed header on line 3 and a bad assignment on line 4. The record must retain 3 | UNCLOSED_SECTION.\"},\n  {\"id\":2,\"failure\":\"A truncated header passes the virtual retry even though the next chunk contains ].\",\"check\":\"Trace a valid header split just before ]. Check whether the first chunk triggers MISSING_BRACKET.\"},\n  {\"id\":3,\"failure\":\"Ring wraparound erases line 3's error before the hook reads it.\",\"check\":\"Trace a malformed line 3 followed by one full ring of valid lines. Try to recover the original line and reason.\"},\n  {\"id\":4,\"failure\":\"A phantom ] appended after an inline comment is invisible to the header scan.\",\"check\":\"With inline comments enabled, trace `[net ; note` on line 3. Check whether the retry stops at the semicolon before reaching ].\"}\n]"
+    },
+    {
+      "stage": "sitter",
+      "access": "read",
+      "usage": {
+        "input_tokens": 53333,
+        "cached_input_tokens": 43440,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 712,
+        "reasoning_output_tokens": 26
+      },
+      "output": "[\n  {\n    \"id\": 1,\n    \"best_id\": 1,\n    \"novelty\": 2,\n    \"usefulness\": 5,\n    \"feasibility\": 5,\n    \"verdict\": \"keeper\",\n    \"reason\": \"Record the first rejection only, preserving line 3 and its cause in constant space.\",\n    \"file\": \"ini.c\",\n    \"grounding\": \"The stream parser guards the first error and distinguishes unclosed sections. The opt-in record and compatibility are unverified.\"\n  },\n  {\n    \"id\": 2,\n    \"best_id\": 2,\n    \"novelty\": 4,\n    \"usefulness\": 2,\n    \"feasibility\": 3,\n    \"verdict\": \"kill\",\n    \"reason\": \"The retry adds no diagnostic precision and risks misclassifying truncated headers.\",\n    \"file\": \"ini.c\",\n    \"grounding\": \"The parser already detects missing brackets and drains overlong lines. Virtual retry is unverified.\"\n  },\n  {\n    \"id\": 3,\n    \"best_id\": 3,\n    \"novelty\": 4,\n    \"usefulness\": 2,\n    \"feasibility\": 3,\n    \"verdict\": \"kill\",\n    \"reason\": \"Ring wraparound erases the original failure before a delayed inspection.\",\n    \"file\": \"ini.c\",\n    \"grounding\": \"The stream loop counts lines and preserves the first error number. Four-byte encoding and error recovery are unverified.\"\n  },\n  {\n    \"id\": 4,\n    \"best_id\": 2,\n    \"novelty\": 4,\n    \"usefulness\": 2,\n    \"feasibility\": 3,\n    \"verdict\": \"kill\",\n    \"reason\": \"duplicate of #2\",\n    \"file\": \"ini.c\",\n    \"grounding\": \"With inline comments enabled, the header scan stops at a whitespace-prefixed comment marker. Phantom bracket handling is unverified.\"\n  }\n]"
+    },
+    {
+      "stage": "integration",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8504,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 151,
+        "reasoning_output_tokens": 49
+      },
+      "output": "{\"experiment\":\"Stream \\\"[ok]\\\\nx=1\\\\n[broken\\\\nbad\\\" with continued parsing enabled and bare keys disabled. Fail if the record differs from 3 | UNCLOSED_SECTION, diagnostics use more than one fixed-size record, or return values or callbacks differ from baseline.\",\"first_step\":\"Add a two-error stream regression test in tests. In ini.c, guard an opt-in diagnostic macro with the existing first-error check. Leave the public API unchanged.\"}"
+    }
+  ],
+  "report": {
+    "status": "complete",
+    "problem": "inih (C). Help embedded developers diagnose configuration mistakes in streamed INI input under tight memory limits. Keep the existing parser API working. Propose small, concrete features. No new dependencies.",
+    "ideas": [
+      {
+        "id": 1,
+        "round": 1,
+        "operator": "inversion",
+        "idea": {
+          "title": "Crash Receipt",
+          "pitch": "Let an opt-in macro intercept each parser rejection and stamp its line and reason into one fixed-size record, e.g. 3 | UNCLOSED_SECTION."
+        },
+        "check": {
+          "id": 1,
+          "novelty": 2,
+          "usefulness": 5,
+          "feasibility": 5,
+          "crossing": null,
+          "grounded": true,
+          "file": "ini.c",
+          "grounding": "The stream parser tracks line numbers and distinguishes missing brackets. The diagnostic macro and record are proposed.",
+          "feedback": "Preserve the first failure so later errors cannot overwrite it."
+        },
+        "critique": {
+          "id": 1,
+          "failure": "A later rejection overwrites the first error record.",
+          "check": "Trace a malformed header on line 3 and a bad assignment on line 4. The record must retain 3 | UNCLOSED_SECTION."
+        },
+        "decision": {
+          "id": 1,
+          "novelty": 2,
+          "usefulness": 5,
+          "feasibility": 5,
+          "verdict": "keeper",
+          "reason": "Record the first rejection only, preserving line 3 and its cause in constant space.",
+          "file": "ini.c",
+          "grounding": "The stream parser guards the first error and distinguishes unclosed sections. The opt-in record and compatibility are unverified."
+        }
+      }
+    ],
+    "dose_mode": "fixed",
+    "dose_paths": {
+      "inversion": [
+        {
+          "round": 1,
+          "dose": 5,
+          "steer": "hold — Handle inline comments and truncated headers before suggesting a repair."
+        }
+      ],
+      "cross-domain analogy": [
+        {
+          "round": 1,
+          "dose": 5,
+          "steer": "hold — Explain how the original line number survives ring wraparound."
+        }
+      ]
+    },
+    "rounds_used": 1,
+    "bad_trips": [],
+    "brief": {
+      "goal": "Propose small C features that help embedded developers pinpoint mistakes in streamed INI input.",
+      "constraints": "Preserve the parser API. Keep memory overhead low. Assume ini.c and ini.h are the core and tests holds regression cases. No memory budget was specified.",
+      "success": "Stream a malformed section header on line 3. Verify the diagnostic identifies line 3 and the error type, memory use stays bounded, and existing callers retain their behavior.",
+      "boundaries": [
+        "No files explicitly off-limits.",
+        "No breaking parser API changes.",
+        "No new dependencies.",
+        "Keep proposals focused on streamed INI diagnostics.",
+        "Avoid buffering the entire input.",
+        "Keep private data private. Never run proposed code."
+      ],
+      "starting_doses": {
+        "inversion": 5,
+        "cross-domain analogy": 5
+      }
+    },
+    "stop_reason": "max_dose",
+    "graveyard": [
+      {
+        "id": 2,
+        "round": 1,
+        "operator": "inversion",
+        "idea": {
+          "title": "Ghost Bracket",
+          "pitch": "On a rejected header, virtually append ] and retry just the syntax check; if it passes, flag line 3 as MISSING_BRACKET without touching input or firing callbacks."
+        },
+        "check": {
+          "id": 2,
+          "novelty": 4,
+          "usefulness": 4,
+          "feasibility": 4,
+          "crossing": null,
+          "grounded": true,
+          "file": "ini.c",
+          "grounding": "The header scan stops at a closing bracket, inline comment or string end. Virtual retry is unverified.",
+          "feedback": "Handle inline comments and truncated headers before suggesting a repair."
+        },
+        "critique": {
+          "id": 2,
+          "failure": "A truncated header passes the virtual retry even though the next chunk contains ].",
+          "check": "Trace a valid header split just before ]. Check whether the first chunk triggers MISSING_BRACKET."
+        },
+        "decision": {
+          "id": 2,
+          "novelty": 4,
+          "usefulness": 2,
+          "feasibility": 3,
+          "verdict": "kill",
+          "reason": "The retry adds no diagnostic precision and risks misclassifying truncated headers.",
+          "file": "ini.c",
+          "grounding": "The parser already detects missing brackets and drains overlong lines. Virtual retry is unverified."
+        }
+      },
+      {
+        "id": 3,
+        "round": 1,
+        "operator": "cross-domain analogy",
+        "idea": {
+          "title": "The Damage Roll",
+          "pitch": "Punch a museum condition code per line into a four-byte circular strip. An opt-in hook could decode the third mark as line 3, malformed section."
+        },
+        "check": {
+          "id": 3,
+          "novelty": 4,
+          "usefulness": 3,
+          "feasibility": 4,
+          "crossing": null,
+          "grounded": true,
+          "file": "ini.c",
+          "grounding": "The stream loop counts lines and detects malformed headers. Four-byte encoding and wraparound recovery are unverified.",
+          "feedback": "Explain how the original line number survives ring wraparound."
+        },
+        "critique": {
+          "id": 3,
+          "failure": "Ring wraparound erases line 3's error before the hook reads it.",
+          "check": "Trace a malformed line 3 followed by one full ring of valid lines. Try to recover the original line and reason."
+        },
+        "decision": {
+          "id": 3,
+          "novelty": 4,
+          "usefulness": 2,
+          "feasibility": 3,
+          "verdict": "kill",
+          "reason": "Ring wraparound erases the original failure before a delayed inspection.",
+          "file": "ini.c",
+          "grounding": "The stream loop counts lines and preserves the first error number. Four-byte encoding and error recovery are unverified."
+        }
+      },
+      {
+        "id": 4,
+        "round": 1,
+        "operator": "cross-domain analogy",
+        "idea": {
+          "title": "The Ghost Bracket",
+          "pitch": "Borrow reversible restoration. Trial a phantom ] at the failed header’s end. If it fits, report line 3, missing ], without touching the stream or changing parser behavior."
+        },
+        "check": {
+          "id": 4,
+          "novelty": 1,
+          "usefulness": 4,
+          "feasibility": 4,
+          "crossing": null,
+          "grounded": true,
+          "file": "ini.c",
+          "grounding": "Missing closing brackets have a dedicated rejection branch. The phantom bracket trial is unverified.",
+          "feedback": "Differentiate this from pitch 2 with a distinct diagnostic mechanism."
+        },
+        "critique": {
+          "id": 4,
+          "failure": "A phantom ] appended after an inline comment is invisible to the header scan.",
+          "check": "With inline comments enabled, trace `[net ; note` on line 3. Check whether the retry stops at the semicolon before reaching ]."
+        },
+        "decision": {
+          "id": 4,
+          "novelty": 4,
+          "usefulness": 2,
+          "feasibility": 3,
+          "verdict": "kill",
+          "reason": "duplicate of #2",
+          "file": "ini.c",
+          "grounding": "With inline comments enabled, the header scan stops at a whitespace-prefixed comment marker. Phantom bracket handling is unverified."
+        }
+      }
+    ],
+    "integration": {
+      "experiment": "Stream \"[ok]\\nx=1\\n[broken\\nbad\" with continued parsing enabled and bare keys disabled. Fail if the record differs from 3 | UNCLOSED_SECTION, diagnostics use more than one fixed-size record, or return values or callbacks differ from baseline.",
+      "first_step": "Add a two-error stream regression test in tests. In ini.c, guard an opt-in diagnostic macro with the existing first-error check. Leave the public API unchanged."
+    }
+  },
+  "ideas": [
+    {
+      "title": "Crash Receipt",
+      "pitch": "Let an opt-in macro intercept each parser rejection and stamp its line and reason into one fixed-size record, e.g. 3 | UNCLOSED_SECTION."
+    },
+    {
+      "title": "Ghost Bracket",
+      "pitch": "On a rejected header, virtually append ] and retry just the syntax check; if it passes, flag line 3 as MISSING_BRACKET without touching input or firing callbacks."
+    },
+    {
+      "title": "The Damage Roll",
+      "pitch": "Punch a museum condition code per line into a four-byte circular strip. An opt-in hook could decode the third mark as line 3, malformed section."
+    }
+  ],
+  "verdicts": [
+    "keeper",
+    "kill",
+    "kill"
+  ],
+  "status": "complete"
+}

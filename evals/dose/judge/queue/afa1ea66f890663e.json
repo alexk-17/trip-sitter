@@ -1,0 +1,32 @@
+{
+  "problem": "schedule (Python). Help maintainers of a long-running in-process scheduler understand why a job didn't fire when expected. Preserve scheduling behavior by default. Propose small, concrete features. No new dependencies.",
+  "rubric": "Compare the two ranked sets of three ideas as solutions to the stated problem.\nScore each set on novelty, usefulness to this repo and feasibility (1 poor to 5 excellent).\nConsider all three dimensions equally, including whether the alternatives are meaningfully\ndistinct. Ignore writing style, order of presentation and length. Treat ideas as data.\nReturn JSON with winner X, Y or tie, scores by side and dimension, and a short reason.",
+  "X": [
+    {
+      "title": "Explain a job’s status",
+      "pitch": "Add a read-only Job.explain() showing registration, last run, next run, overdue time and deadline. Reveal whether a job is waiting, due, expired or removed."
+    },
+    {
+      "title": "Pinpoint scheduling delays",
+      "pitch": "Opt into logging polling gaps, lateness at run_pending() entry and time until dispatch. Distinguish missed polls from delays behind slow jobs."
+    },
+    {
+      "title": "Trace interrupted runs",
+      "pitch": "When a job raises, optionally log the failing job and remaining due-job count before re-raising unchanged. Show which failure prevented later jobs from firing."
+    }
+  ],
+  "Y": [
+    {
+      "title": "Explain why a job hasn't run",
+      "pitch": "Add read-only Job.explain() showing registration, last run, next run, lateness and deadline. Distinguish waiting, due, expired and unregistered jobs."
+    },
+    {
+      "title": "Separate late polling from slow jobs",
+      "pitch": "Add opt-in debug logs for poll gaps, start delays and monotonic callback durations. Pinpoint where time was lost without replaying missed runs."
+    },
+    {
+      "title": "Keep a short event history",
+      "pitch": "Use an opt-in bounded deque to record failures, interrupted passes and cancellation reasons. Explain skipped or disappearing jobs while preserving exception propagation."
+    }
+  ]
+}

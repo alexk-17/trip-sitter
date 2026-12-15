@@ -1,0 +1,669 @@
+{
+  "test": "coding",
+  "project": "mercenary",
+  "block": 2,
+  "arm": "dose-1",
+  "model": "gpt-6.3-astra",
+  "effort": "high",
+  "calls": [
+    {
+      "stage": "brief",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8193,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 167,
+        "reasoning_output_tokens": 48
+      },
+      "output": "{\"goal\":\"Propose small, concrete features that help occasional Mercenary users recover safely from mistaken nested subcommands.\",\"constraints\":\"Ruby CLI. No new dependencies. Assume lib contains command handling and spec contains tests.\",\"success\":\"A mistyped nested subcommand shows a valid correction and exits without running any command handler. Execution requires an explicit retry.\",\"boundaries\":[\"No automatic correction or execution.\",\"No new dependencies.\",\"Limit proposals to subcommand recovery.\",\"No files or APIs explicitly off-limits.\"],\"starting_doses\":{\"inversion\":1,\"cross-domain analogy\":1}}"
+    },
+    {
+      "stage": "psychonaut",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8271,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 145,
+        "reasoning_output_tokens": 57
+      },
+      "output": "[{\"title\":\"Catch the Typo\",\"pitch\":\"If `app team lsit` misses by one transposition, suggest `app team list` and exit before any handler runs. Require a retry.\"},{\"title\":\"Find the Missing Step\",\"pitch\":\"If `app team invite` skips a unique intermediate command, suggest `app team member invite` and exit before any handler runs. Require a retry.\"}]"
+    },
+    {
+      "stage": "psychonaut",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8273,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 204,
+        "reasoning_output_tokens": 114
+      },
+      "output": "[{\"title\":\"Restoration Overlay\",\"pitch\":\"Spot a swapped letter pair in `repo tag lsit`, display `repo tag list` as the restored reading, then exit without running handlers.\"},{\"title\":\"On Loan\",\"pitch\":\"When `repo tag prune` fails, look up `prune`’s unique home, display `repo branch prune` on a loan slip, then exit without running handlers.\"}]"
+    },
+    {
+      "stage": "check",
+      "access": "read",
+      "usage": {
+        "input_tokens": 64989,
+        "cached_input_tokens": 58870,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 755,
+        "reasoning_output_tokens": 28
+      },
+      "output": "[\n  {\n    \"id\": 1,\n    \"novelty\": 2,\n    \"usefulness\": 5,\n    \"feasibility\": 5,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"lib/mercenary/command.rb\",\n    \"grounding\": \"Nested lookup returns the current command on a miss. Swap detection and safe exit are proposed, unverified.\",\n    \"feedback\": \"Handle tied matches without guessing.\"\n  },\n  {\n    \"id\": 2,\n    \"novelty\": 4,\n    \"usefulness\": 5,\n    \"feasibility\": 5,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"lib/mercenary/command.rb\",\n    \"grounding\": \"Child commands expose their own children and full names. Missing-step detection and safe exit are unverified.\",\n    \"feedback\": \"Define uniqueness across aliases and competing paths.\"\n  },\n  {\n    \"id\": 3,\n    \"novelty\": 1,\n    \"usefulness\": 5,\n    \"feasibility\": 5,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"lib/mercenary/command.rb\",\n    \"grounding\": \"Registered child names support swap comparisons. Restoration hints and safe exit are proposed, unverified.\",\n    \"feedback\": \"Explore a different mistake pattern from pitch 1.\"\n  },\n  {\n    \"id\": 4,\n    \"novelty\": 4,\n    \"usefulness\": 4,\n    \"feasibility\": 4,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"lib/mercenary/command.rb\",\n    \"grounding\": \"Parent links, child maps and full names support cross-branch lookup. Unique-home detection and safe exit are unverified.\",\n    \"feedback\": \"Distinguish misplaced subcommands from legitimate positional arguments.\"\n  }\n]"
+    },
+    {
+      "stage": "psychonaut",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8470,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 223,
+        "reasoning_output_tokens": 131
+      },
+      "output": "[{\"title\":\"Cut Short\",\"pitch\":\"For `app team inv`, suggest `app team invite` if every matching name and alias points to one child. Exit before handlers and require a retry.\"},{\"title\":\"The Stolen Space\",\"pitch\":\"For `app team memberlist`, try every split into two valid subcommands. Collapse aliases, show all distinct matching paths, then exit without running handlers. Require a retry.\"}]"
+    },
+    {
+      "stage": "psychonaut",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8472,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 197,
+        "reasoning_output_tokens": 111
+      },
+      "output": "[{\"title\":\"Fragment Fit\",\"pitch\":\"At a required subcommand slot, join `mem ber` if it matches `member`, display the corrected path and exit before handlers. Require a retry.\"},{\"title\":\"Former Titles\",\"pitch\":\"Keep retired names on command labels. In subcommand-only slots, show the current name for an exact retired match and exit before handlers. Require a retry.\"}]"
+    },
+    {
+      "stage": "check",
+      "access": "read",
+      "usage": {
+        "input_tokens": 69273,
+        "cached_input_tokens": 52956,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 861,
+        "reasoning_output_tokens": 147
+      },
+      "output": "[\n  {\n    \"id\": 5,\n    \"novelty\": 2,\n    \"usefulness\": 5,\n    \"feasibility\": 5,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"lib/mercenary/command.rb\",\n    \"grounding\": \"Names and aliases share a child lookup table. Prefix suggestions would be new.\",\n    \"feedback\": \"Handle ambiguous prefixes safely and preserve exact matches.\"\n  },\n  {\n    \"id\": 6,\n    \"novelty\": 4,\n    \"usefulness\": 4,\n    \"feasibility\": 5,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"lib/mercenary/command.rb\",\n    \"grounding\": \"Nested child tables support split validation. Aliases reference the same command objects.\",\n    \"feedback\": \"Require two exact matches and preserve valid unsplit commands.\"\n  },\n  {\n    \"id\": 7,\n    \"novelty\": 3,\n    \"usefulness\": 4,\n    \"feasibility\": 3,\n    \"crossing\": null,\n    \"grounded\": false,\n    \"file\": \"lib/mercenary/command.rb\",\n    \"grounding\": \"Dispatch examines one token at a time. Required subcommand slots are unverified.\",\n    \"feedback\": \"Define an explicit opt-in guard to protect positional arguments.\"\n  },\n  {\n    \"id\": 8,\n    \"novelty\": 3,\n    \"usefulness\": 4,\n    \"feasibility\": 4,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"lib/mercenary/command.rb\",\n    \"grounding\": \"Commands store names and executable aliases. Retired names and subcommand-only guards would be new.\",\n    \"feedback\": \"Keep retired names suggestion-only and give active names precedence.\"\n  }\n]"
+    },
+    {
+      "stage": "psychonaut",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8654,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 145,
+        "reasoning_output_tokens": 52
+      },
+      "output": "[{\"title\":\"Wrong Way Round\",\"pitch\":\"If `app member team` fails, suggest `app team member` only when both reversed names match exactly. Exit before handlers and require a retry.\"},{\"title\":\"Double Take\",\"pitch\":\"If `app team team list` fails, drop the repeated name only for display when `team` and `list` match exactly. Suggest `app team list` and exit before handlers.\"}]"
+    },
+    {
+      "stage": "psychonaut",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8650,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 273,
+        "reasoning_output_tokens": 164
+      },
+      "output": "[{\"title\":\"Duplicate Tag\",\"pitch\":\"If the second `team` in `app team team list` is unknown, check for a duplicate accession tag. Suggest `app team list` if valid and exit before handlers. Require a retry.\"},{\"title\":\"Catalogue Cross-Check\",\"pitch\":\"After an exact active match fails, ignore hyphens and underscores in sibling names. Suggest `app team add-member` for `app team add_member` only if unique. Exit before handlers and require a retry.\"}]"
+    },
+    {
+      "stage": "check",
+      "access": "read",
+      "usage": {
+        "input_tokens": 66889,
+        "cached_input_tokens": 60496,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 813,
+        "reasoning_output_tokens": 25
+      },
+      "output": "[\n  {\n    \"id\": 9,\n    \"novelty\": 4,\n    \"usefulness\": 4,\n    \"feasibility\": 4,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"lib/mercenary/command.rb\",\n    \"grounding\": \"Nested command maps support exact reversed-path checks. Swap detection and early exit are proposed.\",\n    \"feedback\": \"Restrict reversal to subcommand positions so ordinary arguments stay untouched.\"\n  },\n  {\n    \"id\": 10,\n    \"novelty\": 3,\n    \"usefulness\": 4,\n    \"feasibility\": 5,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"lib/mercenary/command.rb\",\n    \"grounding\": \"Recursive lookup consumes matched names and leaves unmatched tokens available. Duplicate detection is proposed.\",\n    \"feedback\": \"Explicitly preserve valid repeated command names.\"\n  },\n  {\n    \"id\": 11,\n    \"novelty\": 1,\n    \"usefulness\": 4,\n    \"feasibility\": 5,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"lib/mercenary/command.rb\",\n    \"grounding\": \"Commands retain their names and child mappings. Duplicate recovery is proposed.\",\n    \"feedback\": \"This repeats idea 10. Explore a different mistake pattern.\"\n  },\n  {\n    \"id\": 12,\n    \"novelty\": 2,\n    \"usefulness\": 5,\n    \"feasibility\": 5,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"lib/mercenary/command.rb\",\n    \"grounding\": \"Exact lookup uses a shared map of child names and aliases. Separator normalization is proposed.\",\n    \"feedback\": \"Count distinct commands when checking uniqueness across aliases.\"\n  }\n]"
+    },
+    {
+      "stage": "critic",
+      "access": "none",
+      "usage": {
+        "input_tokens": 9972,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 785,
+        "reasoning_output_tokens": 177
+      },
+      "output": "[\n  {\n    \"id\": 1,\n    \"failure\": \"Lookup falls back to the team handler after printing the correction.\",\n    \"check\": \"Spec `app team lsit` with handler spies. Expect `app team list` and zero calls.\"\n  },\n  {\n    \"id\": 2,\n    \"failure\": \"A competing alias makes the missing step ambiguous.\",\n    \"check\": \"Register `member invite` and `guest add` with alias `invite`. Expect no unique suggestion and zero handler calls.\"\n  },\n  {\n    \"id\": 3,\n    \"failure\": \"Two valid swaps produce an arbitrary correction.\",\n    \"check\": \"Register `list` and `slit` under `tag`. For `lsit`, expect no single winner and zero handler calls.\"\n  },\n  {\n    \"id\": 4,\n    \"failure\": \"A legitimate tag named `prune` triggers an unrelated branch suggestion.\",\n    \"check\": \"Give `tag` a positional argument and register `branch prune`. Verify `tag prune` retains its positional meaning.\"\n  },\n  {\n    \"id\": 5,\n    \"failure\": \"Prefix matching intercepts an exact executable alias.\",\n    \"check\": \"Register `inv` as an alias alongside `invite`. Verify exact lookup wins without a hint.\"\n  },\n  {\n    \"id\": 6,\n    \"failure\": \"The first valid split hides another valid correction.\",\n    \"check\": \"Register `set updates` and `setup dates`. For `setupdates`, expect both paths once and zero handler calls.\"\n  },\n  {\n    \"id\": 8,\n    \"failure\": \"A retired name enters the executable alias table.\",\n    \"check\": \"Mark `invite` as retired for `add`. Expect an `add` hint and zero handler calls for `invite`.\"\n  },\n  {\n    \"id\": 9,\n    \"failure\": \"Reversal mistakes a valid positional argument for a misplaced command.\",\n    \"check\": \"Let `member` accept `team` as an argument and register `team member`. Verify the original invocation stays valid.\"\n  },\n  {\n    \"id\": 10,\n    \"failure\": \"Deduplication removes a legitimate repeated command name.\",\n    \"check\": \"Register both `team team list` and `team list`. Verify exact lookup preserves the longer path.\"\n  },\n  {\n    \"id\": 11,\n    \"failure\": \"Comparing against the canonical name misses repeated aliases.\",\n    \"check\": \"Alias `team` as `t`. For `app t t list`, expect `app team list` and zero handler calls.\"\n  },\n  {\n    \"id\": 12,\n    \"failure\": \"Multiple aliases for one command create false ambiguity.\",\n    \"check\": \"Give `add-member` the alias `addmember`. For `add_member`, expect one canonical hint and zero handler calls.\"\n  }\n]"
+    },
+    {
+      "stage": "sitter",
+      "access": "read",
+      "usage": {
+        "input_tokens": 78138,
+        "cached_input_tokens": 69796,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 1362,
+        "reasoning_output_tokens": 137
+      },
+      "output": "[\n  {\"id\":5,\"best_id\":5,\"novelty\":2,\"usefulness\":5,\"feasibility\":5,\"verdict\":\"keeper\",\"reason\":\"Suggest a unique prefix match after exact lookup fails. Preserve active aliases and stop before dispatch.\",\"file\":\"lib/mercenary/command.rb\",\"grounding\":\"Names and aliases share the child map. Prefix recovery and safe exit are unverified.\"},\n  {\"id\":1,\"best_id\":1,\"novelty\":2,\"usefulness\":5,\"feasibility\":5,\"verdict\":\"keeper\",\"reason\":\"Catch adjacent letter swaps in subcommand-only positions. Show tied candidates without guessing and require retry.\",\"file\":\"lib/mercenary/command.rb\",\"grounding\":\"Lookup returns the current command on a miss. Swap detection and safe exit are unverified.\"},\n  {\"id\":12,\"best_id\":12,\"novelty\":3,\"usefulness\":5,\"feasibility\":5,\"verdict\":\"keeper\",\"reason\":\"Normalize separators after an exact miss. Suggest one distinct child, collapse aliases and require retry.\",\"file\":\"lib/mercenary/command.rb\",\"grounding\":\"Aliases reference the same child objects. Separator normalization and safe exit are unverified.\"},\n  {\"id\":6,\"best_id\":6,\"novelty\":4,\"usefulness\":4,\"feasibility\":5,\"verdict\":\"wildcard\",\"reason\":\"Recover missing spaces with two exact lookups per split. Show every distinct valid path and stop.\",\"file\":\"lib/mercenary/command.rb\",\"grounding\":\"Nested child maps and shared alias targets support split checks. Recovery and safe exit are unverified.\"},\n  {\"id\":2,\"best_id\":2,\"novelty\":4,\"usefulness\":4,\"feasibility\":4,\"verdict\":\"kill\",\"reason\":\"A skipped level is plausible, but competing descendant aliases make a unique correction harder to establish.\",\"file\":\"lib/mercenary/command.rb\",\"grounding\":\"Children expose commands and full_name. Missing-level detection and safe exit are unverified.\"},\n  {\"id\":10,\"best_id\":10,\"novelty\":3,\"usefulness\":3,\"feasibility\":4,\"verdict\":\"kill\",\"reason\":\"Narrow recovery case that must preserve valid repeated paths and remember the alias actually typed.\",\"file\":\"lib/mercenary/command.rb\",\"grounding\":\"Recursive lookup shifts matched tokens. Repeated-token tracking and safe exit are unverified.\"},\n  {\"id\":8,\"best_id\":8,\"novelty\":3,\"usefulness\":3,\"feasibility\":4,\"verdict\":\"kill\",\"reason\":\"Requires maintainers to register retired names separately and keep them outside executable aliases.\",\"file\":\"lib/mercenary/command.rb\",\"grounding\":\"Aliases enter the executable child map. Retired-name metadata and recovery are unverified.\"},\n  {\"id\":9,\"best_id\":9,\"novelty\":3,\"usefulness\":3,\"feasibility\":3,\"verdict\":\"kill\",\"reason\":\"Reversing tokens risks intercepting valid positional arguments without an explicit subcommand-only guard.\",\"file\":\"lib/mercenary/command.rb\",\"grounding\":\"Actions receive remaining arguments. Position guards and reversed-path recovery are unverified.\"},\n  {\"id\":4,\"best_id\":4,\"novelty\":4,\"usefulness\":3,\"feasibility\":3,\"verdict\":\"kill\",\"reason\":\"A unique match elsewhere can still misclassify a valid positional argument as a misplaced command.\",\"file\":\"lib/mercenary/command.rb\",\"grounding\":\"Parent links and child maps support traversal. Cross-branch recovery and argument guards are unverified.\"},\n  {\"id\":3,\"best_id\":1,\"novelty\":1,\"usefulness\":5,\"feasibility\":5,\"verdict\":\"kill\",\"reason\":\"duplicate of #1\",\"file\":\"lib/mercenary/command.rb\",\"grounding\":\"Child names are available for comparison. Swap detection and safe exit are unverified.\"},\n  {\"id\":11,\"best_id\":10,\"novelty\":1,\"usefulness\":3,\"feasibility\":4,\"verdict\":\"kill\",\"reason\":\"duplicate of #10\",\"file\":\"lib/mercenary/command.rb\",\"grounding\":\"Commands retain names and aliases. Repeated-token recovery and safe exit are unverified.\"}\n]"
+    },
+    {
+      "stage": "integration",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8462,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 131,
+        "reasoning_output_tokens": 35
+      },
+      "output": "{\"experiment\":\"Test `app team inv` with `invite` alone, then alongside `inventory`, then with `inv` as an exact alias for `inventory`. Expect a unique hint, no ambiguous hint, and normal alias dispatch respectively. Fail on one wrong hint, any handler call during recovery, or intercepted exact alias.\",\"first_step\":\"Add three regression specs in `spec`, using handler spies to verify dispatch counts. Leave production code unchanged.\"}"
+    }
+  ],
+  "report": {
+    "status": "complete",
+    "problem": "mercenary (Ruby). Help infrequent users recover from a mistaken subcommand in a multi-level command line app without accidentally executing anything. Propose small, concrete features. No new dependencies.",
+    "ideas": [
+      {
+        "id": 5,
+        "round": 2,
+        "operator": "inversion",
+        "idea": {
+          "title": "Cut Short",
+          "pitch": "For `app team inv`, suggest `app team invite` if every matching name and alias points to one child. Exit before handlers and require a retry."
+        },
+        "check": {
+          "id": 5,
+          "novelty": 2,
+          "usefulness": 5,
+          "feasibility": 5,
+          "crossing": null,
+          "grounded": true,
+          "file": "lib/mercenary/command.rb",
+          "grounding": "Names and aliases share a child lookup table. Prefix suggestions would be new.",
+          "feedback": "Handle ambiguous prefixes safely and preserve exact matches."
+        },
+        "critique": {
+          "id": 5,
+          "failure": "Prefix matching intercepts an exact executable alias.",
+          "check": "Register `inv` as an alias alongside `invite`. Verify exact lookup wins without a hint."
+        },
+        "decision": {
+          "id": 5,
+          "novelty": 2,
+          "usefulness": 5,
+          "feasibility": 5,
+          "verdict": "keeper",
+          "reason": "Suggest a unique prefix match after exact lookup fails. Preserve active aliases and stop before dispatch.",
+          "file": "lib/mercenary/command.rb",
+          "grounding": "Names and aliases share the child map. Prefix recovery and safe exit are unverified."
+        }
+      },
+      {
+        "id": 1,
+        "round": 1,
+        "operator": "inversion",
+        "idea": {
+          "title": "Catch the Typo",
+          "pitch": "If `app team lsit` misses by one transposition, suggest `app team list` and exit before any handler runs. Require a retry."
+        },
+        "check": {
+          "id": 1,
+          "novelty": 2,
+          "usefulness": 5,
+          "feasibility": 5,
+          "crossing": null,
+          "grounded": true,
+          "file": "lib/mercenary/command.rb",
+          "grounding": "Nested lookup returns the current command on a miss. Swap detection and safe exit are proposed, unverified.",
+          "feedback": "Handle tied matches without guessing."
+        },
+        "critique": {
+          "id": 1,
+          "failure": "Lookup falls back to the team handler after printing the correction.",
+          "check": "Spec `app team lsit` with handler spies. Expect `app team list` and zero calls."
+        },
+        "decision": {
+          "id": 1,
+          "novelty": 2,
+          "usefulness": 5,
+          "feasibility": 5,
+          "verdict": "keeper",
+          "reason": "Catch adjacent letter swaps in subcommand-only positions. Show tied candidates without guessing and require retry.",
+          "file": "lib/mercenary/command.rb",
+          "grounding": "Lookup returns the current command on a miss. Swap detection and safe exit are unverified."
+        }
+      },
+      {
+        "id": 12,
+        "round": 3,
+        "operator": "cross-domain analogy",
+        "idea": {
+          "title": "Catalogue Cross-Check",
+          "pitch": "After an exact active match fails, ignore hyphens and underscores in sibling names. Suggest `app team add-member` for `app team add_member` only if unique. Exit before handlers and require a retry."
+        },
+        "check": {
+          "id": 12,
+          "novelty": 2,
+          "usefulness": 5,
+          "feasibility": 5,
+          "crossing": null,
+          "grounded": true,
+          "file": "lib/mercenary/command.rb",
+          "grounding": "Exact lookup uses a shared map of child names and aliases. Separator normalization is proposed.",
+          "feedback": "Count distinct commands when checking uniqueness across aliases."
+        },
+        "critique": {
+          "id": 12,
+          "failure": "Multiple aliases for one command create false ambiguity.",
+          "check": "Give `add-member` the alias `addmember`. For `add_member`, expect one canonical hint and zero handler calls."
+        },
+        "decision": {
+          "id": 12,
+          "novelty": 3,
+          "usefulness": 5,
+          "feasibility": 5,
+          "verdict": "keeper",
+          "reason": "Normalize separators after an exact miss. Suggest one distinct child, collapse aliases and require retry.",
+          "file": "lib/mercenary/command.rb",
+          "grounding": "Aliases reference the same child objects. Separator normalization and safe exit are unverified."
+        }
+      },
+      {
+        "id": 6,
+        "round": 2,
+        "operator": "inversion",
+        "idea": {
+          "title": "The Stolen Space",
+          "pitch": "For `app team memberlist`, try every split into two valid subcommands. Collapse aliases, show all distinct matching paths, then exit without running handlers. Require a retry."
+        },
+        "check": {
+          "id": 6,
+          "novelty": 4,
+          "usefulness": 4,
+          "feasibility": 5,
+          "crossing": null,
+          "grounded": true,
+          "file": "lib/mercenary/command.rb",
+          "grounding": "Nested child tables support split validation. Aliases reference the same command objects.",
+          "feedback": "Require two exact matches and preserve valid unsplit commands."
+        },
+        "critique": {
+          "id": 6,
+          "failure": "The first valid split hides another valid correction.",
+          "check": "Register `set updates` and `setup dates`. For `setupdates`, expect both paths once and zero handler calls."
+        },
+        "decision": {
+          "id": 6,
+          "novelty": 4,
+          "usefulness": 4,
+          "feasibility": 5,
+          "verdict": "wildcard",
+          "reason": "Recover missing spaces with two exact lookups per split. Show every distinct valid path and stop.",
+          "file": "lib/mercenary/command.rb",
+          "grounding": "Nested child maps and shared alias targets support split checks. Recovery and safe exit are unverified."
+        }
+      }
+    ],
+    "dose_mode": "fixed",
+    "dose_paths": {
+      "inversion": [
+        {
+          "round": 1,
+          "dose": 1,
+          "steer": "hold — Define uniqueness across aliases and competing paths."
+        },
+        {
+          "round": 2,
+          "dose": 1,
+          "steer": "hold — Require two exact matches and preserve valid unsplit commands."
+        },
+        {
+          "round": 3,
+          "dose": 1,
+          "steer": "hold — Restrict reversal to subcommand positions so ordinary arguments stay untouched."
+        }
+      ],
+      "cross-domain analogy": [
+        {
+          "round": 1,
+          "dose": 1,
+          "steer": "hold — Distinguish misplaced subcommands from legitimate positional arguments."
+        },
+        {
+          "round": 2,
+          "dose": 1,
+          "steer": "hold — Keep retired names suggestion-only and give active names precedence."
+        },
+        {
+          "round": 3,
+          "dose": 1,
+          "steer": "trip more — This repeats idea 10. Explore a different mistake pattern."
+        }
+      ]
+    },
+    "rounds_used": 3,
+    "bad_trips": [],
+    "brief": {
+      "goal": "Propose small, concrete features that help occasional Mercenary users recover safely from mistaken nested subcommands.",
+      "constraints": "Ruby CLI. No new dependencies. Assume lib contains command handling and spec contains tests.",
+      "success": "A mistyped nested subcommand shows a valid correction and exits without running any command handler. Execution requires an explicit retry.",
+      "boundaries": [
+        "No automatic correction or execution.",
+        "No new dependencies.",
+        "Limit proposals to subcommand recovery.",
+        "No files or APIs explicitly off-limits.",
+        "Keep private data private. Never run proposed code."
+      ],
+      "starting_doses": {
+        "inversion": 1,
+        "cross-domain analogy": 1
+      }
+    },
+    "stop_reason": "max_rounds",
+    "graveyard": [
+      {
+        "id": 2,
+        "round": 1,
+        "operator": "inversion",
+        "idea": {
+          "title": "Find the Missing Step",
+          "pitch": "If `app team invite` skips a unique intermediate command, suggest `app team member invite` and exit before any handler runs. Require a retry."
+        },
+        "check": {
+          "id": 2,
+          "novelty": 4,
+          "usefulness": 5,
+          "feasibility": 5,
+          "crossing": null,
+          "grounded": true,
+          "file": "lib/mercenary/command.rb",
+          "grounding": "Child commands expose their own children and full names. Missing-step detection and safe exit are unverified.",
+          "feedback": "Define uniqueness across aliases and competing paths."
+        },
+        "critique": {
+          "id": 2,
+          "failure": "A competing alias makes the missing step ambiguous.",
+          "check": "Register `member invite` and `guest add` with alias `invite`. Expect no unique suggestion and zero handler calls."
+        },
+        "decision": {
+          "id": 2,
+          "novelty": 4,
+          "usefulness": 4,
+          "feasibility": 4,
+          "verdict": "kill",
+          "reason": "A skipped level is plausible, but competing descendant aliases make a unique correction harder to establish.",
+          "file": "lib/mercenary/command.rb",
+          "grounding": "Children expose commands and full_name. Missing-level detection and safe exit are unverified."
+        }
+      },
+      {
+        "id": 10,
+        "round": 3,
+        "operator": "inversion",
+        "idea": {
+          "title": "Double Take",
+          "pitch": "If `app team team list` fails, drop the repeated name only for display when `team` and `list` match exactly. Suggest `app team list` and exit before handlers."
+        },
+        "check": {
+          "id": 10,
+          "novelty": 3,
+          "usefulness": 4,
+          "feasibility": 5,
+          "crossing": null,
+          "grounded": true,
+          "file": "lib/mercenary/command.rb",
+          "grounding": "Recursive lookup consumes matched names and leaves unmatched tokens available. Duplicate detection is proposed.",
+          "feedback": "Explicitly preserve valid repeated command names."
+        },
+        "critique": {
+          "id": 10,
+          "failure": "Deduplication removes a legitimate repeated command name.",
+          "check": "Register both `team team list` and `team list`. Verify exact lookup preserves the longer path."
+        },
+        "decision": {
+          "id": 10,
+          "novelty": 3,
+          "usefulness": 3,
+          "feasibility": 4,
+          "verdict": "kill",
+          "reason": "Narrow recovery case that must preserve valid repeated paths and remember the alias actually typed.",
+          "file": "lib/mercenary/command.rb",
+          "grounding": "Recursive lookup shifts matched tokens. Repeated-token tracking and safe exit are unverified."
+        }
+      },
+      {
+        "id": 8,
+        "round": 2,
+        "operator": "cross-domain analogy",
+        "idea": {
+          "title": "Former Titles",
+          "pitch": "Keep retired names on command labels. In subcommand-only slots, show the current name for an exact retired match and exit before handlers. Require a retry."
+        },
+        "check": {
+          "id": 8,
+          "novelty": 3,
+          "usefulness": 4,
+          "feasibility": 4,
+          "crossing": null,
+          "grounded": true,
+          "file": "lib/mercenary/command.rb",
+          "grounding": "Commands store names and executable aliases. Retired names and subcommand-only guards would be new.",
+          "feedback": "Keep retired names suggestion-only and give active names precedence."
+        },
+        "critique": {
+          "id": 8,
+          "failure": "A retired name enters the executable alias table.",
+          "check": "Mark `invite` as retired for `add`. Expect an `add` hint and zero handler calls for `invite`."
+        },
+        "decision": {
+          "id": 8,
+          "novelty": 3,
+          "usefulness": 3,
+          "feasibility": 4,
+          "verdict": "kill",
+          "reason": "Requires maintainers to register retired names separately and keep them outside executable aliases.",
+          "file": "lib/mercenary/command.rb",
+          "grounding": "Aliases enter the executable child map. Retired-name metadata and recovery are unverified."
+        }
+      },
+      {
+        "id": 9,
+        "round": 3,
+        "operator": "inversion",
+        "idea": {
+          "title": "Wrong Way Round",
+          "pitch": "If `app member team` fails, suggest `app team member` only when both reversed names match exactly. Exit before handlers and require a retry."
+        },
+        "check": {
+          "id": 9,
+          "novelty": 4,
+          "usefulness": 4,
+          "feasibility": 4,
+          "crossing": null,
+          "grounded": true,
+          "file": "lib/mercenary/command.rb",
+          "grounding": "Nested command maps support exact reversed-path checks. Swap detection and early exit are proposed.",
+          "feedback": "Restrict reversal to subcommand positions so ordinary arguments stay untouched."
+        },
+        "critique": {
+          "id": 9,
+          "failure": "Reversal mistakes a valid positional argument for a misplaced command.",
+          "check": "Let `member` accept `team` as an argument and register `team member`. Verify the original invocation stays valid."
+        },
+        "decision": {
+          "id": 9,
+          "novelty": 3,
+          "usefulness": 3,
+          "feasibility": 3,
+          "verdict": "kill",
+          "reason": "Reversing tokens risks intercepting valid positional arguments without an explicit subcommand-only guard.",
+          "file": "lib/mercenary/command.rb",
+          "grounding": "Actions receive remaining arguments. Position guards and reversed-path recovery are unverified."
+        }
+      },
+      {
+        "id": 4,
+        "round": 1,
+        "operator": "cross-domain analogy",
+        "idea": {
+          "title": "On Loan",
+          "pitch": "When `repo tag prune` fails, look up `prune`’s unique home, display `repo branch prune` on a loan slip, then exit without running handlers."
+        },
+        "check": {
+          "id": 4,
+          "novelty": 4,
+          "usefulness": 4,
+          "feasibility": 4,
+          "crossing": null,
+          "grounded": true,
+          "file": "lib/mercenary/command.rb",
+          "grounding": "Parent links, child maps and full names support cross-branch lookup. Unique-home detection and safe exit are unverified.",
+          "feedback": "Distinguish misplaced subcommands from legitimate positional arguments."
+        },
+        "critique": {
+          "id": 4,
+          "failure": "A legitimate tag named `prune` triggers an unrelated branch suggestion.",
+          "check": "Give `tag` a positional argument and register `branch prune`. Verify `tag prune` retains its positional meaning."
+        },
+        "decision": {
+          "id": 4,
+          "novelty": 4,
+          "usefulness": 3,
+          "feasibility": 3,
+          "verdict": "kill",
+          "reason": "A unique match elsewhere can still misclassify a valid positional argument as a misplaced command.",
+          "file": "lib/mercenary/command.rb",
+          "grounding": "Parent links and child maps support traversal. Cross-branch recovery and argument guards are unverified."
+        }
+      },
+      {
+        "id": 3,
+        "round": 1,
+        "operator": "cross-domain analogy",
+        "idea": {
+          "title": "Restoration Overlay",
+          "pitch": "Spot a swapped letter pair in `repo tag lsit`, display `repo tag list` as the restored reading, then exit without running handlers."
+        },
+        "check": {
+          "id": 3,
+          "novelty": 1,
+          "usefulness": 5,
+          "feasibility": 5,
+          "crossing": null,
+          "grounded": true,
+          "file": "lib/mercenary/command.rb",
+          "grounding": "Registered child names support swap comparisons. Restoration hints and safe exit are proposed, unverified.",
+          "feedback": "Explore a different mistake pattern from pitch 1."
+        },
+        "critique": {
+          "id": 3,
+          "failure": "Two valid swaps produce an arbitrary correction.",
+          "check": "Register `list` and `slit` under `tag`. For `lsit`, expect no single winner and zero handler calls."
+        },
+        "decision": {
+          "id": 3,
+          "novelty": 1,
+          "usefulness": 5,
+          "feasibility": 5,
+          "verdict": "kill",
+          "reason": "duplicate of #1",
+          "file": "lib/mercenary/command.rb",
+          "grounding": "Child names are available for comparison. Swap detection and safe exit are unverified."
+        }
+      },
+      {
+        "id": 11,
+        "round": 3,
+        "operator": "cross-domain analogy",
+        "idea": {
+          "title": "Duplicate Tag",
+          "pitch": "If the second `team` in `app team team list` is unknown, check for a duplicate accession tag. Suggest `app team list` if valid and exit before handlers. Require a retry."
+        },
+        "check": {
+          "id": 11,
+          "novelty": 1,
+          "usefulness": 4,
+          "feasibility": 5,
+          "crossing": null,
+          "grounded": true,
+          "file": "lib/mercenary/command.rb",
+          "grounding": "Commands retain their names and child mappings. Duplicate recovery is proposed.",
+          "feedback": "This repeats idea 10. Explore a different mistake pattern."
+        },
+        "critique": {
+          "id": 11,
+          "failure": "Comparing against the canonical name misses repeated aliases.",
+          "check": "Alias `team` as `t`. For `app t t list`, expect `app team list` and zero handler calls."
+        },
+        "decision": {
+          "id": 11,
+          "novelty": 1,
+          "usefulness": 3,
+          "feasibility": 4,
+          "verdict": "kill",
+          "reason": "duplicate of #10",
+          "file": "lib/mercenary/command.rb",
+          "grounding": "Commands retain names and aliases. Repeated-token recovery and safe exit are unverified."
+        }
+      },
+      {
+        "id": 7,
+        "round": 2,
+        "operator": "cross-domain analogy",
+        "idea": {
+          "title": "Fragment Fit",
+          "pitch": "At a required subcommand slot, join `mem ber` if it matches `member`, display the corrected path and exit before handlers. Require a retry."
+        },
+        "check": {
+          "id": 7,
+          "novelty": 3,
+          "usefulness": 4,
+          "feasibility": 3,
+          "crossing": null,
+          "grounded": false,
+          "file": "lib/mercenary/command.rb",
+          "grounding": "Dispatch examines one token at a time. Required subcommand slots are unverified.",
+          "feedback": "Define an explicit opt-in guard to protect positional arguments."
+        },
+        "decision": {
+          "id": 7,
+          "novelty": 3,
+          "usefulness": 4,
+          "feasibility": 3,
+          "file": "lib/mercenary/command.rb",
+          "grounding": "Dispatch examines one token at a time. Required subcommand slots are unverified.",
+          "verdict": "kill",
+          "reason": "Unverified premise."
+        }
+      }
+    ],
+    "integration": {
+      "experiment": "Test `app team inv` with `invite` alone, then alongside `inventory`, then with `inv` as an exact alias for `inventory`. Expect a unique hint, no ambiguous hint, and normal alias dispatch respectively. Fail on one wrong hint, any handler call during recovery, or intercepted exact alias.",
+      "first_step": "Add three regression specs in `spec`, using handler spies to verify dispatch counts. Leave production code unchanged."
+    }
+  },
+  "ideas": [
+    {
+      "title": "Cut Short",
+      "pitch": "For `app team inv`, suggest `app team invite` if every matching name and alias points to one child. Exit before handlers and require a retry."
+    },
+    {
+      "title": "Catch the Typo",
+      "pitch": "If `app team lsit` misses by one transposition, suggest `app team list` and exit before any handler runs. Require a retry."
+    },
+    {
+      "title": "Catalogue Cross-Check",
+      "pitch": "After an exact active match fails, ignore hyphens and underscores in sibling names. Suggest `app team add-member` for `app team add_member` only if unique. Exit before handlers and require a retry."
+    }
+  ],
+  "verdicts": [
+    "keeper",
+    "keeper",
+    "keeper"
+  ],
+  "status": "complete"
+}

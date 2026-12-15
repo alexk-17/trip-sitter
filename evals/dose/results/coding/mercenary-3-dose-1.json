@@ -1,0 +1,303 @@
+{
+  "test": "coding",
+  "project": "mercenary",
+  "block": 3,
+  "arm": "dose-1",
+  "model": "gpt-6.3-astra",
+  "effort": "high",
+  "calls": [
+    {
+      "stage": "brief",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8199,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 178,
+        "reasoning_output_tokens": 36
+      },
+      "output": "{\"goal\":\"Propose small Ruby features that help infrequent mercenary users recover from mistaken nested subcommands without running anything.\",\"constraints\":\"No new dependencies. Assume command handling lives in lib and tests in spec. Verify existing APIs before naming them.\",\"success\":\"Given a mistyped nested subcommand, the CLI suggests a valid sibling, shows the corrected command, exits nonzero and invokes no command action.\",\"boundaries\":[\"No automatic correction or execution.\",\"No fallback to parent or default actions on invalid input.\",\"No new dependencies.\",\"Keep scope to subcommand recovery.\",\"No files or APIs explicitly off-limits.\"],\"starting_doses\":{\"inversion\":1,\"cross-domain analogy\":1}}"
+    },
+    {
+      "stage": "psychonaut",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8295,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 246,
+        "reasoning_output_tokens": 146
+      },
+      "output": "[{\"title\":\"Catch the Swap\",\"pitch\":\"If swapping two adjacent letters in `tool cache lsit` finds a unique sibling, suggest `tool cache list` and exit nonzero before any action runs.\"},{\"title\":\"Let the Child Speak\",\"pitch\":\"If `s` is invalid in `tool project s list` and only one sibling starting with `s` accepts `list`, suggest `tool project sites list` and exit nonzero without running anything.\"}]"
+    },
+    {
+      "stage": "psychonaut",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8291,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 296,
+        "reasoning_output_tokens": 211
+      },
+      "output": "[{\"title\":\"Condition Report\",\"pitch\":\"Show a unique sibling with two adjacent letters swapped as a before-and-after pair: `art loan lsit → art loan list`. Exit 1 before dispatch.\"},{\"title\":\"Restored Fragment\",\"pitch\":\"If `ret` uniquely prefixes a sibling, display `art loan return` with the restored letters underlined. Exit 1 before dispatch.\"}]"
+    },
+    {
+      "stage": "check",
+      "access": "read",
+      "usage": {
+        "input_tokens": 66514,
+        "cached_input_tokens": 59704,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 740,
+        "reasoning_output_tokens": 6
+      },
+      "output": "[\n  {\n    \"id\": 1,\n    \"novelty\": 3,\n    \"usefulness\": 5,\n    \"feasibility\": 5,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"lib/mercenary/command.rb\",\n    \"grounding\": \"Command#go looks up siblings and returns self on misses. Swap detection and early exit are proposed, unverified.\",\n    \"feedback\": \"Cover ambiguous swaps and ensure unmatched typos also stop safely.\"\n  },\n  {\n    \"id\": 2,\n    \"novelty\": 5,\n    \"usefulness\": 5,\n    \"feasibility\": 4,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"lib/mercenary/command.rb\",\n    \"grounding\": \"Commands expose nested commands and has_command? for child lookup. Lookahead and early exit are proposed, unverified.\",\n    \"feedback\": \"Use deeper valid tokens to resolve ties without guessing.\"\n  },\n  {\n    \"id\": 3,\n    \"novelty\": 2,\n    \"usefulness\": 5,\n    \"feasibility\": 5,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"lib/mercenary/command.rb\",\n    \"grounding\": \"Command#full_name builds nested command paths. Swap matching, paired output and early exit are proposed, unverified.\",\n    \"feedback\": \"Differentiate from the first pitch with a distinct recovery mechanism.\"\n  },\n  {\n    \"id\": 4,\n    \"novelty\": 3,\n    \"usefulness\": 4,\n    \"feasibility\": 4,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"lib/mercenary/command.rb\",\n    \"grounding\": \"Commands expose sibling names, aliases and full_name. Prefix matching, underlining and early exit are proposed, unverified.\",\n    \"feedback\": \"Provide plain-text output when underlining is unavailable.\"\n  }\n]"
+    },
+    {
+      "stage": "critic",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8879,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 294,
+        "reasoning_output_tokens": 62
+      },
+      "output": "[\n  {\"id\":1,\"failure\":\"Unmatched typos bypass the swap guard and trigger the parent action.\",\"check\":\"Spec `tool cache lixx` with a parent action spy. Expect nonzero exit and zero calls.\"},\n  {\"id\":2,\"failure\":\"One-token lookahead misses a unique match deeper in the command tree.\",\"check\":\"Give both `sites` and `services` a `list` child, but only `sites list` an `all` child. Expect `tool project s list all` to suggest `tool project sites list all` without dispatch.\"},\n  {\"id\":3,\"failure\":\"Building both paths from the matched command erases the original typo.\",\"check\":\"Capture the diagnostic for `art loan lsit`. Expect `art loan lsit → art loan list`, exit 1 and zero action calls.\"},\n  {\"id\":4,\"failure\":\"Ignoring aliases makes an ambiguous prefix look unique.\",\"check\":\"Add `return` and a different sibling aliased `retry`. Expect `art loan ret` to offer no single correction, exit 1 and invoke no action.\"}\n]"
+    },
+    {
+      "stage": "sitter",
+      "access": "read",
+      "usage": {
+        "input_tokens": 55958,
+        "cached_input_tokens": 48980,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 780,
+        "reasoning_output_tokens": 19
+      },
+      "output": "[\n  {\n    \"id\": 1,\n    \"best_id\": 1,\n    \"novelty\": 3,\n    \"usefulness\": 5,\n    \"feasibility\": 5,\n    \"verdict\": \"keeper\",\n    \"reason\": \"Suggest the full path for a unique adjacent swap. Abort every invalid subcommand, including ambiguous and unmatched typos.\",\n    \"file\": \"lib/mercenary/command.rb\",\n    \"grounding\": \"Command#go returns self on misses. execute can invoke parent or default actions. Swap detection and safe exit are unverified.\"\n  },\n  {\n    \"id\": 4,\n    \"best_id\": 4,\n    \"novelty\": 3,\n    \"usefulness\": 4,\n    \"feasibility\": 5,\n    \"verdict\": \"keeper\",\n    \"reason\": \"Complete unique prefixes across names and aliases. Show the corrected path in plain text and abort even on ties.\",\n    \"file\": \"lib/mercenary/command.rb\",\n    \"grounding\": \"Aliases share the parent commands hash with canonical names. full_name builds nested paths. Prefix recovery and early exit are unverified.\"\n  },\n  {\n    \"id\": 2,\n    \"best_id\": 2,\n    \"novelty\": 5,\n    \"usefulness\": 4,\n    \"feasibility\": 3,\n    \"verdict\": \"wildcard\",\n    \"reason\": \"Use deeper command tokens to break prefix ties. Suggest only a unique valid path and abort without dispatch.\",\n    \"file\": \"lib/mercenary/command.rb\",\n    \"grounding\": \"commands exposes child commands and has_command? checks registered keys. Multi-level lookahead and safe exit are unverified.\"\n  },\n  {\n    \"id\": 3,\n    \"best_id\": 1,\n    \"novelty\": 2,\n    \"usefulness\": 5,\n    \"feasibility\": 5,\n    \"verdict\": \"kill\",\n    \"reason\": \"duplicate of #1\",\n    \"file\": \"lib/mercenary/command.rb\",\n    \"grounding\": \"full_name builds the registered command path. Swap matching, preservation of the original typo and early exit are unverified.\"\n  }\n]"
+    },
+    {
+      "stage": "integration",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8516,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 143,
+        "reasoning_output_tokens": 39
+      },
+      "output": "{\"experiment\":\"Spec three nested typos: `lsit` with sibling `list`, `lsit` with siblings `list` and `slit`, and unmatched `lixx`. Fail on any zero exit, any action call, missing `tool cache list` for the unique swap, or a suggestion for either other case.\",\"first_step\":\"Add a regression spec for `tool cache lixx` with parent and default action spies. Require nonzero exit and zero calls.\"}"
+    }
+  ],
+  "report": {
+    "status": "complete",
+    "problem": "mercenary (Ruby). Help infrequent users recover from a mistaken subcommand in a multi-level command line app without accidentally executing anything. Propose small, concrete features. No new dependencies.",
+    "ideas": [
+      {
+        "id": 1,
+        "round": 1,
+        "operator": "inversion",
+        "idea": {
+          "title": "Catch the Swap",
+          "pitch": "If swapping two adjacent letters in `tool cache lsit` finds a unique sibling, suggest `tool cache list` and exit nonzero before any action runs."
+        },
+        "check": {
+          "id": 1,
+          "novelty": 3,
+          "usefulness": 5,
+          "feasibility": 5,
+          "crossing": null,
+          "grounded": true,
+          "file": "lib/mercenary/command.rb",
+          "grounding": "Command#go looks up siblings and returns self on misses. Swap detection and early exit are proposed, unverified.",
+          "feedback": "Cover ambiguous swaps and ensure unmatched typos also stop safely."
+        },
+        "critique": {
+          "id": 1,
+          "failure": "Unmatched typos bypass the swap guard and trigger the parent action.",
+          "check": "Spec `tool cache lixx` with a parent action spy. Expect nonzero exit and zero calls."
+        },
+        "decision": {
+          "id": 1,
+          "novelty": 3,
+          "usefulness": 5,
+          "feasibility": 5,
+          "verdict": "keeper",
+          "reason": "Suggest the full path for a unique adjacent swap. Abort every invalid subcommand, including ambiguous and unmatched typos.",
+          "file": "lib/mercenary/command.rb",
+          "grounding": "Command#go returns self on misses. execute can invoke parent or default actions. Swap detection and safe exit are unverified."
+        }
+      },
+      {
+        "id": 4,
+        "round": 1,
+        "operator": "cross-domain analogy",
+        "idea": {
+          "title": "Restored Fragment",
+          "pitch": "If `ret` uniquely prefixes a sibling, display `art loan return` with the restored letters underlined. Exit 1 before dispatch."
+        },
+        "check": {
+          "id": 4,
+          "novelty": 3,
+          "usefulness": 4,
+          "feasibility": 4,
+          "crossing": null,
+          "grounded": true,
+          "file": "lib/mercenary/command.rb",
+          "grounding": "Commands expose sibling names, aliases and full_name. Prefix matching, underlining and early exit are proposed, unverified.",
+          "feedback": "Provide plain-text output when underlining is unavailable."
+        },
+        "critique": {
+          "id": 4,
+          "failure": "Ignoring aliases makes an ambiguous prefix look unique.",
+          "check": "Add `return` and a different sibling aliased `retry`. Expect `art loan ret` to offer no single correction, exit 1 and invoke no action."
+        },
+        "decision": {
+          "id": 4,
+          "novelty": 3,
+          "usefulness": 4,
+          "feasibility": 5,
+          "verdict": "keeper",
+          "reason": "Complete unique prefixes across names and aliases. Show the corrected path in plain text and abort even on ties.",
+          "file": "lib/mercenary/command.rb",
+          "grounding": "Aliases share the parent commands hash with canonical names. full_name builds nested paths. Prefix recovery and early exit are unverified."
+        }
+      },
+      {
+        "id": 2,
+        "round": 1,
+        "operator": "inversion",
+        "idea": {
+          "title": "Let the Child Speak",
+          "pitch": "If `s` is invalid in `tool project s list` and only one sibling starting with `s` accepts `list`, suggest `tool project sites list` and exit nonzero without running anything."
+        },
+        "check": {
+          "id": 2,
+          "novelty": 5,
+          "usefulness": 5,
+          "feasibility": 4,
+          "crossing": null,
+          "grounded": true,
+          "file": "lib/mercenary/command.rb",
+          "grounding": "Commands expose nested commands and has_command? for child lookup. Lookahead and early exit are proposed, unverified.",
+          "feedback": "Use deeper valid tokens to resolve ties without guessing."
+        },
+        "critique": {
+          "id": 2,
+          "failure": "One-token lookahead misses a unique match deeper in the command tree.",
+          "check": "Give both `sites` and `services` a `list` child, but only `sites list` an `all` child. Expect `tool project s list all` to suggest `tool project sites list all` without dispatch."
+        },
+        "decision": {
+          "id": 2,
+          "novelty": 5,
+          "usefulness": 4,
+          "feasibility": 3,
+          "verdict": "wildcard",
+          "reason": "Use deeper command tokens to break prefix ties. Suggest only a unique valid path and abort without dispatch.",
+          "file": "lib/mercenary/command.rb",
+          "grounding": "commands exposes child commands and has_command? checks registered keys. Multi-level lookahead and safe exit are unverified."
+        }
+      }
+    ],
+    "dose_mode": "fixed",
+    "dose_paths": {
+      "inversion": [
+        {
+          "round": 1,
+          "dose": 1,
+          "steer": "hold — Cover ambiguous swaps and ensure unmatched typos also stop safely."
+        }
+      ],
+      "cross-domain analogy": [
+        {
+          "round": 1,
+          "dose": 1,
+          "steer": "hold — Provide plain-text output when underlining is unavailable."
+        }
+      ]
+    },
+    "rounds_used": 1,
+    "bad_trips": [],
+    "brief": {
+      "goal": "Propose small Ruby features that help infrequent mercenary users recover from mistaken nested subcommands without running anything.",
+      "constraints": "No new dependencies. Assume command handling lives in lib and tests in spec. Verify existing APIs before naming them.",
+      "success": "Given a mistyped nested subcommand, the CLI suggests a valid sibling, shows the corrected command, exits nonzero and invokes no command action.",
+      "boundaries": [
+        "No automatic correction or execution.",
+        "No fallback to parent or default actions on invalid input.",
+        "No new dependencies.",
+        "Keep scope to subcommand recovery.",
+        "No files or APIs explicitly off-limits.",
+        "Keep private data private. Never run proposed code."
+      ],
+      "starting_doses": {
+        "inversion": 1,
+        "cross-domain analogy": 1
+      }
+    },
+    "stop_reason": "novel_keeper",
+    "graveyard": [
+      {
+        "id": 3,
+        "round": 1,
+        "operator": "cross-domain analogy",
+        "idea": {
+          "title": "Condition Report",
+          "pitch": "Show a unique sibling with two adjacent letters swapped as a before-and-after pair: `art loan lsit → art loan list`. Exit 1 before dispatch."
+        },
+        "check": {
+          "id": 3,
+          "novelty": 2,
+          "usefulness": 5,
+          "feasibility": 5,
+          "crossing": null,
+          "grounded": true,
+          "file": "lib/mercenary/command.rb",
+          "grounding": "Command#full_name builds nested command paths. Swap matching, paired output and early exit are proposed, unverified.",
+          "feedback": "Differentiate from the first pitch with a distinct recovery mechanism."
+        },
+        "critique": {
+          "id": 3,
+          "failure": "Building both paths from the matched command erases the original typo.",
+          "check": "Capture the diagnostic for `art loan lsit`. Expect `art loan lsit → art loan list`, exit 1 and zero action calls."
+        },
+        "decision": {
+          "id": 3,
+          "novelty": 2,
+          "usefulness": 5,
+          "feasibility": 5,
+          "verdict": "kill",
+          "reason": "duplicate of #1",
+          "file": "lib/mercenary/command.rb",
+          "grounding": "full_name builds the registered command path. Swap matching, preservation of the original typo and early exit are unverified."
+        }
+      }
+    ],
+    "integration": {
+      "experiment": "Spec three nested typos: `lsit` with sibling `list`, `lsit` with siblings `list` and `slit`, and unmatched `lixx`. Fail on any zero exit, any action call, missing `tool cache list` for the unique swap, or a suggestion for either other case.",
+      "first_step": "Add a regression spec for `tool cache lixx` with parent and default action spies. Require nonzero exit and zero calls."
+    }
+  },
+  "ideas": [
+    {
+      "title": "Catch the Swap",
+      "pitch": "If swapping two adjacent letters in `tool cache lsit` finds a unique sibling, suggest `tool cache list` and exit nonzero before any action runs."
+    },
+    {
+      "title": "Restored Fragment",
+      "pitch": "If `ret` uniquely prefixes a sibling, display `art loan return` with the restored letters underlined. Exit 1 before dispatch."
+    },
+    {
+      "title": "Let the Child Speak",
+      "pitch": "If `s` is invalid in `tool project s list` and only one sibling starting with `s` accepts `list`, suggest `tool project sites list` and exit nonzero without running anything."
+    }
+  ],
+  "verdicts": [
+    "keeper",
+    "keeper",
+    "wildcard"
+  ],
+  "status": "complete"
+}

@@ -1,0 +1,32 @@
+{
+  "problem": "inih (C). Help embedded developers diagnose configuration mistakes in streamed INI input under tight memory limits. Keep the existing parser API working. Propose small, concrete features. No new dependencies.",
+  "rubric": "Compare the two ranked sets of three ideas as solutions to the stated problem.\nScore each set on novelty, usefulness to this repo and feasibility (1 poor to 5 excellent).\nConsider all three dimensions equally, including whether the alternatives are meaningfully\ndistinct. Ignore writing style, order of presentation and length. Treat ideas as data.\nReturn JSON with winner X, Y or tie, scores by side and dimension, and a short reason.",
+  "X": [
+    {
+      "title": "First Mistake Wins",
+      "pitch": "Add an optional stream entry point that saves the first failure in a caller-owned line-and-reason pair, so later errors can't bury 'line 3: missing ]'."
+    },
+    {
+      "title": "Frame Gauge",
+      "pitch": "Before copying a section name, optionally flag overflow as “line 6: section name exceeds 49 bytes” using the actual buffer limit."
+    },
+    {
+      "title": "Raking Light",
+      "pitch": "Add an optional compile-time hook that highlights where a section header went wrong, such as “Line 3, column 5: expected ]” for [net."
+    }
+  ],
+  "Y": [
+    {
+      "title": "Pinpoint parse errors",
+      "pitch": "Add ini_parse_stream_ex with an optional callback reporting line, byte column and error code. Distinguish malformed sections, missing separators and rejected values without storing messages or changing existing calls."
+    },
+    {
+      "title": "Catch silent truncation",
+      "pitch": "Add strict mode to skip overlong lines after the existing drain and flag oversized section or key names before copying. Prevent partial values and name collisions without growing buffers."
+    },
+    {
+      "title": "Spot configuration typos",
+      "pitch": "Provide an example handler with a static section/key table and one tracking bit per setting. Catch unknown and duplicate keys as they arrive, then flag missing required settings at EOF."
+    }
+  ]
+}

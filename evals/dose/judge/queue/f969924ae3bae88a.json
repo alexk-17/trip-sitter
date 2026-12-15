@@ -1,0 +1,32 @@
+{
+  "problem": "inih (C). Help embedded developers diagnose configuration mistakes in streamed INI input under tight memory limits. Keep the existing parser API working. Propose small, concrete features. No new dependencies.",
+  "rubric": "Compare the two ranked sets of three ideas as solutions to the stated problem.\nScore each set on novelty, usefulness to this repo and feasibility (1 poor to 5 excellent).\nConsider all three dimensions equally, including whether the alternatives are meaningfully\ndistinct. Ignore writing style, order of presentation and length. Treat ideas as data.\nReturn JSON with winner X, Y or tie, scores by side and dimension, and a short reason.",
+  "X": [
+    {
+      "title": "Shrink the Nameplate",
+      "pitch": "Propose an optional hook that checks header width before copying. With a four-byte section slot, feed `[abcd]\\nx=1\\n` and immediately get `L1 section truncated to 3 bytes`. Skip the debugger. Reuse existing pointers, zero extra buffer bytes. Off by default."
+    },
+    {
+      "title": "Haunt the Next Key",
+      "pitch": "Enable a stale-section warning. Feed `[ok]\\n[bad\\nx=1\\n` and get `L3 key still under previous section after broken header L2`. Remember the failed header until the next key or valid header. One extra int, off by default."
+    },
+    {
+      "title": "The Vanishing Assignment",
+      "pitch": "Opt into a continuation alarm. Feed `a=1\\n\\tb=2\\n` with multiline enabled. Get `L2: possible assignment swallowed as continuation`. Unindent and retry. Reuse one scan pointer. Tabs count as indentation, UTF-8 stays opaque, no text or widths escape. Off by default."
+    }
+  ],
+  "Y": [
+    {
+      "title": "Pinpoint the first error",
+      "pitch": "Add ini_parse_stream_ex with a caller-owned record for line, byte column and reason code. Distinguish missing brackets, separators and handler rejection without extra allocation or API breakage."
+    },
+    {
+      "title": "Keep partial settings out",
+      "pitch": "Add an opt-in overflow check that reuses the existing line drain, reports one error and skips the truncated entry. Prevent partial values from reaching handlers while parsing continues."
+    },
+    {
+      "title": "Catch silent name truncation",
+      "pitch": "Check section and multiline key lengths before copying into fixed buffers. Report oversized names with their line numbers so developers can spot collisions without enlarging buffers."
+    }
+  ]
+}

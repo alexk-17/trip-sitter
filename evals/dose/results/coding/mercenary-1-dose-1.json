@@ -1,0 +1,666 @@
+{
+  "test": "coding",
+  "project": "mercenary",
+  "block": 1,
+  "arm": "dose-1",
+  "model": "gpt-6.3-astra",
+  "effort": "high",
+  "calls": [
+    {
+      "stage": "brief",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8190,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 287,
+        "reasoning_output_tokens": 138
+      },
+      "output": "{\"goal\":\"Help occasional Mercenary users recover from mistyped nested subcommands with local suggestions and a clear help command.\",\"constraints\":\"Propose small Ruby changes. Assume lib handles dispatch, spec covers behavior, and README.md documents usage.\",\"success\":\"Given a valid `app remote add`, typing `app remote ad` exits nonzero, suggests the correct command, shows contextual help, and invokes zero command handlers.\",\"boundaries\":[\"No new dependencies.\",\"Never autocorrect and execute.\",\"Never fall back to a parent handler on invalid input.\",\"Preserve valid command behavior.\",\"Keep scope to recovery proposals.\",\"No files or APIs explicitly off-limits.\"],\"starting_doses\":{\"inversion\":1,\"cross-domain analogy\":1}}"
+    },
+    {
+      "stage": "psychonaut",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8300,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 130,
+        "reasoning_output_tokens": 39
+      },
+      "output": "[{\"title\":\"Dead-End Signpost\",\"pitch\":\"On `app remote ad`, stop dispatch, suggest the unique sibling prefix match `app remote add`, print `app remote --help`, and exit 1.\"},{\"title\":\"Typo Spotlight\",\"pitch\":\"Before any handler runs, reject unknown subcommands, highlight one-edit matches in the parent’s help, print `app remote --help`, and exit 1.\"}]"
+    },
+    {
+      "stage": "psychonaut",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8296,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 281,
+        "reasoning_output_tokens": 168
+      },
+      "output": "[{\"title\":\"The Label Window\",\"pitch\":\"On `app remote ad`, use a mat window’s trick: reveal only sibling names starting with `ad`, suggest `app remote add`, print `app remote --help`, and exit nonzero before dispatch.\"},{\"title\":\"The Restorer’s Infill\",\"pitch\":\"Try removing one letter from each sibling name to match `ad`. Exhibit the repair as `ad[d]`, print `app remote add` and `app remote --help`, then exit nonzero without dispatch.\"}]"
+    },
+    {
+      "stage": "check",
+      "access": "read",
+      "usage": {
+        "input_tokens": 68683,
+        "cached_input_tokens": 59379,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 732,
+        "reasoning_output_tokens": 7
+      },
+      "output": "[\n  {\n    \"id\": 1,\n    \"novelty\": 2,\n    \"usefulness\": 4,\n    \"feasibility\": 5,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"lib/mercenary/command.rb\",\n    \"grounding\": \"Command#go checks local commands and returns self on mismatch. Prefix recovery is proposed, results unverified.\",\n    \"feedback\": \"Show contextual help inline and handle ambiguous prefixes safely.\"\n  },\n  {\n    \"id\": 2,\n    \"novelty\": 3,\n    \"usefulness\": 5,\n    \"feasibility\": 4,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"lib/mercenary/presenter.rb\",\n    \"grounding\": \"Presenter renders contextual usage and deduplicated subcommands. One-edit highlighting and rejection remain unverified.\",\n    \"feedback\": \"Distinguish unknown subcommands from valid positional arguments.\"\n  },\n  {\n    \"id\": 3,\n    \"novelty\": 1,\n    \"usefulness\": 4,\n    \"feasibility\": 5,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"lib/mercenary/command.rb\",\n    \"grounding\": \"Commands expose child names, aliases and full names. Prefix filtering and failure behavior remain unverified.\",\n    \"feedback\": \"Differentiate from pitch 1 by defining a useful multiple-match display.\"\n  },\n  {\n    \"id\": 4,\n    \"novelty\": 4,\n    \"usefulness\": 4,\n    \"feasibility\": 5,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"lib/mercenary/command.rb\",\n    \"grounding\": \"Local command names and full_name support repair suggestions. Deletion matching and marked output remain unverified.\",\n    \"feedback\": \"Keep the runnable suggestion separate from the annotated repair and show contextual help.\"\n  }\n]"
+    },
+    {
+      "stage": "psychonaut",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8538,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 296,
+        "reasoning_output_tokens": 188
+      },
+      "output": "[{\"title\":\"Alphabetical Trapdoor\",\"pitch\":\"Only in a required subcommand slot, show unknown `ad`’s alphabetical neighbors including `app remote add`, print `app remote --help`, and exit 1 before dispatch.\"},{\"title\":\"Decoy Aliases\",\"pitch\":\"Let `remote` register `ad` as a hint only. If no command or valid positional argument matches, print `app remote add` and `app remote --help`, then exit 1 without running handlers.\"}]"
+    },
+    {
+      "stage": "psychonaut",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8537,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 187,
+        "reasoning_output_tokens": 70
+      },
+      "output": "[{\"title\":\"The Accession Card\",\"pitch\":\"Give `add` a display-only typo entry for `ad`. Show `ad → add`, then `app remote add` separately, print remote help and `app remote --help`, and exit 1 without dispatch.\"},{\"title\":\"The Fragment Table\",\"pitch\":\"Match shared letter pairs like pottery fragments. For `ad`, show the best local fit `ad → add`, print `app remote add` separately with remote help and `app remote --help`, then exit 1 without dispatch.\"}]"
+    },
+    {
+      "stage": "check",
+      "access": "read",
+      "usage": {
+        "input_tokens": 59952,
+        "cached_input_tokens": 50521,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 747,
+        "reasoning_output_tokens": 65
+      },
+      "output": "[\n  {\n    \"id\": 5,\n    \"novelty\": 3,\n    \"usefulness\": 3,\n    \"feasibility\": 3,\n    \"crossing\": null,\n    \"grounded\": false,\n    \"file\": \"lib/mercenary/command.rb\",\n    \"grounding\": \"Local commands are available for sorting. Required subcommand detection is unverified.\",\n    \"feedback\": \"Define required slots explicitly and show contextual help.\"\n  },\n  {\n    \"id\": 6,\n    \"novelty\": 3,\n    \"usefulness\": 3,\n    \"feasibility\": 3,\n    \"crossing\": null,\n    \"grounded\": false,\n    \"file\": \"lib/mercenary/command.rb\",\n    \"grounding\": \"Aliases currently enable execution. Hint storage is proposed. Positional argument validation is unverified.\",\n    \"feedback\": \"Define how valid positional arguments take priority over hints.\"\n  },\n  {\n    \"id\": 7,\n    \"novelty\": 2,\n    \"usefulness\": 4,\n    \"feasibility\": 4,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"lib/mercenary/command.rb\",\n    \"grounding\": \"Commands expose full names and printable help. Display-only typo entries are proposed and untested.\",\n    \"feedback\": \"Protect valid arguments and define how conflicting typo entries resolve.\"\n  },\n  {\n    \"id\": 8,\n    \"novelty\": 3,\n    \"usefulness\": 4,\n    \"feasibility\": 4,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"lib/mercenary/command.rb\",\n    \"grounding\": \"Local command names, full names and printable help are available. Letter-pair ranking is proposed and untested.\",\n    \"feedback\": \"Handle tied scores and weak matches without guessing.\"\n  }\n]"
+    },
+    {
+      "stage": "psychonaut",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8767,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 239,
+        "reasoning_output_tokens": 123
+      },
+      "output": "[{\"title\":\"Stuck Key\",\"pitch\":\"Mark `remote` as requiring a subcommand. On unknown `ad`, compare siblings with Ruby’s `squeeze`, suggest `app remote add`, show remote help and `app remote --help`, then exit 1 without dispatch.\"},{\"title\":\"Paper Default\",\"pitch\":\"Give each required subcommand slot a display-only example. On unknown `ad`, suggest the `remote` example `app remote add`, show remote help and `app remote --help`, then exit 1 without dispatch.\"}]"
+    },
+    {
+      "stage": "psychonaut",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8768,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 210,
+        "reasoning_output_tokens": 96
+      },
+      "output": "[\n  {\"title\":\"The Overlay Sheet\",\"pitch\":\"On a miss, collapse repeated letters in both names and suggest `app remote add` for `ad` only on a unique local match. Show remote help and `app remote --help`, then exit 1 before dispatch.\"},\n  {\"title\":\"The Loan Checklist\",\"pitch\":\"On a miss, print remote help with every sibling listed as a full command, including `app remote add`. Rank none, show `app remote --help`, and exit 1 before dispatch.\"}\n]"
+    },
+    {
+      "stage": "check",
+      "access": "read",
+      "usage": {
+        "input_tokens": 71781,
+        "cached_input_tokens": 62007,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 838,
+        "reasoning_output_tokens": 99
+      },
+      "output": "[\n  {\n    \"id\": 9,\n    \"novelty\": 3,\n    \"usefulness\": 4,\n    \"feasibility\": 5,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"lib/mercenary/command.rb\",\n    \"grounding\": \"Command#go checks local names before returning self. Required slots and squeeze matching are proposed. Runtime results unverified.\",\n    \"feedback\": \"Handle collisions where several names squeeze to the same spelling.\"\n  },\n  {\n    \"id\": 10,\n    \"novelty\": 3,\n    \"usefulness\": 3,\n    \"feasibility\": 4,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"lib/mercenary/command.rb\",\n    \"grounding\": \"Commands expose full names and registered children. Display-only examples and required slots are proposed. Runtime results unverified.\",\n    \"feedback\": \"Distinguish a generic example from a likely correction.\"\n  },\n  {\n    \"id\": 11,\n    \"novelty\": 2,\n    \"usefulness\": 5,\n    \"feasibility\": 5,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"lib/mercenary/command.rb\",\n    \"grounding\": \"Local command lookup and full names support candidate comparison. Unique repeated-letter matching is proposed. Runtime results unverified.\",\n    \"feedback\": \"Restrict recovery to required subcommand slots and preserve positional arguments.\"\n  },\n  {\n    \"id\": 12,\n    \"novelty\": 2,\n    \"usefulness\": 3,\n    \"feasibility\": 5,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"lib/mercenary/presenter.rb\",\n    \"grounding\": \"Contextual help already lists distinct sibling commands. Full invocation formatting and safe rejection are proposed. Runtime results unverified.\",\n    \"feedback\": \"Highlight the likely correction so users can spot it in long lists.\"\n  }\n]"
+    },
+    {
+      "stage": "critic",
+      "access": "none",
+      "usage": {
+        "input_tokens": 9989,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 689,
+        "reasoning_output_tokens": 178
+      },
+      "output": "[\n  {\n    \"id\": 1,\n    \"failure\": \"A help command alone leaves users without inline context.\",\n    \"check\": \"Assert `remote ad` output includes remote usage and sibling names.\"\n  },\n  {\n    \"id\": 2,\n    \"failure\": \"One-edit matching misses adjacent swaps like `psuh` for `push`.\",\n    \"check\": \"Check whether `remote psuh` highlights `push`.\"\n  },\n  {\n    \"id\": 3,\n    \"failure\": \"Both `add` and `admin` match `ad`, making a single suggestion arbitrary.\",\n    \"check\": \"Register both siblings and assert both appear without a preferred match.\"\n  },\n  {\n    \"id\": 4,\n    \"failure\": \"Deleting either `d` from `add` produces duplicate repairs.\",\n    \"check\": \"Assert `ad` yields exactly one annotated repair and one runnable suggestion.\"\n  },\n  {\n    \"id\": 7,\n    \"failure\": \"A typo entry shadows a legitimate `ad` alias.\",\n    \"check\": \"Register `ad` as another command's alias and verify normal alias dispatch.\"\n  },\n  {\n    \"id\": 8,\n    \"failure\": \"The lone pair `ad` scores equally against `add` and `pad`.\",\n    \"check\": \"Reverse sibling registration order and verify neither wins the tie.\"\n  },\n  {\n    \"id\": 9,\n    \"failure\": \"Requiring a subcommand breaks previously valid bare `app remote` calls.\",\n    \"check\": \"Compare bare `remote` status and handler calls before and after the change.\"\n  },\n  {\n    \"id\": 10,\n    \"failure\": \"The fixed `add` example misdirects users who typed `remov`.\",\n    \"check\": \"Check that `remote remov` never presents `add` as a likely correction.\"\n  },\n  {\n    \"id\": 11,\n    \"failure\": \"Repeated-letter matching rejects a valid positional argument such as `ad`.\",\n    \"check\": \"Give `remote` an optional positional argument and verify `ad` reaches its handler unchanged.\"\n  },\n  {\n    \"id\": 12,\n    \"failure\": \"An unranked list buries `add` among unrelated siblings.\",\n    \"check\": \"Compare help for `ad` and `pu` with 20 siblings. Identical listings expose the gap.\"\n  }\n]"
+    },
+    {
+      "stage": "sitter",
+      "access": "read",
+      "usage": {
+        "input_tokens": 69316,
+        "cached_input_tokens": 58141,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 1197,
+        "reasoning_output_tokens": 65
+      },
+      "output": "[\n  {\"id\":2,\"best_id\":2,\"novelty\":3,\"usefulness\":5,\"feasibility\":4,\"verdict\":\"keeper\",\"reason\":\"Highlight local one-edit matches in help. Reject only declared subcommand misses before any handler runs.\",\"file\":\"lib/mercenary/presenter.rb\",\"grounding\":\"Presenter renders contextual usage and distinct children. Matching, rejection and runtime results are unverified.\"},\n  {\"id\":1,\"best_id\":1,\"novelty\":2,\"usefulness\":5,\"feasibility\":5,\"verdict\":\"keeper\",\"reason\":\"Unique prefixes give cheap, precise suggestions. Show inline help and leave ambiguous matches unranked.\",\"file\":\"lib/mercenary/command.rb\",\"grounding\":\"Command#go checks local names and returns self on misses. Prefix recovery and safe rejection are unverified.\"},\n  {\"id\":7,\"best_id\":7,\"novelty\":3,\"usefulness\":4,\"feasibility\":4,\"verdict\":\"keeper\",\"reason\":\"Curated typo hints cover unusual mistakes. Give exact aliases precedence and suppress conflicting hints.\",\"file\":\"lib/mercenary/command.rb\",\"grounding\":\"Aliases enter the parent's executable command map. Separate display-only hints and their behavior are unverified.\"},\n  {\"id\":11,\"best_id\":11,\"novelty\":3,\"usefulness\":3,\"feasibility\":5,\"verdict\":\"wildcard\",\"reason\":\"Unique repeated-letter matches catch missing and extra repeats cheaply. Preserve positional arguments and bare commands.\",\"file\":\"lib/mercenary/command.rb\",\"grounding\":\"Commands expose local children and full names. Repeated-letter matching and safe rejection are unverified.\"},\n  {\"id\":3,\"best_id\":1,\"novelty\":1,\"usefulness\":4,\"feasibility\":5,\"verdict\":\"kill\",\"reason\":\"duplicate of #1\",\"file\":\"lib/mercenary/command.rb\",\"grounding\":\"Commands expose child names and aliases. Prefix filtering and failure behavior are unverified.\"},\n  {\"id\":4,\"best_id\":2,\"novelty\":3,\"usefulness\":4,\"feasibility\":5,\"verdict\":\"kill\",\"reason\":\"duplicate of #2\",\"file\":\"lib/mercenary/command.rb\",\"grounding\":\"Local names and full_name are available. Single-deletion matching and repair annotations are unverified.\"},\n  {\"id\":8,\"best_id\":8,\"novelty\":3,\"usefulness\":2,\"feasibility\":4,\"verdict\":\"kill\",\"reason\":\"The sole pair in ad matches both add and pad. Ranking needs an unsupported tie-breaking assumption.\",\"file\":\"lib/mercenary/command.rb\",\"grounding\":\"Commands expose local candidates. Pair scoring, tie handling and recovery results are unverified.\"},\n  {\"id\":9,\"best_id\":11,\"novelty\":3,\"usefulness\":3,\"feasibility\":4,\"verdict\":\"kill\",\"reason\":\"duplicate of #11\",\"file\":\"lib/mercenary/command.rb\",\"grounding\":\"Command#go returns self when arguments run out. Required slots and squeeze-based recovery are unverified.\"},\n  {\"id\":10,\"best_id\":10,\"novelty\":2,\"usefulness\":2,\"feasibility\":4,\"verdict\":\"kill\",\"reason\":\"A fixed add example misdirects users who typed remov and supplies no evidence of intent.\",\"file\":\"lib/mercenary/command.rb\",\"grounding\":\"default_command can execute a child. Display-only examples and required slots are unverified.\"},\n  {\"id\":12,\"best_id\":12,\"novelty\":2,\"usefulness\":3,\"feasibility\":5,\"verdict\":\"kill\",\"reason\":\"An unranked command list buries the likely correction and barely improves existing help.\",\"file\":\"lib/mercenary/presenter.rb\",\"grounding\":\"Presenter already lists distinct children. Full invocation formatting and safe rejection are unverified.\"}\n]"
+    },
+    {
+      "stage": "integration",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8505,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 135,
+        "reasoning_output_tokens": 35
+      },
+      "output": "{\"experiment\":\"Spec `app remote ad` and `app remote psuh` against local children `add` and `push`. Fail if either misses its suggestion, omits `app remote --help`, exits other than 1, or invokes any handler. Also fail if valid `app remote add ad` loses its positional argument.\",\"first_step\":\"Add three regression examples with handler spies and captured output. Treat adjacent swaps as one edit. Leave production code untouched.\"}"
+    }
+  ],
+  "report": {
+    "status": "complete",
+    "problem": "mercenary (Ruby). Help infrequent users recover from a mistaken subcommand in a multi-level command line app without accidentally executing anything. Propose small, concrete features. No new dependencies.",
+    "ideas": [
+      {
+        "id": 2,
+        "round": 1,
+        "operator": "inversion",
+        "idea": {
+          "title": "Typo Spotlight",
+          "pitch": "Before any handler runs, reject unknown subcommands, highlight one-edit matches in the parent’s help, print `app remote --help`, and exit 1."
+        },
+        "check": {
+          "id": 2,
+          "novelty": 3,
+          "usefulness": 5,
+          "feasibility": 4,
+          "crossing": null,
+          "grounded": true,
+          "file": "lib/mercenary/presenter.rb",
+          "grounding": "Presenter renders contextual usage and deduplicated subcommands. One-edit highlighting and rejection remain unverified.",
+          "feedback": "Distinguish unknown subcommands from valid positional arguments."
+        },
+        "critique": {
+          "id": 2,
+          "failure": "One-edit matching misses adjacent swaps like `psuh` for `push`.",
+          "check": "Check whether `remote psuh` highlights `push`."
+        },
+        "decision": {
+          "id": 2,
+          "novelty": 3,
+          "usefulness": 5,
+          "feasibility": 4,
+          "verdict": "keeper",
+          "reason": "Highlight local one-edit matches in help. Reject only declared subcommand misses before any handler runs.",
+          "file": "lib/mercenary/presenter.rb",
+          "grounding": "Presenter renders contextual usage and distinct children. Matching, rejection and runtime results are unverified."
+        }
+      },
+      {
+        "id": 1,
+        "round": 1,
+        "operator": "inversion",
+        "idea": {
+          "title": "Dead-End Signpost",
+          "pitch": "On `app remote ad`, stop dispatch, suggest the unique sibling prefix match `app remote add`, print `app remote --help`, and exit 1."
+        },
+        "check": {
+          "id": 1,
+          "novelty": 2,
+          "usefulness": 4,
+          "feasibility": 5,
+          "crossing": null,
+          "grounded": true,
+          "file": "lib/mercenary/command.rb",
+          "grounding": "Command#go checks local commands and returns self on mismatch. Prefix recovery is proposed, results unverified.",
+          "feedback": "Show contextual help inline and handle ambiguous prefixes safely."
+        },
+        "critique": {
+          "id": 1,
+          "failure": "A help command alone leaves users without inline context.",
+          "check": "Assert `remote ad` output includes remote usage and sibling names."
+        },
+        "decision": {
+          "id": 1,
+          "novelty": 2,
+          "usefulness": 5,
+          "feasibility": 5,
+          "verdict": "keeper",
+          "reason": "Unique prefixes give cheap, precise suggestions. Show inline help and leave ambiguous matches unranked.",
+          "file": "lib/mercenary/command.rb",
+          "grounding": "Command#go checks local names and returns self on misses. Prefix recovery and safe rejection are unverified."
+        }
+      },
+      {
+        "id": 7,
+        "round": 2,
+        "operator": "cross-domain analogy",
+        "idea": {
+          "title": "The Accession Card",
+          "pitch": "Give `add` a display-only typo entry for `ad`. Show `ad → add`, then `app remote add` separately, print remote help and `app remote --help`, and exit 1 without dispatch."
+        },
+        "check": {
+          "id": 7,
+          "novelty": 2,
+          "usefulness": 4,
+          "feasibility": 4,
+          "crossing": null,
+          "grounded": true,
+          "file": "lib/mercenary/command.rb",
+          "grounding": "Commands expose full names and printable help. Display-only typo entries are proposed and untested.",
+          "feedback": "Protect valid arguments and define how conflicting typo entries resolve."
+        },
+        "critique": {
+          "id": 7,
+          "failure": "A typo entry shadows a legitimate `ad` alias.",
+          "check": "Register `ad` as another command's alias and verify normal alias dispatch."
+        },
+        "decision": {
+          "id": 7,
+          "novelty": 3,
+          "usefulness": 4,
+          "feasibility": 4,
+          "verdict": "keeper",
+          "reason": "Curated typo hints cover unusual mistakes. Give exact aliases precedence and suppress conflicting hints.",
+          "file": "lib/mercenary/command.rb",
+          "grounding": "Aliases enter the parent's executable command map. Separate display-only hints and their behavior are unverified."
+        }
+      },
+      {
+        "id": 11,
+        "round": 3,
+        "operator": "cross-domain analogy",
+        "idea": {
+          "title": "The Overlay Sheet",
+          "pitch": "On a miss, collapse repeated letters in both names and suggest `app remote add` for `ad` only on a unique local match. Show remote help and `app remote --help`, then exit 1 before dispatch."
+        },
+        "check": {
+          "id": 11,
+          "novelty": 2,
+          "usefulness": 5,
+          "feasibility": 5,
+          "crossing": null,
+          "grounded": true,
+          "file": "lib/mercenary/command.rb",
+          "grounding": "Local command lookup and full names support candidate comparison. Unique repeated-letter matching is proposed. Runtime results unverified.",
+          "feedback": "Restrict recovery to required subcommand slots and preserve positional arguments."
+        },
+        "critique": {
+          "id": 11,
+          "failure": "Repeated-letter matching rejects a valid positional argument such as `ad`.",
+          "check": "Give `remote` an optional positional argument and verify `ad` reaches its handler unchanged."
+        },
+        "decision": {
+          "id": 11,
+          "novelty": 3,
+          "usefulness": 3,
+          "feasibility": 5,
+          "verdict": "wildcard",
+          "reason": "Unique repeated-letter matches catch missing and extra repeats cheaply. Preserve positional arguments and bare commands.",
+          "file": "lib/mercenary/command.rb",
+          "grounding": "Commands expose local children and full names. Repeated-letter matching and safe rejection are unverified."
+        }
+      }
+    ],
+    "dose_mode": "fixed",
+    "dose_paths": {
+      "inversion": [
+        {
+          "round": 1,
+          "dose": 1,
+          "steer": "hold — Distinguish unknown subcommands from valid positional arguments."
+        },
+        {
+          "round": 2,
+          "dose": 1,
+          "steer": "trip more — Define required slots explicitly and show contextual help."
+        },
+        {
+          "round": 3,
+          "dose": 1,
+          "steer": "hold — Handle collisions where several names squeeze to the same spelling."
+        }
+      ],
+      "cross-domain analogy": [
+        {
+          "round": 1,
+          "dose": 1,
+          "steer": "hold — Keep the runnable suggestion separate from the annotated repair and show contextual help."
+        },
+        {
+          "round": 2,
+          "dose": 1,
+          "steer": "hold — Handle tied scores and weak matches without guessing."
+        },
+        {
+          "round": 3,
+          "dose": 1,
+          "steer": "trip more — Restrict recovery to required subcommand slots and preserve positional arguments."
+        }
+      ]
+    },
+    "rounds_used": 3,
+    "bad_trips": [],
+    "brief": {
+      "goal": "Help occasional Mercenary users recover from mistyped nested subcommands with local suggestions and a clear help command.",
+      "constraints": "Propose small Ruby changes. Assume lib handles dispatch, spec covers behavior, and README.md documents usage.",
+      "success": "Given a valid `app remote add`, typing `app remote ad` exits nonzero, suggests the correct command, shows contextual help, and invokes zero command handlers.",
+      "boundaries": [
+        "No new dependencies.",
+        "Never autocorrect and execute.",
+        "Never fall back to a parent handler on invalid input.",
+        "Preserve valid command behavior.",
+        "Keep scope to recovery proposals.",
+        "No files or APIs explicitly off-limits.",
+        "Keep private data private. Never run proposed code."
+      ],
+      "starting_doses": {
+        "inversion": 1,
+        "cross-domain analogy": 1
+      }
+    },
+    "stop_reason": "max_rounds",
+    "graveyard": [
+      {
+        "id": 3,
+        "round": 1,
+        "operator": "cross-domain analogy",
+        "idea": {
+          "title": "The Label Window",
+          "pitch": "On `app remote ad`, use a mat window’s trick: reveal only sibling names starting with `ad`, suggest `app remote add`, print `app remote --help`, and exit nonzero before dispatch."
+        },
+        "check": {
+          "id": 3,
+          "novelty": 1,
+          "usefulness": 4,
+          "feasibility": 5,
+          "crossing": null,
+          "grounded": true,
+          "file": "lib/mercenary/command.rb",
+          "grounding": "Commands expose child names, aliases and full names. Prefix filtering and failure behavior remain unverified.",
+          "feedback": "Differentiate from pitch 1 by defining a useful multiple-match display."
+        },
+        "critique": {
+          "id": 3,
+          "failure": "Both `add` and `admin` match `ad`, making a single suggestion arbitrary.",
+          "check": "Register both siblings and assert both appear without a preferred match."
+        },
+        "decision": {
+          "id": 3,
+          "novelty": 1,
+          "usefulness": 4,
+          "feasibility": 5,
+          "verdict": "kill",
+          "reason": "duplicate of #1",
+          "file": "lib/mercenary/command.rb",
+          "grounding": "Commands expose child names and aliases. Prefix filtering and failure behavior are unverified."
+        }
+      },
+      {
+        "id": 4,
+        "round": 1,
+        "operator": "cross-domain analogy",
+        "idea": {
+          "title": "The Restorer’s Infill",
+          "pitch": "Try removing one letter from each sibling name to match `ad`. Exhibit the repair as `ad[d]`, print `app remote add` and `app remote --help`, then exit nonzero without dispatch."
+        },
+        "check": {
+          "id": 4,
+          "novelty": 4,
+          "usefulness": 4,
+          "feasibility": 5,
+          "crossing": null,
+          "grounded": true,
+          "file": "lib/mercenary/command.rb",
+          "grounding": "Local command names and full_name support repair suggestions. Deletion matching and marked output remain unverified.",
+          "feedback": "Keep the runnable suggestion separate from the annotated repair and show contextual help."
+        },
+        "critique": {
+          "id": 4,
+          "failure": "Deleting either `d` from `add` produces duplicate repairs.",
+          "check": "Assert `ad` yields exactly one annotated repair and one runnable suggestion."
+        },
+        "decision": {
+          "id": 4,
+          "novelty": 3,
+          "usefulness": 4,
+          "feasibility": 5,
+          "verdict": "kill",
+          "reason": "duplicate of #2",
+          "file": "lib/mercenary/command.rb",
+          "grounding": "Local names and full_name are available. Single-deletion matching and repair annotations are unverified."
+        }
+      },
+      {
+        "id": 8,
+        "round": 2,
+        "operator": "cross-domain analogy",
+        "idea": {
+          "title": "The Fragment Table",
+          "pitch": "Match shared letter pairs like pottery fragments. For `ad`, show the best local fit `ad → add`, print `app remote add` separately with remote help and `app remote --help`, then exit 1 without dispatch."
+        },
+        "check": {
+          "id": 8,
+          "novelty": 3,
+          "usefulness": 4,
+          "feasibility": 4,
+          "crossing": null,
+          "grounded": true,
+          "file": "lib/mercenary/command.rb",
+          "grounding": "Local command names, full names and printable help are available. Letter-pair ranking is proposed and untested.",
+          "feedback": "Handle tied scores and weak matches without guessing."
+        },
+        "critique": {
+          "id": 8,
+          "failure": "The lone pair `ad` scores equally against `add` and `pad`.",
+          "check": "Reverse sibling registration order and verify neither wins the tie."
+        },
+        "decision": {
+          "id": 8,
+          "novelty": 3,
+          "usefulness": 2,
+          "feasibility": 4,
+          "verdict": "kill",
+          "reason": "The sole pair in ad matches both add and pad. Ranking needs an unsupported tie-breaking assumption.",
+          "file": "lib/mercenary/command.rb",
+          "grounding": "Commands expose local candidates. Pair scoring, tie handling and recovery results are unverified."
+        }
+      },
+      {
+        "id": 9,
+        "round": 3,
+        "operator": "inversion",
+        "idea": {
+          "title": "Stuck Key",
+          "pitch": "Mark `remote` as requiring a subcommand. On unknown `ad`, compare siblings with Ruby’s `squeeze`, suggest `app remote add`, show remote help and `app remote --help`, then exit 1 without dispatch."
+        },
+        "check": {
+          "id": 9,
+          "novelty": 3,
+          "usefulness": 4,
+          "feasibility": 5,
+          "crossing": null,
+          "grounded": true,
+          "file": "lib/mercenary/command.rb",
+          "grounding": "Command#go checks local names before returning self. Required slots and squeeze matching are proposed. Runtime results unverified.",
+          "feedback": "Handle collisions where several names squeeze to the same spelling."
+        },
+        "critique": {
+          "id": 9,
+          "failure": "Requiring a subcommand breaks previously valid bare `app remote` calls.",
+          "check": "Compare bare `remote` status and handler calls before and after the change."
+        },
+        "decision": {
+          "id": 9,
+          "novelty": 3,
+          "usefulness": 3,
+          "feasibility": 4,
+          "verdict": "kill",
+          "reason": "duplicate of #11",
+          "file": "lib/mercenary/command.rb",
+          "grounding": "Command#go returns self when arguments run out. Required slots and squeeze-based recovery are unverified."
+        }
+      },
+      {
+        "id": 10,
+        "round": 3,
+        "operator": "inversion",
+        "idea": {
+          "title": "Paper Default",
+          "pitch": "Give each required subcommand slot a display-only example. On unknown `ad`, suggest the `remote` example `app remote add`, show remote help and `app remote --help`, then exit 1 without dispatch."
+        },
+        "check": {
+          "id": 10,
+          "novelty": 3,
+          "usefulness": 3,
+          "feasibility": 4,
+          "crossing": null,
+          "grounded": true,
+          "file": "lib/mercenary/command.rb",
+          "grounding": "Commands expose full names and registered children. Display-only examples and required slots are proposed. Runtime results unverified.",
+          "feedback": "Distinguish a generic example from a likely correction."
+        },
+        "critique": {
+          "id": 10,
+          "failure": "The fixed `add` example misdirects users who typed `remov`.",
+          "check": "Check that `remote remov` never presents `add` as a likely correction."
+        },
+        "decision": {
+          "id": 10,
+          "novelty": 2,
+          "usefulness": 2,
+          "feasibility": 4,
+          "verdict": "kill",
+          "reason": "A fixed add example misdirects users who typed remov and supplies no evidence of intent.",
+          "file": "lib/mercenary/command.rb",
+          "grounding": "default_command can execute a child. Display-only examples and required slots are unverified."
+        }
+      },
+      {
+        "id": 12,
+        "round": 3,
+        "operator": "cross-domain analogy",
+        "idea": {
+          "title": "The Loan Checklist",
+          "pitch": "On a miss, print remote help with every sibling listed as a full command, including `app remote add`. Rank none, show `app remote --help`, and exit 1 before dispatch."
+        },
+        "check": {
+          "id": 12,
+          "novelty": 2,
+          "usefulness": 3,
+          "feasibility": 5,
+          "crossing": null,
+          "grounded": true,
+          "file": "lib/mercenary/presenter.rb",
+          "grounding": "Contextual help already lists distinct sibling commands. Full invocation formatting and safe rejection are proposed. Runtime results unverified.",
+          "feedback": "Highlight the likely correction so users can spot it in long lists."
+        },
+        "critique": {
+          "id": 12,
+          "failure": "An unranked list buries `add` among unrelated siblings.",
+          "check": "Compare help for `ad` and `pu` with 20 siblings. Identical listings expose the gap."
+        },
+        "decision": {
+          "id": 12,
+          "novelty": 2,
+          "usefulness": 3,
+          "feasibility": 5,
+          "verdict": "kill",
+          "reason": "An unranked command list buries the likely correction and barely improves existing help.",
+          "file": "lib/mercenary/presenter.rb",
+          "grounding": "Presenter already lists distinct children. Full invocation formatting and safe rejection are unverified."
+        }
+      },
+      {
+        "id": 5,
+        "round": 2,
+        "operator": "inversion",
+        "idea": {
+          "title": "Alphabetical Trapdoor",
+          "pitch": "Only in a required subcommand slot, show unknown `ad`’s alphabetical neighbors including `app remote add`, print `app remote --help`, and exit 1 before dispatch."
+        },
+        "check": {
+          "id": 5,
+          "novelty": 3,
+          "usefulness": 3,
+          "feasibility": 3,
+          "crossing": null,
+          "grounded": false,
+          "file": "lib/mercenary/command.rb",
+          "grounding": "Local commands are available for sorting. Required subcommand detection is unverified.",
+          "feedback": "Define required slots explicitly and show contextual help."
+        },
+        "decision": {
+          "id": 5,
+          "novelty": 3,
+          "usefulness": 3,
+          "feasibility": 3,
+          "file": "lib/mercenary/command.rb",
+          "grounding": "Local commands are available for sorting. Required subcommand detection is unverified.",
+          "verdict": "kill",
+          "reason": "Unverified premise."
+        }
+      },
+      {
+        "id": 6,
+        "round": 2,
+        "operator": "inversion",
+        "idea": {
+          "title": "Decoy Aliases",
+          "pitch": "Let `remote` register `ad` as a hint only. If no command or valid positional argument matches, print `app remote add` and `app remote --help`, then exit 1 without running handlers."
+        },
+        "check": {
+          "id": 6,
+          "novelty": 3,
+          "usefulness": 3,
+          "feasibility": 3,
+          "crossing": null,
+          "grounded": false,
+          "file": "lib/mercenary/command.rb",
+          "grounding": "Aliases currently enable execution. Hint storage is proposed. Positional argument validation is unverified.",
+          "feedback": "Define how valid positional arguments take priority over hints."
+        },
+        "decision": {
+          "id": 6,
+          "novelty": 3,
+          "usefulness": 3,
+          "feasibility": 3,
+          "file": "lib/mercenary/command.rb",
+          "grounding": "Aliases currently enable execution. Hint storage is proposed. Positional argument validation is unverified.",
+          "verdict": "kill",
+          "reason": "Unverified premise."
+        }
+      }
+    ],
+    "integration": {
+      "experiment": "Spec `app remote ad` and `app remote psuh` against local children `add` and `push`. Fail if either misses its suggestion, omits `app remote --help`, exits other than 1, or invokes any handler. Also fail if valid `app remote add ad` loses its positional argument.",
+      "first_step": "Add three regression examples with handler spies and captured output. Treat adjacent swaps as one edit. Leave production code untouched."
+    }
+  },
+  "ideas": [
+    {
+      "title": "Typo Spotlight",
+      "pitch": "Before any handler runs, reject unknown subcommands, highlight one-edit matches in the parent’s help, print `app remote --help`, and exit 1."
+    },
+    {
+      "title": "Dead-End Signpost",
+      "pitch": "On `app remote ad`, stop dispatch, suggest the unique sibling prefix match `app remote add`, print `app remote --help`, and exit 1."
+    },
+    {
+      "title": "The Accession Card",
+      "pitch": "Give `add` a display-only typo entry for `ad`. Show `ad → add`, then `app remote add` separately, print remote help and `app remote --help`, and exit 1 without dispatch."
+    }
+  ],
+  "verdicts": [
+    "keeper",
+    "keeper",
+    "keeper"
+  ],
+  "status": "complete"
+}

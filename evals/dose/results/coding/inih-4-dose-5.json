@@ -1,0 +1,298 @@
+{
+  "test": "coding",
+  "project": "inih",
+  "block": 4,
+  "arm": "dose-5",
+  "model": "gpt-6.3-astra",
+  "effort": "high",
+  "calls": [
+    {
+      "stage": "brief",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8194,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 197,
+        "reasoning_output_tokens": 48
+      },
+      "output": "{\"goal\":\"Propose small C features that help embedded developers pinpoint mistakes in streamed INI input.\",\"constraints\":\"Preserve the parser API. Add no dependencies. Assume single-pass parsing and bounded memory. Focus on ini.c, ini.h, tests and examples.\",\"success\":\"A malformed section header on line 3 produces a useful error category and line number. Existing callers and tests still work. Memory use stays independent of stream length.\",\"boundaries\":[\"No files explicitly off-limits.\",\"No breaking changes to existing parser APIs.\",\"No new dependencies or whole-stream buffering.\",\"Keep proposals small and focused on diagnostics.\",\"Avoid exposing configuration values in diagnostics.\"],\"starting_doses\":{\"inversion\":5,\"cross-domain analogy\":5}}"
+    },
+    {
+      "stage": "psychonaut",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8306,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 293,
+        "reasoning_output_tokens": 195
+      },
+      "output": "[{\"title\":\"Crash Receipt\",\"pitch\":\"Add an opt-in parser variant that freezes a tiny fault record at the first error, even if parsing continues. Line 3, missing closing bracket, column 12.\"},{\"title\":\"Section Hijack\",\"pitch\":\"After a broken header, count keys stranded under the previous section until the next valid header. Report ‘Line 3 malformed section, 7 keys misrouted’ without storing names or values.\"}]"
+    },
+    {
+      "stage": "psychonaut",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8305,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 276,
+        "reasoning_output_tokens": 186
+      },
+      "output": "[{\"title\":\"The Missing Piece\",\"pitch\":\"Borrow reversible restoration. Trial-fit a virtual closing bracket without accepting the repair, then exhibit only “Line 3 · missing ]” through an optional callback.\"},{\"title\":\"The Fault Cabinet\",\"pitch\":\"Give each error category one specimen drawer in a caller-owned struct. Keep its first line number and a saturating count, even if the stream contains a million mistakes.\"}]"
+    },
+    {
+      "stage": "check",
+      "access": "read",
+      "usage": {
+        "input_tokens": 48636,
+        "cached_input_tokens": 33439,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 756,
+        "reasoning_output_tokens": 77
+      },
+      "output": "[\n  {\n    \"id\": 1,\n    \"novelty\": 2,\n    \"usefulness\": 5,\n    \"feasibility\": 5,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"ini.c\",\n    \"grounding\": \"The parser retains the first error line and detects missing brackets. Column 12 is unverified.\",\n    \"feedback\": \"Define how columns are counted when a bracket is absent.\"\n  },\n  {\n    \"id\": 2,\n    \"novelty\": 4,\n    \"usefulness\": 4,\n    \"feasibility\": 4,\n    \"crossing\": null,\n    \"grounded\": false,\n    \"file\": \"ini.c\",\n    \"grounding\": \"Broken headers leave the previous section active. Intended key placement and seven misrouted keys are unverified.\",\n    \"feedback\": \"Report potentially affected keys without assuming user intent.\"\n  },\n  {\n    \"id\": 3,\n    \"novelty\": 3,\n    \"usefulness\": 5,\n    \"feasibility\": 4,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"ini.c\",\n    \"grounding\": \"The section scanner detects an absent closing bracket. Virtual repair and diagnostic callbacks are proposed additions.\",\n    \"feedback\": \"Explain what trial fitting reveals beyond direct detection.\"\n  },\n  {\n    \"id\": 4,\n    \"novelty\": 3,\n    \"usefulness\": 5,\n    \"feasibility\": 5,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"ini.c\",\n    \"grounding\": \"Distinct error branches support category counters. Million-error behavior is unverified.\",\n    \"feedback\": \"Specify counter limits and how callers detect saturation.\"\n  }\n]"
+    },
+    {
+      "stage": "critic",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8688,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 227,
+        "reasoning_output_tokens": 51
+      },
+      "output": "[\n  {\n    \"id\": 1,\n    \"failure\": \"Trimming whitespace shifts the reported column for a missing bracket.\",\n    \"check\": \"Trace line 3 with two leading spaces, [abc and CRLF. Expect byte column 7 for the missing bracket.\"\n  },\n  {\n    \"id\": 3,\n    \"failure\": \"The virtual repair changes the active section, misrouting subsequent keys.\",\n    \"check\": \"Trace a valid section, a broken header and a key. Verify the key stays in the original section.\"\n  },\n  {\n    \"id\": 4,\n    \"failure\": \"A saturated count looks identical to an exact count at the limit.\",\n    \"check\": \"Compare the specified drawer states at the counter limit and one error beyond it. Look for an overflow flag.\"\n  }\n]"
+    },
+    {
+      "stage": "sitter",
+      "access": "read",
+      "usage": {
+        "input_tokens": 51299,
+        "cached_input_tokens": 42704,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 692,
+        "reasoning_output_tokens": 70
+      },
+      "output": "[\n  {\n    \"id\": 1,\n    \"best_id\": 1,\n    \"novelty\": 2,\n    \"usefulness\": 5,\n    \"feasibility\": 5,\n    \"verdict\": \"keeper\",\n    \"reason\": \"Freeze the first error category and line. Count byte columns from the original buffer, including indentation.\",\n    \"file\": \"ini.c\",\n    \"grounding\": \"The parser preserves the first error line and detects missing closing brackets. The diagnostic record and column reporting are unverified.\"\n  },\n  {\n    \"id\": 4,\n    \"best_id\": 4,\n    \"novelty\": 4,\n    \"usefulness\": 4,\n    \"feasibility\": 4,\n    \"verdict\": \"wildcard\",\n    \"reason\": \"Fixed category counters expose recurring mistakes cheaply. Flag overflow separately and count each overlong line once.\",\n    \"file\": \"ini.c\",\n    \"grounding\": \"Distinct error branches exist, but first-error guards suppress later reports. Saturating counters and overflow behavior are unverified.\"\n  },\n  {\n    \"id\": 3,\n    \"best_id\": 1,\n    \"novelty\": 2,\n    \"usefulness\": 4,\n    \"feasibility\": 4,\n    \"verdict\": \"kill\",\n    \"reason\": \"duplicate of #1\",\n    \"file\": \"ini.c\",\n    \"grounding\": \"The scanner already detects a missing bracket and leaves the active section unchanged. Virtual repair and diagnostic callbacks are unverified.\"\n  }\n]"
+    },
+    {
+      "stage": "integration",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8509,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 181,
+        "reasoning_output_tokens": 63
+      },
+      "output": "{\"experiment\":\"Stream \\\"[ok]\\\\r\\\\na=1\\\\r\\\\n  [abc\\\\r\\\\n[bad\\\\r\\\\n\\\" with error continuation enabled. Fail if the first fault differs from MISSING_RBRACKET, line 3, byte column 7. Count indentation, exclude CRLF. Fail if legacy parsing changes or diagnostics allocate memory.\",\"first_step\":\"Add one failing stream regression test for the indented, unterminated header and subsequent error. Assert the first fault stays frozen and the legacy return remains 3.\"}"
+    }
+  ],
+  "report": {
+    "status": "complete",
+    "problem": "inih (C). Help embedded developers diagnose configuration mistakes in streamed INI input under tight memory limits. Keep the existing parser API working. Propose small, concrete features. No new dependencies.",
+    "ideas": [
+      {
+        "id": 1,
+        "round": 1,
+        "operator": "inversion",
+        "idea": {
+          "title": "Crash Receipt",
+          "pitch": "Add an opt-in parser variant that freezes a tiny fault record at the first error, even if parsing continues. Line 3, missing closing bracket, column 12."
+        },
+        "check": {
+          "id": 1,
+          "novelty": 2,
+          "usefulness": 5,
+          "feasibility": 5,
+          "crossing": null,
+          "grounded": true,
+          "file": "ini.c",
+          "grounding": "The parser retains the first error line and detects missing brackets. Column 12 is unverified.",
+          "feedback": "Define how columns are counted when a bracket is absent."
+        },
+        "critique": {
+          "id": 1,
+          "failure": "Trimming whitespace shifts the reported column for a missing bracket.",
+          "check": "Trace line 3 with two leading spaces, [abc and CRLF. Expect byte column 7 for the missing bracket."
+        },
+        "decision": {
+          "id": 1,
+          "novelty": 2,
+          "usefulness": 5,
+          "feasibility": 5,
+          "verdict": "keeper",
+          "reason": "Freeze the first error category and line. Count byte columns from the original buffer, including indentation.",
+          "file": "ini.c",
+          "grounding": "The parser preserves the first error line and detects missing closing brackets. The diagnostic record and column reporting are unverified."
+        }
+      },
+      {
+        "id": 4,
+        "round": 1,
+        "operator": "cross-domain analogy",
+        "idea": {
+          "title": "The Fault Cabinet",
+          "pitch": "Give each error category one specimen drawer in a caller-owned struct. Keep its first line number and a saturating count, even if the stream contains a million mistakes."
+        },
+        "check": {
+          "id": 4,
+          "novelty": 3,
+          "usefulness": 5,
+          "feasibility": 5,
+          "crossing": null,
+          "grounded": true,
+          "file": "ini.c",
+          "grounding": "Distinct error branches support category counters. Million-error behavior is unverified.",
+          "feedback": "Specify counter limits and how callers detect saturation."
+        },
+        "critique": {
+          "id": 4,
+          "failure": "A saturated count looks identical to an exact count at the limit.",
+          "check": "Compare the specified drawer states at the counter limit and one error beyond it. Look for an overflow flag."
+        },
+        "decision": {
+          "id": 4,
+          "novelty": 4,
+          "usefulness": 4,
+          "feasibility": 4,
+          "verdict": "wildcard",
+          "reason": "Fixed category counters expose recurring mistakes cheaply. Flag overflow separately and count each overlong line once.",
+          "file": "ini.c",
+          "grounding": "Distinct error branches exist, but first-error guards suppress later reports. Saturating counters and overflow behavior are unverified."
+        }
+      }
+    ],
+    "dose_mode": "fixed",
+    "dose_paths": {
+      "inversion": [
+        {
+          "round": 1,
+          "dose": 5,
+          "steer": "trip more — Define how columns are counted when a bracket is absent."
+        }
+      ],
+      "cross-domain analogy": [
+        {
+          "round": 1,
+          "dose": 5,
+          "steer": "hold — Explain what trial fitting reveals beyond direct detection."
+        }
+      ]
+    },
+    "rounds_used": 1,
+    "bad_trips": [],
+    "brief": {
+      "goal": "Propose small C features that help embedded developers pinpoint mistakes in streamed INI input.",
+      "constraints": "Preserve the parser API. Add no dependencies. Assume single-pass parsing and bounded memory. Focus on ini.c, ini.h, tests and examples.",
+      "success": "A malformed section header on line 3 produces a useful error category and line number. Existing callers and tests still work. Memory use stays independent of stream length.",
+      "boundaries": [
+        "No files explicitly off-limits.",
+        "No breaking changes to existing parser APIs.",
+        "No new dependencies or whole-stream buffering.",
+        "Keep proposals small and focused on diagnostics.",
+        "Avoid exposing configuration values in diagnostics.",
+        "Keep private data private. Never run proposed code."
+      ],
+      "starting_doses": {
+        "inversion": 5,
+        "cross-domain analogy": 5
+      }
+    },
+    "stop_reason": "max_dose",
+    "graveyard": [
+      {
+        "id": 3,
+        "round": 1,
+        "operator": "cross-domain analogy",
+        "idea": {
+          "title": "The Missing Piece",
+          "pitch": "Borrow reversible restoration. Trial-fit a virtual closing bracket without accepting the repair, then exhibit only “Line 3 · missing ]” through an optional callback."
+        },
+        "check": {
+          "id": 3,
+          "novelty": 3,
+          "usefulness": 5,
+          "feasibility": 4,
+          "crossing": null,
+          "grounded": true,
+          "file": "ini.c",
+          "grounding": "The section scanner detects an absent closing bracket. Virtual repair and diagnostic callbacks are proposed additions.",
+          "feedback": "Explain what trial fitting reveals beyond direct detection."
+        },
+        "critique": {
+          "id": 3,
+          "failure": "The virtual repair changes the active section, misrouting subsequent keys.",
+          "check": "Trace a valid section, a broken header and a key. Verify the key stays in the original section."
+        },
+        "decision": {
+          "id": 3,
+          "novelty": 2,
+          "usefulness": 4,
+          "feasibility": 4,
+          "verdict": "kill",
+          "reason": "duplicate of #1",
+          "file": "ini.c",
+          "grounding": "The scanner already detects a missing bracket and leaves the active section unchanged. Virtual repair and diagnostic callbacks are unverified."
+        }
+      },
+      {
+        "id": 2,
+        "round": 1,
+        "operator": "inversion",
+        "idea": {
+          "title": "Section Hijack",
+          "pitch": "After a broken header, count keys stranded under the previous section until the next valid header. Report ‘Line 3 malformed section, 7 keys misrouted’ without storing names or values."
+        },
+        "check": {
+          "id": 2,
+          "novelty": 4,
+          "usefulness": 4,
+          "feasibility": 4,
+          "crossing": null,
+          "grounded": false,
+          "file": "ini.c",
+          "grounding": "Broken headers leave the previous section active. Intended key placement and seven misrouted keys are unverified.",
+          "feedback": "Report potentially affected keys without assuming user intent."
+        },
+        "decision": {
+          "id": 2,
+          "novelty": 4,
+          "usefulness": 4,
+          "feasibility": 4,
+          "file": "ini.c",
+          "grounding": "Broken headers leave the previous section active. Intended key placement and seven misrouted keys are unverified.",
+          "verdict": "kill",
+          "reason": "Unverified premise."
+        }
+      }
+    ],
+    "integration": {
+      "experiment": "Stream \"[ok]\\r\\na=1\\r\\n  [abc\\r\\n[bad\\r\\n\" with error continuation enabled. Fail if the first fault differs from MISSING_RBRACKET, line 3, byte column 7. Count indentation, exclude CRLF. Fail if legacy parsing changes or diagnostics allocate memory.",
+      "first_step": "Add one failing stream regression test for the indented, unterminated header and subsequent error. Assert the first fault stays frozen and the legacy return remains 3."
+    }
+  },
+  "ideas": [
+    {
+      "title": "Crash Receipt",
+      "pitch": "Add an opt-in parser variant that freezes a tiny fault record at the first error, even if parsing continues. Line 3, missing closing bracket, column 12."
+    },
+    {
+      "title": "The Fault Cabinet",
+      "pitch": "Give each error category one specimen drawer in a caller-owned struct. Keep its first line number and a saturating count, even if the stream contains a million mistakes."
+    },
+    {
+      "title": "The Missing Piece",
+      "pitch": "Borrow reversible restoration. Trial-fit a virtual closing bracket without accepting the repair, then exhibit only “Line 3 · missing ]” through an optional callback."
+    }
+  ],
+  "verdicts": [
+    "keeper",
+    "wildcard",
+    "kill"
+  ],
+  "status": "complete"
+}

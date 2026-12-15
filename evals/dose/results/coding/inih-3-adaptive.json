@@ -1,0 +1,676 @@
+{
+  "test": "coding",
+  "project": "inih",
+  "block": 3,
+  "arm": "adaptive",
+  "model": "gpt-6.3-astra",
+  "effort": "high",
+  "calls": [
+    {
+      "stage": "brief",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8194,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 256,
+        "reasoning_output_tokens": 117
+      },
+      "output": "{\"goal\":\"Propose small, concrete C features that help embedded developers pinpoint mistakes in streamed INI input.\",\"constraints\":\"Keep memory use bounded and preserve the parser API. Assume ini.c and ini.h contain the core parser and tests holds regression cases.\",\"success\":\"Existing callers compile unchanged and tests pass. A malformed entry on line 3 reports its location and cause. Memory use stays flat as line count grows.\",\"boundaries\":[\"No new dependencies.\",\"No breaking changes to existing parser APIs.\",\"No whole-stream buffering.\",\"Keep scope to embedded INI diagnostics.\",\"No files explicitly off-limits.\"],\"starting_doses\":{\"inversion\":2,\"cross-domain analogy\":2}}"
+    },
+    {
+      "stage": "psychonaut",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8286,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 399,
+        "reasoning_output_tokens": 305
+      },
+      "output": "[{\"title\":\"The Forgery Test\",\"pitch\":\"On a malformed section, try a phantom closing bracket without committing it. An optional hook could report “Line 3, column 8: missing ]”.\"},{\"title\":\"Count the Casualties\",\"pitch\":\"While discarding an overlong line, tally lost bytes with a saturating counter. An optional hook could report “Line 3: 17 bytes over limit”.\"}]"
+    },
+    {
+      "stage": "psychonaut",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8288,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 232,
+        "reasoning_output_tokens": 141
+      },
+      "output": "[{\"title\":\"The Damage Map\",\"pitch\":\"Add an opt-in parse wrapper that fills one caller-owned condition report with the first fault, like “line 3, byte 8, missing ]”, without copying input.\"},{\"title\":\"Raking Light\",\"pitch\":\"Add an optional warning hook that spotlights hidden indentation when a line resembling key=value gets swallowed as a continuation, reporting its line number and indent width.\"}]"
+    },
+    {
+      "stage": "check",
+      "access": "read",
+      "usage": {
+        "input_tokens": 49355,
+        "cached_input_tokens": 41019,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 711,
+        "reasoning_output_tokens": 32
+      },
+      "output": "[\n  {\n    \"id\": 1,\n    \"novelty\": 3,\n    \"usefulness\": 4,\n    \"feasibility\": 4,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"ini.c\",\n    \"grounding\": \"Section scanning already detects missing brackets and retains the scan endpoint. Phantom insertion and column reporting are unverified.\",\n    \"feedback\": \"Define the insertion column when trailing whitespace or comments intervene.\"\n  },\n  {\n    \"id\": 2,\n    \"novelty\": 3,\n    \"usefulness\": 4,\n    \"feasibility\": 5,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"ini.c\",\n    \"grounding\": \"The overflow loop already measures discarded chunks using a fixed buffer. Saturating totals and reporting are unverified.\",\n    \"feedback\": \"Specify whether line endings count and how saturation appears.\"\n  },\n  {\n    \"id\": 3,\n    \"novelty\": 2,\n    \"usefulness\": 5,\n    \"feasibility\": 5,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"ini.c\",\n    \"grounding\": \"The stream parser tracks the first error line and distinguishes failure branches. The structured report and wrapper are unverified.\",\n    \"feedback\": \"Define compact cause codes and preserve the original return value.\"\n  },\n  {\n    \"id\": 4,\n    \"novelty\": 4,\n    \"usefulness\": 3,\n    \"feasibility\": 4,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"ini.c\",\n    \"grounding\": \"Indented continuations take precedence over assignment parsing. The indentation offset is available. Warning accuracy is unverified.\",\n    \"feedback\": \"Limit false positives from legitimate multiline values containing equals signs.\"\n  }\n]"
+    },
+    {
+      "stage": "psychonaut",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8513,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 424,
+        "reasoning_output_tokens": 311
+      },
+      "output": "[{\"title\":\"Steal the Equals Sign\",\"pitch\":\"For a bare key, an opt-in macro could report “line 3, byte 7, expected = or :” for “  port  ; note”, counting from 1 just after the key, before trailing whitespace or a recognized comment.\"},{\"title\":\"Frame the Section\",\"pitch\":\"Save one section-header line number so an opt-in trace could report “line 3, handler rejected entry under section opened on line 1” without exposing names or values.\"}]"
+    },
+    {
+      "stage": "psychonaut",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8512,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 439,
+        "reasoning_output_tokens": 346
+      },
+      "output": "[{\"title\":\"The Loan Ledger\",\"pitch\":\"Let callers assign unique keys a bit each. Mark actual assignments per section and flag repeat checkouts as “Line 3: duplicate key.”\"},{\"title\":\"The Visible Repair\",\"pitch\":\"On an actual missing-separator error, an opt-in macro could display a contrasting restoration: “Line 3: missing = or : → key[=]value.” Never show input text.\"}]"
+    },
+    {
+      "stage": "check",
+      "access": "read",
+      "usage": {
+        "input_tokens": 51978,
+        "cached_input_tokens": 42113,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 667,
+        "reasoning_output_tokens": 7
+      },
+      "output": "[\n  {\n    \"id\": 5,\n    \"novelty\": 3,\n    \"usefulness\": 5,\n    \"feasibility\": 5,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"ini.c\",\n    \"grounding\": \"The separator scan retains the line buffer and comment boundary. Byte 7 fits the example when parsed as a bare key. Diagnostic unverified.\",\n    \"feedback\": \"Exclude valid continuations and permitted bare keys.\"\n  },\n  {\n    \"id\": 6,\n    \"novelty\": 3,\n    \"usefulness\": 4,\n    \"feasibility\": 5,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"ini.c\",\n    \"grounding\": \"The parser tracks line numbers, recognizes section headers and detects handler rejection. Section opening line storage is proposed and unverified.\",\n    \"feedback\": \"Define the message for rejection before any section opens.\"\n  },\n  {\n    \"id\": 7,\n    \"novelty\": 3,\n    \"usefulness\": 3,\n    \"feasibility\": 4,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"ini.c\",\n    \"grounding\": \"Assignments, continuations and section headers have distinct branches. Caller-defined bit mapping and duplicate detection are unverified.\",\n    \"feedback\": \"Specify bit capacity, reset rules and opt-in behavior.\"\n  },\n  {\n    \"id\": 8,\n    \"novelty\": 2,\n    \"usefulness\": 4,\n    \"feasibility\": 5,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"ini.c\",\n    \"grounding\": \"A dedicated missing-separator branch records the error line unless bare keys are allowed. Repair output is proposed and unverified.\",\n    \"feedback\": \"Use an ASCII-only repair example for basic serial consoles.\"\n  }\n]"
+    },
+    {
+      "stage": "psychonaut",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8749,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 320,
+        "reasoning_output_tokens": 235
+      },
+      "output": "[{\"title\":\"The Nameless Setting\",\"pitch\":\"An opt-in check after assignment recognition could flag an empty key as “Line 3, column 1: separator without a key.”\"},{\"title\":\"The Accidental Alias\",\"pitch\":\"Before copying a section name, compare its length with the fixed buffer and warn “Line 3: section name truncated; distinct sections may merge.”\"}]"
+    },
+    {
+      "stage": "psychonaut",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8746,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 495,
+        "reasoning_output_tokens": 384
+      },
+      "output": "[{\"title\":\"Under Ultraviolet\",\"pitch\":\"An opt-in scan could expose counterfeit separators as “line 3, byte 5: fullwidth equals” with a 2-bit UTF-8 matcher reset each line.\"},{\"title\":\"The Red Loan Tag\",\"pitch\":\"An opt-in hook could clear an 8-bit tag before each handler call, then display the handler’s rejection as “line 3: value out of range” using codes 1–255, with 0 reserved for generic refusal.\"}]"
+    },
+    {
+      "stage": "check",
+      "access": "read",
+      "usage": {
+        "input_tokens": 53429,
+        "cached_input_tokens": 35255,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 715,
+        "reasoning_output_tokens": 30
+      },
+      "output": "[\n  {\n    \"id\": 9,\n    \"novelty\": 2,\n    \"usefulness\": 4,\n    \"feasibility\": 5,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"ini.c\",\n    \"grounding\": \"Assignment parsing accepts an empty name and tracks line numbers. The proposed diagnostic is unverified.\",\n    \"feedback\": \"Report the actual separator column after leading whitespace.\"\n  },\n  {\n    \"id\": 10,\n    \"novelty\": 3,\n    \"usefulness\": 5,\n    \"feasibility\": 5,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"ini.c\",\n    \"grounding\": \"Section names undergo a bounded copy that silently truncates long names. The warning is unverified.\",\n    \"feedback\": \"Make warnings optional and distinguish exact fits from truncation.\"\n  },\n  {\n    \"id\": 11,\n    \"novelty\": 4,\n    \"usefulness\": 3,\n    \"feasibility\": 4,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"ini.c\",\n    \"grounding\": \"The parser scans individual lines for ASCII separators. The proposed two-bit matcher is unverified.\",\n    \"feedback\": \"Scan only failed assignments to avoid flagging legitimate Unicode values.\"\n  },\n  {\n    \"id\": 12,\n    \"novelty\": 3,\n    \"usefulness\": 5,\n    \"feasibility\": 4,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"ini.h\",\n    \"grounding\": \"Handlers receive caller context and signal rejection with zero. The reason tag and reporting hook are unverified.\",\n    \"feedback\": \"Keep the tag caller-owned and capture it immediately upon rejection.\"\n  }\n]"
+    },
+    {
+      "stage": "critic",
+      "access": "none",
+      "usage": {
+        "input_tokens": 10250,
+        "cached_input_tokens": 3200,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 707,
+        "reasoning_output_tokens": 98
+      },
+      "output": "[\n  {\"id\": 1, \"failure\": \"The phantom bracket lands inside a trailing comment.\", \"check\": \"Trace '[net  ; note' with inline comments enabled. Expect insertion at column 5.\"},\n  {\"id\": 2, \"failure\": \"Discarded CRLF bytes inflate the overflow count.\", \"check\": \"Compare identical one-byte overflows ending in LF, CRLF and EOF. Expect 1 each.\"},\n  {\"id\": 3, \"failure\": \"A later fault overwrites the first fault's cause but leaves its line number.\", \"check\": \"Trace a missing bracket on line 3 and a missing separator on line 4. Expect line 3, missing bracket, return 3.\"},\n  {\"id\": 4, \"failure\": \"Legitimate multiline text containing '=' triggers spurious warnings.\", \"check\": \"Trace an indented 'a = b + c' inside a multiline description. Check whether it warns.\"},\n  {\"id\": 5, \"failure\": \"The diagnostic fires on an indented continuation that needs no separator.\", \"check\": \"Trace '  port  ; note' after 'desc=text' with multiline enabled. Expect no error.\"},\n  {\"id\": 6, \"failure\": \"A malformed header replaces the last valid section's opening line.\", \"check\": \"Trace '[a]', '[broken', then a rejected assignment with parsing continued. Expect section line 1.\"},\n  {\"id\": 7, \"failure\": \"A caller-supplied bit index equal to the mask width causes an undefined shift.\", \"check\": \"Inspect the shift guard with index 32 and a 32-bit mask. Expect rejection before shifting.\"},\n  {\"id\": 8, \"failure\": \"Copying 'key[=]value' literally creates the key 'key[' and value ']value'.\", \"check\": \"Split the suggested repair at its first '=' and inspect both halves.\"},\n  {\"id\": 9, \"failure\": \"Leading whitespace makes a hardcoded column 1 point before the separator.\", \"check\": \"Trace '  =value' with no preceding key. Expect column 3.\"},\n  {\"id\": 10, \"failure\": \"The length check overlooks the byte reserved for the terminating NUL.\", \"check\": \"For an N-byte buffer, compare names of N-1 and N bytes. Only the latter should warn.\"},\n  {\"id\": 11, \"failure\": \"A fullwidth equals inside a comment gets blamed for a missing separator.\", \"check\": \"Trace 'port ; ＝' with inline comments enabled. Expect only a missing-separator error.\"},\n  {\"id\": 12, \"failure\": \"The next handler call clears the rejection tag before the first error is reported.\", \"check\": \"Trace a rejection tagged 7 followed by a successful call. Expect the first report to retain 7.\"}\n]"
+    },
+    {
+      "stage": "sitter",
+      "access": "read",
+      "usage": {
+        "input_tokens": 60699,
+        "cached_input_tokens": 48722,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 1475,
+        "reasoning_output_tokens": 257
+      },
+      "output": "[\n  {\"id\":3,\"best_id\":3,\"novelty\":3,\"usefulness\":5,\"feasibility\":5,\"verdict\":\"keeper\",\"reason\":\"Capture line, byte and cause together on the first fault while preserving the existing return value.\",\"file\":\"ini.c\",\"grounding\":\"Distinct failure branches retain the first error line. The caller-owned report and wrapper are unverified.\"},\n  {\"id\":10,\"best_id\":10,\"novelty\":3,\"usefulness\":5,\"feasibility\":5,\"verdict\":\"keeper\",\"reason\":\"Catch silent section collisions before copying by warning when name length reaches buffer capacity.\",\"file\":\"ini.c\",\"grounding\":\"Section copying reserves one byte for NUL and silently truncates longer names. The warning is unverified.\"},\n  {\"id\":12,\"best_id\":12,\"novelty\":4,\"usefulness\":5,\"feasibility\":4,\"verdict\":\"keeper\",\"reason\":\"A caller-owned byte explains semantic failures if captured immediately on rejection and retained with the first fault.\",\"file\":\"ini.h\",\"grounding\":\"Handlers receive caller context and return zero on failure. Reason tags and capture hooks are unverified.\"},\n  {\"id\":11,\"best_id\":11,\"novelty\":5,\"usefulness\":3,\"feasibility\":4,\"verdict\":\"wildcard\",\"reason\":\"Spot a deceptively similar separator by scanning only failed assignments before the comment boundary.\",\"file\":\"ini.c\",\"grounding\":\"The separator scan recognizes ASCII equals and colon and can stop at inline comments. The UTF-8 matcher is unverified.\"},\n  {\"id\":5,\"best_id\":5,\"novelty\":3,\"usefulness\":4,\"feasibility\":5,\"verdict\":\"kill\",\"reason\":\"Precise insertion hints help, but the first-fault report can carry this narrow diagnostic directly.\",\"file\":\"ini.c\",\"grounding\":\"Continuation handling precedes separator scanning, and bare keys can be allowed. The insertion offset diagnostic is unverified.\"},\n  {\"id\":1,\"best_id\":5,\"novelty\":3,\"usefulness\":4,\"feasibility\":4,\"verdict\":\"kill\",\"reason\":\"duplicate of #5\",\"file\":\"ini.c\",\"grounding\":\"Section scanning stops at a closing bracket, recognized comment or string end. Phantom insertion and whitespace adjustment are unverified.\"},\n  {\"id\":8,\"best_id\":5,\"novelty\":2,\"usefulness\":3,\"feasibility\":5,\"verdict\":\"kill\",\"reason\":\"duplicate of #5\",\"file\":\"ini.c\",\"grounding\":\"Missing separators have a dedicated error branch. The proposed repair display is unverified.\"},\n  {\"id\":2,\"best_id\":2,\"novelty\":3,\"usefulness\":4,\"feasibility\":4,\"verdict\":\"kill\",\"reason\":\"Exact overflow counts need careful handling of split CRLF endings and saturation for limited diagnostic gain.\",\"file\":\"ini.c\",\"grounding\":\"The discard loop measures chunks in a 16-byte buffer. Saturating totals and line-ending normalization are unverified.\"},\n  {\"id\":9,\"best_id\":9,\"novelty\":2,\"usefulness\":4,\"feasibility\":5,\"verdict\":\"kill\",\"reason\":\"Useful optional validation, but empty-key policy is application-specific and indentation defeats a fixed column.\",\"file\":\"ini.c\",\"grounding\":\"Assignment parsing can pass an empty name to the handler. Empty-key warnings and separator offsets are unverified.\"},\n  {\"id\":6,\"best_id\":6,\"novelty\":3,\"usefulness\":3,\"feasibility\":5,\"verdict\":\"kill\",\"reason\":\"Section provenance adds context but leaves the developer guessing why the handler refused an entry.\",\"file\":\"ini.c\",\"grounding\":\"Only a closed section header updates the section buffer. Tracking its opening line is unverified.\"},\n  {\"id\":4,\"best_id\":4,\"novelty\":4,\"usefulness\":3,\"feasibility\":4,\"verdict\":\"kill\",\"reason\":\"An equals sign inside legitimate multiline text makes this warning too noisy.\",\"file\":\"ini.c\",\"grounding\":\"Indented continuations take precedence over assignments when a previous name exists. Warning accuracy is unverified.\"},\n  {\"id\":7,\"best_id\":7,\"novelty\":3,\"usefulness\":3,\"feasibility\":4,\"verdict\":\"kill\",\"reason\":\"Caller-defined key mapping, section resets and bit-index guards add complexity for a schema-specific rule.\",\"file\":\"ini.c\",\"grounding\":\"Assignments, continuations and section headers have separate branches. Duplicate tracking and shift guards are unverified.\"}\n]"
+    },
+    {
+      "stage": "integration",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8511,
+        "cached_input_tokens": 3200,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 181,
+        "reasoning_output_tokens": 55
+      },
+      "output": "{\"experiment\":\"Stream two valid lines, then '[broken' and 'orphan' with parsing set to continue. Expect line 3, byte 8 (end of line), MISSING_BRACKET and return 3. Fail on any mismatch or any increase in peak parser memory after appending 10,000 valid lines.\",\"first_step\":\"Add a two-fault regression case in tests. Define compact cause codes and a caller-owned report in ini.h. Add an opt-in wrapper in ini.c that records all three fields together only on the first fault. Preserve existing APIs and return values.\"}"
+    }
+  ],
+  "replacement_for": "failures/coding/inih-3-adaptive.json",
+  "report": {
+    "status": "complete",
+    "problem": "inih (C). Help embedded developers diagnose configuration mistakes in streamed INI input under tight memory limits. Keep the existing parser API working. Propose small, concrete features. No new dependencies.",
+    "ideas": [
+      {
+        "id": 3,
+        "round": 1,
+        "operator": "cross-domain analogy",
+        "idea": {
+          "title": "The Damage Map",
+          "pitch": "Add an opt-in parse wrapper that fills one caller-owned condition report with the first fault, like “line 3, byte 8, missing ]”, without copying input."
+        },
+        "check": {
+          "id": 3,
+          "novelty": 2,
+          "usefulness": 5,
+          "feasibility": 5,
+          "crossing": null,
+          "grounded": true,
+          "file": "ini.c",
+          "grounding": "The stream parser tracks the first error line and distinguishes failure branches. The structured report and wrapper are unverified.",
+          "feedback": "Define compact cause codes and preserve the original return value."
+        },
+        "critique": {
+          "id": 3,
+          "failure": "A later fault overwrites the first fault's cause but leaves its line number.",
+          "check": "Trace a missing bracket on line 3 and a missing separator on line 4. Expect line 3, missing bracket, return 3."
+        },
+        "decision": {
+          "id": 3,
+          "novelty": 3,
+          "usefulness": 5,
+          "feasibility": 5,
+          "verdict": "keeper",
+          "reason": "Capture line, byte and cause together on the first fault while preserving the existing return value.",
+          "file": "ini.c",
+          "grounding": "Distinct failure branches retain the first error line. The caller-owned report and wrapper are unverified."
+        }
+      },
+      {
+        "id": 10,
+        "round": 3,
+        "operator": "inversion",
+        "idea": {
+          "title": "The Accidental Alias",
+          "pitch": "Before copying a section name, compare its length with the fixed buffer and warn “Line 3: section name truncated; distinct sections may merge.”"
+        },
+        "check": {
+          "id": 10,
+          "novelty": 3,
+          "usefulness": 5,
+          "feasibility": 5,
+          "crossing": null,
+          "grounded": true,
+          "file": "ini.c",
+          "grounding": "Section names undergo a bounded copy that silently truncates long names. The warning is unverified.",
+          "feedback": "Make warnings optional and distinguish exact fits from truncation."
+        },
+        "critique": {
+          "id": 10,
+          "failure": "The length check overlooks the byte reserved for the terminating NUL.",
+          "check": "For an N-byte buffer, compare names of N-1 and N bytes. Only the latter should warn."
+        },
+        "decision": {
+          "id": 10,
+          "novelty": 3,
+          "usefulness": 5,
+          "feasibility": 5,
+          "verdict": "keeper",
+          "reason": "Catch silent section collisions before copying by warning when name length reaches buffer capacity.",
+          "file": "ini.c",
+          "grounding": "Section copying reserves one byte for NUL and silently truncates longer names. The warning is unverified."
+        }
+      },
+      {
+        "id": 12,
+        "round": 3,
+        "operator": "cross-domain analogy",
+        "idea": {
+          "title": "The Red Loan Tag",
+          "pitch": "An opt-in hook could clear an 8-bit tag before each handler call, then display the handler’s rejection as “line 3: value out of range” using codes 1–255, with 0 reserved for generic refusal."
+        },
+        "check": {
+          "id": 12,
+          "novelty": 3,
+          "usefulness": 5,
+          "feasibility": 4,
+          "crossing": null,
+          "grounded": true,
+          "file": "ini.h",
+          "grounding": "Handlers receive caller context and signal rejection with zero. The reason tag and reporting hook are unverified.",
+          "feedback": "Keep the tag caller-owned and capture it immediately upon rejection."
+        },
+        "critique": {
+          "id": 12,
+          "failure": "The next handler call clears the rejection tag before the first error is reported.",
+          "check": "Trace a rejection tagged 7 followed by a successful call. Expect the first report to retain 7."
+        },
+        "decision": {
+          "id": 12,
+          "novelty": 4,
+          "usefulness": 5,
+          "feasibility": 4,
+          "verdict": "keeper",
+          "reason": "A caller-owned byte explains semantic failures if captured immediately on rejection and retained with the first fault.",
+          "file": "ini.h",
+          "grounding": "Handlers receive caller context and return zero on failure. Reason tags and capture hooks are unverified."
+        }
+      },
+      {
+        "id": 11,
+        "round": 3,
+        "operator": "cross-domain analogy",
+        "idea": {
+          "title": "Under Ultraviolet",
+          "pitch": "An opt-in scan could expose counterfeit separators as “line 3, byte 5: fullwidth equals” with a 2-bit UTF-8 matcher reset each line."
+        },
+        "check": {
+          "id": 11,
+          "novelty": 4,
+          "usefulness": 3,
+          "feasibility": 4,
+          "crossing": null,
+          "grounded": true,
+          "file": "ini.c",
+          "grounding": "The parser scans individual lines for ASCII separators. The proposed two-bit matcher is unverified.",
+          "feedback": "Scan only failed assignments to avoid flagging legitimate Unicode values."
+        },
+        "critique": {
+          "id": 11,
+          "failure": "A fullwidth equals inside a comment gets blamed for a missing separator.",
+          "check": "Trace 'port ; ＝' with inline comments enabled. Expect only a missing-separator error."
+        },
+        "decision": {
+          "id": 11,
+          "novelty": 5,
+          "usefulness": 3,
+          "feasibility": 4,
+          "verdict": "wildcard",
+          "reason": "Spot a deceptively similar separator by scanning only failed assignments before the comment boundary.",
+          "file": "ini.c",
+          "grounding": "The separator scan recognizes ASCII equals and colon and can stop at inline comments. The UTF-8 matcher is unverified."
+        }
+      }
+    ],
+    "dose_mode": "adaptive",
+    "dose_paths": {
+      "inversion": [
+        {
+          "round": 1,
+          "dose": 2,
+          "steer": "hold — Define the insertion column when trailing whitespace or comments intervene."
+        },
+        {
+          "round": 2,
+          "dose": 2,
+          "steer": "hold — Exclude valid continuations and permitted bare keys."
+        },
+        {
+          "round": 3,
+          "dose": 2,
+          "steer": "hold — Make warnings optional and distinguish exact fits from truncation."
+        }
+      ],
+      "cross-domain analogy": [
+        {
+          "round": 1,
+          "dose": 2,
+          "steer": "hold — Limit false positives from legitimate multiline values containing equals signs."
+        },
+        {
+          "round": 2,
+          "dose": 2,
+          "steer": "hold — Specify bit capacity, reset rules and opt-in behavior."
+        },
+        {
+          "round": 3,
+          "dose": 2,
+          "steer": "hold — Scan only failed assignments to avoid flagging legitimate Unicode values."
+        }
+      ]
+    },
+    "rounds_used": 3,
+    "bad_trips": [],
+    "brief": {
+      "goal": "Propose small, concrete C features that help embedded developers pinpoint mistakes in streamed INI input.",
+      "constraints": "Keep memory use bounded and preserve the parser API. Assume ini.c and ini.h contain the core parser and tests holds regression cases.",
+      "success": "Existing callers compile unchanged and tests pass. A malformed entry on line 3 reports its location and cause. Memory use stays flat as line count grows.",
+      "boundaries": [
+        "No new dependencies.",
+        "No breaking changes to existing parser APIs.",
+        "No whole-stream buffering.",
+        "Keep scope to embedded INI diagnostics.",
+        "No files explicitly off-limits.",
+        "Keep private data private. Never run proposed code."
+      ],
+      "starting_doses": {
+        "inversion": 2,
+        "cross-domain analogy": 2
+      }
+    },
+    "stop_reason": "max_rounds",
+    "graveyard": [
+      {
+        "id": 5,
+        "round": 2,
+        "operator": "inversion",
+        "idea": {
+          "title": "Steal the Equals Sign",
+          "pitch": "For a bare key, an opt-in macro could report “line 3, byte 7, expected = or :” for “  port  ; note”, counting from 1 just after the key, before trailing whitespace or a recognized comment."
+        },
+        "check": {
+          "id": 5,
+          "novelty": 3,
+          "usefulness": 5,
+          "feasibility": 5,
+          "crossing": null,
+          "grounded": true,
+          "file": "ini.c",
+          "grounding": "The separator scan retains the line buffer and comment boundary. Byte 7 fits the example when parsed as a bare key. Diagnostic unverified.",
+          "feedback": "Exclude valid continuations and permitted bare keys."
+        },
+        "critique": {
+          "id": 5,
+          "failure": "The diagnostic fires on an indented continuation that needs no separator.",
+          "check": "Trace '  port  ; note' after 'desc=text' with multiline enabled. Expect no error."
+        },
+        "decision": {
+          "id": 5,
+          "novelty": 3,
+          "usefulness": 4,
+          "feasibility": 5,
+          "verdict": "kill",
+          "reason": "Precise insertion hints help, but the first-fault report can carry this narrow diagnostic directly.",
+          "file": "ini.c",
+          "grounding": "Continuation handling precedes separator scanning, and bare keys can be allowed. The insertion offset diagnostic is unverified."
+        }
+      },
+      {
+        "id": 1,
+        "round": 1,
+        "operator": "inversion",
+        "idea": {
+          "title": "The Forgery Test",
+          "pitch": "On a malformed section, try a phantom closing bracket without committing it. An optional hook could report “Line 3, column 8: missing ]”."
+        },
+        "check": {
+          "id": 1,
+          "novelty": 3,
+          "usefulness": 4,
+          "feasibility": 4,
+          "crossing": null,
+          "grounded": true,
+          "file": "ini.c",
+          "grounding": "Section scanning already detects missing brackets and retains the scan endpoint. Phantom insertion and column reporting are unverified.",
+          "feedback": "Define the insertion column when trailing whitespace or comments intervene."
+        },
+        "critique": {
+          "id": 1,
+          "failure": "The phantom bracket lands inside a trailing comment.",
+          "check": "Trace '[net  ; note' with inline comments enabled. Expect insertion at column 5."
+        },
+        "decision": {
+          "id": 1,
+          "novelty": 3,
+          "usefulness": 4,
+          "feasibility": 4,
+          "verdict": "kill",
+          "reason": "duplicate of #5",
+          "file": "ini.c",
+          "grounding": "Section scanning stops at a closing bracket, recognized comment or string end. Phantom insertion and whitespace adjustment are unverified."
+        }
+      },
+      {
+        "id": 8,
+        "round": 2,
+        "operator": "cross-domain analogy",
+        "idea": {
+          "title": "The Visible Repair",
+          "pitch": "On an actual missing-separator error, an opt-in macro could display a contrasting restoration: “Line 3: missing = or : → key[=]value.” Never show input text."
+        },
+        "check": {
+          "id": 8,
+          "novelty": 2,
+          "usefulness": 4,
+          "feasibility": 5,
+          "crossing": null,
+          "grounded": true,
+          "file": "ini.c",
+          "grounding": "A dedicated missing-separator branch records the error line unless bare keys are allowed. Repair output is proposed and unverified.",
+          "feedback": "Use an ASCII-only repair example for basic serial consoles."
+        },
+        "critique": {
+          "id": 8,
+          "failure": "Copying 'key[=]value' literally creates the key 'key[' and value ']value'.",
+          "check": "Split the suggested repair at its first '=' and inspect both halves."
+        },
+        "decision": {
+          "id": 8,
+          "novelty": 2,
+          "usefulness": 3,
+          "feasibility": 5,
+          "verdict": "kill",
+          "reason": "duplicate of #5",
+          "file": "ini.c",
+          "grounding": "Missing separators have a dedicated error branch. The proposed repair display is unverified."
+        }
+      },
+      {
+        "id": 2,
+        "round": 1,
+        "operator": "inversion",
+        "idea": {
+          "title": "Count the Casualties",
+          "pitch": "While discarding an overlong line, tally lost bytes with a saturating counter. An optional hook could report “Line 3: 17 bytes over limit”."
+        },
+        "check": {
+          "id": 2,
+          "novelty": 3,
+          "usefulness": 4,
+          "feasibility": 5,
+          "crossing": null,
+          "grounded": true,
+          "file": "ini.c",
+          "grounding": "The overflow loop already measures discarded chunks using a fixed buffer. Saturating totals and reporting are unverified.",
+          "feedback": "Specify whether line endings count and how saturation appears."
+        },
+        "critique": {
+          "id": 2,
+          "failure": "Discarded CRLF bytes inflate the overflow count.",
+          "check": "Compare identical one-byte overflows ending in LF, CRLF and EOF. Expect 1 each."
+        },
+        "decision": {
+          "id": 2,
+          "novelty": 3,
+          "usefulness": 4,
+          "feasibility": 4,
+          "verdict": "kill",
+          "reason": "Exact overflow counts need careful handling of split CRLF endings and saturation for limited diagnostic gain.",
+          "file": "ini.c",
+          "grounding": "The discard loop measures chunks in a 16-byte buffer. Saturating totals and line-ending normalization are unverified."
+        }
+      },
+      {
+        "id": 9,
+        "round": 3,
+        "operator": "inversion",
+        "idea": {
+          "title": "The Nameless Setting",
+          "pitch": "An opt-in check after assignment recognition could flag an empty key as “Line 3, column 1: separator without a key.”"
+        },
+        "check": {
+          "id": 9,
+          "novelty": 2,
+          "usefulness": 4,
+          "feasibility": 5,
+          "crossing": null,
+          "grounded": true,
+          "file": "ini.c",
+          "grounding": "Assignment parsing accepts an empty name and tracks line numbers. The proposed diagnostic is unverified.",
+          "feedback": "Report the actual separator column after leading whitespace."
+        },
+        "critique": {
+          "id": 9,
+          "failure": "Leading whitespace makes a hardcoded column 1 point before the separator.",
+          "check": "Trace '  =value' with no preceding key. Expect column 3."
+        },
+        "decision": {
+          "id": 9,
+          "novelty": 2,
+          "usefulness": 4,
+          "feasibility": 5,
+          "verdict": "kill",
+          "reason": "Useful optional validation, but empty-key policy is application-specific and indentation defeats a fixed column.",
+          "file": "ini.c",
+          "grounding": "Assignment parsing can pass an empty name to the handler. Empty-key warnings and separator offsets are unverified."
+        }
+      },
+      {
+        "id": 6,
+        "round": 2,
+        "operator": "inversion",
+        "idea": {
+          "title": "Frame the Section",
+          "pitch": "Save one section-header line number so an opt-in trace could report “line 3, handler rejected entry under section opened on line 1” without exposing names or values."
+        },
+        "check": {
+          "id": 6,
+          "novelty": 3,
+          "usefulness": 4,
+          "feasibility": 5,
+          "crossing": null,
+          "grounded": true,
+          "file": "ini.c",
+          "grounding": "The parser tracks line numbers, recognizes section headers and detects handler rejection. Section opening line storage is proposed and unverified.",
+          "feedback": "Define the message for rejection before any section opens."
+        },
+        "critique": {
+          "id": 6,
+          "failure": "A malformed header replaces the last valid section's opening line.",
+          "check": "Trace '[a]', '[broken', then a rejected assignment with parsing continued. Expect section line 1."
+        },
+        "decision": {
+          "id": 6,
+          "novelty": 3,
+          "usefulness": 3,
+          "feasibility": 5,
+          "verdict": "kill",
+          "reason": "Section provenance adds context but leaves the developer guessing why the handler refused an entry.",
+          "file": "ini.c",
+          "grounding": "Only a closed section header updates the section buffer. Tracking its opening line is unverified."
+        }
+      },
+      {
+        "id": 4,
+        "round": 1,
+        "operator": "cross-domain analogy",
+        "idea": {
+          "title": "Raking Light",
+          "pitch": "Add an optional warning hook that spotlights hidden indentation when a line resembling key=value gets swallowed as a continuation, reporting its line number and indent width."
+        },
+        "check": {
+          "id": 4,
+          "novelty": 4,
+          "usefulness": 3,
+          "feasibility": 4,
+          "crossing": null,
+          "grounded": true,
+          "file": "ini.c",
+          "grounding": "Indented continuations take precedence over assignment parsing. The indentation offset is available. Warning accuracy is unverified.",
+          "feedback": "Limit false positives from legitimate multiline values containing equals signs."
+        },
+        "critique": {
+          "id": 4,
+          "failure": "Legitimate multiline text containing '=' triggers spurious warnings.",
+          "check": "Trace an indented 'a = b + c' inside a multiline description. Check whether it warns."
+        },
+        "decision": {
+          "id": 4,
+          "novelty": 4,
+          "usefulness": 3,
+          "feasibility": 4,
+          "verdict": "kill",
+          "reason": "An equals sign inside legitimate multiline text makes this warning too noisy.",
+          "file": "ini.c",
+          "grounding": "Indented continuations take precedence over assignments when a previous name exists. Warning accuracy is unverified."
+        }
+      },
+      {
+        "id": 7,
+        "round": 2,
+        "operator": "cross-domain analogy",
+        "idea": {
+          "title": "The Loan Ledger",
+          "pitch": "Let callers assign unique keys a bit each. Mark actual assignments per section and flag repeat checkouts as “Line 3: duplicate key.”"
+        },
+        "check": {
+          "id": 7,
+          "novelty": 3,
+          "usefulness": 3,
+          "feasibility": 4,
+          "crossing": null,
+          "grounded": true,
+          "file": "ini.c",
+          "grounding": "Assignments, continuations and section headers have distinct branches. Caller-defined bit mapping and duplicate detection are unverified.",
+          "feedback": "Specify bit capacity, reset rules and opt-in behavior."
+        },
+        "critique": {
+          "id": 7,
+          "failure": "A caller-supplied bit index equal to the mask width causes an undefined shift.",
+          "check": "Inspect the shift guard with index 32 and a 32-bit mask. Expect rejection before shifting."
+        },
+        "decision": {
+          "id": 7,
+          "novelty": 3,
+          "usefulness": 3,
+          "feasibility": 4,
+          "verdict": "kill",
+          "reason": "Caller-defined key mapping, section resets and bit-index guards add complexity for a schema-specific rule.",
+          "file": "ini.c",
+          "grounding": "Assignments, continuations and section headers have separate branches. Duplicate tracking and shift guards are unverified."
+        }
+      }
+    ],
+    "integration": {
+      "experiment": "Stream two valid lines, then '[broken' and 'orphan' with parsing set to continue. Expect line 3, byte 8 (end of line), MISSING_BRACKET and return 3. Fail on any mismatch or any increase in peak parser memory after appending 10,000 valid lines.",
+      "first_step": "Add a two-fault regression case in tests. Define compact cause codes and a caller-owned report in ini.h. Add an opt-in wrapper in ini.c that records all three fields together only on the first fault. Preserve existing APIs and return values."
+    }
+  },
+  "ideas": [
+    {
+      "title": "The Damage Map",
+      "pitch": "Add an opt-in parse wrapper that fills one caller-owned condition report with the first fault, like “line 3, byte 8, missing ]”, without copying input."
+    },
+    {
+      "title": "The Accidental Alias",
+      "pitch": "Before copying a section name, compare its length with the fixed buffer and warn “Line 3: section name truncated; distinct sections may merge.”"
+    },
+    {
+      "title": "The Red Loan Tag",
+      "pitch": "An opt-in hook could clear an 8-bit tag before each handler call, then display the handler’s rejection as “line 3: value out of range” using codes 1–255, with 0 reserved for generic refusal."
+    }
+  ],
+  "verdicts": [
+    "keeper",
+    "keeper",
+    "keeper"
+  ],
+  "status": "complete"
+}

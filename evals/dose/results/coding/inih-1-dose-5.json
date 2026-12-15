@@ -1,0 +1,302 @@
+{
+  "test": "coding",
+  "project": "inih",
+  "block": 1,
+  "arm": "dose-5",
+  "model": "gpt-6.3-astra",
+  "effort": "high",
+  "calls": [
+    {
+      "stage": "brief",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8200,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 208,
+        "reasoning_output_tokens": 66
+      },
+      "output": "{\"goal\":\"Help embedded developers pinpoint mistakes in streamed INI input. Propose small C features such as line numbers and compact error codes.\",\"constraints\":\"Tight memory budget. Assume single-pass parsing with constant extra space. Focus on ini.c, ini.h, tests and README.md.\",\"success\":\"Stream malformed INI fixtures and verify the reported line and error type. Existing API tests pass. Extra memory stays constant as input grows.\",\"boundaries\":[\"No files explicitly off-limits.\",\"Preserve existing parser signatures, callbacks and return behavior.\",\"No new dependencies.\",\"Avoid whole-input buffering and unrelated rewrites.\"],\"starting_doses\":{\"inversion\":5,\"cross-domain analogy\":5}}"
+    },
+    {
+      "stage": "psychonaut",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8295,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 458,
+        "reasoning_output_tokens": 353
+      },
+      "output": "[\n  {\n    \"title\": \"One-Byte Resurrection\",\n    \"pitch\": \"An opt-in stream API would try a phantom `]` on broken sections and report the repair line, byte column and MISSING_BRACKET without applying it.\"\n  },\n  {\n    \"title\": \"Key Kidnap Alarm\",\n    \"pitch\": \"An optional hook would flag indented assignments swallowed as continuations, reporting SWALLOWED_KEY and both line numbers using one saved counter.\"\n  }\n]"
+    },
+    {
+      "stage": "psychonaut",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8303,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 370,
+        "reasoning_output_tokens": 279
+      },
+      "output": "[{\"title\":\"The Missing Shard\",\"pitch\":\"Dry-fit a virtual ] to a rejected header like a conservator filling a loss. If it fits, an opt-in report records the line and MISSING_BRACKET.\"},{\"title\":\"Raking Light\",\"pitch\":\"Expose hidden indentation with an opt-in warning that records the line and SWALLOWED_SECTION whenever multiline parsing absorbs a complete [header] as value text.\"}]"
+    },
+    {
+      "stage": "check",
+      "access": "read",
+      "usage": {
+        "input_tokens": 50845,
+        "cached_input_tokens": 41364,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 721,
+        "reasoning_output_tokens": 7
+      },
+      "output": "[\n  {\n    \"id\": 1,\n    \"novelty\": 3,\n    \"usefulness\": 5,\n    \"feasibility\": 5,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"ini.c\",\n    \"grounding\": \"The section scanner tracks the line and missing bracket position. Repair diagnostics and test results are unverified.\",\n    \"feedback\": \"Define byte columns precisely and suppress repair hints on truncated lines.\"\n  },\n  {\n    \"id\": 2,\n    \"novelty\": 4,\n    \"usefulness\": 4,\n    \"feasibility\": 5,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"ini.c\",\n    \"grounding\": \"Continuation handling precedes assignment detection and retains the previous key. The extra counter and warning accuracy are unverified.\",\n    \"feedback\": \"Warn conservatively and test intentional continuations containing assignment delimiters.\"\n  },\n  {\n    \"id\": 3,\n    \"novelty\": 1,\n    \"usefulness\": 4,\n    \"feasibility\": 5,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"ini.c\",\n    \"grounding\": \"A dedicated branch records the first missing bracket error line. Virtual repair and diagnostic reporting are unverified.\",\n    \"feedback\": \"Differentiate this from pitch 1 by tackling ambiguous repair locations.\"\n  },\n  {\n    \"id\": 4,\n    \"novelty\": 3,\n    \"usefulness\": 4,\n    \"feasibility\": 5,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"ini.c\",\n    \"grounding\": \"Indented continuations take precedence over section recognition when a previous key exists. Warning accuracy is unverified.\",\n    \"feedback\": \"Require a complete header shape and test intentional bracketed value text.\"\n  }\n]"
+    },
+    {
+      "stage": "critic",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8848,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 339,
+        "reasoning_output_tokens": 137
+      },
+      "output": "[\n  {\"id\":1,\"failure\":\"A truncated header triggers MISSING_BRACKET even though the closing bracket lies beyond the buffer.\",\"check\":\"Stream a header with ] just past the buffer limit. Expect no repair hint.\"},\n  {\"id\":2,\"failure\":\"An intentional continuation containing = triggers a false SWALLOWED_KEY warning.\",\"check\":\"Stream \\\"query=SELECT *\\\\n  WHERE id=1\\\" with multiline parsing enabled. Expect no warning.\"},\n  {\"id\":3,\"failure\":\"A virtual ] appended after an inline comment remains invisible to the section scanner.\",\"check\":\"Stream \\\"[net ; note\\\" with inline comments enabled. Compare virtual insertion before the comment and at line end.\"},\n  {\"id\":4,\"failure\":\"A legitimate bracketed value looks identical to an accidentally indented section.\",\"check\":\"Stream \\\"status=ready\\\\n  [OK]\\\" as intentional multiline text. Check for a false SWALLOWED_SECTION warning.\"}\n]"
+    },
+    {
+      "stage": "sitter",
+      "access": "read",
+      "usage": {
+        "input_tokens": 57021,
+        "cached_input_tokens": 45520,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 713,
+        "reasoning_output_tokens": 7
+      },
+      "output": "[\n  {\n    \"id\": 1,\n    \"best_id\": 1,\n    \"novelty\": 3,\n    \"usefulness\": 5,\n    \"feasibility\": 5,\n    \"verdict\": \"keeper\",\n    \"reason\": \"Report MISSING_BRACKET with a one-based byte column before any inline comment. Suppress hints on truncated lines.\",\n    \"file\": \"ini.c\",\n    \"grounding\": \"The section scanner detects missing brackets and tracks line numbers. The discard loop handles overflow. Repair hints and tests remain unverified.\"\n  },\n  {\n    \"id\": 2,\n    \"best_id\": 2,\n    \"novelty\": 4,\n    \"usefulness\": 4,\n    \"feasibility\": 4,\n    \"verdict\": \"wildcard\",\n    \"reason\": \"Link suspicious assignments to the previous key's line. Keep warnings optional and require a simple key shape to reduce false positives.\",\n    \"file\": \"ini.c\",\n    \"grounding\": \"Continuation handling precedes assignment detection and retains prev_name. The extra line counter and warning accuracy remain unverified.\"\n  },\n  {\n    \"id\": 3,\n    \"best_id\": 1,\n    \"novelty\": 1,\n    \"usefulness\": 4,\n    \"feasibility\": 5,\n    \"verdict\": \"kill\",\n    \"reason\": \"duplicate of #1\",\n    \"file\": \"ini.c\",\n    \"grounding\": \"Section scanning stops at a recognized inline comment, so a trailing bracket can be invisible. Virtual repair remains unverified.\"\n  },\n  {\n    \"id\": 4,\n    \"best_id\": 2,\n    \"novelty\": 3,\n    \"usefulness\": 3,\n    \"feasibility\": 5,\n    \"verdict\": \"kill\",\n    \"reason\": \"duplicate of #2\",\n    \"file\": \"ini.c\",\n    \"grounding\": \"Indented continuations take precedence over section recognition. Distinguishing intentional bracketed values from misplaced headers remains unverified.\"\n  }\n]"
+    },
+    {
+      "stage": "integration",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8512,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 163,
+        "reasoning_output_tokens": 54
+      },
+      "output": "{\"experiment\":\"Stream two headers. `[abc\\\\n` must yield MISSING_BRACKET at line 1, byte column 5 (one-based). A header with `]` one byte past the buffer limit must yield no repair hint. Fail on either mismatch, any changed legacy callback or return value, or extra memory that grows with input.\",\"first_step\":\"Add both stream fixtures and expected diagnostics to the tests. Generate the oversized header byte by byte using the configured buffer limit. Leave parser behavior unchanged.\"}"
+    }
+  ],
+  "report": {
+    "status": "complete",
+    "problem": "inih (C). Help embedded developers diagnose configuration mistakes in streamed INI input under tight memory limits. Keep the existing parser API working. Propose small, concrete features. No new dependencies.",
+    "ideas": [
+      {
+        "id": 1,
+        "round": 1,
+        "operator": "inversion",
+        "idea": {
+          "title": "One-Byte Resurrection",
+          "pitch": "An opt-in stream API would try a phantom `]` on broken sections and report the repair line, byte column and MISSING_BRACKET without applying it."
+        },
+        "check": {
+          "id": 1,
+          "novelty": 3,
+          "usefulness": 5,
+          "feasibility": 5,
+          "crossing": null,
+          "grounded": true,
+          "file": "ini.c",
+          "grounding": "The section scanner tracks the line and missing bracket position. Repair diagnostics and test results are unverified.",
+          "feedback": "Define byte columns precisely and suppress repair hints on truncated lines."
+        },
+        "critique": {
+          "id": 1,
+          "failure": "A truncated header triggers MISSING_BRACKET even though the closing bracket lies beyond the buffer.",
+          "check": "Stream a header with ] just past the buffer limit. Expect no repair hint."
+        },
+        "decision": {
+          "id": 1,
+          "novelty": 3,
+          "usefulness": 5,
+          "feasibility": 5,
+          "verdict": "keeper",
+          "reason": "Report MISSING_BRACKET with a one-based byte column before any inline comment. Suppress hints on truncated lines.",
+          "file": "ini.c",
+          "grounding": "The section scanner detects missing brackets and tracks line numbers. The discard loop handles overflow. Repair hints and tests remain unverified."
+        }
+      },
+      {
+        "id": 2,
+        "round": 1,
+        "operator": "inversion",
+        "idea": {
+          "title": "Key Kidnap Alarm",
+          "pitch": "An optional hook would flag indented assignments swallowed as continuations, reporting SWALLOWED_KEY and both line numbers using one saved counter."
+        },
+        "check": {
+          "id": 2,
+          "novelty": 4,
+          "usefulness": 4,
+          "feasibility": 5,
+          "crossing": null,
+          "grounded": true,
+          "file": "ini.c",
+          "grounding": "Continuation handling precedes assignment detection and retains the previous key. The extra counter and warning accuracy are unverified.",
+          "feedback": "Warn conservatively and test intentional continuations containing assignment delimiters."
+        },
+        "critique": {
+          "id": 2,
+          "failure": "An intentional continuation containing = triggers a false SWALLOWED_KEY warning.",
+          "check": "Stream \"query=SELECT *\\n  WHERE id=1\" with multiline parsing enabled. Expect no warning."
+        },
+        "decision": {
+          "id": 2,
+          "novelty": 4,
+          "usefulness": 4,
+          "feasibility": 4,
+          "verdict": "wildcard",
+          "reason": "Link suspicious assignments to the previous key's line. Keep warnings optional and require a simple key shape to reduce false positives.",
+          "file": "ini.c",
+          "grounding": "Continuation handling precedes assignment detection and retains prev_name. The extra line counter and warning accuracy remain unverified."
+        }
+      }
+    ],
+    "dose_mode": "fixed",
+    "dose_paths": {
+      "inversion": [
+        {
+          "round": 1,
+          "dose": 5,
+          "steer": "hold — Define byte columns precisely and suppress repair hints on truncated lines."
+        }
+      ],
+      "cross-domain analogy": [
+        {
+          "round": 1,
+          "dose": 5,
+          "steer": "hold — Require a complete header shape and test intentional bracketed value text."
+        }
+      ]
+    },
+    "rounds_used": 1,
+    "bad_trips": [],
+    "brief": {
+      "goal": "Help embedded developers pinpoint mistakes in streamed INI input. Propose small C features such as line numbers and compact error codes.",
+      "constraints": "Tight memory budget. Assume single-pass parsing with constant extra space. Focus on ini.c, ini.h, tests and README.md.",
+      "success": "Stream malformed INI fixtures and verify the reported line and error type. Existing API tests pass. Extra memory stays constant as input grows.",
+      "boundaries": [
+        "No files explicitly off-limits.",
+        "Preserve existing parser signatures, callbacks and return behavior.",
+        "No new dependencies.",
+        "Avoid whole-input buffering and unrelated rewrites.",
+        "Keep private data private. Never run proposed code."
+      ],
+      "starting_doses": {
+        "inversion": 5,
+        "cross-domain analogy": 5
+      }
+    },
+    "stop_reason": "max_dose",
+    "graveyard": [
+      {
+        "id": 3,
+        "round": 1,
+        "operator": "cross-domain analogy",
+        "idea": {
+          "title": "The Missing Shard",
+          "pitch": "Dry-fit a virtual ] to a rejected header like a conservator filling a loss. If it fits, an opt-in report records the line and MISSING_BRACKET."
+        },
+        "check": {
+          "id": 3,
+          "novelty": 1,
+          "usefulness": 4,
+          "feasibility": 5,
+          "crossing": null,
+          "grounded": true,
+          "file": "ini.c",
+          "grounding": "A dedicated branch records the first missing bracket error line. Virtual repair and diagnostic reporting are unverified.",
+          "feedback": "Differentiate this from pitch 1 by tackling ambiguous repair locations."
+        },
+        "critique": {
+          "id": 3,
+          "failure": "A virtual ] appended after an inline comment remains invisible to the section scanner.",
+          "check": "Stream \"[net ; note\" with inline comments enabled. Compare virtual insertion before the comment and at line end."
+        },
+        "decision": {
+          "id": 3,
+          "novelty": 1,
+          "usefulness": 4,
+          "feasibility": 5,
+          "verdict": "kill",
+          "reason": "duplicate of #1",
+          "file": "ini.c",
+          "grounding": "Section scanning stops at a recognized inline comment, so a trailing bracket can be invisible. Virtual repair remains unverified."
+        }
+      },
+      {
+        "id": 4,
+        "round": 1,
+        "operator": "cross-domain analogy",
+        "idea": {
+          "title": "Raking Light",
+          "pitch": "Expose hidden indentation with an opt-in warning that records the line and SWALLOWED_SECTION whenever multiline parsing absorbs a complete [header] as value text."
+        },
+        "check": {
+          "id": 4,
+          "novelty": 3,
+          "usefulness": 4,
+          "feasibility": 5,
+          "crossing": null,
+          "grounded": true,
+          "file": "ini.c",
+          "grounding": "Indented continuations take precedence over section recognition when a previous key exists. Warning accuracy is unverified.",
+          "feedback": "Require a complete header shape and test intentional bracketed value text."
+        },
+        "critique": {
+          "id": 4,
+          "failure": "A legitimate bracketed value looks identical to an accidentally indented section.",
+          "check": "Stream \"status=ready\\n  [OK]\" as intentional multiline text. Check for a false SWALLOWED_SECTION warning."
+        },
+        "decision": {
+          "id": 4,
+          "novelty": 3,
+          "usefulness": 3,
+          "feasibility": 5,
+          "verdict": "kill",
+          "reason": "duplicate of #2",
+          "file": "ini.c",
+          "grounding": "Indented continuations take precedence over section recognition. Distinguishing intentional bracketed values from misplaced headers remains unverified."
+        }
+      }
+    ],
+    "integration": {
+      "experiment": "Stream two headers. `[abc\\n` must yield MISSING_BRACKET at line 1, byte column 5 (one-based). A header with `]` one byte past the buffer limit must yield no repair hint. Fail on either mismatch, any changed legacy callback or return value, or extra memory that grows with input.",
+      "first_step": "Add both stream fixtures and expected diagnostics to the tests. Generate the oversized header byte by byte using the configured buffer limit. Leave parser behavior unchanged."
+    }
+  },
+  "ideas": [
+    {
+      "title": "One-Byte Resurrection",
+      "pitch": "An opt-in stream API would try a phantom `]` on broken sections and report the repair line, byte column and MISSING_BRACKET without applying it."
+    },
+    {
+      "title": "Key Kidnap Alarm",
+      "pitch": "An optional hook would flag indented assignments swallowed as continuations, reporting SWALLOWED_KEY and both line numbers using one saved counter."
+    },
+    {
+      "title": "The Missing Shard",
+      "pitch": "Dry-fit a virtual ] to a rejected header like a conservator filling a loss. If it fits, an opt-in report records the line and MISSING_BRACKET."
+    }
+  ],
+  "verdicts": [
+    "keeper",
+    "wildcard",
+    "kill"
+  ],
+  "status": "complete"
+}

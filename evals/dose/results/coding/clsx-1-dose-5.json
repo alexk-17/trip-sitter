@@ -1,0 +1,302 @@
+{
+  "test": "coding",
+  "project": "clsx",
+  "block": 1,
+  "arm": "dose-5",
+  "model": "gpt-6.3-astra",
+  "effort": "high",
+  "calls": [
+    {
+      "stage": "brief",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8193,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 230,
+        "reasoning_output_tokens": 64
+      },
+      "output": "{\"goal\":\"Propose small, opt-in features that show UI developers which nested inputs added or skipped each class and why.\",\"constraints\":\"Preserve ordinary clsx calls and output. Add no dependencies. Assume src holds the implementation, test holds compatibility checks, and both declaration files describe the public API.\",\"success\":\"For clsx('btn', [false, {active: true, disabled: false}]), ordinary output stays 'btn active'. An opt-in trace points to [1,1,'active'] and explains why disabled was skipped.\",\"boundaries\":[\"No files are explicitly off-limits.\",\"Keep existing clsx calls, return values and type signatures compatible.\",\"Limit proposals to tracing conditional class assembly.\",\"No new dependencies.\"],\"starting_doses\":{\"inversion\":5,\"cross-domain analogy\":5}}"
+    },
+    {
+      "stage": "psychonaut",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8319,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 221,
+        "reasoning_output_tokens": 115
+      },
+      "output": "[{\"title\":\"Kill Switch\",\"pitch\":\"clsx.flip(...args) would invert each gate in isolation and report the damage: [1,1,'active'] truthy loses active, [1,1,'disabled'] falsy gains disabled.\"},{\"title\":\"Ghost Spaces\",\"pitch\":\"clsx.map(...args) would give every emitted class a source span and every rejection a zero-width grave: active at [1,1,'active'], disabled buried at offset 10 for being false.\"}]"
+    },
+    {
+      "stage": "psychonaut",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8321,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 217,
+        "reasoning_output_tokens": 128
+      },
+      "output": "[{\"title\":\"The Glass Negative\",\"pitch\":\"Let clsx.trace stack transparent exhibits over the output, pinning active to [1,1,'active'] and etching skipped disabled into the adjacent gap with its false verdict.\"},{\"title\":\"Recall Every Loan\",\"pitch\":\"Let clsx.recall flip each recorded verdict in isolation and exhibit the resulting string diff beside its input path, revealing even duplicate donors.\"}]"
+    },
+    {
+      "stage": "check",
+      "access": "read",
+      "usage": {
+        "input_tokens": 31990,
+        "cached_input_tokens": 19227,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 625,
+        "reasoning_output_tokens": 21
+      },
+      "output": "[\n  {\n    \"id\": 1,\n    \"novelty\": 4,\n    \"usefulness\": 5,\n    \"feasibility\": 4,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"src/index.js\",\n    \"grounding\": \"Nested traversal and object truthiness checks support isolated verdict flips. The flip API is proposed.\",\n    \"feedback\": \"Explain what flipping a bare false input would reveal.\"\n  },\n  {\n    \"id\": 2,\n    \"novelty\": 4,\n    \"usefulness\": 5,\n    \"feasibility\": 5,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"src/index.js\",\n    \"grounding\": \"Ordered string assembly supports spans. The example ends at offset 10. The map API is proposed.\",\n    \"feedback\": \"Specify how multiple skips sharing one offset remain distinguishable.\"\n  },\n  {\n    \"id\": 3,\n    \"novelty\": 3,\n    \"usefulness\": 5,\n    \"feasibility\": 4,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"src/index.js\",\n    \"grounding\": \"Recursive array traversal and conditional key inclusion support path annotations. The overlay format is unverified.\",\n    \"feedback\": \"Show a compact trace record that makes the overlay concrete.\"\n  },\n  {\n    \"id\": 4,\n    \"novelty\": 4,\n    \"usefulness\": 4,\n    \"feasibility\": 3,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"src/index.js\",\n    \"grounding\": \"Sequential concatenation preserves duplicate contributions. Verdict recording and replay are proposed.\",\n    \"feedback\": \"Include the original skip reason and replay recorded decisions without rereading inputs.\"\n  }\n]"
+    },
+    {
+      "stage": "critic",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8876,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 274,
+        "reasoning_output_tokens": 28
+      },
+      "output": "[\n  {\n    \"id\": 1,\n    \"failure\": \"Flipping bare false to true still emits nothing. A gain report could invent a class.\",\n    \"check\": \"Trace ['btn', false]. Expect no output change and a reason that booleans supply no class name.\"\n  },\n  {\n    \"id\": 2,\n    \"failure\": \"Skips keyed by offset overwrite each other when several gates fail in a row.\",\n    \"check\": \"Map 'btn', {a:false,b:false}. Expect two distinct paths at offset 3.\"\n  },\n  {\n    \"id\": 3,\n    \"failure\": \"An overlay anchored to emitted classes loses every skip when the output is empty.\",\n    \"check\": \"Trace [{disabled:false}]. Expect empty output plus a falsy verdict at [0,0,'disabled'].\"\n  },\n  {\n    \"id\": 4,\n    \"failure\": \"A string diff can blame the wrong duplicate because removing either copy yields the same text.\",\n    \"check\": \"Recall 'x', {x:true}. Both removals yield 'x'. Verify each diff marks its own original occurrence.\"\n  }\n]"
+    },
+    {
+      "stage": "sitter",
+      "access": "read",
+      "usage": {
+        "input_tokens": 45456,
+        "cached_input_tokens": 38310,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 654,
+        "reasoning_output_tokens": 16
+      },
+      "output": "[\n  {\n    \"id\": 2,\n    \"best_id\": 2,\n    \"novelty\": 4,\n    \"usefulness\": 5,\n    \"feasibility\": 5,\n    \"verdict\": \"keeper\",\n    \"reason\": \"Ordered span records pinpoint contributions and preserve distinct skipped paths even at identical offsets.\",\n    \"file\": \"src/index.js\",\n    \"grounding\": \"Ordered concatenation yields 'btn active' with length 10. The proposed map API and span tracking are unverified.\"\n  },\n  {\n    \"id\": 1,\n    \"best_id\": 1,\n    \"novelty\": 5,\n    \"usefulness\": 4,\n    \"feasibility\": 4,\n    \"verdict\": \"wildcard\",\n    \"reason\": \"Flip recorded object gates to expose missing classes. Bare booleans must report no change.\",\n    \"file\": \"src/index.js\",\n    \"grounding\": \"Truthy object keys contribute names. Standalone booleans contribute nothing. The flip API is unverified.\"\n  },\n  {\n    \"id\": 3,\n    \"best_id\": 2,\n    \"novelty\": 3,\n    \"usefulness\": 4,\n    \"feasibility\": 4,\n    \"verdict\": \"kill\",\n    \"reason\": \"duplicate of #2\",\n    \"file\": \"src/index.js\",\n    \"grounding\": \"Recursive traversal supports nested paths and can yield empty output. Overlay annotations are unverified.\"\n  },\n  {\n    \"id\": 4,\n    \"best_id\": 1,\n    \"novelty\": 4,\n    \"usefulness\": 3,\n    \"feasibility\": 3,\n    \"verdict\": \"kill\",\n    \"reason\": \"duplicate of #1\",\n    \"file\": \"src/index.js\",\n    \"grounding\": \"Concatenation preserves duplicate names. Removing either identical contribution yields the same text. Replay and occurrence tracking are unverified.\"\n  }\n]"
+    },
+    {
+      "stage": "integration",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8530,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 106,
+        "reasoning_output_tokens": 22
+      },
+      "output": "{\"experiment\":\"Trace clsx.map('btn', {a:false,b:false}). Fail if output differs from 'btn' or offset 3 lacks exactly two ordered zero-width records for [1,'a'] and [1,'b'], each marked false.\",\"first_step\":\"Add one regression test in test for shared-offset skips and unchanged ordinary clsx output. Leave implementation and declarations untouched.\"}"
+    }
+  ],
+  "report": {
+    "status": "complete",
+    "problem": "clsx (JavaScript). Help UI developers trace surprising class strings assembled from nested conditional inputs. Keep ordinary clsx output and calls compatible. Propose small, concrete features. No new dependencies.",
+    "ideas": [
+      {
+        "id": 2,
+        "round": 1,
+        "operator": "inversion",
+        "idea": {
+          "title": "Ghost Spaces",
+          "pitch": "clsx.map(...args) would give every emitted class a source span and every rejection a zero-width grave: active at [1,1,'active'], disabled buried at offset 10 for being false."
+        },
+        "check": {
+          "id": 2,
+          "novelty": 4,
+          "usefulness": 5,
+          "feasibility": 5,
+          "crossing": null,
+          "grounded": true,
+          "file": "src/index.js",
+          "grounding": "Ordered string assembly supports spans. The example ends at offset 10. The map API is proposed.",
+          "feedback": "Specify how multiple skips sharing one offset remain distinguishable."
+        },
+        "critique": {
+          "id": 2,
+          "failure": "Skips keyed by offset overwrite each other when several gates fail in a row.",
+          "check": "Map 'btn', {a:false,b:false}. Expect two distinct paths at offset 3."
+        },
+        "decision": {
+          "id": 2,
+          "novelty": 4,
+          "usefulness": 5,
+          "feasibility": 5,
+          "verdict": "keeper",
+          "reason": "Ordered span records pinpoint contributions and preserve distinct skipped paths even at identical offsets.",
+          "file": "src/index.js",
+          "grounding": "Ordered concatenation yields 'btn active' with length 10. The proposed map API and span tracking are unverified."
+        }
+      },
+      {
+        "id": 1,
+        "round": 1,
+        "operator": "inversion",
+        "idea": {
+          "title": "Kill Switch",
+          "pitch": "clsx.flip(...args) would invert each gate in isolation and report the damage: [1,1,'active'] truthy loses active, [1,1,'disabled'] falsy gains disabled."
+        },
+        "check": {
+          "id": 1,
+          "novelty": 4,
+          "usefulness": 5,
+          "feasibility": 4,
+          "crossing": null,
+          "grounded": true,
+          "file": "src/index.js",
+          "grounding": "Nested traversal and object truthiness checks support isolated verdict flips. The flip API is proposed.",
+          "feedback": "Explain what flipping a bare false input would reveal."
+        },
+        "critique": {
+          "id": 1,
+          "failure": "Flipping bare false to true still emits nothing. A gain report could invent a class.",
+          "check": "Trace ['btn', false]. Expect no output change and a reason that booleans supply no class name."
+        },
+        "decision": {
+          "id": 1,
+          "novelty": 5,
+          "usefulness": 4,
+          "feasibility": 4,
+          "verdict": "wildcard",
+          "reason": "Flip recorded object gates to expose missing classes. Bare booleans must report no change.",
+          "file": "src/index.js",
+          "grounding": "Truthy object keys contribute names. Standalone booleans contribute nothing. The flip API is unverified."
+        }
+      }
+    ],
+    "dose_mode": "fixed",
+    "dose_paths": {
+      "inversion": [
+        {
+          "round": 1,
+          "dose": 5,
+          "steer": "hold — Explain what flipping a bare false input would reveal."
+        }
+      ],
+      "cross-domain analogy": [
+        {
+          "round": 1,
+          "dose": 5,
+          "steer": "hold — Show a compact trace record that makes the overlay concrete."
+        }
+      ]
+    },
+    "rounds_used": 1,
+    "bad_trips": [],
+    "brief": {
+      "goal": "Propose small, opt-in features that show UI developers which nested inputs added or skipped each class and why.",
+      "constraints": "Preserve ordinary clsx calls and output. Add no dependencies. Assume src holds the implementation, test holds compatibility checks, and both declaration files describe the public API.",
+      "success": "For clsx('btn', [false, {active: true, disabled: false}]), ordinary output stays 'btn active'. An opt-in trace points to [1,1,'active'] and explains why disabled was skipped.",
+      "boundaries": [
+        "No files are explicitly off-limits.",
+        "Keep existing clsx calls, return values and type signatures compatible.",
+        "Limit proposals to tracing conditional class assembly.",
+        "No new dependencies.",
+        "Keep private data private. Never run proposed code."
+      ],
+      "starting_doses": {
+        "inversion": 5,
+        "cross-domain analogy": 5
+      }
+    },
+    "stop_reason": "max_dose",
+    "graveyard": [
+      {
+        "id": 3,
+        "round": 1,
+        "operator": "cross-domain analogy",
+        "idea": {
+          "title": "The Glass Negative",
+          "pitch": "Let clsx.trace stack transparent exhibits over the output, pinning active to [1,1,'active'] and etching skipped disabled into the adjacent gap with its false verdict."
+        },
+        "check": {
+          "id": 3,
+          "novelty": 3,
+          "usefulness": 5,
+          "feasibility": 4,
+          "crossing": null,
+          "grounded": true,
+          "file": "src/index.js",
+          "grounding": "Recursive array traversal and conditional key inclusion support path annotations. The overlay format is unverified.",
+          "feedback": "Show a compact trace record that makes the overlay concrete."
+        },
+        "critique": {
+          "id": 3,
+          "failure": "An overlay anchored to emitted classes loses every skip when the output is empty.",
+          "check": "Trace [{disabled:false}]. Expect empty output plus a falsy verdict at [0,0,'disabled']."
+        },
+        "decision": {
+          "id": 3,
+          "novelty": 3,
+          "usefulness": 4,
+          "feasibility": 4,
+          "verdict": "kill",
+          "reason": "duplicate of #2",
+          "file": "src/index.js",
+          "grounding": "Recursive traversal supports nested paths and can yield empty output. Overlay annotations are unverified."
+        }
+      },
+      {
+        "id": 4,
+        "round": 1,
+        "operator": "cross-domain analogy",
+        "idea": {
+          "title": "Recall Every Loan",
+          "pitch": "Let clsx.recall flip each recorded verdict in isolation and exhibit the resulting string diff beside its input path, revealing even duplicate donors."
+        },
+        "check": {
+          "id": 4,
+          "novelty": 4,
+          "usefulness": 4,
+          "feasibility": 3,
+          "crossing": null,
+          "grounded": true,
+          "file": "src/index.js",
+          "grounding": "Sequential concatenation preserves duplicate contributions. Verdict recording and replay are proposed.",
+          "feedback": "Include the original skip reason and replay recorded decisions without rereading inputs."
+        },
+        "critique": {
+          "id": 4,
+          "failure": "A string diff can blame the wrong duplicate because removing either copy yields the same text.",
+          "check": "Recall 'x', {x:true}. Both removals yield 'x'. Verify each diff marks its own original occurrence."
+        },
+        "decision": {
+          "id": 4,
+          "novelty": 4,
+          "usefulness": 3,
+          "feasibility": 3,
+          "verdict": "kill",
+          "reason": "duplicate of #1",
+          "file": "src/index.js",
+          "grounding": "Concatenation preserves duplicate names. Removing either identical contribution yields the same text. Replay and occurrence tracking are unverified."
+        }
+      }
+    ],
+    "integration": {
+      "experiment": "Trace clsx.map('btn', {a:false,b:false}). Fail if output differs from 'btn' or offset 3 lacks exactly two ordered zero-width records for [1,'a'] and [1,'b'], each marked false.",
+      "first_step": "Add one regression test in test for shared-offset skips and unchanged ordinary clsx output. Leave implementation and declarations untouched."
+    }
+  },
+  "ideas": [
+    {
+      "title": "Ghost Spaces",
+      "pitch": "clsx.map(...args) would give every emitted class a source span and every rejection a zero-width grave: active at [1,1,'active'], disabled buried at offset 10 for being false."
+    },
+    {
+      "title": "Kill Switch",
+      "pitch": "clsx.flip(...args) would invert each gate in isolation and report the damage: [1,1,'active'] truthy loses active, [1,1,'disabled'] falsy gains disabled."
+    },
+    {
+      "title": "The Glass Negative",
+      "pitch": "Let clsx.trace stack transparent exhibits over the output, pinning active to [1,1,'active'] and etching skipped disabled into the adjacent gap with its false verdict."
+    }
+  ],
+  "verdicts": [
+    "keeper",
+    "wildcard",
+    "kill"
+  ],
+  "status": "complete"
+}

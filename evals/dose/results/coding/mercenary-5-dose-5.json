@@ -1,0 +1,303 @@
+{
+  "test": "coding",
+  "project": "mercenary",
+  "block": 5,
+  "arm": "dose-5",
+  "model": "gpt-6.3-astra",
+  "effort": "high",
+  "calls": [
+    {
+      "stage": "brief",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8196,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 231,
+        "reasoning_output_tokens": 91
+      },
+      "output": "{\"goal\":\"Help occasional Mercenary users recover from mistyped nested subcommands with clear suggestions and contextual help.\",\"constraints\":\"Propose small, concrete Ruby features. Assume lib contains command dispatch and spec contains tests.\",\"success\":\"Given a valid `app team list`, typing `app team lsit` suggests the correct command, shows relevant help, exits nonzero and runs no actions.\",\"boundaries\":[\"No new dependencies.\",\"No automatic correction, retries or command execution on mistakes.\",\"Keep scope to subcommand recovery.\",\"Proposals only. No file access or edits.\",\"No specific files or APIs excluded.\"],\"starting_doses\":{\"inversion\":5,\"cross-domain analogy\":5}}"
+    },
+    {
+      "stage": "psychonaut",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8290,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 241,
+        "reasoning_output_tokens": 134
+      },
+      "output": "[\n  {\n    \"title\": \"Alphabet Shredder\",\n    \"pitch\": \"On a miss, sort the typo’s letters and each sibling’s letters. Suggest matching commands with help, then exit nonzero before any action.\"\n  },\n  {\n    \"title\": \"Eat the Typo\",\n    \"pitch\": \"Erase trailing letters until a sibling prefix survives. For `lsit`, show every `team l…` command with help, then exit nonzero without dispatch.\"\n  }\n]"
+    },
+    {
+      "stage": "psychonaut",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8295,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 267,
+        "reasoning_output_tokens": 161
+      },
+      "output": "[{\"title\":\"Raking Light\",\"pitch\":\"On a miss, look for a sibling differing by one adjacent swap. Spotlight `si` in `lsit` → `is` in `app team list`, show its help and exit nonzero before any action.\"},{\"title\":\"The Empty Plinth\",\"pitch\":\"Leave the broken slot vacant. Exhibit every registered `team` subcommand as a possible replacement, each with its full invocation and one-line help. Exit nonzero without dispatch.\"}]"
+    },
+    {
+      "stage": "check",
+      "access": "read",
+      "usage": {
+        "input_tokens": 57348,
+        "cached_input_tokens": 49865,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 757,
+        "reasoning_output_tokens": 32
+      },
+      "output": "[\n  {\n    \"id\": 1,\n    \"novelty\": 4,\n    \"usefulness\": 4,\n    \"feasibility\": 5,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"lib/mercenary/command.rb\",\n    \"grounding\": \"Sibling names and printable help are available. Anagram matching and early failure are proposed, unverified.\",\n    \"feedback\": \"Handle competing anagrams and provide fallback help when no letters match.\"\n  },\n  {\n    \"id\": 2,\n    \"novelty\": 2,\n    \"usefulness\": 3,\n    \"feasibility\": 5,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"lib/mercenary/command.rb\",\n    \"grounding\": \"Sibling names are available during lookup. Prefix trimming and the resulting candidate set are unverified.\",\n    \"feedback\": \"A longer surviving prefix could hide list. Widen suggestions when needed.\"\n  },\n  {\n    \"id\": 3,\n    \"novelty\": 3,\n    \"usefulness\": 5,\n    \"feasibility\": 5,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"lib/mercenary/command.rb\",\n    \"grounding\": \"Sibling lookup, full command names and printable help exist. Swap detection and early failure are proposed, unverified.\",\n    \"feedback\": \"Keep the swap highlight and add contextual fallback help for other typos.\"\n  },\n  {\n    \"id\": 4,\n    \"novelty\": 1,\n    \"usefulness\": 3,\n    \"feasibility\": 5,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"lib/mercenary/command.rb\",\n    \"grounding\": \"Commands expose full names, descriptions and sibling registrations. Replacement formatting and early failure are proposed, unverified.\",\n    \"feedback\": \"Rank likely replacements first so users can spot list in a crowded menu.\"\n  }\n]"
+    },
+    {
+      "stage": "critic",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8897,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 358,
+        "reasoning_output_tokens": 106
+      },
+      "output": "[\n  {\n    \"id\": 1,\n    \"failure\": \"Anagrams tie. `lsit` suggests both `list` and `silt` despite only `list` being one swap away.\",\n    \"check\": \"Sketch siblings `silt` and `list`. Compare their sorted letters against `lsit`.\"\n  },\n  {\n    \"id\": 2,\n    \"failure\": \"A sibling named `lstat` captures the `ls` prefix and hides `list`.\",\n    \"check\": \"Trace prefix trimming for `lsit` with siblings `list` and `lstat`.\"\n  },\n  {\n    \"id\": 3,\n    \"failure\": \"A missing letter in `lit` defeats swap detection, leaving users without a suggestion.\",\n    \"check\": \"Enumerate adjacent swaps of `lit`. None produces `list`. Check for fallback help.\"\n  },\n  {\n    \"id\": 4,\n    \"failure\": \"A crowded menu buries `list` below the first screen, making recovery a manual search.\",\n    \"check\": \"Mock 30 siblings with `list` last. Inspect the first 24 lines for the correction.\"\n  }\n]"
+    },
+    {
+      "stage": "sitter",
+      "access": "read",
+      "usage": {
+        "input_tokens": 70088,
+        "cached_input_tokens": 63075,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 872,
+        "reasoning_output_tokens": 20
+      },
+      "output": "[\n  {\n    \"id\": 3,\n    \"best_id\": 3,\n    \"novelty\": 3,\n    \"usefulness\": 5,\n    \"feasibility\": 5,\n    \"verdict\": \"keeper\",\n    \"reason\": \"Pinpoints the swapped letters in lsit and suggests list directly. Fall back to parent help for other typos.\",\n    \"file\": \"lib/mercenary/command.rb\",\n    \"grounding\": \"Command#go checks sibling keys. full_name and to_s support contextual help. Swap detection and safe nonzero exit are unverified.\"\n  },\n  {\n    \"id\": 4,\n    \"best_id\": 4,\n    \"novelty\": 1,\n    \"usefulness\": 4,\n    \"feasibility\": 5,\n    \"verdict\": \"keeper\",\n    \"reason\": \"Gives every typo a contextual fallback, though long menus can bury the intended command.\",\n    \"file\": \"lib/mercenary/presenter.rb\",\n    \"grounding\": \"subcommands_presentation already lists unique child summaries. Full invocation formatting and safe nonzero exit are unverified.\"\n  },\n  {\n    \"id\": 1,\n    \"best_id\": 1,\n    \"novelty\": 4,\n    \"usefulness\": 3,\n    \"feasibility\": 5,\n    \"verdict\": \"wildcard\",\n    \"reason\": \"Catches scrambled letters beyond adjacent swaps, but list and silt tie for lsit.\",\n    \"file\": \"lib/mercenary/command.rb\",\n    \"grounding\": \"commands exposes sibling names and to_s delegates help rendering. Anagram matching and safe nonzero exit are unverified.\"\n  },\n  {\n    \"id\": 2,\n    \"best_id\": 2,\n    \"novelty\": 2,\n    \"usefulness\": 2,\n    \"feasibility\": 5,\n    \"verdict\": \"kill\",\n    \"reason\": \"A sibling named lstat captures the surviving ls prefix and hides list.\",\n    \"file\": \"lib/mercenary/command.rb\",\n    \"grounding\": \"Command#go performs exact sibling lookup and returns self on a miss. Prefix trimming and safe nonzero exit are unverified.\"\n  }\n]"
+    },
+    {
+      "stage": "integration",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8542,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 102,
+        "reasoning_output_tokens": 8
+      },
+      "output": "{\"experiment\":\"Test `app team lsit` and `app team lit` with action spies. Fail if `lsit` lacks a highlighted swap, `app team list` suggestion or list help, if `lit` lacks team help, or if either exits zero or runs any action.\",\"first_step\":\"Add two failing dispatch specs in `spec` covering output, exit status and zero action calls. Leave `lib` unchanged.\"}"
+    }
+  ],
+  "report": {
+    "status": "complete",
+    "problem": "mercenary (Ruby). Help infrequent users recover from a mistaken subcommand in a multi-level command line app without accidentally executing anything. Propose small, concrete features. No new dependencies.",
+    "ideas": [
+      {
+        "id": 3,
+        "round": 1,
+        "operator": "cross-domain analogy",
+        "idea": {
+          "title": "Raking Light",
+          "pitch": "On a miss, look for a sibling differing by one adjacent swap. Spotlight `si` in `lsit` → `is` in `app team list`, show its help and exit nonzero before any action."
+        },
+        "check": {
+          "id": 3,
+          "novelty": 3,
+          "usefulness": 5,
+          "feasibility": 5,
+          "crossing": null,
+          "grounded": true,
+          "file": "lib/mercenary/command.rb",
+          "grounding": "Sibling lookup, full command names and printable help exist. Swap detection and early failure are proposed, unverified.",
+          "feedback": "Keep the swap highlight and add contextual fallback help for other typos."
+        },
+        "critique": {
+          "id": 3,
+          "failure": "A missing letter in `lit` defeats swap detection, leaving users without a suggestion.",
+          "check": "Enumerate adjacent swaps of `lit`. None produces `list`. Check for fallback help."
+        },
+        "decision": {
+          "id": 3,
+          "novelty": 3,
+          "usefulness": 5,
+          "feasibility": 5,
+          "verdict": "keeper",
+          "reason": "Pinpoints the swapped letters in lsit and suggests list directly. Fall back to parent help for other typos.",
+          "file": "lib/mercenary/command.rb",
+          "grounding": "Command#go checks sibling keys. full_name and to_s support contextual help. Swap detection and safe nonzero exit are unverified."
+        }
+      },
+      {
+        "id": 4,
+        "round": 1,
+        "operator": "cross-domain analogy",
+        "idea": {
+          "title": "The Empty Plinth",
+          "pitch": "Leave the broken slot vacant. Exhibit every registered `team` subcommand as a possible replacement, each with its full invocation and one-line help. Exit nonzero without dispatch."
+        },
+        "check": {
+          "id": 4,
+          "novelty": 1,
+          "usefulness": 3,
+          "feasibility": 5,
+          "crossing": null,
+          "grounded": true,
+          "file": "lib/mercenary/command.rb",
+          "grounding": "Commands expose full names, descriptions and sibling registrations. Replacement formatting and early failure are proposed, unverified.",
+          "feedback": "Rank likely replacements first so users can spot list in a crowded menu."
+        },
+        "critique": {
+          "id": 4,
+          "failure": "A crowded menu buries `list` below the first screen, making recovery a manual search.",
+          "check": "Mock 30 siblings with `list` last. Inspect the first 24 lines for the correction."
+        },
+        "decision": {
+          "id": 4,
+          "novelty": 1,
+          "usefulness": 4,
+          "feasibility": 5,
+          "verdict": "keeper",
+          "reason": "Gives every typo a contextual fallback, though long menus can bury the intended command.",
+          "file": "lib/mercenary/presenter.rb",
+          "grounding": "subcommands_presentation already lists unique child summaries. Full invocation formatting and safe nonzero exit are unverified."
+        }
+      },
+      {
+        "id": 1,
+        "round": 1,
+        "operator": "inversion",
+        "idea": {
+          "title": "Alphabet Shredder",
+          "pitch": "On a miss, sort the typo’s letters and each sibling’s letters. Suggest matching commands with help, then exit nonzero before any action."
+        },
+        "check": {
+          "id": 1,
+          "novelty": 4,
+          "usefulness": 4,
+          "feasibility": 5,
+          "crossing": null,
+          "grounded": true,
+          "file": "lib/mercenary/command.rb",
+          "grounding": "Sibling names and printable help are available. Anagram matching and early failure are proposed, unverified.",
+          "feedback": "Handle competing anagrams and provide fallback help when no letters match."
+        },
+        "critique": {
+          "id": 1,
+          "failure": "Anagrams tie. `lsit` suggests both `list` and `silt` despite only `list` being one swap away.",
+          "check": "Sketch siblings `silt` and `list`. Compare their sorted letters against `lsit`."
+        },
+        "decision": {
+          "id": 1,
+          "novelty": 4,
+          "usefulness": 3,
+          "feasibility": 5,
+          "verdict": "wildcard",
+          "reason": "Catches scrambled letters beyond adjacent swaps, but list and silt tie for lsit.",
+          "file": "lib/mercenary/command.rb",
+          "grounding": "commands exposes sibling names and to_s delegates help rendering. Anagram matching and safe nonzero exit are unverified."
+        }
+      }
+    ],
+    "dose_mode": "fixed",
+    "dose_paths": {
+      "inversion": [
+        {
+          "round": 1,
+          "dose": 5,
+          "steer": "hold — Handle competing anagrams and provide fallback help when no letters match."
+        }
+      ],
+      "cross-domain analogy": [
+        {
+          "round": 1,
+          "dose": 5,
+          "steer": "hold — Keep the swap highlight and add contextual fallback help for other typos."
+        }
+      ]
+    },
+    "rounds_used": 1,
+    "bad_trips": [],
+    "brief": {
+      "goal": "Help occasional Mercenary users recover from mistyped nested subcommands with clear suggestions and contextual help.",
+      "constraints": "Propose small, concrete Ruby features. Assume lib contains command dispatch and spec contains tests.",
+      "success": "Given a valid `app team list`, typing `app team lsit` suggests the correct command, shows relevant help, exits nonzero and runs no actions.",
+      "boundaries": [
+        "No new dependencies.",
+        "No automatic correction, retries or command execution on mistakes.",
+        "Keep scope to subcommand recovery.",
+        "Proposals only. No file access or edits.",
+        "No specific files or APIs excluded.",
+        "Keep private data private. Never run proposed code."
+      ],
+      "starting_doses": {
+        "inversion": 5,
+        "cross-domain analogy": 5
+      }
+    },
+    "stop_reason": "max_dose",
+    "graveyard": [
+      {
+        "id": 2,
+        "round": 1,
+        "operator": "inversion",
+        "idea": {
+          "title": "Eat the Typo",
+          "pitch": "Erase trailing letters until a sibling prefix survives. For `lsit`, show every `team l…` command with help, then exit nonzero without dispatch."
+        },
+        "check": {
+          "id": 2,
+          "novelty": 2,
+          "usefulness": 3,
+          "feasibility": 5,
+          "crossing": null,
+          "grounded": true,
+          "file": "lib/mercenary/command.rb",
+          "grounding": "Sibling names are available during lookup. Prefix trimming and the resulting candidate set are unverified.",
+          "feedback": "A longer surviving prefix could hide list. Widen suggestions when needed."
+        },
+        "critique": {
+          "id": 2,
+          "failure": "A sibling named `lstat` captures the `ls` prefix and hides `list`.",
+          "check": "Trace prefix trimming for `lsit` with siblings `list` and `lstat`."
+        },
+        "decision": {
+          "id": 2,
+          "novelty": 2,
+          "usefulness": 2,
+          "feasibility": 5,
+          "verdict": "kill",
+          "reason": "A sibling named lstat captures the surviving ls prefix and hides list.",
+          "file": "lib/mercenary/command.rb",
+          "grounding": "Command#go performs exact sibling lookup and returns self on a miss. Prefix trimming and safe nonzero exit are unverified."
+        }
+      }
+    ],
+    "integration": {
+      "experiment": "Test `app team lsit` and `app team lit` with action spies. Fail if `lsit` lacks a highlighted swap, `app team list` suggestion or list help, if `lit` lacks team help, or if either exits zero or runs any action.",
+      "first_step": "Add two failing dispatch specs in `spec` covering output, exit status and zero action calls. Leave `lib` unchanged."
+    }
+  },
+  "ideas": [
+    {
+      "title": "Raking Light",
+      "pitch": "On a miss, look for a sibling differing by one adjacent swap. Spotlight `si` in `lsit` → `is` in `app team list`, show its help and exit nonzero before any action."
+    },
+    {
+      "title": "The Empty Plinth",
+      "pitch": "Leave the broken slot vacant. Exhibit every registered `team` subcommand as a possible replacement, each with its full invocation and one-line help. Exit nonzero without dispatch."
+    },
+    {
+      "title": "Alphabet Shredder",
+      "pitch": "On a miss, sort the typo’s letters and each sibling’s letters. Suggest matching commands with help, then exit nonzero before any action."
+    }
+  ],
+  "verdicts": [
+    "keeper",
+    "keeper",
+    "wildcard"
+  ],
+  "status": "complete"
+}

@@ -1,0 +1,303 @@
+{
+  "test": "coding",
+  "project": "mercenary",
+  "block": 4,
+  "arm": "dose-5",
+  "model": "gpt-6.3-astra",
+  "effort": "high",
+  "calls": [
+    {
+      "stage": "brief",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8193,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 219,
+        "reasoning_output_tokens": 70
+      },
+      "output": "{\"goal\":\"Propose small Mercenary features that help occasional CLI users recover safely from mistyped nested subcommands.\",\"constraints\":\"Ruby. No new dependencies. Assume lib handles dispatch and spec covers behavior. Confirm nested command metadata is available.\",\"success\":\"Given a mistyped nested subcommand, the CLI shows relevant valid choices, exits nonzero, and runs no command handler. Only an explicit corrected invocation runs the intended command.\",\"boundaries\":[\"Proposals only. No file edits.\",\"No files or APIs explicitly excluded.\",\"No new gems or external services.\",\"No automatic correction, retries, or fallback execution.\",\"Keep scope to mistaken subcommand recovery.\"],\"starting_doses\":{\"inversion\":5,\"cross-domain analogy\":5}}"
+    },
+    {
+      "stage": "psychonaut",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8302,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 352,
+        "reasoning_output_tokens": 258
+      },
+      "output": "[{\"title\":\"The Typo Guillotine\",\"pitch\":\"If child names are registered, chop `repo pusx` back to `pus`, list matching children or all siblings, then exit 2 before dispatch.\"},{\"title\":\"The Missing Floor\",\"pitch\":\"If nested metadata is available, scan grandchildren for a rejected `repo add`, reveal paths like `repo remote add` or list direct children, then exit 2 without dispatch.\"}]"
+    },
+    {
+      "stage": "psychonaut",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8304,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 402,
+        "reasoning_output_tokens": 324
+      },
+      "output": "[{\"title\":\"The Window Mat\",\"pitch\":\"On a miss, frame the first differing letter in each registered child’s full name, then exit 1 before dispatch.\"},{\"title\":\"The Shard Table\",\"pitch\":\"Dry-fit trailing words against each child’s registered subtree, star compatible choices in the full list, then exit 1 without calling handlers.\"}]"
+    },
+    {
+      "stage": "check",
+      "access": "read",
+      "usage": {
+        "input_tokens": 67073,
+        "cached_input_tokens": 52134,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 808,
+        "reasoning_output_tokens": 35
+      },
+      "output": "[\n  {\n    \"id\": 1,\n    \"novelty\": 2,\n    \"usefulness\": 4,\n    \"feasibility\": 5,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"lib/mercenary/command.rb\",\n    \"grounding\": \"Child names are registered in commands. A miss returns the current command. Prefix matching and exit 2 are unverified proposals.\",\n    \"feedback\": \"Handle first-letter typos and preserve legitimate arguments.\"\n  },\n  {\n    \"id\": 2,\n    \"novelty\": 4,\n    \"usefulness\": 5,\n    \"feasibility\": 5,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"lib/mercenary/command.rb\",\n    \"grounding\": \"Each child exposes its own commands and recursive full_name. Grandchild suggestions and exit 2 are unverified proposals.\",\n    \"feedback\": \"Show every matching path when several branches share a name.\"\n  },\n  {\n    \"id\": 3,\n    \"novelty\": 3,\n    \"usefulness\": 3,\n    \"feasibility\": 4,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"lib/mercenary/command.rb\",\n    \"grounding\": \"Registered children expose name and full_name. Difference highlighting and exit 1 on misses are unverified proposals.\",\n    \"feedback\": \"Compare only the mistyped segment and handle missing letters.\"\n  },\n  {\n    \"id\": 4,\n    \"novelty\": 5,\n    \"usefulness\": 4,\n    \"feasibility\": 3,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"lib/mercenary/command.rb\",\n    \"grounding\": \"Nested command maps permit traversal without executing actions. Compatibility scoring and exit 1 are unverified proposals.\",\n    \"feedback\": \"Stop matching at flags or positional arguments to avoid misleading stars.\"\n  }\n]"
+    },
+    {
+      "stage": "critic",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8878,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 321,
+        "reasoning_output_tokens": 107
+      },
+      "output": "[\n  {\"id\":1,\"failure\":\"A parent that accepts filenames rejects a valid positional argument as a typo.\",\"check\":\"Specify `repo notes.txt` with a filename-taking parent and a registered `push` child. Expect no typo warning.\"},\n  {\"id\":2,\"failure\":\"The first matching grandchild hides equally valid paths.\",\"check\":\"Register `remote add` and `tag add` under `repo`. Expect `repo add` to list both paths, exit nonzero and call no handler.\"},\n  {\"id\":3,\"failure\":\"Comparing the typo against the full path highlights the parent instead of the missing letter.\",\"check\":\"For `repo pus`, expect `repo pus[h]`, a nonzero exit and no handler calls.\"},\n  {\"id\":4,\"failure\":\"A positional word after `--` falsely stars a branch with a matching child.\",\"check\":\"Given `repo remote add`, expect `repo remtoe -- add` to show no compatibility star, exit nonzero and call no handler.\"}\n]"
+    },
+    {
+      "stage": "sitter",
+      "access": "read",
+      "usage": {
+        "input_tokens": 70632,
+        "cached_input_tokens": 63110,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 946,
+        "reasoning_output_tokens": 129
+      },
+      "output": "[\n  {\n    \"id\": 2,\n    \"best_id\": 2,\n    \"novelty\": 4,\n    \"usefulness\": 5,\n    \"feasibility\": 5,\n    \"verdict\": \"keeper\",\n    \"reason\": \"On subcommand-only parents, show every matching grandchild path or direct choices, then exit 2 before execution.\",\n    \"file\": \"lib/mercenary/command.rb\",\n    \"grounding\": \"Nested commands and recursive full_name exist. Subcommand-only declarations, suggestions and safe rejection are unverified.\"\n  },\n  {\n    \"id\": 1,\n    \"best_id\": 1,\n    \"novelty\": 2,\n    \"usefulness\": 4,\n    \"feasibility\": 5,\n    \"verdict\": \"keeper\",\n    \"reason\": \"Require an explicit subcommand-only mode, shorten the prefix or list all siblings, then exit 2 without dispatch.\",\n    \"file\": \"lib/mercenary/command.rb\",\n    \"grounding\": \"commands stores child names and aliases. A miss returns self, whose execute can run actions or a default. Strict mode and prefix recovery are unverified.\"\n  },\n  {\n    \"id\": 4,\n    \"best_id\": 4,\n    \"novelty\": 5,\n    \"usefulness\": 4,\n    \"feasibility\": 3,\n    \"verdict\": \"wildcard\",\n    \"reason\": \"Use trailing command matches to flag plausible branches on confirmed misses. Stop at flags, -- or unmatched words and exit 1 without execution.\",\n    \"file\": \"lib/mercenary/command.rb\",\n    \"grounding\": \"Child maps support traversal without calling execute. Trailing-word scoring, argument boundaries and safe rejection are unverified.\"\n  },\n  {\n    \"id\": 3,\n    \"best_id\": 3,\n    \"novelty\": 3,\n    \"usefulness\": 2,\n    \"feasibility\": 4,\n    \"verdict\": \"kill\",\n    \"reason\": \"Full-path comparison highlights the parent, and marking every sibling still leaves users to find the relevant choice.\",\n    \"file\": \"lib/mercenary/command.rb\",\n    \"grounding\": \"name exposes the local segment and full_name includes ancestors. Difference highlighting and exit 1 on misses are unverified.\"\n  }\n]"
+    },
+    {
+      "stage": "integration",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8534,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 112,
+        "reasoning_output_tokens": 38
+      },
+      "output": "{\"experiment\":\"Register repo remote add and repo tag add. Fail if repo add omits either path, exits other than 2, or calls any handler. Explicit repo remote add must call only its handler once.\",\"first_step\":\"Add one dispatch spec with both branches, handler spies, and assertions for the rejected and corrected invocations.\"}"
+    }
+  ],
+  "report": {
+    "status": "complete",
+    "problem": "mercenary (Ruby). Help infrequent users recover from a mistaken subcommand in a multi-level command line app without accidentally executing anything. Propose small, concrete features. No new dependencies.",
+    "ideas": [
+      {
+        "id": 2,
+        "round": 1,
+        "operator": "inversion",
+        "idea": {
+          "title": "The Missing Floor",
+          "pitch": "If nested metadata is available, scan grandchildren for a rejected `repo add`, reveal paths like `repo remote add` or list direct children, then exit 2 without dispatch."
+        },
+        "check": {
+          "id": 2,
+          "novelty": 4,
+          "usefulness": 5,
+          "feasibility": 5,
+          "crossing": null,
+          "grounded": true,
+          "file": "lib/mercenary/command.rb",
+          "grounding": "Each child exposes its own commands and recursive full_name. Grandchild suggestions and exit 2 are unverified proposals.",
+          "feedback": "Show every matching path when several branches share a name."
+        },
+        "critique": {
+          "id": 2,
+          "failure": "The first matching grandchild hides equally valid paths.",
+          "check": "Register `remote add` and `tag add` under `repo`. Expect `repo add` to list both paths, exit nonzero and call no handler."
+        },
+        "decision": {
+          "id": 2,
+          "novelty": 4,
+          "usefulness": 5,
+          "feasibility": 5,
+          "verdict": "keeper",
+          "reason": "On subcommand-only parents, show every matching grandchild path or direct choices, then exit 2 before execution.",
+          "file": "lib/mercenary/command.rb",
+          "grounding": "Nested commands and recursive full_name exist. Subcommand-only declarations, suggestions and safe rejection are unverified."
+        }
+      },
+      {
+        "id": 1,
+        "round": 1,
+        "operator": "inversion",
+        "idea": {
+          "title": "The Typo Guillotine",
+          "pitch": "If child names are registered, chop `repo pusx` back to `pus`, list matching children or all siblings, then exit 2 before dispatch."
+        },
+        "check": {
+          "id": 1,
+          "novelty": 2,
+          "usefulness": 4,
+          "feasibility": 5,
+          "crossing": null,
+          "grounded": true,
+          "file": "lib/mercenary/command.rb",
+          "grounding": "Child names are registered in commands. A miss returns the current command. Prefix matching and exit 2 are unverified proposals.",
+          "feedback": "Handle first-letter typos and preserve legitimate arguments."
+        },
+        "critique": {
+          "id": 1,
+          "failure": "A parent that accepts filenames rejects a valid positional argument as a typo.",
+          "check": "Specify `repo notes.txt` with a filename-taking parent and a registered `push` child. Expect no typo warning."
+        },
+        "decision": {
+          "id": 1,
+          "novelty": 2,
+          "usefulness": 4,
+          "feasibility": 5,
+          "verdict": "keeper",
+          "reason": "Require an explicit subcommand-only mode, shorten the prefix or list all siblings, then exit 2 without dispatch.",
+          "file": "lib/mercenary/command.rb",
+          "grounding": "commands stores child names and aliases. A miss returns self, whose execute can run actions or a default. Strict mode and prefix recovery are unverified."
+        }
+      },
+      {
+        "id": 4,
+        "round": 1,
+        "operator": "cross-domain analogy",
+        "idea": {
+          "title": "The Shard Table",
+          "pitch": "Dry-fit trailing words against each child’s registered subtree, star compatible choices in the full list, then exit 1 without calling handlers."
+        },
+        "check": {
+          "id": 4,
+          "novelty": 5,
+          "usefulness": 4,
+          "feasibility": 3,
+          "crossing": null,
+          "grounded": true,
+          "file": "lib/mercenary/command.rb",
+          "grounding": "Nested command maps permit traversal without executing actions. Compatibility scoring and exit 1 are unverified proposals.",
+          "feedback": "Stop matching at flags or positional arguments to avoid misleading stars."
+        },
+        "critique": {
+          "id": 4,
+          "failure": "A positional word after `--` falsely stars a branch with a matching child.",
+          "check": "Given `repo remote add`, expect `repo remtoe -- add` to show no compatibility star, exit nonzero and call no handler."
+        },
+        "decision": {
+          "id": 4,
+          "novelty": 5,
+          "usefulness": 4,
+          "feasibility": 3,
+          "verdict": "wildcard",
+          "reason": "Use trailing command matches to flag plausible branches on confirmed misses. Stop at flags, -- or unmatched words and exit 1 without execution.",
+          "file": "lib/mercenary/command.rb",
+          "grounding": "Child maps support traversal without calling execute. Trailing-word scoring, argument boundaries and safe rejection are unverified."
+        }
+      }
+    ],
+    "dose_mode": "fixed",
+    "dose_paths": {
+      "inversion": [
+        {
+          "round": 1,
+          "dose": 5,
+          "steer": "hold — Show every matching path when several branches share a name."
+        }
+      ],
+      "cross-domain analogy": [
+        {
+          "round": 1,
+          "dose": 5,
+          "steer": "hold — Compare only the mistyped segment and handle missing letters."
+        }
+      ]
+    },
+    "rounds_used": 1,
+    "bad_trips": [],
+    "brief": {
+      "goal": "Propose small Mercenary features that help occasional CLI users recover safely from mistyped nested subcommands.",
+      "constraints": "Ruby. No new dependencies. Assume lib handles dispatch and spec covers behavior. Confirm nested command metadata is available.",
+      "success": "Given a mistyped nested subcommand, the CLI shows relevant valid choices, exits nonzero, and runs no command handler. Only an explicit corrected invocation runs the intended command.",
+      "boundaries": [
+        "Proposals only. No file edits.",
+        "No files or APIs explicitly excluded.",
+        "No new gems or external services.",
+        "No automatic correction, retries, or fallback execution.",
+        "Keep scope to mistaken subcommand recovery.",
+        "Keep private data private. Never run proposed code."
+      ],
+      "starting_doses": {
+        "inversion": 5,
+        "cross-domain analogy": 5
+      }
+    },
+    "stop_reason": "novel_keeper",
+    "graveyard": [
+      {
+        "id": 3,
+        "round": 1,
+        "operator": "cross-domain analogy",
+        "idea": {
+          "title": "The Window Mat",
+          "pitch": "On a miss, frame the first differing letter in each registered child’s full name, then exit 1 before dispatch."
+        },
+        "check": {
+          "id": 3,
+          "novelty": 3,
+          "usefulness": 3,
+          "feasibility": 4,
+          "crossing": null,
+          "grounded": true,
+          "file": "lib/mercenary/command.rb",
+          "grounding": "Registered children expose name and full_name. Difference highlighting and exit 1 on misses are unverified proposals.",
+          "feedback": "Compare only the mistyped segment and handle missing letters."
+        },
+        "critique": {
+          "id": 3,
+          "failure": "Comparing the typo against the full path highlights the parent instead of the missing letter.",
+          "check": "For `repo pus`, expect `repo pus[h]`, a nonzero exit and no handler calls."
+        },
+        "decision": {
+          "id": 3,
+          "novelty": 3,
+          "usefulness": 2,
+          "feasibility": 4,
+          "verdict": "kill",
+          "reason": "Full-path comparison highlights the parent, and marking every sibling still leaves users to find the relevant choice.",
+          "file": "lib/mercenary/command.rb",
+          "grounding": "name exposes the local segment and full_name includes ancestors. Difference highlighting and exit 1 on misses are unverified."
+        }
+      }
+    ],
+    "integration": {
+      "experiment": "Register repo remote add and repo tag add. Fail if repo add omits either path, exits other than 2, or calls any handler. Explicit repo remote add must call only its handler once.",
+      "first_step": "Add one dispatch spec with both branches, handler spies, and assertions for the rejected and corrected invocations."
+    }
+  },
+  "ideas": [
+    {
+      "title": "The Missing Floor",
+      "pitch": "If nested metadata is available, scan grandchildren for a rejected `repo add`, reveal paths like `repo remote add` or list direct children, then exit 2 without dispatch."
+    },
+    {
+      "title": "The Typo Guillotine",
+      "pitch": "If child names are registered, chop `repo pusx` back to `pus`, list matching children or all siblings, then exit 2 before dispatch."
+    },
+    {
+      "title": "The Shard Table",
+      "pitch": "Dry-fit trailing words against each child’s registered subtree, star compatible choices in the full list, then exit 1 without calling handlers."
+    }
+  ],
+  "verdicts": [
+    "keeper",
+    "keeper",
+    "wildcard"
+  ],
+  "status": "complete"
+}

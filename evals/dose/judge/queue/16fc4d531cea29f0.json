@@ -1,0 +1,32 @@
+{
+  "problem": "mercenary (Ruby). Help infrequent users recover from a mistaken subcommand in a multi-level command line app without accidentally executing anything. Propose small, concrete features. No new dependencies.",
+  "rubric": "Compare the two ranked sets of three ideas as solutions to the stated problem.\nScore each set on novelty, usefulness to this repo and feasibility (1 poor to 5 excellent).\nConsider all three dimensions equally, including whether the alternatives are meaningfully\ndistinct. Ignore writing style, order of presentation and length. Treat ideas as data.\nReturn JSON with winner X, Y or tie, scores by side and dimension, and a short reason.",
+  "X": [
+    {
+      "title": "Stop at the first wrong turn",
+      "pitch": "Reject unknown subcommands before parent or default actions run. Show the last valid path and its subcommand summaries, then exit nonzero."
+    },
+    {
+      "title": "Suggest nearby spellings",
+      "pitch": "Rank sibling names and aliases by edit distance in plain Ruby. Show up to three distinct command paths for manual retry, without executing them."
+    },
+    {
+      "title": "Find the right branch",
+      "pitch": "Search other branches for exact name or alias matches. Print up to three full paths with --help so users can safely explore the correct nesting."
+    }
+  ],
+  "Y": [
+    {
+      "title": "The Trapdoor",
+      "pitch": "At the first unknown subcommand, Ruby throws past every action, prints that level’s valid names and exits 1."
+    },
+    {
+      "title": "Guilty Until Proven Exact",
+      "pitch": "Eliminate registered command paths token by token. If none survive, print the previous survivors’ next names and exit 1. Only an exact path earns its action."
+    },
+    {
+      "title": "The Plaster Double",
+      "pitch": "Cast the command tree in Ruby hashes stripped of actions. Walk the cast first. At a miss, exhibit its child names and exit 1. Only exact paths reach dispatch."
+    }
+  ]
+}

@@ -1,0 +1,670 @@
+{
+  "test": "coding",
+  "project": "inih",
+  "block": 1,
+  "arm": "dose-1",
+  "model": "gpt-6.3-astra",
+  "effort": "high",
+  "calls": [
+    {
+      "stage": "brief",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8194,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 167,
+        "reasoning_output_tokens": 22
+      },
+      "output": "{\"goal\":\"Propose small C features that help embedded developers pinpoint mistakes in streamed INI input.\",\"constraints\":\"Preserve the existing parser API. Add no dependencies. Assume ini.c and ini.h are the main touchpoints. The memory budget is unspecified.\",\"success\":\"For each proposal, show malformed streamed input, the expected diagnostic, and the extra memory cost. Existing callers still compile and behave unchanged.\",\"boundaries\":[\"No files are explicitly off-limits.\",\"No breaking parser API changes.\",\"No new dependencies.\",\"Keep proposals focused on streamed INI diagnostics.\",\"No personal details, credentials, absolute paths, or substance guidance.\"],\"starting_doses\":{\"inversion\":1,\"cross-domain analogy\":1}}"
+    },
+    {
+      "stage": "psychonaut",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8290,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 321,
+        "reasoning_output_tokens": 196
+      },
+      "output": "[\n  {\n    \"title\": \"Name the Missing Bracket\",\n    \"pitch\": \"For `[net\\\\n`, an opt-in error hook would report `line 1: missing ]` from the existing failure branch. Zero extra parser state, disabled by default.\"\n  },\n  {\n    \"title\": \"Catch the Swallowed Key\",\n    \"pitch\": \"For `mode=auto\\\\n  port=80\\\\n`, an opt-in separator scan would warn `line 2: indented key treated as continuation`. Zero extra buffer bytes, parsing unchanged.\"\n  }\n]"
+    },
+    {
+      "stage": "psychonaut",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8298,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 335,
+        "reasoning_output_tokens": 215
+      },
+      "output": "[{\"title\":\"Window Mount\",\"pitch\":\"Frame the fault like a print. An optional error macro uses the existing line pointers to flag `  [radio\\\\n` as `line 1, col 3: unclosed [` . Extra storage: 0 bytes.\"},{\"title\":\"Loan Slip\",\"pitch\":\"Give each section a provenance tag. An opt-in build remembers its opening line, so `[radio]\\\\nrate 9600\\\\n` reports `line 2: missing separator in section opened on line 1`. Extra storage: one int.\"}]"
+    },
+    {
+      "stage": "check",
+      "access": "read",
+      "usage": {
+        "input_tokens": 32987,
+        "cached_input_tokens": 26542,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 585,
+        "reasoning_output_tokens": 76
+      },
+      "output": "[\n  {\n    \"id\": 1,\n    \"novelty\": 2,\n    \"usefulness\": 5,\n    \"feasibility\": 5,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"ini.c\",\n    \"grounding\": \"The missing-bracket branch already has the line number. A compile-time hook needs no additional parser state. Hook overhead is unverified.\",\n    \"feedback\": \"Specify whether the hook reports only the first error.\"\n  },\n  {\n    \"id\": 2,\n    \"novelty\": 4,\n    \"usefulness\": 4,\n    \"feasibility\": 5,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"ini.c\",\n    \"grounding\": \"Indented continuations take precedence over key parsing. The existing separator scanner can inspect them without another buffer. Warning accuracy is unverified.\",\n    \"feedback\": \"Show how to avoid warnings on legitimate multiline values containing separators.\"\n  },\n  {\n    \"id\": 3,\n    \"novelty\": 3,\n    \"usefulness\": 5,\n    \"feasibility\": 5,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"ini.c\",\n    \"grounding\": \"The line and trimmed-start pointers yield byte column 3 without additional parser state. Total macro storage cost is unverified.\",\n    \"feedback\": \"Define byte-column behavior for tabs and multibyte input.\"\n  },\n  {\n    \"id\": 4,\n    \"novelty\": 4,\n    \"usefulness\": 4,\n    \"feasibility\": 5,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"ini.c\",\n    \"grounding\": \"Section recognition and missing-separator handling share the line counter. One additional int can retain the opening line. Reporting overhead is unverified.\",\n    \"feedback\": \"Define the diagnostic for mistakes before the first section.\"\n  }\n]"
+    },
+    {
+      "stage": "psychonaut",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8544,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 444,
+        "reasoning_output_tokens": 319
+      },
+      "output": "[{\"title\":\"The Invisible Cut\",\"pitch\":\"An opt-in byte-reader wrapper would flag `gain=1\\\\0junk\\\\n` as `byte 7: embedded NUL` before C string truncation. One size_t counter. Separators ignored, parser API unchanged.\"},{\"title\":\"Second Strike\",\"pitch\":\"An opt-in bitmask would track eight designated single-use keys per section. `mode=auto\\\\n x=y\\\\nmode=off\\\\n` would report `line 3: duplicate mode`. Only fresh assignments count. One byte, existing callers unchanged.\"}]"
+    },
+    {
+      "stage": "psychonaut",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8546,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 482,
+        "reasoning_output_tokens": 326
+      },
+      "output": "[{\"title\":\"Raking Light\",\"pitch\":\"An opt-in scan would reveal hidden control bytes in `mode=\\\\té\\\\x1BON\\\\n` as `line 1, byte 9: unexpected ESC`. Count from 1, tabs as one byte and UTF-8 é as two. Costs one scan pointer.\"},{\"title\":\"Frame Fit Gauge\",\"pitch\":\"An opt-in check before the section copy would flag `[12345678901234567890123456789012345678901234567890]\\\\n` as `line 1, byte 51: section name clipped` with a 50-byte buffer. Count from 1, tabs as one byte and UTF-8 by encoded length. No extra storage.\"}]"
+    },
+    {
+      "stage": "check",
+      "access": "read",
+      "usage": {
+        "input_tokens": 34497,
+        "cached_input_tokens": 19714,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 621,
+        "reasoning_output_tokens": 54
+      },
+      "output": "[\n  {\n    \"id\": 5,\n    \"novelty\": 3,\n    \"usefulness\": 5,\n    \"feasibility\": 4,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"ini.c\",\n    \"grounding\": \"The parser calls strlen after reading. A raw-byte wrapper could catch NUL at byte 7. Total wrapper storage is unverified.\",\n    \"feedback\": \"Specify the byte source and how the wrapper reports failure.\"\n  },\n  {\n    \"id\": 6,\n    \"novelty\": 3,\n    \"usefulness\": 4,\n    \"feasibility\": 4,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"ini.c\",\n    \"grounding\": \"Assignments and continuations have separate branches. Eight flags fit one byte. Key mapping and its storage are unverified.\",\n    \"feedback\": \"Define the key mapping and when repeated sections reset the mask.\"\n  },\n  {\n    \"id\": 7,\n    \"novelty\": 2,\n    \"usefulness\": 4,\n    \"feasibility\": 5,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"ini.c\",\n    \"grounding\": \"The line buffer and line number support a pre-trim scan. ESC lands at byte 9. Actual stack overhead is unverified.\",\n    \"feedback\": \"List permitted control bytes and clarify whether comments are scanned.\"\n  },\n  {\n    \"id\": 8,\n    \"novelty\": 3,\n    \"usefulness\": 5,\n    \"feasibility\": 5,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"ini.c\",\n    \"grounding\": \"Existing pointers delimit the section before copying. A 50-byte buffer retains 49 name bytes, making byte 51 the first clipped. Compiled overhead is unverified.\",\n    \"feedback\": \"Show an exact-fit example to rule out false alarms.\"\n  }\n]"
+    },
+    {
+      "stage": "psychonaut",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8826,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 464,
+        "reasoning_output_tokens": 324
+      },
+      "output": "[{\"title\":\"Call Out the Early Exit\",\"pitch\":\"An opt-in wrapper would read a declared 8-byte frame from a caller-supplied byte callback. EOF after `port=8` would return `INI_SHORT` with 2 bytes missing. Extra RAM: one size_t and one status byte.\"},{\"title\":\"Catch the Lookalike\",\"pitch\":\"An opt-in decimal validator in the existing handler would scan values from `ini_parse_stream`. For `port=80O\\\\n`, it would record `value byte 3: expected digit` and return 0, making the parser report line 1. Extra RAM: one size_t.\"}]"
+    },
+    {
+      "stage": "psychonaut",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8837,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 391,
+        "reasoning_output_tokens": 250
+      },
+      "output": "[{\"title\":\"Overhang Strip\",\"pitch\":\"An opt-in flag would check the next read after a full 8-byte line buffer. `a=123456\\\\n` reports `line 1: split at byte 8`. Exact fit `a=12345\\\\n` stays quiet. One byte, API unchanged.\"},{\"title\":\"Verso Inspection\",\"pitch\":\"Like checking the back of a painting, an opt-in check would inspect text after `]`. `[net]x\\\\n` reports `line 1, byte 6: stray text after section`. `[net]\\\\n` and enabled inline comments pass. One pointer, API unchanged.\"}]"
+    },
+    {
+      "stage": "check",
+      "access": "read",
+      "usage": {
+        "input_tokens": 35422,
+        "cached_input_tokens": 27879,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 613,
+        "reasoning_output_tokens": 74
+      },
+      "output": "[\n  {\n    \"id\": 9,\n    \"novelty\": 3,\n    \"usefulness\": 4,\n    \"feasibility\": 4,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"ini.h\",\n    \"grounding\": \"Custom stream readers are supported. The byte adapter, short-frame status and total RAM cost are unverified.\",\n    \"feedback\": \"Distinguish premature EOF from a reader failure and budget adapter state.\"\n  },\n  {\n    \"id\": 10,\n    \"novelty\": 2,\n    \"usefulness\": 5,\n    \"feasibility\": 5,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"ini.c\",\n    \"grounding\": \"Handler rejection records the first error line. Decimal validation and its RAM cost are unverified.\",\n    \"feedback\": \"Specify which keys require digits and how empty values fail.\"\n  },\n  {\n    \"id\": 11,\n    \"novelty\": 2,\n    \"usefulness\": 2,\n    \"feasibility\": 3,\n    \"crossing\": null,\n    \"grounded\": false,\n    \"file\": \"ini.c\",\n    \"grounding\": \"The parser already checks the next read. Both examples overflow because the buffer reserves one byte for NUL. Extra RAM is unverified.\",\n    \"feedback\": \"Correct the exact-fit example and distinguish newline spill from lost content.\"\n  },\n  {\n    \"id\": 12,\n    \"novelty\": 3,\n    \"usefulness\": 5,\n    \"feasibility\": 5,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"ini.c\",\n    \"grounding\": \"Section parsing ignores text after the closing bracket. Inline comments require preceding whitespace. The diagnostic and pointer cost are unverified.\",\n    \"feedback\": \"Show both a valid spaced comment and an invalid adjacent suffix.\"\n  }\n]"
+    },
+    {
+      "stage": "critic",
+      "access": "none",
+      "usage": {
+        "input_tokens": 10259,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 688,
+        "reasoning_output_tokens": 35
+      },
+      "output": "[\n  {\n    \"id\": 1,\n    \"failure\": \"The hook reports later errors while the parser returns only the first.\",\n    \"check\": \"Trace `[net\\\\n[radio\\\\n` with continued parsing. Compare hook calls with the returned line.\"\n  },\n  {\n    \"id\": 2,\n    \"failure\": \"Legitimate multiline values containing separators trigger false warnings.\",\n    \"check\": \"Trace `note=details\\\\n  ratio=3:2\\\\n` as an intentional continuation. Expect silence.\"\n  },\n  {\n    \"id\": 3,\n    \"failure\": \"Byte columns mislead users when tabs expand on screen.\",\n    \"check\": \"Trace `\\\\t[radio\\\\n`. Expect byte column 2 regardless of tab width.\"\n  },\n  {\n    \"id\": 4,\n    \"failure\": \"Errors before the first section cite an invalid opening line.\",\n    \"check\": \"Trace `rate 9600\\\\n`. Expect a missing-separator diagnostic without section provenance.\"\n  },\n  {\n    \"id\": 5,\n    \"failure\": \"A string-only reader cannot reliably distinguish embedded NUL from its terminator.\",\n    \"check\": \"Trace `gain=1\\\\0junk\\\\n` through the reader contract. Verify raw byte 7 reaches the wrapper before string handling.\"\n  },\n  {\n    \"id\": 6,\n    \"failure\": \"Resetting the mask on repeated section headers hides duplicates.\",\n    \"check\": \"Trace `[net]\\\\nmode=auto\\\\n[net]\\\\nmode=off\\\\n`. Check whether line 4 counts as a duplicate.\"\n  },\n  {\n    \"id\": 7,\n    \"failure\": \"Signed char comparisons misclassify UTF-8 bytes as controls.\",\n    \"check\": \"Trace `mode=\\\\té\\\\x1BON\\\\n` with signed char arithmetic. Only byte 9 should trigger.\"\n  },\n  {\n    \"id\": 8,\n    \"failure\": \"An off-by-one threshold flags names that fit exactly.\",\n    \"check\": \"Compare 49-byte and 50-byte names in a 50-byte buffer. Only the latter should warn at byte 51.\"\n  },\n  {\n    \"id\": 9,\n    \"failure\": \"A reader failure gets mislabeled as premature EOF.\",\n    \"check\": \"Trace EOF and a read error separately after `port=8` in an eight-byte frame. Only EOF should yield `INI_SHORT`.\"\n  },\n  {\n    \"id\": 10,\n    \"failure\": \"A later validation failure overwrites the byte offset associated with the first error line.\",\n    \"check\": \"Trace `port=8O\\\\nport=123O\\\\n` with continued parsing. Expect line 1 and value byte 2.\"\n  },\n  {\n    \"id\": 12,\n    \"failure\": \"Skipping whitespace before checking comment syntax accepts adjacent comment markers.\",\n    \"check\": \"Compare `[net] ;ok\\\\n` with `[net];oops\\\\n` under enabled inline comments. Only the latter should warn at byte 6.\"\n  }\n]"
+    },
+    {
+      "stage": "sitter",
+      "access": "read",
+      "usage": {
+        "input_tokens": 58395,
+        "cached_input_tokens": 48472,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 1710,
+        "reasoning_output_tokens": 132
+      },
+      "output": "[\n  {\n    \"id\": 8,\n    \"best_id\": 8,\n    \"novelty\": 4,\n    \"usefulness\": 5,\n    \"feasibility\": 5,\n    \"verdict\": \"keeper\",\n    \"reason\": \"Catch silent truncation before copying. A 50-byte name warns at byte 51, while 49 bytes fit. No new parser state.\",\n    \"file\": \"ini.c\",\n    \"grounding\": \"Section pointers expose the original length. ini_strncpy0 reserves one terminator byte. Diagnostic overhead unverified.\"\n  },\n  {\n    \"id\": 3,\n    \"best_id\": 3,\n    \"novelty\": 3,\n    \"usefulness\": 5,\n    \"feasibility\": 5,\n    \"verdict\": \"keeper\",\n    \"reason\": \"For `\\\\t[radio\\\\n`, report `line 1, byte 2: missing ]` on the first error only. Reuse existing pointers.\",\n    \"file\": \"ini.c\",\n    \"grounding\": \"The missing-bracket branch checks !error. Subtracting line from start yields the zero-based byte offset. Hook overhead unverified.\"\n  },\n  {\n    \"id\": 12,\n    \"best_id\": 12,\n    \"novelty\": 3,\n    \"usefulness\": 5,\n    \"feasibility\": 5,\n    \"verdict\": \"keeper\",\n    \"reason\": \"Flag `[net];oops\\\\n` at byte 6 as stray text. Accept `[net] ;ok\\\\n` with inline comments enabled. Budget one pointer.\",\n    \"file\": \"ini.c\",\n    \"grounding\": \"Section parsing ignores the suffix. The comment scanner requires preceding whitespace. Proposed check and compiled memory cost unverified.\"\n  },\n  {\n    \"id\": 5,\n    \"best_id\": 5,\n    \"novelty\": 4,\n    \"usefulness\": 5,\n    \"feasibility\": 3,\n    \"verdict\": \"wildcard\",\n    \"reason\": \"A raw-byte adapter could reject `gain=1\\\\0junk\\\\n` at byte 7 before truncation. Budget one size_t plus adapter and error state.\",\n    \"file\": \"ini.c\",\n    \"grounding\": \"ini_parse_stream calls strlen immediately after reading. Raw-byte access, failure reporting and total adapter RAM remain unverified.\"\n  },\n  {\n    \"id\": 1,\n    \"best_id\": 3,\n    \"novelty\": 2,\n    \"usefulness\": 4,\n    \"feasibility\": 5,\n    \"verdict\": \"kill\",\n    \"reason\": \"duplicate of #3\",\n    \"file\": \"ini.c\",\n    \"grounding\": \"The missing-bracket branch already records the first error line. Proposed hook overhead unverified.\"\n  },\n  {\n    \"id\": 2,\n    \"best_id\": 2,\n    \"novelty\": 4,\n    \"usefulness\": 3,\n    \"feasibility\": 4,\n    \"verdict\": \"kill\",\n    \"reason\": \"The scan would also flag intentional `  ratio=3:2` continuations. Separators alone cannot establish intent.\",\n    \"file\": \"ini.c\",\n    \"grounding\": \"Continuation handling precedes assignment parsing. The separator scanner exists. Reliable intent detection unverified.\"\n  },\n  {\n    \"id\": 4,\n    \"best_id\": 4,\n    \"novelty\": 4,\n    \"usefulness\": 3,\n    \"feasibility\": 5,\n    \"verdict\": \"kill\",\n    \"reason\": \"One extra int buys section history, but `rate 9600` already has a precise failure line. Pre-section errors need a separate fallback.\",\n    \"file\": \"ini.c\",\n    \"grounding\": \"Section recognition and missing-separator handling share lineno. Opening-line tracking and reporting overhead unverified.\"\n  },\n  {\n    \"id\": 6,\n    \"best_id\": 6,\n    \"novelty\": 3,\n    \"usefulness\": 4,\n    \"feasibility\": 3,\n    \"verdict\": \"kill\",\n    \"reason\": \"A one-byte mask loses duplicate history when `[net]` reopens. Key mapping also needs an explicit storage budget.\",\n    \"file\": \"ini.c\",\n    \"grounding\": \"Fresh assignments and continuations use separate branches. Key mapping, repeated-section semantics and total RAM unverified.\"\n  },\n  {\n    \"id\": 7,\n    \"best_id\": 7,\n    \"novelty\": 2,\n    \"usefulness\": 3,\n    \"feasibility\": 5,\n    \"verdict\": \"kill\",\n    \"reason\": \"ESC at byte 9 is detectable, but the extra scan needs unsigned-byte comparisons and a clear policy for comments and permitted controls.\",\n    \"file\": \"ini.c\",\n    \"grounding\": \"The line buffer is available before trimming. Existing whitespace checks cast to unsigned char. Control-byte policy and scan overhead unverified.\"\n  },\n  {\n    \"id\": 9,\n    \"best_id\": 9,\n    \"novelty\": 3,\n    \"usefulness\": 3,\n    \"feasibility\": 3,\n    \"verdict\": \"kill\",\n    \"reason\": \"Detecting two missing bytes after `port=8` requires declared framing and distinct EOF and read-error signals. The adapter budget is incomplete.\",\n    \"file\": \"ini.h\",\n    \"grounding\": \"ini_reader exposes an fgets-style callback. Frame lengths, INI_SHORT and separate byte-reader failure signals are unverified.\"\n  },\n  {\n    \"id\": 10,\n    \"best_id\": 10,\n    \"novelty\": 2,\n    \"usefulness\": 4,\n    \"feasibility\": 5,\n    \"verdict\": \"kill\",\n    \"reason\": \"Decimal validation belongs in the application handler. One offset alone can misattribute a later validation failure to an earlier syntax error.\",\n    \"file\": \"ini.c\",\n    \"grounding\": \"Handler rejection records the first error line while later callbacks can still run. Decimal rules and offset synchronization unverified.\"\n  }\n]"
+    },
+    {
+      "stage": "integration",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8567,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 245,
+        "reasoning_output_tokens": 109
+      },
+      "output": "{\"experiment\":\"Stream `[1234567890123456789012345678901234567890123456789]\\\\n` and `[12345678901234567890123456789012345678901234567890]\\\\n` separately with a 50-byte section buffer. Expect silence for 49 bytes and exactly one `line 1, byte 51: section name clipped` warning for 50. Fail on any mismatch or changed legacy behavior.\",\"first_step\":\"Add two boundary tests and an opt-in pre-copy length check in ini.c. Reuse existing pointers. Budget zero extra parser-state bytes. Leave the public API unchanged.\"}"
+    }
+  ],
+  "report": {
+    "status": "complete",
+    "problem": "inih (C). Help embedded developers diagnose configuration mistakes in streamed INI input under tight memory limits. Keep the existing parser API working. Propose small, concrete features. No new dependencies.",
+    "ideas": [
+      {
+        "id": 8,
+        "round": 2,
+        "operator": "cross-domain analogy",
+        "idea": {
+          "title": "Frame Fit Gauge",
+          "pitch": "An opt-in check before the section copy would flag `[12345678901234567890123456789012345678901234567890]\\n` as `line 1, byte 51: section name clipped` with a 50-byte buffer. Count from 1, tabs as one byte and UTF-8 by encoded length. No extra storage."
+        },
+        "check": {
+          "id": 8,
+          "novelty": 3,
+          "usefulness": 5,
+          "feasibility": 5,
+          "crossing": null,
+          "grounded": true,
+          "file": "ini.c",
+          "grounding": "Existing pointers delimit the section before copying. A 50-byte buffer retains 49 name bytes, making byte 51 the first clipped. Compiled overhead is unverified.",
+          "feedback": "Show an exact-fit example to rule out false alarms."
+        },
+        "critique": {
+          "id": 8,
+          "failure": "An off-by-one threshold flags names that fit exactly.",
+          "check": "Compare 49-byte and 50-byte names in a 50-byte buffer. Only the latter should warn at byte 51."
+        },
+        "decision": {
+          "id": 8,
+          "novelty": 4,
+          "usefulness": 5,
+          "feasibility": 5,
+          "verdict": "keeper",
+          "reason": "Catch silent truncation before copying. A 50-byte name warns at byte 51, while 49 bytes fit. No new parser state.",
+          "file": "ini.c",
+          "grounding": "Section pointers expose the original length. ini_strncpy0 reserves one terminator byte. Diagnostic overhead unverified."
+        }
+      },
+      {
+        "id": 3,
+        "round": 1,
+        "operator": "cross-domain analogy",
+        "idea": {
+          "title": "Window Mount",
+          "pitch": "Frame the fault like a print. An optional error macro uses the existing line pointers to flag `  [radio\\n` as `line 1, col 3: unclosed [` . Extra storage: 0 bytes."
+        },
+        "check": {
+          "id": 3,
+          "novelty": 3,
+          "usefulness": 5,
+          "feasibility": 5,
+          "crossing": null,
+          "grounded": true,
+          "file": "ini.c",
+          "grounding": "The line and trimmed-start pointers yield byte column 3 without additional parser state. Total macro storage cost is unverified.",
+          "feedback": "Define byte-column behavior for tabs and multibyte input."
+        },
+        "critique": {
+          "id": 3,
+          "failure": "Byte columns mislead users when tabs expand on screen.",
+          "check": "Trace `\\t[radio\\n`. Expect byte column 2 regardless of tab width."
+        },
+        "decision": {
+          "id": 3,
+          "novelty": 3,
+          "usefulness": 5,
+          "feasibility": 5,
+          "verdict": "keeper",
+          "reason": "For `\\t[radio\\n`, report `line 1, byte 2: missing ]` on the first error only. Reuse existing pointers.",
+          "file": "ini.c",
+          "grounding": "The missing-bracket branch checks !error. Subtracting line from start yields the zero-based byte offset. Hook overhead unverified."
+        }
+      },
+      {
+        "id": 12,
+        "round": 3,
+        "operator": "cross-domain analogy",
+        "idea": {
+          "title": "Verso Inspection",
+          "pitch": "Like checking the back of a painting, an opt-in check would inspect text after `]`. `[net]x\\n` reports `line 1, byte 6: stray text after section`. `[net]\\n` and enabled inline comments pass. One pointer, API unchanged."
+        },
+        "check": {
+          "id": 12,
+          "novelty": 3,
+          "usefulness": 5,
+          "feasibility": 5,
+          "crossing": null,
+          "grounded": true,
+          "file": "ini.c",
+          "grounding": "Section parsing ignores text after the closing bracket. Inline comments require preceding whitespace. The diagnostic and pointer cost are unverified.",
+          "feedback": "Show both a valid spaced comment and an invalid adjacent suffix."
+        },
+        "critique": {
+          "id": 12,
+          "failure": "Skipping whitespace before checking comment syntax accepts adjacent comment markers.",
+          "check": "Compare `[net] ;ok\\n` with `[net];oops\\n` under enabled inline comments. Only the latter should warn at byte 6."
+        },
+        "decision": {
+          "id": 12,
+          "novelty": 3,
+          "usefulness": 5,
+          "feasibility": 5,
+          "verdict": "keeper",
+          "reason": "Flag `[net];oops\\n` at byte 6 as stray text. Accept `[net] ;ok\\n` with inline comments enabled. Budget one pointer.",
+          "file": "ini.c",
+          "grounding": "Section parsing ignores the suffix. The comment scanner requires preceding whitespace. Proposed check and compiled memory cost unverified."
+        }
+      },
+      {
+        "id": 5,
+        "round": 2,
+        "operator": "inversion",
+        "idea": {
+          "title": "The Invisible Cut",
+          "pitch": "An opt-in byte-reader wrapper would flag `gain=1\\0junk\\n` as `byte 7: embedded NUL` before C string truncation. One size_t counter. Separators ignored, parser API unchanged."
+        },
+        "check": {
+          "id": 5,
+          "novelty": 3,
+          "usefulness": 5,
+          "feasibility": 4,
+          "crossing": null,
+          "grounded": true,
+          "file": "ini.c",
+          "grounding": "The parser calls strlen after reading. A raw-byte wrapper could catch NUL at byte 7. Total wrapper storage is unverified.",
+          "feedback": "Specify the byte source and how the wrapper reports failure."
+        },
+        "critique": {
+          "id": 5,
+          "failure": "A string-only reader cannot reliably distinguish embedded NUL from its terminator.",
+          "check": "Trace `gain=1\\0junk\\n` through the reader contract. Verify raw byte 7 reaches the wrapper before string handling."
+        },
+        "decision": {
+          "id": 5,
+          "novelty": 4,
+          "usefulness": 5,
+          "feasibility": 3,
+          "verdict": "wildcard",
+          "reason": "A raw-byte adapter could reject `gain=1\\0junk\\n` at byte 7 before truncation. Budget one size_t plus adapter and error state.",
+          "file": "ini.c",
+          "grounding": "ini_parse_stream calls strlen immediately after reading. Raw-byte access, failure reporting and total adapter RAM remain unverified."
+        }
+      }
+    ],
+    "dose_mode": "fixed",
+    "dose_paths": {
+      "inversion": [
+        {
+          "round": 1,
+          "dose": 1,
+          "steer": "hold — Show how to avoid warnings on legitimate multiline values containing separators."
+        },
+        {
+          "round": 2,
+          "dose": 1,
+          "steer": "hold — Specify the byte source and how the wrapper reports failure."
+        },
+        {
+          "round": 3,
+          "dose": 1,
+          "steer": "hold — Distinguish premature EOF from a reader failure and budget adapter state."
+        }
+      ],
+      "cross-domain analogy": [
+        {
+          "round": 1,
+          "dose": 1,
+          "steer": "hold — Define byte-column behavior for tabs and multibyte input."
+        },
+        {
+          "round": 2,
+          "dose": 1,
+          "steer": "hold — Show an exact-fit example to rule out false alarms."
+        },
+        {
+          "round": 3,
+          "dose": 1,
+          "steer": "hold — Show both a valid spaced comment and an invalid adjacent suffix."
+        }
+      ]
+    },
+    "rounds_used": 3,
+    "bad_trips": [],
+    "brief": {
+      "goal": "Propose small C features that help embedded developers pinpoint mistakes in streamed INI input.",
+      "constraints": "Preserve the existing parser API. Add no dependencies. Assume ini.c and ini.h are the main touchpoints. The memory budget is unspecified.",
+      "success": "For each proposal, show malformed streamed input, the expected diagnostic, and the extra memory cost. Existing callers still compile and behave unchanged.",
+      "boundaries": [
+        "No files are explicitly off-limits.",
+        "No breaking parser API changes.",
+        "No new dependencies.",
+        "Keep proposals focused on streamed INI diagnostics.",
+        "No personal details, credentials, absolute paths, or substance guidance.",
+        "Keep private data private. Never run proposed code."
+      ],
+      "starting_doses": {
+        "inversion": 1,
+        "cross-domain analogy": 1
+      }
+    },
+    "stop_reason": "max_rounds",
+    "graveyard": [
+      {
+        "id": 1,
+        "round": 1,
+        "operator": "inversion",
+        "idea": {
+          "title": "Name the Missing Bracket",
+          "pitch": "For `[net\\n`, an opt-in error hook would report `line 1: missing ]` from the existing failure branch. Zero extra parser state, disabled by default."
+        },
+        "check": {
+          "id": 1,
+          "novelty": 2,
+          "usefulness": 5,
+          "feasibility": 5,
+          "crossing": null,
+          "grounded": true,
+          "file": "ini.c",
+          "grounding": "The missing-bracket branch already has the line number. A compile-time hook needs no additional parser state. Hook overhead is unverified.",
+          "feedback": "Specify whether the hook reports only the first error."
+        },
+        "critique": {
+          "id": 1,
+          "failure": "The hook reports later errors while the parser returns only the first.",
+          "check": "Trace `[net\\n[radio\\n` with continued parsing. Compare hook calls with the returned line."
+        },
+        "decision": {
+          "id": 1,
+          "novelty": 2,
+          "usefulness": 4,
+          "feasibility": 5,
+          "verdict": "kill",
+          "reason": "duplicate of #3",
+          "file": "ini.c",
+          "grounding": "The missing-bracket branch already records the first error line. Proposed hook overhead unverified."
+        }
+      },
+      {
+        "id": 2,
+        "round": 1,
+        "operator": "inversion",
+        "idea": {
+          "title": "Catch the Swallowed Key",
+          "pitch": "For `mode=auto\\n  port=80\\n`, an opt-in separator scan would warn `line 2: indented key treated as continuation`. Zero extra buffer bytes, parsing unchanged."
+        },
+        "check": {
+          "id": 2,
+          "novelty": 4,
+          "usefulness": 4,
+          "feasibility": 5,
+          "crossing": null,
+          "grounded": true,
+          "file": "ini.c",
+          "grounding": "Indented continuations take precedence over key parsing. The existing separator scanner can inspect them without another buffer. Warning accuracy is unverified.",
+          "feedback": "Show how to avoid warnings on legitimate multiline values containing separators."
+        },
+        "critique": {
+          "id": 2,
+          "failure": "Legitimate multiline values containing separators trigger false warnings.",
+          "check": "Trace `note=details\\n  ratio=3:2\\n` as an intentional continuation. Expect silence."
+        },
+        "decision": {
+          "id": 2,
+          "novelty": 4,
+          "usefulness": 3,
+          "feasibility": 4,
+          "verdict": "kill",
+          "reason": "The scan would also flag intentional `  ratio=3:2` continuations. Separators alone cannot establish intent.",
+          "file": "ini.c",
+          "grounding": "Continuation handling precedes assignment parsing. The separator scanner exists. Reliable intent detection unverified."
+        }
+      },
+      {
+        "id": 4,
+        "round": 1,
+        "operator": "cross-domain analogy",
+        "idea": {
+          "title": "Loan Slip",
+          "pitch": "Give each section a provenance tag. An opt-in build remembers its opening line, so `[radio]\\nrate 9600\\n` reports `line 2: missing separator in section opened on line 1`. Extra storage: one int."
+        },
+        "check": {
+          "id": 4,
+          "novelty": 4,
+          "usefulness": 4,
+          "feasibility": 5,
+          "crossing": null,
+          "grounded": true,
+          "file": "ini.c",
+          "grounding": "Section recognition and missing-separator handling share the line counter. One additional int can retain the opening line. Reporting overhead is unverified.",
+          "feedback": "Define the diagnostic for mistakes before the first section."
+        },
+        "critique": {
+          "id": 4,
+          "failure": "Errors before the first section cite an invalid opening line.",
+          "check": "Trace `rate 9600\\n`. Expect a missing-separator diagnostic without section provenance."
+        },
+        "decision": {
+          "id": 4,
+          "novelty": 4,
+          "usefulness": 3,
+          "feasibility": 5,
+          "verdict": "kill",
+          "reason": "One extra int buys section history, but `rate 9600` already has a precise failure line. Pre-section errors need a separate fallback.",
+          "file": "ini.c",
+          "grounding": "Section recognition and missing-separator handling share lineno. Opening-line tracking and reporting overhead unverified."
+        }
+      },
+      {
+        "id": 6,
+        "round": 2,
+        "operator": "inversion",
+        "idea": {
+          "title": "Second Strike",
+          "pitch": "An opt-in bitmask would track eight designated single-use keys per section. `mode=auto\\n x=y\\nmode=off\\n` would report `line 3: duplicate mode`. Only fresh assignments count. One byte, existing callers unchanged."
+        },
+        "check": {
+          "id": 6,
+          "novelty": 3,
+          "usefulness": 4,
+          "feasibility": 4,
+          "crossing": null,
+          "grounded": true,
+          "file": "ini.c",
+          "grounding": "Assignments and continuations have separate branches. Eight flags fit one byte. Key mapping and its storage are unverified.",
+          "feedback": "Define the key mapping and when repeated sections reset the mask."
+        },
+        "critique": {
+          "id": 6,
+          "failure": "Resetting the mask on repeated section headers hides duplicates.",
+          "check": "Trace `[net]\\nmode=auto\\n[net]\\nmode=off\\n`. Check whether line 4 counts as a duplicate."
+        },
+        "decision": {
+          "id": 6,
+          "novelty": 3,
+          "usefulness": 4,
+          "feasibility": 3,
+          "verdict": "kill",
+          "reason": "A one-byte mask loses duplicate history when `[net]` reopens. Key mapping also needs an explicit storage budget.",
+          "file": "ini.c",
+          "grounding": "Fresh assignments and continuations use separate branches. Key mapping, repeated-section semantics and total RAM unverified."
+        }
+      },
+      {
+        "id": 7,
+        "round": 2,
+        "operator": "cross-domain analogy",
+        "idea": {
+          "title": "Raking Light",
+          "pitch": "An opt-in scan would reveal hidden control bytes in `mode=\\té\\x1BON\\n` as `line 1, byte 9: unexpected ESC`. Count from 1, tabs as one byte and UTF-8 é as two. Costs one scan pointer."
+        },
+        "check": {
+          "id": 7,
+          "novelty": 2,
+          "usefulness": 4,
+          "feasibility": 5,
+          "crossing": null,
+          "grounded": true,
+          "file": "ini.c",
+          "grounding": "The line buffer and line number support a pre-trim scan. ESC lands at byte 9. Actual stack overhead is unverified.",
+          "feedback": "List permitted control bytes and clarify whether comments are scanned."
+        },
+        "critique": {
+          "id": 7,
+          "failure": "Signed char comparisons misclassify UTF-8 bytes as controls.",
+          "check": "Trace `mode=\\té\\x1BON\\n` with signed char arithmetic. Only byte 9 should trigger."
+        },
+        "decision": {
+          "id": 7,
+          "novelty": 2,
+          "usefulness": 3,
+          "feasibility": 5,
+          "verdict": "kill",
+          "reason": "ESC at byte 9 is detectable, but the extra scan needs unsigned-byte comparisons and a clear policy for comments and permitted controls.",
+          "file": "ini.c",
+          "grounding": "The line buffer is available before trimming. Existing whitespace checks cast to unsigned char. Control-byte policy and scan overhead unverified."
+        }
+      },
+      {
+        "id": 9,
+        "round": 3,
+        "operator": "inversion",
+        "idea": {
+          "title": "Call Out the Early Exit",
+          "pitch": "An opt-in wrapper would read a declared 8-byte frame from a caller-supplied byte callback. EOF after `port=8` would return `INI_SHORT` with 2 bytes missing. Extra RAM: one size_t and one status byte."
+        },
+        "check": {
+          "id": 9,
+          "novelty": 3,
+          "usefulness": 4,
+          "feasibility": 4,
+          "crossing": null,
+          "grounded": true,
+          "file": "ini.h",
+          "grounding": "Custom stream readers are supported. The byte adapter, short-frame status and total RAM cost are unverified.",
+          "feedback": "Distinguish premature EOF from a reader failure and budget adapter state."
+        },
+        "critique": {
+          "id": 9,
+          "failure": "A reader failure gets mislabeled as premature EOF.",
+          "check": "Trace EOF and a read error separately after `port=8` in an eight-byte frame. Only EOF should yield `INI_SHORT`."
+        },
+        "decision": {
+          "id": 9,
+          "novelty": 3,
+          "usefulness": 3,
+          "feasibility": 3,
+          "verdict": "kill",
+          "reason": "Detecting two missing bytes after `port=8` requires declared framing and distinct EOF and read-error signals. The adapter budget is incomplete.",
+          "file": "ini.h",
+          "grounding": "ini_reader exposes an fgets-style callback. Frame lengths, INI_SHORT and separate byte-reader failure signals are unverified."
+        }
+      },
+      {
+        "id": 10,
+        "round": 3,
+        "operator": "inversion",
+        "idea": {
+          "title": "Catch the Lookalike",
+          "pitch": "An opt-in decimal validator in the existing handler would scan values from `ini_parse_stream`. For `port=80O\\n`, it would record `value byte 3: expected digit` and return 0, making the parser report line 1. Extra RAM: one size_t."
+        },
+        "check": {
+          "id": 10,
+          "novelty": 2,
+          "usefulness": 5,
+          "feasibility": 5,
+          "crossing": null,
+          "grounded": true,
+          "file": "ini.c",
+          "grounding": "Handler rejection records the first error line. Decimal validation and its RAM cost are unverified.",
+          "feedback": "Specify which keys require digits and how empty values fail."
+        },
+        "critique": {
+          "id": 10,
+          "failure": "A later validation failure overwrites the byte offset associated with the first error line.",
+          "check": "Trace `port=8O\\nport=123O\\n` with continued parsing. Expect line 1 and value byte 2."
+        },
+        "decision": {
+          "id": 10,
+          "novelty": 2,
+          "usefulness": 4,
+          "feasibility": 5,
+          "verdict": "kill",
+          "reason": "Decimal validation belongs in the application handler. One offset alone can misattribute a later validation failure to an earlier syntax error.",
+          "file": "ini.c",
+          "grounding": "Handler rejection records the first error line while later callbacks can still run. Decimal rules and offset synchronization unverified."
+        }
+      },
+      {
+        "id": 11,
+        "round": 3,
+        "operator": "cross-domain analogy",
+        "idea": {
+          "title": "Overhang Strip",
+          "pitch": "An opt-in flag would check the next read after a full 8-byte line buffer. `a=123456\\n` reports `line 1: split at byte 8`. Exact fit `a=12345\\n` stays quiet. One byte, API unchanged."
+        },
+        "check": {
+          "id": 11,
+          "novelty": 2,
+          "usefulness": 2,
+          "feasibility": 3,
+          "crossing": null,
+          "grounded": false,
+          "file": "ini.c",
+          "grounding": "The parser already checks the next read. Both examples overflow because the buffer reserves one byte for NUL. Extra RAM is unverified.",
+          "feedback": "Correct the exact-fit example and distinguish newline spill from lost content."
+        },
+        "decision": {
+          "id": 11,
+          "novelty": 2,
+          "usefulness": 2,
+          "feasibility": 3,
+          "file": "ini.c",
+          "grounding": "The parser already checks the next read. Both examples overflow because the buffer reserves one byte for NUL. Extra RAM is unverified.",
+          "verdict": "kill",
+          "reason": "Unverified premise."
+        }
+      }
+    ],
+    "integration": {
+      "experiment": "Stream `[1234567890123456789012345678901234567890123456789]\\n` and `[12345678901234567890123456789012345678901234567890]\\n` separately with a 50-byte section buffer. Expect silence for 49 bytes and exactly one `line 1, byte 51: section name clipped` warning for 50. Fail on any mismatch or changed legacy behavior.",
+      "first_step": "Add two boundary tests and an opt-in pre-copy length check in ini.c. Reuse existing pointers. Budget zero extra parser-state bytes. Leave the public API unchanged."
+    }
+  },
+  "ideas": [
+    {
+      "title": "Frame Fit Gauge",
+      "pitch": "An opt-in check before the section copy would flag `[12345678901234567890123456789012345678901234567890]\\n` as `line 1, byte 51: section name clipped` with a 50-byte buffer. Count from 1, tabs as one byte and UTF-8 by encoded length. No extra storage."
+    },
+    {
+      "title": "Window Mount",
+      "pitch": "Frame the fault like a print. An optional error macro uses the existing line pointers to flag `  [radio\\n` as `line 1, col 3: unclosed [` . Extra storage: 0 bytes."
+    },
+    {
+      "title": "Verso Inspection",
+      "pitch": "Like checking the back of a painting, an opt-in check would inspect text after `]`. `[net]x\\n` reports `line 1, byte 6: stray text after section`. `[net]\\n` and enabled inline comments pass. One pointer, API unchanged."
+    }
+  ],
+  "verdicts": [
+    "keeper",
+    "keeper",
+    "keeper"
+  ],
+  "status": "complete"
+}

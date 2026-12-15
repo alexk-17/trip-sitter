@@ -1,0 +1,297 @@
+{
+  "test": "coding",
+  "project": "inih",
+  "block": 3,
+  "arm": "dose-5",
+  "model": "gpt-6.3-astra",
+  "effort": "high",
+  "calls": [
+    {
+      "stage": "brief",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8200,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 153,
+        "reasoning_output_tokens": 20
+      },
+      "output": "{\"goal\":\"Propose small C features for inih that pinpoint mistakes in streamed INI input on memory-constrained devices.\",\"constraints\":\"Preserve the existing parser API. Add no dependencies. Assume single-pass parsing and bounded diagnostic storage. Focus on ini.c, ini.h, tests and examples.\",\"success\":\"A streamed malformed INI fixture yields the correct line number and error reason with bounded memory. Existing API tests still pass.\",\"boundaries\":[\"No breaking parser API changes.\",\"No new dependencies.\",\"No buffering the entire input.\",\"No files explicitly off-limits.\"],\"starting_doses\":{\"inversion\":5,\"cross-domain analogy\":5}}"
+    },
+    {
+      "stage": "psychonaut",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8286,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 365,
+        "reasoning_output_tokens": 279
+      },
+      "output": "[{\"title\":\"Feed the Shredder\",\"pitch\":\"An opt-in stream parser would swallow overflow bytes until newline and flag LINE_TOO_LONG on the original line before scraps become phantom keys.\"},{\"title\":\"Give the Handler a Veto\",\"pitch\":\"A new callback variant would let handlers return a one-byte rejection reason, which the parser would pair with the offending line in a caller-owned record.\"}]"
+    },
+    {
+      "stage": "psychonaut",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8288,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 388,
+        "reasoning_output_tokens": 289
+      },
+      "output": "[\n  {\"title\":\"The Missing Bracket Gallery\",\"pitch\":\"Borrow restoration hatching to exhibit only the missing piece: an optional callback reports the line, insertion column and MISSING_RBRACKET without exposing text.\"},\n  {\"title\":\"The Crate That Snitches\",\"pitch\":\"Borrow a loan crate’s irreversible shock indicator: the first excess content byte locks LINE_TOO_LONG and its line number into a caller-owned tag while the reader drains the line.\"}\n]"
+    },
+    {
+      "stage": "check",
+      "access": "read",
+      "usage": {
+        "input_tokens": 50555,
+        "cached_input_tokens": 41284,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 688,
+        "reasoning_output_tokens": 20
+      },
+      "output": "[\n  {\n    \"id\": 1,\n    \"novelty\": 1,\n    \"usefulness\": 3,\n    \"feasibility\": 5,\n    \"crossing\": null,\n    \"grounded\": false,\n    \"file\": \"ini.c\",\n    \"grounding\": \"Overflow already drains through newline and records the original line. Phantom keys are unsupported. The reason code is new.\",\n    \"feedback\": \"Focus on reporting overflow and preventing truncated values from reaching handlers.\"\n  },\n  {\n    \"id\": 2,\n    \"novelty\": 3,\n    \"usefulness\": 4,\n    \"feasibility\": 4,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"ini.h\",\n    \"grounding\": \"Handlers already signal failure and optionally receive line numbers. Structured rejection codes are proposed and unverified.\",\n    \"feedback\": \"Define rejection codes and distinguish application errors from syntax errors.\"\n  },\n  {\n    \"id\": 3,\n    \"novelty\": 4,\n    \"usefulness\": 5,\n    \"feasibility\": 5,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"ini.c\",\n    \"grounding\": \"The missing-bracket branch retains the line number and scan endpoint. Column reporting is proposed and unverified.\",\n    \"feedback\": \"Define byte-based insertion columns for whitespace and inline comments.\"\n  },\n  {\n    \"id\": 4,\n    \"novelty\": 2,\n    \"usefulness\": 4,\n    \"feasibility\": 5,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"ini.c\",\n    \"grounding\": \"A 16-byte buffer drains overflow while preserving the first error line. The caller-owned reason tag is proposed and unverified.\",\n    \"feedback\": \"Specify overflow thresholds for CRLF and unterminated final lines.\"\n  }\n]"
+    },
+    {
+      "stage": "critic",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8691,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 370,
+        "reasoning_output_tokens": 200
+      },
+      "output": "[\n  {\"id\":2,\"failure\":\"A later handler veto overwrites the first syntax error's reason but leaves its line number intact.\",\"check\":\"Trace '[bad\\\\nx=1' with continued parsing and a line 2 veto. Expect line 1 and MISSING_RBRACKET.\"},\n  {\"id\":3,\"failure\":\"Trimming leading whitespace shifts the reported insertion column left.\",\"check\":\"Trace '  [net ; note' with inline comments enabled. Expect the missing bracket at byte column 7, counting from 1.\"},\n  {\"id\":4,\"failure\":\"An exact-fit line triggers LINE_TOO_LONG when CRLF spills into the drain buffer.\",\"check\":\"Trace a valid assignment at the content limit with LF, CRLF and EOF. Only an extra content byte should trigger overflow.\"}\n]"
+    },
+    {
+      "stage": "sitter",
+      "access": "read",
+      "usage": {
+        "input_tokens": 51650,
+        "cached_input_tokens": 42354,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 618,
+        "reasoning_output_tokens": 16
+      },
+      "output": "[\n  {\n    \"id\": 3,\n    \"best_id\": 3,\n    \"novelty\": 4,\n    \"usefulness\": 5,\n    \"feasibility\": 5,\n    \"verdict\": \"keeper\",\n    \"reason\": \"Pinpoint the missing bracket using the original line base and trim whitespace before comments.\",\n    \"file\": \"ini.c\",\n    \"grounding\": \"The section scanner retains the line base, scan endpoint and line number. Diagnostic callback and byte columns remain unverified.\"\n  },\n  {\n    \"id\": 4,\n    \"best_id\": 4,\n    \"novelty\": 3,\n    \"usefulness\": 5,\n    \"feasibility\": 4,\n    \"verdict\": \"keeper\",\n    \"reason\": \"Latch overflow on excess content only, treating LF, CRLF and EOF consistently.\",\n    \"file\": \"ini.c\",\n    \"grounding\": \"A 16-byte buffer drains excess input and preserves the first error line. Content-only detection and reason storage remain unverified.\"\n  },\n  {\n    \"id\": 2,\n    \"best_id\": 2,\n    \"novelty\": 3,\n    \"usefulness\": 4,\n    \"feasibility\": 4,\n    \"verdict\": \"wildcard\",\n    \"reason\": \"Expose application rejection codes through an optional handler and lock the first error's line and reason together.\",\n    \"file\": \"ini.h\",\n    \"grounding\": \"Handlers return zero on failure and optionally receive line numbers. Structured rejection codes and API compatibility remain unverified.\"\n  }\n]"
+    },
+    {
+      "stage": "integration",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8493,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 133,
+        "reasoning_output_tokens": 40
+      },
+      "output": "{\"experiment\":\"Stream '[ok]\\\\n  [net ; note\\\\n' with inline comments enabled. Require exactly one callback reporting line 2, byte column 7, MISSING_RBRACKET. Fail on any mismatch, extra line buffering, or legacy API test regression.\",\"first_step\":\"Add a failing stream test for the indented fixture. Capture only line, column, reason and callback count in a fixed-size struct.\"}"
+    }
+  ],
+  "report": {
+    "status": "complete",
+    "problem": "inih (C). Help embedded developers diagnose configuration mistakes in streamed INI input under tight memory limits. Keep the existing parser API working. Propose small, concrete features. No new dependencies.",
+    "ideas": [
+      {
+        "id": 3,
+        "round": 1,
+        "operator": "cross-domain analogy",
+        "idea": {
+          "title": "The Missing Bracket Gallery",
+          "pitch": "Borrow restoration hatching to exhibit only the missing piece: an optional callback reports the line, insertion column and MISSING_RBRACKET without exposing text."
+        },
+        "check": {
+          "id": 3,
+          "novelty": 4,
+          "usefulness": 5,
+          "feasibility": 5,
+          "crossing": null,
+          "grounded": true,
+          "file": "ini.c",
+          "grounding": "The missing-bracket branch retains the line number and scan endpoint. Column reporting is proposed and unverified.",
+          "feedback": "Define byte-based insertion columns for whitespace and inline comments."
+        },
+        "critique": {
+          "id": 3,
+          "failure": "Trimming leading whitespace shifts the reported insertion column left.",
+          "check": "Trace '  [net ; note' with inline comments enabled. Expect the missing bracket at byte column 7, counting from 1."
+        },
+        "decision": {
+          "id": 3,
+          "novelty": 4,
+          "usefulness": 5,
+          "feasibility": 5,
+          "verdict": "keeper",
+          "reason": "Pinpoint the missing bracket using the original line base and trim whitespace before comments.",
+          "file": "ini.c",
+          "grounding": "The section scanner retains the line base, scan endpoint and line number. Diagnostic callback and byte columns remain unverified."
+        }
+      },
+      {
+        "id": 4,
+        "round": 1,
+        "operator": "cross-domain analogy",
+        "idea": {
+          "title": "The Crate That Snitches",
+          "pitch": "Borrow a loan crate’s irreversible shock indicator: the first excess content byte locks LINE_TOO_LONG and its line number into a caller-owned tag while the reader drains the line."
+        },
+        "check": {
+          "id": 4,
+          "novelty": 2,
+          "usefulness": 4,
+          "feasibility": 5,
+          "crossing": null,
+          "grounded": true,
+          "file": "ini.c",
+          "grounding": "A 16-byte buffer drains overflow while preserving the first error line. The caller-owned reason tag is proposed and unverified.",
+          "feedback": "Specify overflow thresholds for CRLF and unterminated final lines."
+        },
+        "critique": {
+          "id": 4,
+          "failure": "An exact-fit line triggers LINE_TOO_LONG when CRLF spills into the drain buffer.",
+          "check": "Trace a valid assignment at the content limit with LF, CRLF and EOF. Only an extra content byte should trigger overflow."
+        },
+        "decision": {
+          "id": 4,
+          "novelty": 3,
+          "usefulness": 5,
+          "feasibility": 4,
+          "verdict": "keeper",
+          "reason": "Latch overflow on excess content only, treating LF, CRLF and EOF consistently.",
+          "file": "ini.c",
+          "grounding": "A 16-byte buffer drains excess input and preserves the first error line. Content-only detection and reason storage remain unverified."
+        }
+      },
+      {
+        "id": 2,
+        "round": 1,
+        "operator": "inversion",
+        "idea": {
+          "title": "Give the Handler a Veto",
+          "pitch": "A new callback variant would let handlers return a one-byte rejection reason, which the parser would pair with the offending line in a caller-owned record."
+        },
+        "check": {
+          "id": 2,
+          "novelty": 3,
+          "usefulness": 4,
+          "feasibility": 4,
+          "crossing": null,
+          "grounded": true,
+          "file": "ini.h",
+          "grounding": "Handlers already signal failure and optionally receive line numbers. Structured rejection codes are proposed and unverified.",
+          "feedback": "Define rejection codes and distinguish application errors from syntax errors."
+        },
+        "critique": {
+          "id": 2,
+          "failure": "A later handler veto overwrites the first syntax error's reason but leaves its line number intact.",
+          "check": "Trace '[bad\\nx=1' with continued parsing and a line 2 veto. Expect line 1 and MISSING_RBRACKET."
+        },
+        "decision": {
+          "id": 2,
+          "novelty": 3,
+          "usefulness": 4,
+          "feasibility": 4,
+          "verdict": "wildcard",
+          "reason": "Expose application rejection codes through an optional handler and lock the first error's line and reason together.",
+          "file": "ini.h",
+          "grounding": "Handlers return zero on failure and optionally receive line numbers. Structured rejection codes and API compatibility remain unverified."
+        }
+      }
+    ],
+    "dose_mode": "fixed",
+    "dose_paths": {
+      "inversion": [
+        {
+          "round": 1,
+          "dose": 5,
+          "steer": "hold — Define rejection codes and distinguish application errors from syntax errors."
+        }
+      ],
+      "cross-domain analogy": [
+        {
+          "round": 1,
+          "dose": 5,
+          "steer": "hold — Define byte-based insertion columns for whitespace and inline comments."
+        }
+      ]
+    },
+    "rounds_used": 1,
+    "bad_trips": [],
+    "brief": {
+      "goal": "Propose small C features for inih that pinpoint mistakes in streamed INI input on memory-constrained devices.",
+      "constraints": "Preserve the existing parser API. Add no dependencies. Assume single-pass parsing and bounded diagnostic storage. Focus on ini.c, ini.h, tests and examples.",
+      "success": "A streamed malformed INI fixture yields the correct line number and error reason with bounded memory. Existing API tests still pass.",
+      "boundaries": [
+        "No breaking parser API changes.",
+        "No new dependencies.",
+        "No buffering the entire input.",
+        "No files explicitly off-limits.",
+        "Keep private data private. Never run proposed code."
+      ],
+      "starting_doses": {
+        "inversion": 5,
+        "cross-domain analogy": 5
+      }
+    },
+    "stop_reason": "max_dose",
+    "graveyard": [
+      {
+        "id": 1,
+        "round": 1,
+        "operator": "inversion",
+        "idea": {
+          "title": "Feed the Shredder",
+          "pitch": "An opt-in stream parser would swallow overflow bytes until newline and flag LINE_TOO_LONG on the original line before scraps become phantom keys."
+        },
+        "check": {
+          "id": 1,
+          "novelty": 1,
+          "usefulness": 3,
+          "feasibility": 5,
+          "crossing": null,
+          "grounded": false,
+          "file": "ini.c",
+          "grounding": "Overflow already drains through newline and records the original line. Phantom keys are unsupported. The reason code is new.",
+          "feedback": "Focus on reporting overflow and preventing truncated values from reaching handlers."
+        },
+        "decision": {
+          "id": 1,
+          "novelty": 1,
+          "usefulness": 3,
+          "feasibility": 5,
+          "file": "ini.c",
+          "grounding": "Overflow already drains through newline and records the original line. Phantom keys are unsupported. The reason code is new.",
+          "verdict": "kill",
+          "reason": "Unverified premise."
+        }
+      }
+    ],
+    "integration": {
+      "experiment": "Stream '[ok]\\n  [net ; note\\n' with inline comments enabled. Require exactly one callback reporting line 2, byte column 7, MISSING_RBRACKET. Fail on any mismatch, extra line buffering, or legacy API test regression.",
+      "first_step": "Add a failing stream test for the indented fixture. Capture only line, column, reason and callback count in a fixed-size struct."
+    }
+  },
+  "ideas": [
+    {
+      "title": "The Missing Bracket Gallery",
+      "pitch": "Borrow restoration hatching to exhibit only the missing piece: an optional callback reports the line, insertion column and MISSING_RBRACKET without exposing text."
+    },
+    {
+      "title": "The Crate That Snitches",
+      "pitch": "Borrow a loan crate’s irreversible shock indicator: the first excess content byte locks LINE_TOO_LONG and its line number into a caller-owned tag while the reader drains the line."
+    },
+    {
+      "title": "Give the Handler a Veto",
+      "pitch": "A new callback variant would let handlers return a one-byte rejection reason, which the parser would pair with the offending line in a caller-owned record."
+    }
+  ],
+  "verdicts": [
+    "keeper",
+    "keeper",
+    "wildcard"
+  ],
+  "status": "complete"
+}

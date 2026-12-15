@@ -1,0 +1,669 @@
+{
+  "test": "coding",
+  "project": "clsx",
+  "block": 3,
+  "arm": "dose-3",
+  "model": "gpt-6.3-astra",
+  "effort": "high",
+  "calls": [
+    {
+      "stage": "brief",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8193,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 216,
+        "reasoning_output_tokens": 50
+      },
+      "output": "{\"goal\":\"Propose small clsx features that show UI developers which nested inputs added or skipped each class.\",\"constraints\":\"Preserve ordinary clsx calls and output. Add no dependencies. Assume tracing is opt-in. Likely touchpoints are src, test, both type declarations and readme.md.\",\"success\":\"clsx('btn', [false, {active: true, hidden: false}]) still returns 'btn active'. An opt-in trace identifies the nested source of 'active' and explains why 'hidden' was skipped. Existing tests pass.\",\"boundaries\":[\"No files or APIs explicitly excluded.\",\"Do not break existing calls, types or output.\",\"No new dependencies.\",\"Keep proposals focused on tracing nested class inputs.\"],\"starting_doses\":{\"inversion\":3,\"cross-domain analogy\":3}}"
+    },
+    {
+      "stage": "psychonaut",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8316,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 377,
+        "reasoning_output_tokens": 270
+      },
+      "output": "[{\"title\":\"Ghost Caret\",\"pitch\":\"Call clsx.trace(...args), then scrub the output to reveal active’s source at [1][1].active and a zero-width ghost where [1][1].hidden failed its truthiness check.\"},{\"title\":\"Sabotage Rehearsal\",\"pitch\":\"Call clsx.rehearse(...args), then flip a recorded key’s verdict to preview +hidden or −active beside its nested path and original verdict, without touching the inputs.\"}]"
+    },
+    {
+      "stage": "psychonaut",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8315,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 267,
+        "reasoning_output_tokens": 159
+      },
+      "output": "[{\"title\":\"The Ghost Mount\",\"pitch\":\"Call clsx.mount(...args) to exhibit ‘btn active’ with empty mounts for omissions. Lift a label to reveal [1][1].active → true or [1][1].hidden → skipped (false).\"},{\"title\":\"Return from Loan\",\"pitch\":\"Stamp a render with clsx.loan(...args), then check in the next inputs for a condition report listing only changes, like [1][1].hidden → added after false became true.\"}]"
+    },
+    {
+      "stage": "check",
+      "access": "read",
+      "usage": {
+        "input_tokens": 57534,
+        "cached_input_tokens": 50539,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 720,
+        "reasoning_output_tokens": 47
+      },
+      "output": "[\n  {\n    \"id\": 1,\n    \"novelty\": 4,\n    \"usefulness\": 5,\n    \"feasibility\": 4,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"src/index.js\",\n    \"grounding\": \"Recursive traversal preserves input order and checks key truthiness. Trace offsets and ghost markers are proposed, unverified.\",\n    \"feedback\": \"Define how overlapping omissions and duplicate classes share offsets.\"\n  },\n  {\n    \"id\": 2,\n    \"novelty\": 4,\n    \"usefulness\": 4,\n    \"feasibility\": 4,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"src/index.js\",\n    \"grounding\": \"Object keys contribute according to truthiness. Recorded verdicts and hypothetical previews are proposed, unverified.\",\n    \"feedback\": \"Show original skip reasons before offering hypothetical changes.\"\n  },\n  {\n    \"id\": 3,\n    \"novelty\": 2,\n    \"usefulness\": 5,\n    \"feasibility\": 4,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"src/index.js\",\n    \"grounding\": \"Nested arrays reach object keys, whose falsy values suppress output. Interactive labels are proposed, unverified.\",\n    \"feedback\": \"Make omissions discoverable without requiring an interactive viewer.\"\n  },\n  {\n    \"id\": 4,\n    \"novelty\": 3,\n    \"usefulness\": 2,\n    \"feasibility\": 4,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"src/index.js\",\n    \"grounding\": \"Each call evaluates nested inputs independently. Snapshot retention and change reports are proposed, unverified.\",\n    \"feedback\": \"Include a first-render trace so unchanged omissions remain explainable.\"\n  }\n]"
+    },
+    {
+      "stage": "psychonaut",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8575,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 438,
+        "reasoning_output_tokens": 324
+      },
+      "output": "[{\"title\":\"Missing Persons\",\"pitch\":\"Ask clsx.why('hidden', ...args) to hunt every matching key, reporting [1][1].hidden → skipped (false). Tied skips share the current output length in visit order. Emitted duplicates get distinct starts.\"},{\"title\":\"Branch Blackout\",\"pitch\":\"Call clsx.audit(...args) to flag silent branches and split duplicate credits by parent. Expand one branch for added and skipped paths. Shared offsets retain sibling order, and each emitted copy owns its span.\"}]"
+    },
+    {
+      "stage": "psychonaut",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8575,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 490,
+        "reasoning_output_tokens": 371
+      },
+      "output": "[\n  {\"title\":\"The Unhung Catalogue\",\"pitch\":\"Call clsx.catalog(...args) to file every sighting under its class name, giving even never-exhibited names a card like hidden → [1][1].hidden, skipped (false).\"},\n  {\"title\":\"Conservation Test Strips\",\"pitch\":\"Call clsx.strips(...args) to cut each rejection and its nearest accepted sibling into a copyable specimen like [1][1] → clsx({active:true, hidden:false}) → 'active', using truth flags alone.\"}\n]"
+    },
+    {
+      "stage": "check",
+      "access": "read",
+      "usage": {
+        "input_tokens": 44016,
+        "cached_input_tokens": 37372,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 705,
+        "reasoning_output_tokens": 93
+      },
+      "output": "[\n  {\n    \"id\": 5,\n    \"novelty\": 3,\n    \"usefulness\": 5,\n    \"feasibility\": 4,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"src/index.js\",\n    \"grounding\": \"Recursive traversal checks object keys for truthiness in order. Name queries and offsets are proposed, unverified.\",\n    \"feedback\": \"Show how one query handles both accepted and rejected copies.\"\n  },\n  {\n    \"id\": 6,\n    \"novelty\": 3,\n    \"usefulness\": 4,\n    \"feasibility\": 3,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"src/index.js\",\n    \"grounding\": \"Nested arrays produce separate strings before joining. Branch summaries and duplicate spans are proposed, unverified.\",\n    \"feedback\": \"Explain skips inside productive branches too.\"\n  },\n  {\n    \"id\": 7,\n    \"novelty\": 3,\n    \"usefulness\": 5,\n    \"feasibility\": 5,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"src/index.js\",\n    \"grounding\": \"Object keys are visited even when their values are falsy. A class-name index is proposed, unverified.\",\n    \"feedback\": \"Show one card collecting conflicting verdicts from different paths.\"\n  },\n  {\n    \"id\": 8,\n    \"novelty\": 5,\n    \"usefulness\": 4,\n    \"feasibility\": 3,\n    \"crossing\": null,\n    \"grounded\": false,\n    \"file\": \"src/index.js\",\n    \"grounding\": \"Truth flags reproduce object-key decisions. An accepted sibling is not guaranteed. Universal specimen generation is unverified.\",\n    \"feedback\": \"Define a standalone specimen for branches where everything was skipped.\"\n  }\n]"
+    },
+    {
+      "stage": "psychonaut",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8823,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 326,
+        "reasoning_output_tokens": 207
+      },
+      "output": "[{\"title\":\"Class Tripwire\",\"pitch\":\"Arm clsx.trap('active', onHit, ...args) to pause on every decision, from [1][0].active added (true) to [1][1].active skipped (false), before returning the usual string.\"},{\"title\":\"Sibling Showdown\",\"pitch\":\"Call clsx.duel('[1][0]', '[1][1]', ...args) to expose conflicting sibling keys without guessing a class name: active added on the left (true), skipped on the right (false).\"}]"
+    },
+    {
+      "stage": "psychonaut",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8819,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 379,
+        "reasoning_output_tokens": 256
+      },
+      "output": "[{\"title\":\"Double Booking\",\"pitch\":\"Call clsx.reconcile(...args) to issue one loan dispute card when paths disagree, even across compound keys like [0]['btn active'] → lent (true) and [1][0].active → withheld (false).\"},{\"title\":\"Packing List\",\"pitch\":\"Hand clsx.unpack('btn hidden', ...args) the expected exhibit and tick off each arriving copy once, leaving hidden short at [1][1].hidden (false) and active unpacked without a ticket at [1][1].active (true).\"}]"
+    },
+    {
+      "stage": "check",
+      "access": "read",
+      "usage": {
+        "input_tokens": 60194,
+        "cached_input_tokens": 52630,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 769,
+        "reasoning_output_tokens": 53
+      },
+      "output": "[\n  {\n    \"id\": 9,\n    \"novelty\": 2,\n    \"usefulness\": 4,\n    \"feasibility\": 5,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"src/index.js\",\n    \"grounding\": \"Recursive traversal checks each object's keys for truthiness. Trap callbacks and pause behavior are unverified.\",\n    \"feedback\": \"Allow multiple watched names to catch additions and omissions together.\"\n  },\n  {\n    \"id\": 10,\n    \"novelty\": 3,\n    \"usefulness\": 2,\n    \"feasibility\": 4,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"src/index.js\",\n    \"grounding\": \"Array traversal preserves sibling indices and evaluates object keys independently. Path selection and comparison are unverified.\",\n    \"feedback\": \"Include unmatched keys so a lone skipped class stays visible.\"\n  },\n  {\n    \"id\": 11,\n    \"novelty\": 3,\n    \"usefulness\": 2,\n    \"feasibility\": 4,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"src/index.js\",\n    \"grounding\": \"Truthy object keys are appended whole. Compound-key tokenization and disagreement reports are unverified.\",\n    \"feedback\": \"Surface uncontested omissions and distinguish skipped copies from cancellations.\"\n  },\n  {\n    \"id\": 12,\n    \"novelty\": 4,\n    \"usefulness\": 5,\n    \"feasibility\": 4,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"src/index.js\",\n    \"grounding\": \"Traversal retains repeated emissions and checks falsy keys. Expected-copy matching and discrepancy reports are unverified.\",\n    \"feedback\": \"Distinguish absent names from rejected copies and show every candidate path.\"\n  }\n]"
+    },
+    {
+      "stage": "critic",
+      "access": "none",
+      "usage": {
+        "input_tokens": 10155,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 627,
+        "reasoning_output_tokens": 84
+      },
+      "output": "[\n  {\n    \"id\": 1,\n    \"failure\": \"Overlapping ghost markers hide all but one skipped key.\",\n    \"check\": \"Trace [{a:false,b:false}] and verify both paths appear at offset zero.\"\n  },\n  {\n    \"id\": 2,\n    \"failure\": \"Flipping one duplicate previews removal of the entire class.\",\n    \"check\": \"Rehearse [{a:true},{a:true}] and flip the first key. One a must remain.\"\n  },\n  {\n    \"id\": 3,\n    \"failure\": \"Empty mounts conceal skip reasons without an interactive viewer.\",\n    \"check\": \"Inspect the plain-text trace of [{hidden:false}] for its path and reason.\"\n  },\n  {\n    \"id\": 4,\n    \"failure\": \"Unchanged omissions disappear from every change report.\",\n    \"check\": \"Compare two identical [{hidden:false}] inputs and look for an accessible skip record.\"\n  },\n  {\n    \"id\": 5,\n    \"failure\": \"Exact-key matching misses classes inside compound keys.\",\n    \"check\": \"Query active against [{'btn active':true},{active:false}] and expect both verdicts.\"\n  },\n  {\n    \"id\": 6,\n    \"failure\": \"Productive branches conceal skipped siblings.\",\n    \"check\": \"Inspect the audit of [{active:true,hidden:false}] for both nested decisions.\"\n  },\n  {\n    \"id\": 7,\n    \"failure\": \"A later sighting overwrites an earlier verdict for the same class.\",\n    \"check\": \"Catalog [{a:true},{a:false}] and expect one card retaining both paths in order.\"\n  },\n  {\n    \"id\": 9,\n    \"failure\": \"A callback mutates later inputs and changes the returned string.\",\n    \"check\": \"Review whether callbacks fire before traversal finishes reading subsequent keys.\"\n  },\n  {\n    \"id\": 10,\n    \"failure\": \"Comparing shared keys drops omissions unique to one sibling.\",\n    \"check\": \"Compare [{active:true},{hidden:false}] and verify hidden remains visible.\"\n  },\n  {\n    \"id\": 11,\n    \"failure\": \"A dispute implies a falsy copy cancels an emitted class.\",\n    \"check\": \"Inspect [{'btn active':true},{active:false}] and verify active stays emitted with one skipped copy.\"\n  },\n  {\n    \"id\": 12,\n    \"failure\": \"A missing expected class gets blamed on a rejection that never occurred.\",\n    \"check\": \"Expect 'hidden missing' against [{hidden:false}] and distinguish rejected hidden from absent missing.\"\n  }\n]"
+    },
+    {
+      "stage": "sitter",
+      "access": "read",
+      "usage": {
+        "input_tokens": 51749,
+        "cached_input_tokens": 35600,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 1114,
+        "reasoning_output_tokens": 75
+      },
+      "output": "[\n  {\"id\":7,\"best_id\":7,\"novelty\":3,\"usefulness\":5,\"feasibility\":5,\"verdict\":\"keeper\",\"reason\":\"Index every class by name and retain all added and skipped paths in visit order.\",\"file\":\"src/index.js\",\"grounding\":\"Object keys are tested individually for truthiness. The class index and trace API are unverified.\"},\n  {\"id\":1,\"best_id\":1,\"novelty\":4,\"usefulness\":5,\"feasibility\":4,\"verdict\":\"keeper\",\"reason\":\"Map emitted spans to nested paths and stack every omission sharing an offset.\",\"file\":\"src/index.js\",\"grounding\":\"Recursive traversal joins accepted contributions in order. Source spans and omission markers are unverified.\"},\n  {\"id\":12,\"best_id\":12,\"novelty\":4,\"usefulness\":4,\"feasibility\":4,\"verdict\":\"keeper\",\"reason\":\"Match expected copies individually and distinguish rejected candidates from entirely absent names.\",\"file\":\"src/index.js\",\"grounding\":\"Repeated contributions survive concatenation and falsy keys are skipped. Expected-copy matching is unverified.\"},\n  {\"id\":2,\"best_id\":2,\"novelty\":5,\"usefulness\":4,\"feasibility\":3,\"verdict\":\"wildcard\",\"reason\":\"Flip one recorded decision to preview its effect while preserving other copies and original reasons.\",\"file\":\"src/index.js\",\"grounding\":\"Each object key contributes independently according to truthiness. Recorded decisions and hypothetical replay are unverified.\"},\n  {\"id\":3,\"best_id\":1,\"novelty\":2,\"usefulness\":4,\"feasibility\":3,\"verdict\":\"kill\",\"reason\":\"duplicate of #1\",\"file\":\"src/index.js\",\"grounding\":\"Nested object keys can contribute or be skipped. Interactive omission labels are unverified.\"},\n  {\"id\":4,\"best_id\":4,\"novelty\":3,\"usefulness\":2,\"feasibility\":4,\"verdict\":\"kill\",\"reason\":\"Change-only reports hide persistent omissions and leave the first render unexplained.\",\"file\":\"src/index.js\",\"grounding\":\"Each call builds its own result string. Snapshot retention and comparison are unverified.\"},\n  {\"id\":5,\"best_id\":7,\"novelty\":3,\"usefulness\":4,\"feasibility\":4,\"verdict\":\"kill\",\"reason\":\"duplicate of #7\",\"file\":\"src/index.js\",\"grounding\":\"Object keys are appended whole when truthy. Name queries, compound-key matching and offsets are unverified.\"},\n  {\"id\":6,\"best_id\":6,\"novelty\":3,\"usefulness\":3,\"feasibility\":3,\"verdict\":\"kill\",\"reason\":\"Flagging silent branches draws attention away from skipped siblings inside productive branches.\",\"file\":\"src/index.js\",\"grounding\":\"Nested arrays return intermediate strings that may be empty. Branch summaries and duplicate attribution are unverified.\"},\n  {\"id\":9,\"best_id\":9,\"novelty\":3,\"usefulness\":3,\"feasibility\":3,\"verdict\":\"kill\",\"reason\":\"Live callbacks can mutate unread inputs and change the very result being diagnosed.\",\"file\":\"src/index.js\",\"grounding\":\"Traversal reads successive keys as it proceeds. Callback timing and output preservation are unverified.\"},\n  {\"id\":10,\"best_id\":11,\"novelty\":2,\"usefulness\":2,\"feasibility\":4,\"verdict\":\"kill\",\"reason\":\"duplicate of #11\",\"file\":\"src/index.js\",\"grounding\":\"Array siblings are visited in index order. Path selection and sibling conflict detection are unverified.\"},\n  {\"id\":11,\"best_id\":11,\"novelty\":3,\"usefulness\":2,\"feasibility\":3,\"verdict\":\"kill\",\"reason\":\"Conflict reports miss lone omissions and risk implying that skipped copies cancel emitted ones.\",\"file\":\"src/index.js\",\"grounding\":\"Truthy keys are appended whole and falsy keys remove nothing. Tokenization and conflict reports are unverified.\"}\n]"
+    },
+    {
+      "stage": "integration",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8532,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 148,
+        "reasoning_output_tokens": 67
+      },
+      "output": "{\"experiment\":\"Call clsx.catalog([{a:true},{a:false}]). Fail unless one 'a' card retains exactly two sightings in order: [0][0].a added, [0][1].a skipped (false). Ordinary clsx must still return 'a'.\",\"first_step\":\"Add one regression test asserting both ordered sightings and unchanged clsx output.\"}"
+    }
+  ],
+  "report": {
+    "status": "complete",
+    "problem": "clsx (JavaScript). Help UI developers trace surprising class strings assembled from nested conditional inputs. Keep ordinary clsx output and calls compatible. Propose small, concrete features. No new dependencies.",
+    "ideas": [
+      {
+        "id": 7,
+        "round": 2,
+        "operator": "cross-domain analogy",
+        "idea": {
+          "title": "The Unhung Catalogue",
+          "pitch": "Call clsx.catalog(...args) to file every sighting under its class name, giving even never-exhibited names a card like hidden → [1][1].hidden, skipped (false)."
+        },
+        "check": {
+          "id": 7,
+          "novelty": 3,
+          "usefulness": 5,
+          "feasibility": 5,
+          "crossing": null,
+          "grounded": true,
+          "file": "src/index.js",
+          "grounding": "Object keys are visited even when their values are falsy. A class-name index is proposed, unverified.",
+          "feedback": "Show one card collecting conflicting verdicts from different paths."
+        },
+        "critique": {
+          "id": 7,
+          "failure": "A later sighting overwrites an earlier verdict for the same class.",
+          "check": "Catalog [{a:true},{a:false}] and expect one card retaining both paths in order."
+        },
+        "decision": {
+          "id": 7,
+          "novelty": 3,
+          "usefulness": 5,
+          "feasibility": 5,
+          "verdict": "keeper",
+          "reason": "Index every class by name and retain all added and skipped paths in visit order.",
+          "file": "src/index.js",
+          "grounding": "Object keys are tested individually for truthiness. The class index and trace API are unverified."
+        }
+      },
+      {
+        "id": 1,
+        "round": 1,
+        "operator": "inversion",
+        "idea": {
+          "title": "Ghost Caret",
+          "pitch": "Call clsx.trace(...args), then scrub the output to reveal active’s source at [1][1].active and a zero-width ghost where [1][1].hidden failed its truthiness check."
+        },
+        "check": {
+          "id": 1,
+          "novelty": 4,
+          "usefulness": 5,
+          "feasibility": 4,
+          "crossing": null,
+          "grounded": true,
+          "file": "src/index.js",
+          "grounding": "Recursive traversal preserves input order and checks key truthiness. Trace offsets and ghost markers are proposed, unverified.",
+          "feedback": "Define how overlapping omissions and duplicate classes share offsets."
+        },
+        "critique": {
+          "id": 1,
+          "failure": "Overlapping ghost markers hide all but one skipped key.",
+          "check": "Trace [{a:false,b:false}] and verify both paths appear at offset zero."
+        },
+        "decision": {
+          "id": 1,
+          "novelty": 4,
+          "usefulness": 5,
+          "feasibility": 4,
+          "verdict": "keeper",
+          "reason": "Map emitted spans to nested paths and stack every omission sharing an offset.",
+          "file": "src/index.js",
+          "grounding": "Recursive traversal joins accepted contributions in order. Source spans and omission markers are unverified."
+        }
+      },
+      {
+        "id": 12,
+        "round": 3,
+        "operator": "cross-domain analogy",
+        "idea": {
+          "title": "Packing List",
+          "pitch": "Hand clsx.unpack('btn hidden', ...args) the expected exhibit and tick off each arriving copy once, leaving hidden short at [1][1].hidden (false) and active unpacked without a ticket at [1][1].active (true)."
+        },
+        "check": {
+          "id": 12,
+          "novelty": 4,
+          "usefulness": 5,
+          "feasibility": 4,
+          "crossing": null,
+          "grounded": true,
+          "file": "src/index.js",
+          "grounding": "Traversal retains repeated emissions and checks falsy keys. Expected-copy matching and discrepancy reports are unverified.",
+          "feedback": "Distinguish absent names from rejected copies and show every candidate path."
+        },
+        "critique": {
+          "id": 12,
+          "failure": "A missing expected class gets blamed on a rejection that never occurred.",
+          "check": "Expect 'hidden missing' against [{hidden:false}] and distinguish rejected hidden from absent missing."
+        },
+        "decision": {
+          "id": 12,
+          "novelty": 4,
+          "usefulness": 4,
+          "feasibility": 4,
+          "verdict": "keeper",
+          "reason": "Match expected copies individually and distinguish rejected candidates from entirely absent names.",
+          "file": "src/index.js",
+          "grounding": "Repeated contributions survive concatenation and falsy keys are skipped. Expected-copy matching is unverified."
+        }
+      },
+      {
+        "id": 2,
+        "round": 1,
+        "operator": "inversion",
+        "idea": {
+          "title": "Sabotage Rehearsal",
+          "pitch": "Call clsx.rehearse(...args), then flip a recorded key’s verdict to preview +hidden or −active beside its nested path and original verdict, without touching the inputs."
+        },
+        "check": {
+          "id": 2,
+          "novelty": 4,
+          "usefulness": 4,
+          "feasibility": 4,
+          "crossing": null,
+          "grounded": true,
+          "file": "src/index.js",
+          "grounding": "Object keys contribute according to truthiness. Recorded verdicts and hypothetical previews are proposed, unverified.",
+          "feedback": "Show original skip reasons before offering hypothetical changes."
+        },
+        "critique": {
+          "id": 2,
+          "failure": "Flipping one duplicate previews removal of the entire class.",
+          "check": "Rehearse [{a:true},{a:true}] and flip the first key. One a must remain."
+        },
+        "decision": {
+          "id": 2,
+          "novelty": 5,
+          "usefulness": 4,
+          "feasibility": 3,
+          "verdict": "wildcard",
+          "reason": "Flip one recorded decision to preview its effect while preserving other copies and original reasons.",
+          "file": "src/index.js",
+          "grounding": "Each object key contributes independently according to truthiness. Recorded decisions and hypothetical replay are unverified."
+        }
+      }
+    ],
+    "dose_mode": "fixed",
+    "dose_paths": {
+      "inversion": [
+        {
+          "round": 1,
+          "dose": 3,
+          "steer": "hold — Define how overlapping omissions and duplicate classes share offsets."
+        },
+        {
+          "round": 2,
+          "dose": 3,
+          "steer": "hold — Show how one query handles both accepted and rejected copies."
+        },
+        {
+          "round": 3,
+          "dose": 3,
+          "steer": "trip more — Allow multiple watched names to catch additions and omissions together."
+        }
+      ],
+      "cross-domain analogy": [
+        {
+          "round": 1,
+          "dose": 3,
+          "steer": "trip more — Make omissions discoverable without requiring an interactive viewer."
+        },
+        {
+          "round": 2,
+          "dose": 3,
+          "steer": "hold — Show one card collecting conflicting verdicts from different paths."
+        },
+        {
+          "round": 3,
+          "dose": 3,
+          "steer": "hold — Distinguish absent names from rejected copies and show every candidate path."
+        }
+      ]
+    },
+    "rounds_used": 3,
+    "bad_trips": [],
+    "brief": {
+      "goal": "Propose small clsx features that show UI developers which nested inputs added or skipped each class.",
+      "constraints": "Preserve ordinary clsx calls and output. Add no dependencies. Assume tracing is opt-in. Likely touchpoints are src, test, both type declarations and readme.md.",
+      "success": "clsx('btn', [false, {active: true, hidden: false}]) still returns 'btn active'. An opt-in trace identifies the nested source of 'active' and explains why 'hidden' was skipped. Existing tests pass.",
+      "boundaries": [
+        "No files or APIs explicitly excluded.",
+        "Do not break existing calls, types or output.",
+        "No new dependencies.",
+        "Keep proposals focused on tracing nested class inputs.",
+        "Keep private data private. Never run proposed code."
+      ],
+      "starting_doses": {
+        "inversion": 3,
+        "cross-domain analogy": 3
+      }
+    },
+    "stop_reason": "max_rounds",
+    "graveyard": [
+      {
+        "id": 3,
+        "round": 1,
+        "operator": "cross-domain analogy",
+        "idea": {
+          "title": "The Ghost Mount",
+          "pitch": "Call clsx.mount(...args) to exhibit ‘btn active’ with empty mounts for omissions. Lift a label to reveal [1][1].active → true or [1][1].hidden → skipped (false)."
+        },
+        "check": {
+          "id": 3,
+          "novelty": 2,
+          "usefulness": 5,
+          "feasibility": 4,
+          "crossing": null,
+          "grounded": true,
+          "file": "src/index.js",
+          "grounding": "Nested arrays reach object keys, whose falsy values suppress output. Interactive labels are proposed, unverified.",
+          "feedback": "Make omissions discoverable without requiring an interactive viewer."
+        },
+        "critique": {
+          "id": 3,
+          "failure": "Empty mounts conceal skip reasons without an interactive viewer.",
+          "check": "Inspect the plain-text trace of [{hidden:false}] for its path and reason."
+        },
+        "decision": {
+          "id": 3,
+          "novelty": 2,
+          "usefulness": 4,
+          "feasibility": 3,
+          "verdict": "kill",
+          "reason": "duplicate of #1",
+          "file": "src/index.js",
+          "grounding": "Nested object keys can contribute or be skipped. Interactive omission labels are unverified."
+        }
+      },
+      {
+        "id": 4,
+        "round": 1,
+        "operator": "cross-domain analogy",
+        "idea": {
+          "title": "Return from Loan",
+          "pitch": "Stamp a render with clsx.loan(...args), then check in the next inputs for a condition report listing only changes, like [1][1].hidden → added after false became true."
+        },
+        "check": {
+          "id": 4,
+          "novelty": 3,
+          "usefulness": 2,
+          "feasibility": 4,
+          "crossing": null,
+          "grounded": true,
+          "file": "src/index.js",
+          "grounding": "Each call evaluates nested inputs independently. Snapshot retention and change reports are proposed, unverified.",
+          "feedback": "Include a first-render trace so unchanged omissions remain explainable."
+        },
+        "critique": {
+          "id": 4,
+          "failure": "Unchanged omissions disappear from every change report.",
+          "check": "Compare two identical [{hidden:false}] inputs and look for an accessible skip record."
+        },
+        "decision": {
+          "id": 4,
+          "novelty": 3,
+          "usefulness": 2,
+          "feasibility": 4,
+          "verdict": "kill",
+          "reason": "Change-only reports hide persistent omissions and leave the first render unexplained.",
+          "file": "src/index.js",
+          "grounding": "Each call builds its own result string. Snapshot retention and comparison are unverified."
+        }
+      },
+      {
+        "id": 5,
+        "round": 2,
+        "operator": "inversion",
+        "idea": {
+          "title": "Missing Persons",
+          "pitch": "Ask clsx.why('hidden', ...args) to hunt every matching key, reporting [1][1].hidden → skipped (false). Tied skips share the current output length in visit order. Emitted duplicates get distinct starts."
+        },
+        "check": {
+          "id": 5,
+          "novelty": 3,
+          "usefulness": 5,
+          "feasibility": 4,
+          "crossing": null,
+          "grounded": true,
+          "file": "src/index.js",
+          "grounding": "Recursive traversal checks object keys for truthiness in order. Name queries and offsets are proposed, unverified.",
+          "feedback": "Show how one query handles both accepted and rejected copies."
+        },
+        "critique": {
+          "id": 5,
+          "failure": "Exact-key matching misses classes inside compound keys.",
+          "check": "Query active against [{'btn active':true},{active:false}] and expect both verdicts."
+        },
+        "decision": {
+          "id": 5,
+          "novelty": 3,
+          "usefulness": 4,
+          "feasibility": 4,
+          "verdict": "kill",
+          "reason": "duplicate of #7",
+          "file": "src/index.js",
+          "grounding": "Object keys are appended whole when truthy. Name queries, compound-key matching and offsets are unverified."
+        }
+      },
+      {
+        "id": 6,
+        "round": 2,
+        "operator": "inversion",
+        "idea": {
+          "title": "Branch Blackout",
+          "pitch": "Call clsx.audit(...args) to flag silent branches and split duplicate credits by parent. Expand one branch for added and skipped paths. Shared offsets retain sibling order, and each emitted copy owns its span."
+        },
+        "check": {
+          "id": 6,
+          "novelty": 3,
+          "usefulness": 4,
+          "feasibility": 3,
+          "crossing": null,
+          "grounded": true,
+          "file": "src/index.js",
+          "grounding": "Nested arrays produce separate strings before joining. Branch summaries and duplicate spans are proposed, unverified.",
+          "feedback": "Explain skips inside productive branches too."
+        },
+        "critique": {
+          "id": 6,
+          "failure": "Productive branches conceal skipped siblings.",
+          "check": "Inspect the audit of [{active:true,hidden:false}] for both nested decisions."
+        },
+        "decision": {
+          "id": 6,
+          "novelty": 3,
+          "usefulness": 3,
+          "feasibility": 3,
+          "verdict": "kill",
+          "reason": "Flagging silent branches draws attention away from skipped siblings inside productive branches.",
+          "file": "src/index.js",
+          "grounding": "Nested arrays return intermediate strings that may be empty. Branch summaries and duplicate attribution are unverified."
+        }
+      },
+      {
+        "id": 9,
+        "round": 3,
+        "operator": "inversion",
+        "idea": {
+          "title": "Class Tripwire",
+          "pitch": "Arm clsx.trap('active', onHit, ...args) to pause on every decision, from [1][0].active added (true) to [1][1].active skipped (false), before returning the usual string."
+        },
+        "check": {
+          "id": 9,
+          "novelty": 2,
+          "usefulness": 4,
+          "feasibility": 5,
+          "crossing": null,
+          "grounded": true,
+          "file": "src/index.js",
+          "grounding": "Recursive traversal checks each object's keys for truthiness. Trap callbacks and pause behavior are unverified.",
+          "feedback": "Allow multiple watched names to catch additions and omissions together."
+        },
+        "critique": {
+          "id": 9,
+          "failure": "A callback mutates later inputs and changes the returned string.",
+          "check": "Review whether callbacks fire before traversal finishes reading subsequent keys."
+        },
+        "decision": {
+          "id": 9,
+          "novelty": 3,
+          "usefulness": 3,
+          "feasibility": 3,
+          "verdict": "kill",
+          "reason": "Live callbacks can mutate unread inputs and change the very result being diagnosed.",
+          "file": "src/index.js",
+          "grounding": "Traversal reads successive keys as it proceeds. Callback timing and output preservation are unverified."
+        }
+      },
+      {
+        "id": 10,
+        "round": 3,
+        "operator": "inversion",
+        "idea": {
+          "title": "Sibling Showdown",
+          "pitch": "Call clsx.duel('[1][0]', '[1][1]', ...args) to expose conflicting sibling keys without guessing a class name: active added on the left (true), skipped on the right (false)."
+        },
+        "check": {
+          "id": 10,
+          "novelty": 3,
+          "usefulness": 2,
+          "feasibility": 4,
+          "crossing": null,
+          "grounded": true,
+          "file": "src/index.js",
+          "grounding": "Array traversal preserves sibling indices and evaluates object keys independently. Path selection and comparison are unverified.",
+          "feedback": "Include unmatched keys so a lone skipped class stays visible."
+        },
+        "critique": {
+          "id": 10,
+          "failure": "Comparing shared keys drops omissions unique to one sibling.",
+          "check": "Compare [{active:true},{hidden:false}] and verify hidden remains visible."
+        },
+        "decision": {
+          "id": 10,
+          "novelty": 2,
+          "usefulness": 2,
+          "feasibility": 4,
+          "verdict": "kill",
+          "reason": "duplicate of #11",
+          "file": "src/index.js",
+          "grounding": "Array siblings are visited in index order. Path selection and sibling conflict detection are unverified."
+        }
+      },
+      {
+        "id": 11,
+        "round": 3,
+        "operator": "cross-domain analogy",
+        "idea": {
+          "title": "Double Booking",
+          "pitch": "Call clsx.reconcile(...args) to issue one loan dispute card when paths disagree, even across compound keys like [0]['btn active'] → lent (true) and [1][0].active → withheld (false)."
+        },
+        "check": {
+          "id": 11,
+          "novelty": 3,
+          "usefulness": 2,
+          "feasibility": 4,
+          "crossing": null,
+          "grounded": true,
+          "file": "src/index.js",
+          "grounding": "Truthy object keys are appended whole. Compound-key tokenization and disagreement reports are unverified.",
+          "feedback": "Surface uncontested omissions and distinguish skipped copies from cancellations."
+        },
+        "critique": {
+          "id": 11,
+          "failure": "A dispute implies a falsy copy cancels an emitted class.",
+          "check": "Inspect [{'btn active':true},{active:false}] and verify active stays emitted with one skipped copy."
+        },
+        "decision": {
+          "id": 11,
+          "novelty": 3,
+          "usefulness": 2,
+          "feasibility": 3,
+          "verdict": "kill",
+          "reason": "Conflict reports miss lone omissions and risk implying that skipped copies cancel emitted ones.",
+          "file": "src/index.js",
+          "grounding": "Truthy keys are appended whole and falsy keys remove nothing. Tokenization and conflict reports are unverified."
+        }
+      },
+      {
+        "id": 8,
+        "round": 2,
+        "operator": "cross-domain analogy",
+        "idea": {
+          "title": "Conservation Test Strips",
+          "pitch": "Call clsx.strips(...args) to cut each rejection and its nearest accepted sibling into a copyable specimen like [1][1] → clsx({active:true, hidden:false}) → 'active', using truth flags alone."
+        },
+        "check": {
+          "id": 8,
+          "novelty": 5,
+          "usefulness": 4,
+          "feasibility": 3,
+          "crossing": null,
+          "grounded": false,
+          "file": "src/index.js",
+          "grounding": "Truth flags reproduce object-key decisions. An accepted sibling is not guaranteed. Universal specimen generation is unverified.",
+          "feedback": "Define a standalone specimen for branches where everything was skipped."
+        },
+        "decision": {
+          "id": 8,
+          "novelty": 5,
+          "usefulness": 4,
+          "feasibility": 3,
+          "file": "src/index.js",
+          "grounding": "Truth flags reproduce object-key decisions. An accepted sibling is not guaranteed. Universal specimen generation is unverified.",
+          "verdict": "kill",
+          "reason": "Unverified premise."
+        }
+      }
+    ],
+    "integration": {
+      "experiment": "Call clsx.catalog([{a:true},{a:false}]). Fail unless one 'a' card retains exactly two sightings in order: [0][0].a added, [0][1].a skipped (false). Ordinary clsx must still return 'a'.",
+      "first_step": "Add one regression test asserting both ordered sightings and unchanged clsx output."
+    }
+  },
+  "ideas": [
+    {
+      "title": "The Unhung Catalogue",
+      "pitch": "Call clsx.catalog(...args) to file every sighting under its class name, giving even never-exhibited names a card like hidden → [1][1].hidden, skipped (false)."
+    },
+    {
+      "title": "Ghost Caret",
+      "pitch": "Call clsx.trace(...args), then scrub the output to reveal active’s source at [1][1].active and a zero-width ghost where [1][1].hidden failed its truthiness check."
+    },
+    {
+      "title": "Packing List",
+      "pitch": "Hand clsx.unpack('btn hidden', ...args) the expected exhibit and tick off each arriving copy once, leaving hidden short at [1][1].hidden (false) and active unpacked without a ticket at [1][1].active (true)."
+    }
+  ],
+  "verdicts": [
+    "keeper",
+    "keeper",
+    "keeper"
+  ],
+  "status": "complete"
+}

@@ -1,0 +1,672 @@
+{
+  "test": "coding",
+  "project": "inih",
+  "block": 5,
+  "arm": "dose-1",
+  "model": "gpt-6.3-astra",
+  "effort": "high",
+  "calls": [
+    {
+      "stage": "brief",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8194,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 283,
+        "reasoning_output_tokens": 156
+      },
+      "output": "{\"goal\":\"Propose small C features that pinpoint streamed INI errors with line numbers and compact reason codes.\",\"constraints\":\"Assume single-pass parsing and constant extra memory. Focus on ini.c, ini.h and regression tests.\",\"success\":\"A malformed streamed entry reports its exact line and reason. Existing callers compile unchanged and all current tests pass.\",\"boundaries\":[\"No new dependencies.\",\"Preserve existing parser APIs, callbacks and return semantics.\",\"No whole-input buffering.\",\"Keep scope to lightweight configuration diagnostics.\",\"No files explicitly off-limits.\"],\"starting_doses\":{\"inversion\":1,\"cross-domain analogy\":1}}"
+    },
+    {
+      "stage": "psychonaut",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8284,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 141,
+        "reasoning_output_tokens": 62
+      },
+      "output": "[{\"title\":\"First Fault Wins\",\"pitch\":\"Add ini_parse_stream_ex with an optional output struct that freezes the first bad line and a one-byte reason before later errors bury it.\"},{\"title\":\"Silent Failure Alarm\",\"pitch\":\"Add a default-no-op INI_ON_ERROR(line, code) macro so firmware can log each rejected entry as it streams past.\"}]"
+    },
+    {
+      "stage": "psychonaut",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8277,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 182,
+        "reasoning_output_tokens": 106
+      },
+      "output": "[{\"title\":\"Condition Tag\",\"pitch\":\"Add an optional stream parser variant that pins the first fault’s line and one-byte reason to a caller-owned condition card.\"},{\"title\":\"Accession Ledger\",\"pitch\":\"Add a compile-time hook that stamps each malformed entry’s line and reason code into the device’s existing log, defaulting to silence.\"}]"
+    },
+    {
+      "stage": "check",
+      "access": "read",
+      "usage": {
+        "input_tokens": 45558,
+        "cached_input_tokens": 36675,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 700,
+        "reasoning_output_tokens": 105
+      },
+      "output": "[\n  {\n    \"id\": 1,\n    \"novelty\": 2,\n    \"usefulness\": 5,\n    \"feasibility\": 5,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"ini.c\",\n    \"grounding\": \"The parser already preserves the first error line. Reason codes and the extended API are proposed. Compatibility remains unverified.\",\n    \"feedback\": \"Define compact reason codes and test competing faults.\"\n  },\n  {\n    \"id\": 2,\n    \"novelty\": 2,\n    \"usefulness\": 4,\n    \"feasibility\": 4,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"ini.c\",\n    \"grounding\": \"Error branches track line numbers but suppress later error assignments. Per-entry hook coverage remains unverified.\",\n    \"feedback\": \"Guarantee one notification per malformed line, including oversized entries.\"\n  },\n  {\n    \"id\": 3,\n    \"novelty\": 1,\n    \"usefulness\": 5,\n    \"feasibility\": 5,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"ini.c\",\n    \"grounding\": \"The stream loop retains the first error line. Caller-owned diagnostic storage is proposed. Compatibility remains unverified.\",\n    \"feedback\": \"Differentiate from idea 1 with explicit storage and reset rules.\"\n  },\n  {\n    \"id\": 4,\n    \"novelty\": 1,\n    \"usefulness\": 4,\n    \"feasibility\": 4,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"ini.h\",\n    \"grounding\": \"Compile-time options already control parser behavior. The diagnostic hook and device log availability remain unverified.\",\n    \"feedback\": \"Differentiate from idea 2 with a bounded logging strategy.\"\n  }\n]"
+    },
+    {
+      "stage": "psychonaut",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8457,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 445,
+        "reasoning_output_tokens": 338
+      },
+      "output": "[{\"title\":\"Double Jeopardy\",\"pitch\":\"Give a new stream checker a packed line number and fault mask (1=unclosed section, 2=missing separator, 4=overlong). Test an overlong broken header for mask 5.\"},{\"title\":\"Last Known Offense\",\"pitch\":\"Add a stream query that returns the last line matching a requested code (1=bad section, 2=missing separator). Test that a later bad section leaves the separator result intact.\"}]"
+    },
+    {
+      "stage": "psychonaut",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8472,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 375,
+        "reasoning_output_tokens": 300
+      },
+      "output": "[{\"title\":\"Condition Map\",\"pitch\":\"Add a caller-owned array indexed by reason code; clear it at parse start and overwrite each slot with its latest offending line.\"},{\"title\":\"Rotating Exhibit\",\"pitch\":\"Add an optional stream cursor that yields one bad line and reason per call, resumes after that entry, and resets on initialization.\"}]"
+    },
+    {
+      "stage": "check",
+      "access": "read",
+      "usage": {
+        "input_tokens": 51753,
+        "cached_input_tokens": 41967,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 785,
+        "reasoning_output_tokens": 72
+      },
+      "output": "[\n  {\n    \"id\": 5,\n    \"novelty\": 4,\n    \"usefulness\": 4,\n    \"feasibility\": 3,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"ini.c\",\n    \"grounding\": \"The parser drains overlong lines and checks section syntax. Combined masks and test results are unverified.\",\n    \"feedback\": \"Check discarded bytes for a closing bracket before reporting both faults.\"\n  },\n  {\n    \"id\": 6,\n    \"novelty\": 3,\n    \"usefulness\": 3,\n    \"feasibility\": 5,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"ini.c\",\n    \"grounding\": \"Distinct branches detect malformed sections and missing separators. Filtered tracking and test results are unverified.\",\n    \"feedback\": \"Define the no-match result and test repeated matching faults.\"\n  },\n  {\n    \"id\": 7,\n    \"novelty\": 3,\n    \"usefulness\": 4,\n    \"feasibility\": 5,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"ini.c\",\n    \"grounding\": \"The parser tracks line numbers and distinguishes multiple error paths. Per-code storage and compatibility are unverified.\",\n    \"feedback\": \"Specify array capacity and reserve zero for unseen reasons.\"\n  },\n  {\n    \"id\": 8,\n    \"novelty\": 4,\n    \"usefulness\": 5,\n    \"feasibility\": 3,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"ini.c\",\n    \"grounding\": \"Stream parsing keeps line, section and continuation state locally. Resumable parsing and compatibility are unverified.\",\n    \"feedback\": \"Preserve continuation state across yields and test consecutive malformed entries.\"\n  }\n]"
+    },
+    {
+      "stage": "psychonaut",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8647,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 514,
+        "reasoning_output_tokens": 428
+      },
+      "output": "[{\"title\":\"Interrogate Line 17\",\"pitch\":\"Add ini_probe_line(stream, n) to scan through line n and return one byte for valid, missing separator, or broken section.\"},{\"title\":\"Confession Feed\",\"pitch\":\"Add a diagnostic reader that feeds existing callbacks only records like 23=LU for long, unclosed headers. Scan discarded bytes for ] before adding U.\"}]"
+    },
+    {
+      "stage": "psychonaut",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8650,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 311,
+        "reasoning_output_tokens": 231
+      },
+      "output": "[{\"title\":\"Loan Checklist\",\"pitch\":\"Add an optional four-slot watchlist of line numbers. Stamp each slot with a one-byte reason when its line fails, leaving zero for unseen faults.\"},{\"title\":\"Damage Survey\",\"pitch\":\"Record the first four runs of consecutive identical faults as start line, end line and one-byte reason. Reserve zero for unused slots.\"}]"
+    },
+    {
+      "stage": "check",
+      "access": "read",
+      "usage": {
+        "input_tokens": 51420,
+        "cached_input_tokens": 41846,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 852,
+        "reasoning_output_tokens": 141
+      },
+      "output": "[\n  {\n    \"id\": 9,\n    \"novelty\": 3,\n    \"usefulness\": 2,\n    \"feasibility\": 4,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"ini.c\",\n    \"grounding\": \"The stream loop counts lines and distinguishes both syntax faults. Targeted probing is unverified.\",\n    \"feedback\": \"Distinguish unreachable lines from valid ones and avoid requiring advance knowledge of the fault.\"\n  },\n  {\n    \"id\": 10,\n    \"novelty\": 4,\n    \"usefulness\": 3,\n    \"feasibility\": 3,\n    \"crossing\": \"Preserve existing callbacks. This replaces configuration entries with synthetic diagnostic records.\",\n    \"grounded\": true,\n    \"file\": \"ini.c\",\n    \"grounding\": \"Overlong lines drain through a fixed buffer. Diagnostic emission and comment-aware tail scanning are unverified.\",\n    \"feedback\": \"Use a separate diagnostic sink and ignore closing brackets inside comments.\"\n  },\n  {\n    \"id\": 11,\n    \"novelty\": 3,\n    \"usefulness\": 2,\n    \"feasibility\": 5,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"ini.c\",\n    \"grounding\": \"The parser tracks line numbers and normally continues after errors. Watchlist matching is unverified.\",\n    \"feedback\": \"Reserve one slot for the first unexpected fault outside the watchlist.\"\n  },\n  {\n    \"id\": 12,\n    \"novelty\": 4,\n    \"usefulness\": 4,\n    \"feasibility\": 4,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"ini.c\",\n    \"grounding\": \"The loop counts physical lines and retains the first error. Consecutive fault aggregation is unverified.\",\n    \"feedback\": \"Flag overflow and test that a valid intervening line splits identical fault runs.\"\n  }\n]"
+    },
+    {
+      "stage": "critic",
+      "access": "none",
+      "usage": {
+        "input_tokens": 9936,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 674,
+        "reasoning_output_tokens": 52
+      },
+      "output": "[\n  {\n    \"id\": 1,\n    \"failure\": \"A later fault overwrites the reason while the line stays pinned to the first fault.\",\n    \"check\": \"Trace a broken header followed by a bare key. Expect line 1 and bad section.\"\n  },\n  {\n    \"id\": 2,\n    \"failure\": \"The first-error guard suppresses notifications for later malformed lines.\",\n    \"check\": \"Trace two bare keys with continued parsing enabled. Expect one hook call per line.\"\n  },\n  {\n    \"id\": 3,\n    \"failure\": \"Reusing the condition card leaks a previous fault into a successful parse.\",\n    \"check\": \"Trace a failed parse followed by a clean one using the same card. Expect both fields cleared.\"\n  },\n  {\n    \"id\": 4,\n    \"failure\": \"A burst of malformed entries fills the device log and evicts the first diagnostic.\",\n    \"check\": \"Model three faults against a two-entry log. Check which records survive and whether overflow is visible.\"\n  },\n  {\n    \"id\": 5,\n    \"failure\": \"A closing bracket in discarded bytes makes a complete header look unclosed.\",\n    \"check\": \"Place the closing bracket just beyond the buffer limit. Expect mask 4, not 5.\"\n  },\n  {\n    \"id\": 6,\n    \"failure\": \"The existing first-error guard prevents later matches from updating the result.\",\n    \"check\": \"Trace bare keys on lines 1 and 3 with a broken header between them. Expect separator result 3.\"\n  },\n  {\n    \"id\": 7,\n    \"failure\": \"One-based reason codes index past an array sized to the number of reasons.\",\n    \"check\": \"Compare the highest reason code with the declared slot count. Verify every index fits.\"\n  },\n  {\n    \"id\": 8,\n    \"failure\": \"Resuming after a fault loses the active section and misroutes subsequent callbacks.\",\n    \"check\": \"Trace a valid section, a bare key and a valid assignment. Compare the resumed callback's section with uninterrupted parsing.\"\n  },\n  {\n    \"id\": 9,\n    \"failure\": \"A target beyond end of stream returns the same code as a valid line.\",\n    \"check\": \"Compare probes for lines 1 and 2 of a one-line valid stream. Expect distinct results.\"\n  },\n  {\n    \"id\": 11,\n    \"failure\": \"The only malformed line falls outside the watchlist, leaving every reason slot zero.\",\n    \"check\": \"Watch lines 1 through 4 and put a broken header on line 5. Check whether its reason is recoverable.\"\n  },\n  {\n    \"id\": 12,\n    \"failure\": \"Identical faults separated by a valid line merge into a run that falsely includes it.\",\n    \"check\": \"Trace bare keys on lines 1 and 3 around a valid assignment. Expect two single-line runs.\"\n  }\n]"
+    },
+    {
+      "stage": "sitter",
+      "access": "read",
+      "usage": {
+        "input_tokens": 58091,
+        "cached_input_tokens": 47126,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 1105,
+        "reasoning_output_tokens": 31
+      },
+      "output": "[\n  {\"id\":1,\"best_id\":1,\"novelty\":2,\"usefulness\":5,\"feasibility\":5,\"verdict\":\"keeper\",\"reason\":\"Clear the output on entry and capture line and reason together on the first fault.\",\"file\":\"ini.c\",\"grounding\":\"The parser already preserves the first error line. Extended API, reason codes and compatibility remain unverified.\"},\n  {\"id\":2,\"best_id\":2,\"novelty\":2,\"usefulness\":5,\"feasibility\":4,\"verdict\":\"keeper\",\"reason\":\"Emit one event per rejected line outside the first-error guard, including overlong lines.\",\"file\":\"ini.c\",\"grounding\":\"Error assignments are guarded and oversized lines drain in chunks. Hook coverage and event counts remain unverified.\"},\n  {\"id\":7,\"best_id\":7,\"novelty\":3,\"usefulness\":4,\"feasibility\":5,\"verdict\":\"keeper\",\"reason\":\"Keep the latest line per reason in fixed storage, reserving zero for unseen faults and sizing for the highest code.\",\"file\":\"ini.c\",\"grounding\":\"Distinct error branches share a line counter. Per-code storage, bounds and reset behavior remain unverified.\"},\n  {\"id\":5,\"best_id\":5,\"novelty\":4,\"usefulness\":4,\"feasibility\":3,\"verdict\":\"wildcard\",\"reason\":\"Combined faults expose more detail, but discarded bytes must be scanned for valid closing brackets before setting both bits.\",\"file\":\"ini.c\",\"grounding\":\"The parser drains excess bytes before checking the retained header. Combined masks and proposed test results remain unverified.\"},\n  {\"id\":3,\"best_id\":1,\"novelty\":1,\"usefulness\":5,\"feasibility\":5,\"verdict\":\"kill\",\"reason\":\"duplicate of #1\",\"file\":\"ini.c\",\"grounding\":\"The stream loop preserves the first error line. Caller-owned diagnostics and reset behavior remain unverified.\"},\n  {\"id\":4,\"best_id\":2,\"novelty\":1,\"usefulness\":4,\"feasibility\":4,\"verdict\":\"kill\",\"reason\":\"duplicate of #2\",\"file\":\"ini.h\",\"grounding\":\"Compile-time parser options exist. The hook, device log availability and overflow behavior remain unverified.\"},\n  {\"id\":6,\"best_id\":7,\"novelty\":2,\"usefulness\":3,\"feasibility\":5,\"verdict\":\"kill\",\"reason\":\"duplicate of #7\",\"file\":\"ini.c\",\"grounding\":\"Separate branches detect broken headers and missing separators. Latest-match tracking and query results remain unverified.\"},\n  {\"id\":8,\"best_id\":8,\"novelty\":4,\"usefulness\":4,\"feasibility\":2,\"verdict\":\"kill\",\"reason\":\"Resuming requires preserving section, continuation and buffer state across calls, expanding a small diagnostic into a parser refactor.\",\"file\":\"ini.c\",\"grounding\":\"Line count, section and previous name are local to the parsing call. Cursor behavior and callback equivalence remain unverified.\"},\n  {\"id\":9,\"best_id\":11,\"novelty\":2,\"usefulness\":2,\"feasibility\":4,\"verdict\":\"kill\",\"reason\":\"duplicate of #11\",\"file\":\"ini.c\",\"grounding\":\"The loop counts lines and distinguishes syntax faults. Targeted probing and an unreachable-line result remain unverified.\"},\n  {\"id\":11,\"best_id\":11,\"novelty\":3,\"usefulness\":2,\"feasibility\":5,\"verdict\":\"kill\",\"reason\":\"Preselected lines leave unexpected faults without a reason, undermining diagnosis on a single pass.\",\"file\":\"ini.c\",\"grounding\":\"The parser counts lines and conditionally stops after errors. Watchlist matching and off-list diagnostics remain unverified.\"},\n  {\"id\":12,\"best_id\":12,\"novelty\":4,\"usefulness\":3,\"feasibility\":4,\"verdict\":\"kill\",\"reason\":\"Four ranges cost eight line numbers and lose later runs when faults alternate or valid lines intervene.\",\"file\":\"ini.c\",\"grounding\":\"The loop increments the line counter before draining excess bytes. Run splitting and overflow reporting remain unverified.\"}\n]"
+    },
+    {
+      "stage": "integration",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8472,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 124,
+        "reasoning_output_tokens": 20
+      },
+      "output": "{\"experiment\":\"Stream \\\"[broken\\\\nbarekey\\\\n\\\" with continued parsing and bare keys disabled. Expect return 1, line 1 and BAD_SECTION. Fail on any mismatch, callback change or existing test regression.\",\"first_step\":\"Add ini_parse_stream_ex and an optional diagnostic struct in ini.h. In ini.c, clear it on entry and capture line and one-byte reason together on the first fault. Preserve the legacy wrapper. Add the two-fault regression test.\"}"
+    }
+  ],
+  "report": {
+    "status": "complete",
+    "problem": "inih (C). Help embedded developers diagnose configuration mistakes in streamed INI input under tight memory limits. Keep the existing parser API working. Propose small, concrete features. No new dependencies.",
+    "ideas": [
+      {
+        "id": 1,
+        "round": 1,
+        "operator": "inversion",
+        "idea": {
+          "title": "First Fault Wins",
+          "pitch": "Add ini_parse_stream_ex with an optional output struct that freezes the first bad line and a one-byte reason before later errors bury it."
+        },
+        "check": {
+          "id": 1,
+          "novelty": 2,
+          "usefulness": 5,
+          "feasibility": 5,
+          "crossing": null,
+          "grounded": true,
+          "file": "ini.c",
+          "grounding": "The parser already preserves the first error line. Reason codes and the extended API are proposed. Compatibility remains unverified.",
+          "feedback": "Define compact reason codes and test competing faults."
+        },
+        "critique": {
+          "id": 1,
+          "failure": "A later fault overwrites the reason while the line stays pinned to the first fault.",
+          "check": "Trace a broken header followed by a bare key. Expect line 1 and bad section."
+        },
+        "decision": {
+          "id": 1,
+          "novelty": 2,
+          "usefulness": 5,
+          "feasibility": 5,
+          "verdict": "keeper",
+          "reason": "Clear the output on entry and capture line and reason together on the first fault.",
+          "file": "ini.c",
+          "grounding": "The parser already preserves the first error line. Extended API, reason codes and compatibility remain unverified."
+        }
+      },
+      {
+        "id": 2,
+        "round": 1,
+        "operator": "inversion",
+        "idea": {
+          "title": "Silent Failure Alarm",
+          "pitch": "Add a default-no-op INI_ON_ERROR(line, code) macro so firmware can log each rejected entry as it streams past."
+        },
+        "check": {
+          "id": 2,
+          "novelty": 2,
+          "usefulness": 4,
+          "feasibility": 4,
+          "crossing": null,
+          "grounded": true,
+          "file": "ini.c",
+          "grounding": "Error branches track line numbers but suppress later error assignments. Per-entry hook coverage remains unverified.",
+          "feedback": "Guarantee one notification per malformed line, including oversized entries."
+        },
+        "critique": {
+          "id": 2,
+          "failure": "The first-error guard suppresses notifications for later malformed lines.",
+          "check": "Trace two bare keys with continued parsing enabled. Expect one hook call per line."
+        },
+        "decision": {
+          "id": 2,
+          "novelty": 2,
+          "usefulness": 5,
+          "feasibility": 4,
+          "verdict": "keeper",
+          "reason": "Emit one event per rejected line outside the first-error guard, including overlong lines.",
+          "file": "ini.c",
+          "grounding": "Error assignments are guarded and oversized lines drain in chunks. Hook coverage and event counts remain unverified."
+        }
+      },
+      {
+        "id": 7,
+        "round": 2,
+        "operator": "cross-domain analogy",
+        "idea": {
+          "title": "Condition Map",
+          "pitch": "Add a caller-owned array indexed by reason code; clear it at parse start and overwrite each slot with its latest offending line."
+        },
+        "check": {
+          "id": 7,
+          "novelty": 3,
+          "usefulness": 4,
+          "feasibility": 5,
+          "crossing": null,
+          "grounded": true,
+          "file": "ini.c",
+          "grounding": "The parser tracks line numbers and distinguishes multiple error paths. Per-code storage and compatibility are unverified.",
+          "feedback": "Specify array capacity and reserve zero for unseen reasons."
+        },
+        "critique": {
+          "id": 7,
+          "failure": "One-based reason codes index past an array sized to the number of reasons.",
+          "check": "Compare the highest reason code with the declared slot count. Verify every index fits."
+        },
+        "decision": {
+          "id": 7,
+          "novelty": 3,
+          "usefulness": 4,
+          "feasibility": 5,
+          "verdict": "keeper",
+          "reason": "Keep the latest line per reason in fixed storage, reserving zero for unseen faults and sizing for the highest code.",
+          "file": "ini.c",
+          "grounding": "Distinct error branches share a line counter. Per-code storage, bounds and reset behavior remain unverified."
+        }
+      },
+      {
+        "id": 5,
+        "round": 2,
+        "operator": "inversion",
+        "idea": {
+          "title": "Double Jeopardy",
+          "pitch": "Give a new stream checker a packed line number and fault mask (1=unclosed section, 2=missing separator, 4=overlong). Test an overlong broken header for mask 5."
+        },
+        "check": {
+          "id": 5,
+          "novelty": 4,
+          "usefulness": 4,
+          "feasibility": 3,
+          "crossing": null,
+          "grounded": true,
+          "file": "ini.c",
+          "grounding": "The parser drains overlong lines and checks section syntax. Combined masks and test results are unverified.",
+          "feedback": "Check discarded bytes for a closing bracket before reporting both faults."
+        },
+        "critique": {
+          "id": 5,
+          "failure": "A closing bracket in discarded bytes makes a complete header look unclosed.",
+          "check": "Place the closing bracket just beyond the buffer limit. Expect mask 4, not 5."
+        },
+        "decision": {
+          "id": 5,
+          "novelty": 4,
+          "usefulness": 4,
+          "feasibility": 3,
+          "verdict": "wildcard",
+          "reason": "Combined faults expose more detail, but discarded bytes must be scanned for valid closing brackets before setting both bits.",
+          "file": "ini.c",
+          "grounding": "The parser drains excess bytes before checking the retained header. Combined masks and proposed test results remain unverified."
+        }
+      }
+    ],
+    "dose_mode": "fixed",
+    "dose_paths": {
+      "inversion": [
+        {
+          "round": 1,
+          "dose": 1,
+          "steer": "trip more — Define compact reason codes and test competing faults."
+        },
+        {
+          "round": 2,
+          "dose": 1,
+          "steer": "hold — Check discarded bytes for a closing bracket before reporting both faults."
+        },
+        {
+          "round": 3,
+          "dose": 1,
+          "steer": "sober up — Preserve existing callbacks. This replaces configuration entries with synthetic diagnostic records."
+        }
+      ],
+      "cross-domain analogy": [
+        {
+          "round": 1,
+          "dose": 1,
+          "steer": "trip more — Differentiate from idea 1 with explicit storage and reset rules."
+        },
+        {
+          "round": 2,
+          "dose": 1,
+          "steer": "hold — Specify array capacity and reserve zero for unseen reasons."
+        },
+        {
+          "round": 3,
+          "dose": 1,
+          "steer": "hold — Flag overflow and test that a valid intervening line splits identical fault runs."
+        }
+      ]
+    },
+    "rounds_used": 3,
+    "bad_trips": [
+      10
+    ],
+    "brief": {
+      "goal": "Propose small C features that pinpoint streamed INI errors with line numbers and compact reason codes.",
+      "constraints": "Assume single-pass parsing and constant extra memory. Focus on ini.c, ini.h and regression tests.",
+      "success": "A malformed streamed entry reports its exact line and reason. Existing callers compile unchanged and all current tests pass.",
+      "boundaries": [
+        "No new dependencies.",
+        "Preserve existing parser APIs, callbacks and return semantics.",
+        "No whole-input buffering.",
+        "Keep scope to lightweight configuration diagnostics.",
+        "No files explicitly off-limits.",
+        "Keep private data private. Never run proposed code."
+      ],
+      "starting_doses": {
+        "inversion": 1,
+        "cross-domain analogy": 1
+      }
+    },
+    "stop_reason": "max_rounds",
+    "graveyard": [
+      {
+        "id": 3,
+        "round": 1,
+        "operator": "cross-domain analogy",
+        "idea": {
+          "title": "Condition Tag",
+          "pitch": "Add an optional stream parser variant that pins the first fault’s line and one-byte reason to a caller-owned condition card."
+        },
+        "check": {
+          "id": 3,
+          "novelty": 1,
+          "usefulness": 5,
+          "feasibility": 5,
+          "crossing": null,
+          "grounded": true,
+          "file": "ini.c",
+          "grounding": "The stream loop retains the first error line. Caller-owned diagnostic storage is proposed. Compatibility remains unverified.",
+          "feedback": "Differentiate from idea 1 with explicit storage and reset rules."
+        },
+        "critique": {
+          "id": 3,
+          "failure": "Reusing the condition card leaks a previous fault into a successful parse.",
+          "check": "Trace a failed parse followed by a clean one using the same card. Expect both fields cleared."
+        },
+        "decision": {
+          "id": 3,
+          "novelty": 1,
+          "usefulness": 5,
+          "feasibility": 5,
+          "verdict": "kill",
+          "reason": "duplicate of #1",
+          "file": "ini.c",
+          "grounding": "The stream loop preserves the first error line. Caller-owned diagnostics and reset behavior remain unverified."
+        }
+      },
+      {
+        "id": 4,
+        "round": 1,
+        "operator": "cross-domain analogy",
+        "idea": {
+          "title": "Accession Ledger",
+          "pitch": "Add a compile-time hook that stamps each malformed entry’s line and reason code into the device’s existing log, defaulting to silence."
+        },
+        "check": {
+          "id": 4,
+          "novelty": 1,
+          "usefulness": 4,
+          "feasibility": 4,
+          "crossing": null,
+          "grounded": true,
+          "file": "ini.h",
+          "grounding": "Compile-time options already control parser behavior. The diagnostic hook and device log availability remain unverified.",
+          "feedback": "Differentiate from idea 2 with a bounded logging strategy."
+        },
+        "critique": {
+          "id": 4,
+          "failure": "A burst of malformed entries fills the device log and evicts the first diagnostic.",
+          "check": "Model three faults against a two-entry log. Check which records survive and whether overflow is visible."
+        },
+        "decision": {
+          "id": 4,
+          "novelty": 1,
+          "usefulness": 4,
+          "feasibility": 4,
+          "verdict": "kill",
+          "reason": "duplicate of #2",
+          "file": "ini.h",
+          "grounding": "Compile-time parser options exist. The hook, device log availability and overflow behavior remain unverified."
+        }
+      },
+      {
+        "id": 6,
+        "round": 2,
+        "operator": "inversion",
+        "idea": {
+          "title": "Last Known Offense",
+          "pitch": "Add a stream query that returns the last line matching a requested code (1=bad section, 2=missing separator). Test that a later bad section leaves the separator result intact."
+        },
+        "check": {
+          "id": 6,
+          "novelty": 3,
+          "usefulness": 3,
+          "feasibility": 5,
+          "crossing": null,
+          "grounded": true,
+          "file": "ini.c",
+          "grounding": "Distinct branches detect malformed sections and missing separators. Filtered tracking and test results are unverified.",
+          "feedback": "Define the no-match result and test repeated matching faults."
+        },
+        "critique": {
+          "id": 6,
+          "failure": "The existing first-error guard prevents later matches from updating the result.",
+          "check": "Trace bare keys on lines 1 and 3 with a broken header between them. Expect separator result 3."
+        },
+        "decision": {
+          "id": 6,
+          "novelty": 2,
+          "usefulness": 3,
+          "feasibility": 5,
+          "verdict": "kill",
+          "reason": "duplicate of #7",
+          "file": "ini.c",
+          "grounding": "Separate branches detect broken headers and missing separators. Latest-match tracking and query results remain unverified."
+        }
+      },
+      {
+        "id": 8,
+        "round": 2,
+        "operator": "cross-domain analogy",
+        "idea": {
+          "title": "Rotating Exhibit",
+          "pitch": "Add an optional stream cursor that yields one bad line and reason per call, resumes after that entry, and resets on initialization."
+        },
+        "check": {
+          "id": 8,
+          "novelty": 4,
+          "usefulness": 5,
+          "feasibility": 3,
+          "crossing": null,
+          "grounded": true,
+          "file": "ini.c",
+          "grounding": "Stream parsing keeps line, section and continuation state locally. Resumable parsing and compatibility are unverified.",
+          "feedback": "Preserve continuation state across yields and test consecutive malformed entries."
+        },
+        "critique": {
+          "id": 8,
+          "failure": "Resuming after a fault loses the active section and misroutes subsequent callbacks.",
+          "check": "Trace a valid section, a bare key and a valid assignment. Compare the resumed callback's section with uninterrupted parsing."
+        },
+        "decision": {
+          "id": 8,
+          "novelty": 4,
+          "usefulness": 4,
+          "feasibility": 2,
+          "verdict": "kill",
+          "reason": "Resuming requires preserving section, continuation and buffer state across calls, expanding a small diagnostic into a parser refactor.",
+          "file": "ini.c",
+          "grounding": "Line count, section and previous name are local to the parsing call. Cursor behavior and callback equivalence remain unverified."
+        }
+      },
+      {
+        "id": 9,
+        "round": 3,
+        "operator": "inversion",
+        "idea": {
+          "title": "Interrogate Line 17",
+          "pitch": "Add ini_probe_line(stream, n) to scan through line n and return one byte for valid, missing separator, or broken section."
+        },
+        "check": {
+          "id": 9,
+          "novelty": 3,
+          "usefulness": 2,
+          "feasibility": 4,
+          "crossing": null,
+          "grounded": true,
+          "file": "ini.c",
+          "grounding": "The stream loop counts lines and distinguishes both syntax faults. Targeted probing is unverified.",
+          "feedback": "Distinguish unreachable lines from valid ones and avoid requiring advance knowledge of the fault."
+        },
+        "critique": {
+          "id": 9,
+          "failure": "A target beyond end of stream returns the same code as a valid line.",
+          "check": "Compare probes for lines 1 and 2 of a one-line valid stream. Expect distinct results."
+        },
+        "decision": {
+          "id": 9,
+          "novelty": 2,
+          "usefulness": 2,
+          "feasibility": 4,
+          "verdict": "kill",
+          "reason": "duplicate of #11",
+          "file": "ini.c",
+          "grounding": "The loop counts lines and distinguishes syntax faults. Targeted probing and an unreachable-line result remain unverified."
+        }
+      },
+      {
+        "id": 11,
+        "round": 3,
+        "operator": "cross-domain analogy",
+        "idea": {
+          "title": "Loan Checklist",
+          "pitch": "Add an optional four-slot watchlist of line numbers. Stamp each slot with a one-byte reason when its line fails, leaving zero for unseen faults."
+        },
+        "check": {
+          "id": 11,
+          "novelty": 3,
+          "usefulness": 2,
+          "feasibility": 5,
+          "crossing": null,
+          "grounded": true,
+          "file": "ini.c",
+          "grounding": "The parser tracks line numbers and normally continues after errors. Watchlist matching is unverified.",
+          "feedback": "Reserve one slot for the first unexpected fault outside the watchlist."
+        },
+        "critique": {
+          "id": 11,
+          "failure": "The only malformed line falls outside the watchlist, leaving every reason slot zero.",
+          "check": "Watch lines 1 through 4 and put a broken header on line 5. Check whether its reason is recoverable."
+        },
+        "decision": {
+          "id": 11,
+          "novelty": 3,
+          "usefulness": 2,
+          "feasibility": 5,
+          "verdict": "kill",
+          "reason": "Preselected lines leave unexpected faults without a reason, undermining diagnosis on a single pass.",
+          "file": "ini.c",
+          "grounding": "The parser counts lines and conditionally stops after errors. Watchlist matching and off-list diagnostics remain unverified."
+        }
+      },
+      {
+        "id": 12,
+        "round": 3,
+        "operator": "cross-domain analogy",
+        "idea": {
+          "title": "Damage Survey",
+          "pitch": "Record the first four runs of consecutive identical faults as start line, end line and one-byte reason. Reserve zero for unused slots."
+        },
+        "check": {
+          "id": 12,
+          "novelty": 4,
+          "usefulness": 4,
+          "feasibility": 4,
+          "crossing": null,
+          "grounded": true,
+          "file": "ini.c",
+          "grounding": "The loop counts physical lines and retains the first error. Consecutive fault aggregation is unverified.",
+          "feedback": "Flag overflow and test that a valid intervening line splits identical fault runs."
+        },
+        "critique": {
+          "id": 12,
+          "failure": "Identical faults separated by a valid line merge into a run that falsely includes it.",
+          "check": "Trace bare keys on lines 1 and 3 around a valid assignment. Expect two single-line runs."
+        },
+        "decision": {
+          "id": 12,
+          "novelty": 4,
+          "usefulness": 3,
+          "feasibility": 4,
+          "verdict": "kill",
+          "reason": "Four ranges cost eight line numbers and lose later runs when faults alternate or valid lines intervene.",
+          "file": "ini.c",
+          "grounding": "The loop increments the line counter before draining excess bytes. Run splitting and overflow reporting remain unverified."
+        }
+      },
+      {
+        "id": 10,
+        "round": 3,
+        "operator": "inversion",
+        "idea": {
+          "title": "Confession Feed",
+          "pitch": "Add a diagnostic reader that feeds existing callbacks only records like 23=LU for long, unclosed headers. Scan discarded bytes for ] before adding U."
+        },
+        "check": {
+          "id": 10,
+          "novelty": 4,
+          "usefulness": 3,
+          "feasibility": 3,
+          "crossing": "Preserve existing callbacks. This replaces configuration entries with synthetic diagnostic records.",
+          "grounded": true,
+          "file": "ini.c",
+          "grounding": "Overlong lines drain through a fixed buffer. Diagnostic emission and comment-aware tail scanning are unverified.",
+          "feedback": "Use a separate diagnostic sink and ignore closing brackets inside comments."
+        },
+        "decision": {
+          "id": 10,
+          "novelty": 4,
+          "usefulness": 3,
+          "feasibility": 3,
+          "file": "ini.c",
+          "grounding": "Overlong lines drain through a fixed buffer. Diagnostic emission and comment-aware tail scanning are unverified.",
+          "verdict": "kill",
+          "reason": "Preserve existing callbacks. This replaces configuration entries with synthetic diagnostic records."
+        }
+      }
+    ],
+    "integration": {
+      "experiment": "Stream \"[broken\\nbarekey\\n\" with continued parsing and bare keys disabled. Expect return 1, line 1 and BAD_SECTION. Fail on any mismatch, callback change or existing test regression.",
+      "first_step": "Add ini_parse_stream_ex and an optional diagnostic struct in ini.h. In ini.c, clear it on entry and capture line and one-byte reason together on the first fault. Preserve the legacy wrapper. Add the two-fault regression test."
+    }
+  },
+  "ideas": [
+    {
+      "title": "First Fault Wins",
+      "pitch": "Add ini_parse_stream_ex with an optional output struct that freezes the first bad line and a one-byte reason before later errors bury it."
+    },
+    {
+      "title": "Silent Failure Alarm",
+      "pitch": "Add a default-no-op INI_ON_ERROR(line, code) macro so firmware can log each rejected entry as it streams past."
+    },
+    {
+      "title": "Condition Map",
+      "pitch": "Add a caller-owned array indexed by reason code; clear it at parse start and overwrite each slot with its latest offending line."
+    }
+  ],
+  "verdicts": [
+    "keeper",
+    "keeper",
+    "keeper"
+  ],
+  "status": "complete"
+}

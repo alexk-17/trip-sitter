@@ -1,0 +1,156 @@
+{
+  "test": "coding",
+  "project": "inih",
+  "block": 1,
+  "arm": "adaptive",
+  "model": "gpt-6.3-astra",
+  "effort": "high",
+  "calls": [
+    {
+      "stage": "brief",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8194,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 138,
+        "reasoning_output_tokens": 0
+      },
+      "output": "{\"goal\":\"Propose small C features that help embedded developers pinpoint mistakes in streamed INI input.\",\"constraints\":\"Keep memory use bounded and the existing parser API working. Assume ini.c and ini.h are the main touchpoints. No memory budget was specified.\",\"success\":\"For each proposal, show a malformed INI stream, the expected diagnostic, and the extra memory required. Existing callers compile unchanged and tests pass.\",\"boundaries\":[\"No new dependencies.\",\"No breaking changes to the parser API.\",\"Avoid buffering the whole stream.\",\"Limit proposals to streamed INI diagnostics.\",\"No files explicitly off-limits.\"],\"starting_doses\":{\"inversion\":2,\"cross-domain analogy\":2}}"
+    },
+    {
+      "stage": "psychonaut",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8290,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 607,
+        "reasoning_output_tokens": 447
+      },
+      "output": "[\n  {\n    \"title\": \"The Successful Typo\",\n    \"pitch\": \"Let bad input succeed, then snitch. With multiline enabled, `mode=auto\\\\n port=80\\\\n` triggers an opt-in warning: `L2: possible key swallowed as continuation`. Scan for a separator before dispatch. One extra pointer, unchanged API.\"\n  },\n  {\n    \"title\": \"The Blackout Report\",\n    \"pitch\": \"Censor every value but expose the syntax. For `port 443\\\\n`, an opt-in error hook emits `L1: xxxx xxx — missing = or :`. Mask the existing line byte by byte, preserving whitespace and delimiters. One extra pointer, no copy, unchanged API.\"\n  }\n]"
+    },
+    {
+      "stage": "psychonaut",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8292,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 421,
+        "reasoning_output_tokens": 297
+      },
+      "output": "[\n  {\"title\":\"The Missing Piece\",\"pitch\":\"Borrow a museum's silhouette mount. An optional error hook marks the absent bracket in `[net\\\\nport=80` as `L1 C5: expected ]`. Reuse the line buffer and end pointer. Zero extra persistent bytes.\"},\n  {\"title\":\"Loan Register\",\"pitch\":\"Track which line owns each continuation like a museum tracking custody. With multiline enabled, `port=80\\\\n host=x` triggers an optional warning `L2: assignment swallowed by L1`. One extra int, no text retained.\"}\n]"
+    },
+    {
+      "stage": "check",
+      "access": "read",
+      "usage": {
+        "input_tokens": 64563,
+        "cached_input_tokens": 56273,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 760,
+        "reasoning_output_tokens": 10
+      },
+      "output": "[\n  {\n    \"id\": 1,\n    \"novelty\": 4,\n    \"usefulness\": 4,\n    \"feasibility\": 5,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"ini.c\",\n    \"grounding\": \"Indented continuations bypass assignment parsing. A separator scanner exists. Warning delivery, pointer cost and compatibility remain unverified.\",\n    \"feedback\": \"Show how legitimate multiline text avoids false alarms.\"\n  },\n  {\n    \"id\": 2,\n    \"novelty\": 3,\n    \"usefulness\": 3,\n    \"feasibility\": 4,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"ini.c\",\n    \"grounding\": \"The mutable line buffer supports in-place masking. Missing separators trigger errors when valueless entries are disabled. Hook cost and compatibility remain unverified.\",\n    \"feedback\": \"Address information leaked through preserved lengths and punctuation.\"\n  },\n  {\n    \"id\": 3,\n    \"novelty\": 2,\n    \"usefulness\": 5,\n    \"feasibility\": 5,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"ini.c\",\n    \"grounding\": \"Section parsing retains the closing-bracket search endpoint, supporting column five here. Hook storage, compatibility and test results remain unverified.\",\n    \"feedback\": \"Define byte columns and account for temporary memory.\"\n  },\n  {\n    \"id\": 4,\n    \"novelty\": 3,\n    \"usefulness\": 5,\n    \"feasibility\": 5,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"ini.c\",\n    \"grounding\": \"The parser tracks the previous key and current line. One proposed integer could retain the originating line. Warning delivery and total overhead remain unverified.\",\n    \"feedback\": \"Demonstrate ownership across several continuations and avoid asserting intent.\"\n  }\n]"
+    },
+    {
+      "stage": "psychonaut",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8578,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 628,
+        "reasoning_output_tokens": 456
+      },
+      "output": "[\n  {\n    \"title\": \"The Counterfeit Key\",\n    \"pitch\": \"With an 8-byte buffer, `a=12345b=2\\\\n` could manufacture a second key. An opt-in hook would flag `L1: reader split physical line` when another chunk follows a missing newline. One flag byte. Real multiline breaks reset it. API unchanged.\"\n  },\n  {\n    \"title\": \"The Hungry Header\",\n    \"pitch\": \"Let `[net]port=80\\\\n` expose its disappearing assignment. An opt-in hook would scan past `]` and report `L1 C6: unexpected header suffix`, allowing whitespace and configured comments. Run only in the section branch, sparing multiline text. Reuse the cursor. Zero extra bytes. API unchanged.\"\n  }\n]"
+    },
+    {
+      "stage": "psychonaut",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8580,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 833,
+        "reasoning_output_tokens": 661
+      },
+      "output": "[{\"title\":\"The Cropped Label\",\"pitch\":\"Borrow a registrar’s label proof. With a four-byte key buffer, `speed=1\\\\n a\\\\n b\\\\n c` would yield `L1 key length 5, continuation label length 3; L2–4 use shortened label`. Compare the saved key before dispatch and emit each continuation as it arrives. One extra flag, opt-in macro, unchanged API.\"},{\"title\":\"Under UV\",\"pitch\":\"Borrow UV inspection to expose invisible damage. `k=1\\\\n a\\\\n b\\\\n\\\\u00a0c` would yield `L4 C1: nonbreaking space; line rejected`. Check the first two bytes on syntax failure for UTF-8 NBSP. Zero extra persistent bytes, opt-in macro, unchanged API.\"}]"
+    },
+    {
+      "stage": "check",
+      "access": "read",
+      "usage": {
+        "input_tokens": 67159,
+        "cached_input_tokens": 57458,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 748,
+        "reasoning_output_tokens": 16
+      },
+      "output": "[\n  {\n    \"id\": 5,\n    \"novelty\": 3,\n    \"usefulness\": 2,\n    \"feasibility\": 4,\n    \"crossing\": null,\n    \"grounded\": false,\n    \"file\": \"ini.c\",\n    \"grounding\": \"The parser drains an overlong line and records an error. The claimed second key contradicts this behavior. Hook and memory cost unverified.\",\n    \"feedback\": \"Diagnose discarded input and distinguish overflow from an unterminated final line.\"\n  },\n  {\n    \"id\": 6,\n    \"novelty\": 3,\n    \"usefulness\": 5,\n    \"feasibility\": 5,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"ini.c\",\n    \"grounding\": \"Section parsing ignores text after the closing bracket. Continuations take precedence. The cursor is reusable. Exact memory cost and compatibility remain unverified.\",\n    \"feedback\": \"Show how valid trailing comments avoid false alarms.\"\n  },\n  {\n    \"id\": 7,\n    \"novelty\": 4,\n    \"usefulness\": 4,\n    \"feasibility\": 5,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"ini.c\",\n    \"grounding\": \"Multiline parsing truncates the saved key before the initial callback and reuses it for continuations. One flag is plausible. Compatibility remains unverified.\",\n    \"feedback\": \"Highlight that truncation affects the original assignment too. Specify the flag size in bytes.\"\n  },\n  {\n    \"id\": 8,\n    \"novelty\": 3,\n    \"usefulness\": 4,\n    \"feasibility\": 5,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"ini.c\",\n    \"grounding\": \"Whitespace detection is bytewise. A leading UTF-8 NBSP can reach the missing-separator error branch. The proposed diagnostic and compatibility remain unverified.\",\n    \"feedback\": \"State the encoding and rejection conditions. Include a control case with ordinary indentation.\"\n  }\n]"
+    },
+    {
+      "stage": "psychonaut",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8899,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 317,
+        "reasoning_output_tokens": 174
+      },
+      "output": "[\n  {\"title\":\"The Nameless Setting\",\"pitch\":\"Let `=80 ; port\\\\n` reach the handler, but flag `L1: empty key` after trimming the key. `port=80 ; =oops` stays quiet. Opt-in macro, zero extra bytes, unchanged API.\"},\n  {\"title\":\"Blame the Handler\",\"pitch\":\"Make the parser name its accuser. If a range-checking handler rejects `port=70000 ; fallback=80\\\\n`, emit `L1: handler rejected assignment`. `port=80 ; fallback=70000` passes after comment stripping. Opt-in macro, zero extra bytes, unchanged API.\"}\n]"
+    },
+    {
+      "stage": "psychonaut",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8918,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 502,
+        "reasoning_output_tokens": 357
+      },
+      "output": "[{\"title\":\"Double-Booked Gallery\",\"pitch\":\"Borrow accession checks. With a 4-byte section buffer, `[net]\\\\n[network]\\\\nx=1\\\\n y` would warn `L2: section aliases net; L3 original assignment and L4 continuation use truncated section`. Compare before overwrite. One 1-byte flag, opt-in macro, unchanged API.\"},{\"title\":\"The Hinged Mount\",\"pitch\":\"Expose the reverse of a line. For `a=1\\\\rb=2\\\\n`, an opt-in scan would report `L1 C4: embedded CR hides another assignment`. Inspect the existing buffer before trimming. Zero extra persistent bytes, unchanged API.\"}]"
+    },
+    {
+      "stage": "check",
+      "access": "read",
+      "usage": {
+        "input_tokens": 53371,
+        "cached_input_tokens": 43383,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 732,
+        "reasoning_output_tokens": 70
+      },
+      "output": "[\n  {\n    \"id\": 9,\n    \"novelty\": 2,\n    \"usefulness\": 4,\n    \"feasibility\": 5,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"ini.c\",\n    \"grounding\": \"Trimmed empty names reach the assignment handler. Proposed warning, exact memory cost and test results remain unverified.\",\n    \"feedback\": \"Cover empty keys with both separators and distinguish empty values.\"\n  },\n  {\n    \"id\": 10,\n    \"novelty\": 3,\n    \"usefulness\": 4,\n    \"feasibility\": 5,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"ini.c\",\n    \"grounding\": \"The parser strips enabled inline comments and records handler rejection. Range validation, warning cost and test results remain unverified.\",\n    \"feedback\": \"Show how rejection diagnostics survive an earlier syntax error.\"\n  },\n  {\n    \"id\": 11,\n    \"novelty\": 4,\n    \"usefulness\": 4,\n    \"feasibility\": 4,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"ini.c\",\n    \"grounding\": \"Bounded section copying truncates names. Assignments and continuations share that buffer. Proposed alias detection, memory cost and tests remain unverified.\",\n    \"feedback\": \"Distinguish adjacent collisions from repeated identical long headers without exposing section names.\"\n  },\n  {\n    \"id\": 12,\n    \"novelty\": 3,\n    \"usefulness\": 4,\n    \"feasibility\": 5,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"ini.c\",\n    \"grounding\": \"The string reader stops at LF. Interior CR survives trimming within values. Assignment intent, warning cost and tests remain unverified.\",\n    \"feedback\": \"Exclude normal CRLF endings and describe hidden assignments as possible.\"\n  }\n]"
+    },
+    {
+      "stage": "critic",
+      "access": "none",
+      "usage": {
+        "input_tokens": 10351,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 690,
+        "reasoning_output_tokens": 111
+      },
+      "output": "[\n  {\"id\":1,\"failure\":\"Legitimate multiline text containing a colon triggers a false warning.\",\"check\":\"Trace `note=hello\\\\n time: noon\\\\n` with multiline enabled. Check whether L2 warns.\"},\n  {\"id\":2,\"failure\":\"Preserved lengths and delimiters leak the structure of masked values.\",\"check\":\"Compare masks for `key aa:bbb\\\\n` and `key aaaa:bb\\\\n`. Both reveal field lengths.\"},\n  {\"id\":3,\"failure\":\"Counting from the trimmed header shifts the reported byte column left.\",\"check\":\"Trace `  [net\\\\n`. Expect `L1 C7: expected ]`.\"},\n  {\"id\":4,\"failure\":\"Updating the owner on every continuation blames the preceding continuation.\",\"check\":\"Trace `port=80\\\\n a\\\\n b\\\\n host=x\\\\n`. L4 should cite L1.\"},\n  {\"id\":6,\"failure\":\"Skipping whitespace before checking comment eligibility can hide an invalid suffix.\",\"check\":\"Compare `[net] ; ok\\\\n` and `[net];oops\\\\n` with whitespace-required inline comments. Only the second should warn.\"},\n  {\"id\":7,\"failure\":\"The warning may misstate which callbacks receive the shortened key.\",\"check\":\"Trace the initial and continuation handler arguments for `speed=1\\\\n a\\\\n` with a four-byte key buffer. Compare both lengths.\"},\n  {\"id\":8,\"failure\":\"A leading UTF-8 nonbreaking space escapes detection when valueless entries are enabled.\",\"check\":\"Trace `k=1\\\\n\\\\u00a0c\\\\n` with valueless entries enabled and disabled. Compare rejection paths.\"},\n  {\"id\":9,\"failure\":\"An equals-only check misses empty keys introduced by a colon.\",\"check\":\"Trace `:80\\\\n=80\\\\nport=\\\\n`. Expect warnings only on L1 and L2.\"},\n  {\"id\":10,\"failure\":\"The first-error guard suppresses later handler rejection diagnostics.\",\"check\":\"Trace `bad\\\\nport=70000\\\\n` with continued parsing and valueless entries disabled. Expect an L2 rejection and return value 1.\"},\n  {\"id\":11,\"failure\":\"A truncated prefix and one flag cannot distinguish repeated long headers from distinct colliding headers.\",\"check\":\"Compare `[network]\\\\n[network]\\\\n` with `[nettle]\\\\n[network]\\\\n` using four bytes. Both retain identical state before L2.\"},\n  {\"id\":12,\"failure\":\"An embedded carriage return alone does not establish a hidden assignment.\",\"check\":\"Compare `a=1\\\\rb=2\\\\n`, `a=1\\\\rtext\\\\n` and `a=1\\\\r\\\\n`. Only the first suggests another assignment.\"}\n]"
+    },
+    {
+      "stage": "sitter",
+      "access": "read",
+      "usage": {
+        "input_tokens": 59886,
+        "cached_input_tokens": 48989,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 1732,
+        "reasoning_output_tokens": 212
+      },
+      "output": "[\n  {\n    \"id\": 7,\n    \"best_id\": 7,\n    \"novelty\": 4,\n    \"usefulness\": 5,\n    \"feasibility\": 5,\n    \"verdict\": \"keeper\",\n    \"reason\": \"With multiline and a four-byte key buffer, `speed=1\\n a\\n` should warn L1–L2 that both callbacks receive three-byte keys. Add one byte.\",\n    \"file\": \"ini.c\",\n    \"grounding\": \"The bounded copy supplies both the initial and continuation callbacks. Proposed flag, compatibility and tests unverified.\"\n  },\n  {\n    \"id\": 6,\n    \"best_id\": 6,\n    \"novelty\": 4,\n    \"usefulness\": 5,\n    \"feasibility\": 5,\n    \"verdict\": \"keeper\",\n    \"reason\": \"`[net]port=80\\n` should warn L1 C6 about the ignored suffix. Preserve whitespace-sensitive comment rules. Reuse the cursor.\",\n    \"file\": \"ini.c\",\n    \"grounding\": \"Section parsing ignores the suffix. Inline comments require preceding whitespace. Zero added storage, compatibility and tests unverified.\"\n  },\n  {\n    \"id\": 10,\n    \"best_id\": 10,\n    \"novelty\": 3,\n    \"usefulness\": 5,\n    \"feasibility\": 5,\n    \"verdict\": \"keeper\",\n    \"reason\": \"With continued parsing, `bad\\nport=70000\\n` should report L2 handler rejection while returning 1. Emit before the first-error guard. No new state.\",\n    \"file\": \"ini.c\",\n    \"grounding\": \"HANDLER executes before the first-error check. Range rejection depends on the caller. Diagnostic overhead, compatibility and tests unverified.\"\n  },\n  {\n    \"id\": 4,\n    \"best_id\": 4,\n    \"novelty\": 4,\n    \"usefulness\": 5,\n    \"feasibility\": 4,\n    \"verdict\": \"wildcard\",\n    \"reason\": \"`port=80\\n a\\n b\\n host=x\\n` should warn L4 of a possible assignment continued from L1. Retain one int across continuations.\",\n    \"file\": \"ini.c\",\n    \"grounding\": \"Indented continuations reuse the saved key before assignment parsing. Intent, false-positive rate, total overhead and compatibility unverified.\"\n  },\n  {\n    \"id\": 1,\n    \"best_id\": 4,\n    \"novelty\": 3,\n    \"usefulness\": 4,\n    \"feasibility\": 5,\n    \"verdict\": \"kill\",\n    \"reason\": \"duplicate of #4\",\n    \"file\": \"ini.c\",\n    \"grounding\": \"Continuation dispatch precedes separator parsing. A separator scan also matches ordinary multiline prose. Warning accuracy and pointer cost unverified.\"\n  },\n  {\n    \"id\": 2,\n    \"best_id\": 2,\n    \"novelty\": 3,\n    \"usefulness\": 2,\n    \"feasibility\": 4,\n    \"verdict\": \"kill\",\n    \"reason\": \"Masked excerpts still expose field lengths and punctuation. A missing-separator diagnostic needs neither.\",\n    \"file\": \"ini.c\",\n    \"grounding\": \"The mutable line buffer and missing-separator branch exist. Colons also count as separators. Privacy protection and hook cost unverified.\"\n  },\n  {\n    \"id\": 3,\n    \"best_id\": 3,\n    \"novelty\": 2,\n    \"usefulness\": 4,\n    \"feasibility\": 5,\n    \"verdict\": \"kill\",\n    \"reason\": \"Useful but narrowly scoped. `  [net\\n` needs L1 C7 measured from the original buffer.\",\n    \"file\": \"ini.c\",\n    \"grounding\": \"The bracket search retains its endpoint and the original line pointer. Temporary storage, hook compatibility and tests unverified.\"\n  },\n  {\n    \"id\": 8,\n    \"best_id\": 8,\n    \"novelty\": 3,\n    \"usefulness\": 3,\n    \"feasibility\": 5,\n    \"verdict\": \"kill\",\n    \"reason\": \"A failure-only UTF-8 check misses nonbreaking spaces whenever valueless entries are accepted.\",\n    \"file\": \"ini.c\",\n    \"grounding\": \"Whitespace checks operate bytewise. INI_ALLOW_NO_VALUE can route separator-free input to the handler. Encoding, diagnostic coverage and overhead unverified.\"\n  },\n  {\n    \"id\": 9,\n    \"best_id\": 9,\n    \"novelty\": 2,\n    \"usefulness\": 4,\n    \"feasibility\": 5,\n    \"verdict\": \"kill\",\n    \"reason\": \"Cheap but limited. `:80\\n=80\\nport=\\n` should flag only the first two empty names.\",\n    \"file\": \"ini.c\",\n    \"grounding\": \"Both separators share a branch that accepts empty names and values. Warning overhead, compatibility and tests unverified.\"\n  },\n  {\n    \"id\": 11,\n    \"best_id\": 11,\n    \"novelty\": 4,\n    \"usefulness\": 4,\n    \"feasibility\": 2,\n    \"verdict\": \"kill\",\n    \"reason\": \"A retained prefix and one flag cannot distinguish repeated long headers from distinct colliding headers.\",\n    \"file\": \"ini.c\",\n    \"grounding\": \"Bounded section copying discards the suffix before subsequent headers arrive. Reliable alias detection with the proposed state is unsupported.\"\n  },\n  {\n    \"id\": 12,\n    \"best_id\": 12,\n    \"novelty\": 3,\n    \"usefulness\": 3,\n    \"feasibility\": 4,\n    \"verdict\": \"kill\",\n    \"reason\": \"An interior carriage return proves no hidden assignment. The proposed diagnostic overstates the evidence.\",\n    \"file\": \"ini.c\",\n    \"grounding\": \"The string reader stops at LF and trimming preserves interior CR. Other readers, assignment intent and diagnostic overhead unverified.\"\n  }\n]"
+    }
+  ],
+  "status": "failed",
+  "failure": "ValueError"
+}

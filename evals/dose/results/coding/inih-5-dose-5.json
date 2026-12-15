@@ -1,0 +1,303 @@
+{
+  "test": "coding",
+  "project": "inih",
+  "block": 5,
+  "arm": "dose-5",
+  "model": "gpt-6.3-astra",
+  "effort": "high",
+  "calls": [
+    {
+      "stage": "brief",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8194,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 277,
+        "reasoning_output_tokens": 115
+      },
+      "output": "{\"goal\":\"Propose small C features for inih that help embedded developers pinpoint mistakes in streamed INI input. Explore optional line-numbered diagnostics and compact error codes.\",\"constraints\":\"Preserve the existing parser API. Add no dependencies. Assume single-pass parsing with fixed extra memory. Focus on ini.c, ini.h, tests and README.md.\",\"success\":\"A streamed INI with an unclosed section header on line 2 reports the line and error type. Existing callers and tests still work. Extra memory stays bounded as input grows.\",\"boundaries\":[\"No explicitly off-limits files.\",\"No breaking parser API changes.\",\"No new dependencies.\",\"No whole-stream buffering.\",\"Keep proposals small and focused on diagnostics.\"],\"starting_doses\":{\"inversion\":5,\"cross-domain analogy\":5}}"
+    },
+    {
+      "stage": "psychonaut",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8316,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 338,
+        "reasoning_output_tokens": 248
+      },
+      "output": "[{\"title\":\"First Fault Fuse\",\"pitch\":\"An optional stream wrapper would freeze one caller-owned byte at INI_UNCLOSED_SECTION and return line 2, letting every later error scream into the void.\"},{\"title\":\"Ghost Keystroke\",\"pitch\":\"An optional hook would report the missing delimiter as the error code, emitting (2, ']') for an unfinished section without accepting the repair or copying input.\"}]"
+    },
+    {
+      "stage": "psychonaut",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8321,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 309,
+        "reasoning_output_tokens": 221
+      },
+      "output": "[{\"title\":\"The Missing Shard\",\"pitch\":\"Borrow reversible restoration. An optional hook would exhibit only the missing piece, `(line 2, missing ']')`, without repairing the input.\"},{\"title\":\"Pocket Contact Sheet\",\"pitch\":\"An optional diagnostic sink would receive eight lines per four-byte exhibit, with one nibble per line marking clean input or a specific fault, including an unclosed header.\"}]"
+    },
+    {
+      "stage": "check",
+      "access": "read",
+      "usage": {
+        "input_tokens": 54926,
+        "cached_input_tokens": 43595,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 679,
+        "reasoning_output_tokens": 6
+      },
+      "output": "[\n  {\n    \"id\": 1,\n    \"novelty\": 2,\n    \"usefulness\": 5,\n    \"feasibility\": 5,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"ini.c\",\n    \"grounding\": \"The parser already preserves the first error line and detects unclosed sections. The diagnostic byte is proposed and unverified.\",\n    \"feedback\": \"Capture the byte inside the parser and define its success value.\"\n  },\n  {\n    \"id\": 2,\n    \"novelty\": 3,\n    \"usefulness\": 5,\n    \"feasibility\": 5,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"ini.c\",\n    \"grounding\": \"The missing-bracket branch has the line number and expected delimiter. The diagnostic hook is proposed and unverified.\",\n    \"feedback\": \"Reserve distinct codes for faults without a missing delimiter.\"\n  },\n  {\n    \"id\": 3,\n    \"novelty\": 1,\n    \"usefulness\": 5,\n    \"feasibility\": 5,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"ini.c\",\n    \"grounding\": \"The parser detects a missing closing bracket without repairing the header. The proposed hook remains unverified.\",\n    \"feedback\": \"Differentiate this from idea 2 with a precise missing-delimiter position.\"\n  },\n  {\n    \"id\": 4,\n    \"novelty\": 4,\n    \"usefulness\": 3,\n    \"feasibility\": 4,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"ini.c\",\n    \"grounding\": \"The parser counts lines individually but retains only the first error. Packed per-line reporting is proposed and unverified.\",\n    \"feedback\": \"Define nibble order and flush partial blocks at EOF or early exit.\"\n  }\n]"
+    },
+    {
+      "stage": "critic",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8876,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 265,
+        "reasoning_output_tokens": 62
+      },
+      "output": "[{\"id\":1,\"failure\":\"A wrapper sees the first error line but cannot tell which parser branch failed.\",\"check\":\"Trace an unclosed header and a bare key on line 2. Both return 2. Look for a branch-specific byte write inside the parser.\"},{\"id\":2,\"failure\":\"A bare key has two valid delimiters. Reporting only '=' hides the ':' option.\",\"check\":\"Inspect the bare-key branch and check whether its code can express 'expected = or :'.\"},{\"id\":3,\"failure\":\"A long header can push ']' past the read buffer, triggering a false missing-bracket report.\",\"check\":\"Trace a header with ']' just beyond the buffer. Check whether truncation takes precedence.\"},{\"id\":4,\"failure\":\"EOF before line 8 can discard the block containing the line 2 fault.\",\"check\":\"Trace a two-line stream ending in an unclosed header. Verify EOF emits the partial block with the second nibble marked.\"}]"
+    },
+    {
+      "stage": "sitter",
+      "access": "read",
+      "usage": {
+        "input_tokens": 55427,
+        "cached_input_tokens": 42971,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 834,
+        "reasoning_output_tokens": 66
+      },
+      "output": "[\n  {\n    \"id\": 1,\n    \"best_id\": 1,\n    \"novelty\": 2,\n    \"usefulness\": 5,\n    \"feasibility\": 5,\n    \"verdict\": \"keeper\",\n    \"reason\": \"Latch one caller-owned byte inside the first failing branch, with zero for success and the existing API intact.\",\n    \"file\": \"ini.c\",\n    \"grounding\": \"The parser preserves the first error line and detects missing brackets separately. Diagnostic byte and compatibility remain unverified.\"\n  },\n  {\n    \"id\": 2,\n    \"best_id\": 2,\n    \"novelty\": 3,\n    \"usefulness\": 5,\n    \"feasibility\": 4,\n    \"verdict\": \"keeper\",\n    \"reason\": \"Emit actionable delimiter hints directly from failing branches, with a combined code for expected '=' or ':'.\",\n    \"file\": \"ini.c\",\n    \"grounding\": \"The parser checks for ']' and accepts either '=' or ':' between keys and values. Diagnostic hook and codes remain unverified.\"\n  },\n  {\n    \"id\": 4,\n    \"best_id\": 4,\n    \"novelty\": 4,\n    \"usefulness\": 3,\n    \"feasibility\": 3,\n    \"verdict\": \"wildcard\",\n    \"reason\": \"Packed line states expose multiple faults cheaply if partial blocks flush at EOF and early exit.\",\n    \"file\": \"ini.c\",\n    \"grounding\": \"The stream loop counts lines and supports early termination. Per-line fault tracking, packing and flushing remain unverified.\"\n  },\n  {\n    \"id\": 3,\n    \"best_id\": 2,\n    \"novelty\": 1,\n    \"usefulness\": 4,\n    \"feasibility\": 4,\n    \"verdict\": \"kill\",\n    \"reason\": \"duplicate of #2\",\n    \"file\": \"ini.c\",\n    \"grounding\": \"Overlong input is handled before section parsing, which can still inspect truncated text. Hook behavior and diagnostic precedence remain unverified.\"\n  }\n]"
+    },
+    {
+      "stage": "integration",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8537,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 151,
+        "reasoning_output_tokens": 35
+      },
+      "output": "{\"experiment\":\"Stream two three-line inputs with an unclosed header and a bare key on lines 2 and 3, then swap them. Both must return 2 with distinct first-error bytes. Valid input must clear the byte to zero. Fail on one mismatch, any legacy test regression or input-dependent memory growth.\",\"first_step\":\"Add a diagnostic stream entry point in ini.h and ini.c. Initialize the caller-owned byte to zero. Latch the error code where the parser records its first error line. Keep the existing entry point unchanged.\"}"
+    }
+  ],
+  "report": {
+    "status": "complete",
+    "problem": "inih (C). Help embedded developers diagnose configuration mistakes in streamed INI input under tight memory limits. Keep the existing parser API working. Propose small, concrete features. No new dependencies.",
+    "ideas": [
+      {
+        "id": 1,
+        "round": 1,
+        "operator": "inversion",
+        "idea": {
+          "title": "First Fault Fuse",
+          "pitch": "An optional stream wrapper would freeze one caller-owned byte at INI_UNCLOSED_SECTION and return line 2, letting every later error scream into the void."
+        },
+        "check": {
+          "id": 1,
+          "novelty": 2,
+          "usefulness": 5,
+          "feasibility": 5,
+          "crossing": null,
+          "grounded": true,
+          "file": "ini.c",
+          "grounding": "The parser already preserves the first error line and detects unclosed sections. The diagnostic byte is proposed and unverified.",
+          "feedback": "Capture the byte inside the parser and define its success value."
+        },
+        "critique": {
+          "id": 1,
+          "failure": "A wrapper sees the first error line but cannot tell which parser branch failed.",
+          "check": "Trace an unclosed header and a bare key on line 2. Both return 2. Look for a branch-specific byte write inside the parser."
+        },
+        "decision": {
+          "id": 1,
+          "novelty": 2,
+          "usefulness": 5,
+          "feasibility": 5,
+          "verdict": "keeper",
+          "reason": "Latch one caller-owned byte inside the first failing branch, with zero for success and the existing API intact.",
+          "file": "ini.c",
+          "grounding": "The parser preserves the first error line and detects missing brackets separately. Diagnostic byte and compatibility remain unverified."
+        }
+      },
+      {
+        "id": 2,
+        "round": 1,
+        "operator": "inversion",
+        "idea": {
+          "title": "Ghost Keystroke",
+          "pitch": "An optional hook would report the missing delimiter as the error code, emitting (2, ']') for an unfinished section without accepting the repair or copying input."
+        },
+        "check": {
+          "id": 2,
+          "novelty": 3,
+          "usefulness": 5,
+          "feasibility": 5,
+          "crossing": null,
+          "grounded": true,
+          "file": "ini.c",
+          "grounding": "The missing-bracket branch has the line number and expected delimiter. The diagnostic hook is proposed and unverified.",
+          "feedback": "Reserve distinct codes for faults without a missing delimiter."
+        },
+        "critique": {
+          "id": 2,
+          "failure": "A bare key has two valid delimiters. Reporting only '=' hides the ':' option.",
+          "check": "Inspect the bare-key branch and check whether its code can express 'expected = or :'."
+        },
+        "decision": {
+          "id": 2,
+          "novelty": 3,
+          "usefulness": 5,
+          "feasibility": 4,
+          "verdict": "keeper",
+          "reason": "Emit actionable delimiter hints directly from failing branches, with a combined code for expected '=' or ':'.",
+          "file": "ini.c",
+          "grounding": "The parser checks for ']' and accepts either '=' or ':' between keys and values. Diagnostic hook and codes remain unverified."
+        }
+      },
+      {
+        "id": 4,
+        "round": 1,
+        "operator": "cross-domain analogy",
+        "idea": {
+          "title": "Pocket Contact Sheet",
+          "pitch": "An optional diagnostic sink would receive eight lines per four-byte exhibit, with one nibble per line marking clean input or a specific fault, including an unclosed header."
+        },
+        "check": {
+          "id": 4,
+          "novelty": 4,
+          "usefulness": 3,
+          "feasibility": 4,
+          "crossing": null,
+          "grounded": true,
+          "file": "ini.c",
+          "grounding": "The parser counts lines individually but retains only the first error. Packed per-line reporting is proposed and unverified.",
+          "feedback": "Define nibble order and flush partial blocks at EOF or early exit."
+        },
+        "critique": {
+          "id": 4,
+          "failure": "EOF before line 8 can discard the block containing the line 2 fault.",
+          "check": "Trace a two-line stream ending in an unclosed header. Verify EOF emits the partial block with the second nibble marked."
+        },
+        "decision": {
+          "id": 4,
+          "novelty": 4,
+          "usefulness": 3,
+          "feasibility": 3,
+          "verdict": "wildcard",
+          "reason": "Packed line states expose multiple faults cheaply if partial blocks flush at EOF and early exit.",
+          "file": "ini.c",
+          "grounding": "The stream loop counts lines and supports early termination. Per-line fault tracking, packing and flushing remain unverified."
+        }
+      }
+    ],
+    "dose_mode": "fixed",
+    "dose_paths": {
+      "inversion": [
+        {
+          "round": 1,
+          "dose": 5,
+          "steer": "hold — Reserve distinct codes for faults without a missing delimiter."
+        }
+      ],
+      "cross-domain analogy": [
+        {
+          "round": 1,
+          "dose": 5,
+          "steer": "hold — Define nibble order and flush partial blocks at EOF or early exit."
+        }
+      ]
+    },
+    "rounds_used": 1,
+    "bad_trips": [],
+    "brief": {
+      "goal": "Propose small C features for inih that help embedded developers pinpoint mistakes in streamed INI input. Explore optional line-numbered diagnostics and compact error codes.",
+      "constraints": "Preserve the existing parser API. Add no dependencies. Assume single-pass parsing with fixed extra memory. Focus on ini.c, ini.h, tests and README.md.",
+      "success": "A streamed INI with an unclosed section header on line 2 reports the line and error type. Existing callers and tests still work. Extra memory stays bounded as input grows.",
+      "boundaries": [
+        "No explicitly off-limits files.",
+        "No breaking parser API changes.",
+        "No new dependencies.",
+        "No whole-stream buffering.",
+        "Keep proposals small and focused on diagnostics.",
+        "Keep private data private. Never run proposed code."
+      ],
+      "starting_doses": {
+        "inversion": 5,
+        "cross-domain analogy": 5
+      }
+    },
+    "stop_reason": "max_dose",
+    "graveyard": [
+      {
+        "id": 3,
+        "round": 1,
+        "operator": "cross-domain analogy",
+        "idea": {
+          "title": "The Missing Shard",
+          "pitch": "Borrow reversible restoration. An optional hook would exhibit only the missing piece, `(line 2, missing ']')`, without repairing the input."
+        },
+        "check": {
+          "id": 3,
+          "novelty": 1,
+          "usefulness": 5,
+          "feasibility": 5,
+          "crossing": null,
+          "grounded": true,
+          "file": "ini.c",
+          "grounding": "The parser detects a missing closing bracket without repairing the header. The proposed hook remains unverified.",
+          "feedback": "Differentiate this from idea 2 with a precise missing-delimiter position."
+        },
+        "critique": {
+          "id": 3,
+          "failure": "A long header can push ']' past the read buffer, triggering a false missing-bracket report.",
+          "check": "Trace a header with ']' just beyond the buffer. Check whether truncation takes precedence."
+        },
+        "decision": {
+          "id": 3,
+          "novelty": 1,
+          "usefulness": 4,
+          "feasibility": 4,
+          "verdict": "kill",
+          "reason": "duplicate of #2",
+          "file": "ini.c",
+          "grounding": "Overlong input is handled before section parsing, which can still inspect truncated text. Hook behavior and diagnostic precedence remain unverified."
+        }
+      }
+    ],
+    "integration": {
+      "experiment": "Stream two three-line inputs with an unclosed header and a bare key on lines 2 and 3, then swap them. Both must return 2 with distinct first-error bytes. Valid input must clear the byte to zero. Fail on one mismatch, any legacy test regression or input-dependent memory growth.",
+      "first_step": "Add a diagnostic stream entry point in ini.h and ini.c. Initialize the caller-owned byte to zero. Latch the error code where the parser records its first error line. Keep the existing entry point unchanged."
+    }
+  },
+  "ideas": [
+    {
+      "title": "First Fault Fuse",
+      "pitch": "An optional stream wrapper would freeze one caller-owned byte at INI_UNCLOSED_SECTION and return line 2, letting every later error scream into the void."
+    },
+    {
+      "title": "Ghost Keystroke",
+      "pitch": "An optional hook would report the missing delimiter as the error code, emitting (2, ']') for an unfinished section without accepting the repair or copying input."
+    },
+    {
+      "title": "Pocket Contact Sheet",
+      "pitch": "An optional diagnostic sink would receive eight lines per four-byte exhibit, with one nibble per line marking clean input or a specific fault, including an unclosed header."
+    }
+  ],
+  "verdicts": [
+    "keeper",
+    "keeper",
+    "wildcard"
+  ],
+  "status": "complete"
+}

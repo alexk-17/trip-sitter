@@ -1,0 +1,669 @@
+{
+  "test": "coding",
+  "project": "mercenary",
+  "block": 2,
+  "arm": "adaptive",
+  "model": "gpt-6.3-astra",
+  "effort": "high",
+  "calls": [
+    {
+      "stage": "brief",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8193,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 165,
+        "reasoning_output_tokens": 28
+      },
+      "output": "{\"goal\":\"Propose small Ruby CLI features that help infrequent Mercenary users recover from mistaken nested subcommands.\",\"constraints\":\"Assume mistakes are unknown subcommands. Focus proposals on lib, spec and README.md. Flag any assumptions about existing APIs.\",\"success\":\"A mistyped nested subcommand shows valid choices for that level and a safe retry example. No command action runs.\",\"boundaries\":[\"No new dependencies.\",\"Never auto-correct and execute a command.\",\"Never fall back to a parent action on an unknown subcommand.\",\"Proposals only. No files or APIs explicitly excluded.\"],\"starting_doses\":{\"inversion\":2,\"cross-domain analogy\":2}}"
+    },
+    {
+      "stage": "psychonaut",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8285,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 248,
+        "reasoning_output_tokens": 132
+      },
+      "output": "[{\"title\":\"The Missing Tooth\",\"pitch\":\"Replace the typo with a gap: `tool cache [list|clear]`. Print `tool cache list --help` as a safe retry and exit before any action. Assumes readable child names and action-free help.\"},{\"title\":\"The Fake Command\",\"pitch\":\"Register a help-only trap for unknown children. At `tool cache`, it lists `list` and `clear`, prints `tool cache --help`, then exits before parent dispatch. Assumes a lookup hook and action-free help.\"}]"
+    },
+    {
+      "stage": "psychonaut",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8290,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 225,
+        "reasoning_output_tokens": 95
+      },
+      "output": "[\n  {\"title\":\"The Open Drawer\",\"pitch\":\"On an unknown subcommand, stop dispatch and exhibit every sibling like specimens in a study drawer, each labeled with a safe retry such as `tool remote add --help`. Assumes child lookup and action-free help.\"},\n  {\"title\":\"The Reversible Repair\",\"pitch\":\"On a miss, abort dispatch and print the recognized command prefix with a conservator’s removable insert, `tool remote [add|remove]`, plus `tool remote --help` for a safe retry. Assumes access to the matched path, child names and action-free help.\"}\n]"
+    },
+    {
+      "stage": "check",
+      "access": "read",
+      "usage": {
+        "input_tokens": 70142,
+        "cached_input_tokens": 60376,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 627,
+        "reasoning_output_tokens": 8
+      },
+      "output": "[{\"id\":1,\"novelty\":3,\"usefulness\":5,\"feasibility\":5,\"crossing\":null,\"grounded\":true,\"file\":\"lib/mercenary/command.rb\",\"grounding\":\"Child names are accessible and --help exits. Stopping on unknown children is new.\",\"feedback\":\"Label the gap as illustrative and keep the retry copyable.\"},{\"id\":2,\"novelty\":3,\"usefulness\":5,\"feasibility\":3,\"crossing\":null,\"grounded\":false,\"file\":\"lib/mercenary/command.rb\",\"grounding\":\"Lookup uses exact keys and returns self on misses. The assumed trap hook is absent. Help exits.\",\"feedback\":\"Define how the trap intercepts misses without becoming a selectable command.\"},{\"id\":3,\"novelty\":2,\"usefulness\":5,\"feasibility\":5,\"crossing\":null,\"grounded\":true,\"file\":\"lib/mercenary/command.rb\",\"grounding\":\"Child lookup, full command names and exiting help are available. Per-child retries are new.\",\"feedback\":\"Group aliases and keep long choice lists easy to scan.\"},{\"id\":4,\"novelty\":2,\"usefulness\":5,\"feasibility\":5,\"crossing\":null,\"grounded\":true,\"file\":\"lib/mercenary/command.rb\",\"grounding\":\"full_name builds the canonical path, commands exposes children and --help exits. Miss handling is new.\",\"feedback\":\"Differentiate this from the first pitch by explaining why parent help is preferable.\"}]"
+    },
+    {
+      "stage": "psychonaut",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8553,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 436,
+        "reasoning_output_tokens": 303
+      },
+      "output": "[{\"title\":\"The Stolen Space\",\"pitch\":\"On `tool cache keylist`, test splits against the command tree. Show choices `key, stats`, illustrative gap `key␣list`, and copyable `tool cache key list --help`. Abort before dispatch. Assumes readable descendants and action-free help.\"},{\"title\":\"The Wrong Floor\",\"pitch\":\"On `tool cache deploy`, search other branches for an exact `deploy` match. Show local choices `list, clear` and copyable `tool release deploy --help` if unique. Abort before dispatch. Assumes traversable commands and action-free help.\"}]"
+    },
+    {
+      "stage": "psychonaut",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8559,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 482,
+        "reasoning_output_tokens": 359
+      },
+      "output": "[{\"title\":\"The Loan Desk\",\"pitch\":\"On a miss, cancel dispatch and print a numbered A–Z catalogue of local commands, aliases filed together. Borrow a label with `tool --label remote 3` to read usage only. Assumes enumerable children and aliases.\"},{\"title\":\"The Restoration Lightbox\",\"pitch\":\"On a miss, halt dispatch and exhibit local commands in three bands by letters changed, counting each alias toward its original’s best match. Try `tool --compare remote remove` to inspect the spelling repair without dispatch. Assumes readable names and aliases.\"}]"
+    },
+    {
+      "stage": "check",
+      "access": "read",
+      "usage": {
+        "input_tokens": 71576,
+        "cached_input_tokens": 61513,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 763,
+        "reasoning_output_tokens": 7
+      },
+      "output": "[\n  {\n    \"id\": 5,\n    \"novelty\": 4,\n    \"usefulness\": 4,\n    \"feasibility\": 5,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"lib/mercenary/command.rb\",\n    \"grounding\": \"Nested command maps are readable. Help prints and exits. Split detection and miss handling are proposed.\",\n    \"feedback\": \"Always include a safe local retry when splits are ambiguous or absent.\"\n  },\n  {\n    \"id\": 6,\n    \"novelty\": 4,\n    \"usefulness\": 4,\n    \"feasibility\": 4,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"lib/mercenary/command.rb\",\n    \"grounding\": \"Parent links, child maps and full names support traversal. Help exits. Cross-branch matching is proposed.\",\n    \"feedback\": \"Keep local help available even when several branches match.\"\n  },\n  {\n    \"id\": 7,\n    \"novelty\": 3,\n    \"usefulness\": 3,\n    \"feasibility\": 4,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"lib/mercenary/presenter.rb\",\n    \"grounding\": \"Subcommand presentation deduplicates aliases and renders summaries. Numbering and the usage-only switch are proposed.\",\n    \"feedback\": \"Print a direct help retry alongside each numbered choice.\"\n  },\n  {\n    \"id\": 8,\n    \"novelty\": 3,\n    \"usefulness\": 3,\n    \"feasibility\": 3,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"lib/mercenary/command.rb\",\n    \"grounding\": \"Names and aliases are readable. Alias entries reference the same command. Distance scoring and comparison mode are proposed.\",\n    \"feedback\": \"Show the closest repair inline with a safe help retry.\"\n  }\n]"
+    },
+    {
+      "stage": "psychonaut",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8815,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 257,
+        "reasoning_output_tokens": 137
+      },
+      "output": "[\n  {\"title\":\"The Dead Enter Key\",\"pitch\":\"On a miss, turn the terminal into a help-only prompt. Show `list, clear`. Typing either prints usage and exits. Always offer `tool cache --help`. Assumes action-free help.\"},\n  {\"title\":\"The Flag Snitch\",\"pitch\":\"On a miss, block all actions. Show `list, clear` and mark which accepts the supplied `--verbose` flag. Never echo values. Offer `tool cache --help`. Assumes readable option names and action-free help.\"}\n]"
+    },
+    {
+      "stage": "psychonaut",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8815,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 402,
+        "reasoning_output_tokens": 247
+      },
+      "output": "[{\"title\":\"The Condition Report\",\"pitch\":\"On a miss, freeze dispatch and mark which local commands accept the supplied flag names. Print `1. list ✓ --all → tool cache list --help` and `2. clear ✗ --all → tool cache clear --help`. Discard values and exit. Assumes readable flag definitions and action-free help.\"},{\"title\":\"The Cutaway Model\",\"pitch\":\"On a miss, expose one layer beneath each local choice: `1. key (list, drop) → tool cache key --help` and `2. stats (leaf) → tool cache stats --help`. Skip the scouting trip through parent help. Exit before dispatch. Assumes readable descendants and action-free help.\"}]"
+    },
+    {
+      "stage": "check",
+      "access": "read",
+      "usage": {
+        "input_tokens": 73726,
+        "cached_input_tokens": 63173,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 804,
+        "reasoning_output_tokens": 69
+      },
+      "output": "[\n  {\n    \"id\": 9,\n    \"novelty\": 4,\n    \"usefulness\": 4,\n    \"feasibility\": 3,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"lib/mercenary/command.rb\",\n    \"grounding\": \"Commands expose children and printable usage. Help exits before actions. Interactive prompting is new.\",\n    \"feedback\": \"Skip the prompt on noninteractive input and exit safely.\"\n  },\n  {\n    \"id\": 10,\n    \"novelty\": 4,\n    \"usefulness\": 4,\n    \"feasibility\": 4,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"lib/mercenary/option.rb\",\n    \"grounding\": \"Option#switches exposes short and long definitions. The example flag mapping is unverified.\",\n    \"feedback\": \"Account for inherited flags and handle misses without flags.\"\n  },\n  {\n    \"id\": 11,\n    \"novelty\": 2,\n    \"usefulness\": 5,\n    \"feasibility\": 4,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"lib/mercenary/command.rb\",\n    \"grounding\": \"Commands expose options and full names. Help prints and exits. Example flag compatibility is unverified.\",\n    \"feedback\": \"Distinguish unknown flags from incompatible ones without exposing values.\"\n  },\n  {\n    \"id\": 12,\n    \"novelty\": 4,\n    \"usefulness\": 5,\n    \"feasibility\": 5,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"lib/mercenary/command.rb\",\n    \"grounding\": \"Each child exposes its own commands and full name. Help exits before actions. Example branches are unverified.\",\n    \"feedback\": \"Cap descendant previews and group aliases to keep choices readable.\"\n  }\n]"
+    },
+    {
+      "stage": "critic",
+      "access": "none",
+      "usage": {
+        "input_tokens": 10241,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 613,
+        "reasoning_output_tokens": 52
+      },
+      "output": "[\n  {\n    \"id\": 1,\n    \"failure\": \"Users paste `[list|clear]` and the shell interprets the pipe.\",\n    \"check\": \"Review the proposed output for shell operators in copyable lines.\"\n  },\n  {\n    \"id\": 3,\n    \"failure\": \"Aliases duplicate retry lines and bury distinct commands.\",\n    \"check\": \"Sketch output for two children with five aliases each. Count distinct retry lines.\"\n  },\n  {\n    \"id\": 4,\n    \"failure\": \"A deeper miss produces help for the wrong ancestor.\",\n    \"check\": \"Trace `tool remote origin typo`. Expect only origin's children and `tool remote origin --help`.\"\n  },\n  {\n    \"id\": 5,\n    \"failure\": \"Multiple valid splits produce an arbitrary repair.\",\n    \"check\": \"Sketch a tree supporting both `a bc` and `ab c`. Check that `abc` retains a local help retry.\"\n  },\n  {\n    \"id\": 6,\n    \"failure\": \"Aliases make one matching command appear to be several.\",\n    \"check\": \"Trace a unique `deploy` beneath a branch with two aliases. Count unique command objects.\"\n  },\n  {\n    \"id\": 7,\n    \"failure\": \"Adding an alphabetically earlier command silently changes what label 3 means.\",\n    \"check\": \"Compare numbered catalogues before and after inserting one earlier sibling.\"\n  },\n  {\n    \"id\": 8,\n    \"failure\": \"The comparison invocation omits the original typo, so it cannot explain the repair.\",\n    \"check\": \"Trace two different typos yielding the same `--compare remote remove` invocation.\"\n  },\n  {\n    \"id\": 9,\n    \"failure\": \"The prompt blocks automation waiting for input.\",\n    \"check\": \"Review the proposed control flow for noninteractive stdin. Expect immediate help and exit without reading.\"\n  },\n  {\n    \"id\": 10,\n    \"failure\": \"An inherited flag appears unsupported because only child options are inspected.\",\n    \"check\": \"Sketch a parent-only `--verbose` flag and verify both children inherit its compatibility.\"\n  },\n  {\n    \"id\": 11,\n    \"failure\": \"An unknown flag earns a rejection mark beside every child, implying a known compatibility conflict.\",\n    \"check\": \"Compare proposed output for an unknown flag and a flag declared by exactly one sibling.\"\n  },\n  {\n    \"id\": 12,\n    \"failure\": \"A wide subtree floods the display and pushes local retries offscreen.\",\n    \"check\": \"Mock one child with 50 descendants and a second leaf. Check that both retries remain visible.\"\n  }\n]"
+    },
+    {
+      "stage": "sitter",
+      "access": "read",
+      "usage": {
+        "input_tokens": 84433,
+        "cached_input_tokens": 71703,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 1408,
+        "reasoning_output_tokens": 178
+      },
+      "output": "[\n  {\"id\":12,\"best_id\":12,\"novelty\":4,\"usefulness\":5,\"feasibility\":5,\"verdict\":\"keeper\",\"reason\":\"Preview one level below each choice, cap previews, group aliases and print direct help retries before aborting.\",\"file\":\"lib/mercenary/command.rb\",\"grounding\":\"Commands expose children and full_name. Help exits. A miss currently returns self, risking parent or default execution. The abort is unverified.\"},\n  {\"id\":5,\"best_id\":5,\"novelty\":5,\"usefulness\":4,\"feasibility\":4,\"verdict\":\"keeper\",\"reason\":\"Recover missing spaces through verified child paths. Show a split only when unique and always offer local help.\",\"file\":\"lib/mercenary/command.rb\",\"grounding\":\"Nested command maps support checking both halves. Help exits. Split detection and safe miss handling are unverified.\"},\n  {\"id\":6,\"best_id\":6,\"novelty\":4,\"usefulness\":4,\"feasibility\":4,\"verdict\":\"keeper\",\"reason\":\"Find misplaced commands by exact name across branches. Deduplicate by command identity and retain local help on ties.\",\"file\":\"lib/mercenary/command.rb\",\"grounding\":\"Parent links, child maps and full_name support traversal. Aliases share command objects. Cross-branch recovery is unverified.\"},\n  {\"id\":9,\"best_id\":9,\"novelty\":4,\"usefulness\":3,\"feasibility\":3,\"verdict\":\"wildcard\",\"reason\":\"Let terminal users inspect a choice without dispatch. Skip all input reads outside interactive terminals and exit with local help.\",\"file\":\"lib/mercenary/command.rb\",\"grounding\":\"Command#to_s renders help and the help handler exits. Interactive selection and nonblocking safeguards are unverified.\"},\n  {\"id\":1,\"best_id\":12,\"novelty\":3,\"usefulness\":4,\"feasibility\":5,\"verdict\":\"kill\",\"reason\":\"duplicate of #12\",\"file\":\"lib/mercenary/command.rb\",\"grounding\":\"Child names and exiting help exist. Gap formatting and safe rejection of unknown children are unverified.\"},\n  {\"id\":3,\"best_id\":12,\"novelty\":2,\"usefulness\":5,\"feasibility\":5,\"verdict\":\"kill\",\"reason\":\"duplicate of #12\",\"file\":\"lib/mercenary/presenter.rb\",\"grounding\":\"Subcommand presentation already deduplicates command objects and renders summaries. Per-child retries are unverified.\"},\n  {\"id\":4,\"best_id\":12,\"novelty\":2,\"usefulness\":4,\"feasibility\":5,\"verdict\":\"kill\",\"reason\":\"duplicate of #12\",\"file\":\"lib/mercenary/command.rb\",\"grounding\":\"full_name builds the matched command path and commands exposes local choices. Miss-specific help is unverified.\"},\n  {\"id\":7,\"best_id\":7,\"novelty\":3,\"usefulness\":2,\"feasibility\":3,\"verdict\":\"kill\",\"reason\":\"Alphabetical labels shift when commands change, making saved retries unreliable.\",\"file\":\"lib/mercenary/presenter.rb\",\"grounding\":\"The presenter groups aliases by command identity. Numbered lookup and --label are unverified.\"},\n  {\"id\":8,\"best_id\":8,\"novelty\":3,\"usefulness\":2,\"feasibility\":3,\"verdict\":\"kill\",\"reason\":\"The comparison retry loses the original typo, so it cannot explain the spelling change.\",\"file\":\"lib/mercenary/command.rb\",\"grounding\":\"Names and aliases are readable. Distance ranking and --compare are unverified.\"},\n  {\"id\":10,\"best_id\":11,\"novelty\":4,\"usefulness\":3,\"feasibility\":3,\"verdict\":\"kill\",\"reason\":\"duplicate of #11\",\"file\":\"lib/mercenary/option.rb\",\"grounding\":\"Option#switches exposes short and long definitions. Inherited compatibility and the example flag mapping are unverified.\"},\n  {\"id\":11,\"best_id\":11,\"novelty\":3,\"usefulness\":4,\"feasibility\":3,\"verdict\":\"kill\",\"reason\":\"Compatibility marks can mislead on unknown or inherited flags and add little when users supply no flags.\",\"file\":\"lib/mercenary/command.rb\",\"grounding\":\"Command#go registers options along the matched path. Sibling compatibility checks and value filtering are unverified.\"}\n]"
+    },
+    {
+      "stage": "integration",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8548,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 150,
+        "reasoning_output_tokens": 40
+      },
+      "output": "{\"experiment\":\"Mock `tool cache` with `key` (50 children, one alias) and `stats` (leaf). Mistype `tool cache keey`. Fail if either help retry falls outside the first 6 lines at 80 columns, previews exceed 3 names, aliases get separate rows, or any action runs.\",\"first_step\":\"Add one failing spec for the wide subtree, captured output and zero action calls. Assume `commands` and `full_name` are readable and help exits before dispatch.\"}"
+    }
+  ],
+  "report": {
+    "status": "complete",
+    "problem": "mercenary (Ruby). Help infrequent users recover from a mistaken subcommand in a multi-level command line app without accidentally executing anything. Propose small, concrete features. No new dependencies.",
+    "ideas": [
+      {
+        "id": 12,
+        "round": 3,
+        "operator": "cross-domain analogy",
+        "idea": {
+          "title": "The Cutaway Model",
+          "pitch": "On a miss, expose one layer beneath each local choice: `1. key (list, drop) → tool cache key --help` and `2. stats (leaf) → tool cache stats --help`. Skip the scouting trip through parent help. Exit before dispatch. Assumes readable descendants and action-free help."
+        },
+        "check": {
+          "id": 12,
+          "novelty": 4,
+          "usefulness": 5,
+          "feasibility": 5,
+          "crossing": null,
+          "grounded": true,
+          "file": "lib/mercenary/command.rb",
+          "grounding": "Each child exposes its own commands and full name. Help exits before actions. Example branches are unverified.",
+          "feedback": "Cap descendant previews and group aliases to keep choices readable."
+        },
+        "critique": {
+          "id": 12,
+          "failure": "A wide subtree floods the display and pushes local retries offscreen.",
+          "check": "Mock one child with 50 descendants and a second leaf. Check that both retries remain visible."
+        },
+        "decision": {
+          "id": 12,
+          "novelty": 4,
+          "usefulness": 5,
+          "feasibility": 5,
+          "verdict": "keeper",
+          "reason": "Preview one level below each choice, cap previews, group aliases and print direct help retries before aborting.",
+          "file": "lib/mercenary/command.rb",
+          "grounding": "Commands expose children and full_name. Help exits. A miss currently returns self, risking parent or default execution. The abort is unverified."
+        }
+      },
+      {
+        "id": 5,
+        "round": 2,
+        "operator": "inversion",
+        "idea": {
+          "title": "The Stolen Space",
+          "pitch": "On `tool cache keylist`, test splits against the command tree. Show choices `key, stats`, illustrative gap `key␣list`, and copyable `tool cache key list --help`. Abort before dispatch. Assumes readable descendants and action-free help."
+        },
+        "check": {
+          "id": 5,
+          "novelty": 4,
+          "usefulness": 4,
+          "feasibility": 5,
+          "crossing": null,
+          "grounded": true,
+          "file": "lib/mercenary/command.rb",
+          "grounding": "Nested command maps are readable. Help prints and exits. Split detection and miss handling are proposed.",
+          "feedback": "Always include a safe local retry when splits are ambiguous or absent."
+        },
+        "critique": {
+          "id": 5,
+          "failure": "Multiple valid splits produce an arbitrary repair.",
+          "check": "Sketch a tree supporting both `a bc` and `ab c`. Check that `abc` retains a local help retry."
+        },
+        "decision": {
+          "id": 5,
+          "novelty": 5,
+          "usefulness": 4,
+          "feasibility": 4,
+          "verdict": "keeper",
+          "reason": "Recover missing spaces through verified child paths. Show a split only when unique and always offer local help.",
+          "file": "lib/mercenary/command.rb",
+          "grounding": "Nested command maps support checking both halves. Help exits. Split detection and safe miss handling are unverified."
+        }
+      },
+      {
+        "id": 6,
+        "round": 2,
+        "operator": "inversion",
+        "idea": {
+          "title": "The Wrong Floor",
+          "pitch": "On `tool cache deploy`, search other branches for an exact `deploy` match. Show local choices `list, clear` and copyable `tool release deploy --help` if unique. Abort before dispatch. Assumes traversable commands and action-free help."
+        },
+        "check": {
+          "id": 6,
+          "novelty": 4,
+          "usefulness": 4,
+          "feasibility": 4,
+          "crossing": null,
+          "grounded": true,
+          "file": "lib/mercenary/command.rb",
+          "grounding": "Parent links, child maps and full names support traversal. Help exits. Cross-branch matching is proposed.",
+          "feedback": "Keep local help available even when several branches match."
+        },
+        "critique": {
+          "id": 6,
+          "failure": "Aliases make one matching command appear to be several.",
+          "check": "Trace a unique `deploy` beneath a branch with two aliases. Count unique command objects."
+        },
+        "decision": {
+          "id": 6,
+          "novelty": 4,
+          "usefulness": 4,
+          "feasibility": 4,
+          "verdict": "keeper",
+          "reason": "Find misplaced commands by exact name across branches. Deduplicate by command identity and retain local help on ties.",
+          "file": "lib/mercenary/command.rb",
+          "grounding": "Parent links, child maps and full_name support traversal. Aliases share command objects. Cross-branch recovery is unverified."
+        }
+      },
+      {
+        "id": 9,
+        "round": 3,
+        "operator": "inversion",
+        "idea": {
+          "title": "The Dead Enter Key",
+          "pitch": "On a miss, turn the terminal into a help-only prompt. Show `list, clear`. Typing either prints usage and exits. Always offer `tool cache --help`. Assumes action-free help."
+        },
+        "check": {
+          "id": 9,
+          "novelty": 4,
+          "usefulness": 4,
+          "feasibility": 3,
+          "crossing": null,
+          "grounded": true,
+          "file": "lib/mercenary/command.rb",
+          "grounding": "Commands expose children and printable usage. Help exits before actions. Interactive prompting is new.",
+          "feedback": "Skip the prompt on noninteractive input and exit safely."
+        },
+        "critique": {
+          "id": 9,
+          "failure": "The prompt blocks automation waiting for input.",
+          "check": "Review the proposed control flow for noninteractive stdin. Expect immediate help and exit without reading."
+        },
+        "decision": {
+          "id": 9,
+          "novelty": 4,
+          "usefulness": 3,
+          "feasibility": 3,
+          "verdict": "wildcard",
+          "reason": "Let terminal users inspect a choice without dispatch. Skip all input reads outside interactive terminals and exit with local help.",
+          "file": "lib/mercenary/command.rb",
+          "grounding": "Command#to_s renders help and the help handler exits. Interactive selection and nonblocking safeguards are unverified."
+        }
+      }
+    ],
+    "dose_mode": "adaptive",
+    "dose_paths": {
+      "inversion": [
+        {
+          "round": 1,
+          "dose": 2,
+          "steer": "hold — Label the gap as illustrative and keep the retry copyable."
+        },
+        {
+          "round": 2,
+          "dose": 2,
+          "steer": "hold — Always include a safe local retry when splits are ambiguous or absent."
+        },
+        {
+          "round": 3,
+          "dose": 2,
+          "steer": "hold — Skip the prompt on noninteractive input and exit safely."
+        }
+      ],
+      "cross-domain analogy": [
+        {
+          "round": 1,
+          "dose": 2,
+          "steer": "trip more — Group aliases and keep long choice lists easy to scan."
+        },
+        {
+          "round": 2,
+          "dose": 3,
+          "steer": "hold — Print a direct help retry alongside each numbered choice."
+        },
+        {
+          "round": 3,
+          "dose": 3,
+          "steer": "hold — Cap descendant previews and group aliases to keep choices readable."
+        }
+      ]
+    },
+    "rounds_used": 3,
+    "bad_trips": [],
+    "brief": {
+      "goal": "Propose small Ruby CLI features that help infrequent Mercenary users recover from mistaken nested subcommands.",
+      "constraints": "Assume mistakes are unknown subcommands. Focus proposals on lib, spec and README.md. Flag any assumptions about existing APIs.",
+      "success": "A mistyped nested subcommand shows valid choices for that level and a safe retry example. No command action runs.",
+      "boundaries": [
+        "No new dependencies.",
+        "Never auto-correct and execute a command.",
+        "Never fall back to a parent action on an unknown subcommand.",
+        "Proposals only. No files or APIs explicitly excluded.",
+        "Keep private data private. Never run proposed code."
+      ],
+      "starting_doses": {
+        "inversion": 2,
+        "cross-domain analogy": 2
+      }
+    },
+    "stop_reason": "max_rounds",
+    "graveyard": [
+      {
+        "id": 1,
+        "round": 1,
+        "operator": "inversion",
+        "idea": {
+          "title": "The Missing Tooth",
+          "pitch": "Replace the typo with a gap: `tool cache [list|clear]`. Print `tool cache list --help` as a safe retry and exit before any action. Assumes readable child names and action-free help."
+        },
+        "check": {
+          "id": 1,
+          "novelty": 3,
+          "usefulness": 5,
+          "feasibility": 5,
+          "crossing": null,
+          "grounded": true,
+          "file": "lib/mercenary/command.rb",
+          "grounding": "Child names are accessible and --help exits. Stopping on unknown children is new.",
+          "feedback": "Label the gap as illustrative and keep the retry copyable."
+        },
+        "critique": {
+          "id": 1,
+          "failure": "Users paste `[list|clear]` and the shell interprets the pipe.",
+          "check": "Review the proposed output for shell operators in copyable lines."
+        },
+        "decision": {
+          "id": 1,
+          "novelty": 3,
+          "usefulness": 4,
+          "feasibility": 5,
+          "verdict": "kill",
+          "reason": "duplicate of #12",
+          "file": "lib/mercenary/command.rb",
+          "grounding": "Child names and exiting help exist. Gap formatting and safe rejection of unknown children are unverified."
+        }
+      },
+      {
+        "id": 3,
+        "round": 1,
+        "operator": "cross-domain analogy",
+        "idea": {
+          "title": "The Open Drawer",
+          "pitch": "On an unknown subcommand, stop dispatch and exhibit every sibling like specimens in a study drawer, each labeled with a safe retry such as `tool remote add --help`. Assumes child lookup and action-free help."
+        },
+        "check": {
+          "id": 3,
+          "novelty": 2,
+          "usefulness": 5,
+          "feasibility": 5,
+          "crossing": null,
+          "grounded": true,
+          "file": "lib/mercenary/command.rb",
+          "grounding": "Child lookup, full command names and exiting help are available. Per-child retries are new.",
+          "feedback": "Group aliases and keep long choice lists easy to scan."
+        },
+        "critique": {
+          "id": 3,
+          "failure": "Aliases duplicate retry lines and bury distinct commands.",
+          "check": "Sketch output for two children with five aliases each. Count distinct retry lines."
+        },
+        "decision": {
+          "id": 3,
+          "novelty": 2,
+          "usefulness": 5,
+          "feasibility": 5,
+          "verdict": "kill",
+          "reason": "duplicate of #12",
+          "file": "lib/mercenary/presenter.rb",
+          "grounding": "Subcommand presentation already deduplicates command objects and renders summaries. Per-child retries are unverified."
+        }
+      },
+      {
+        "id": 4,
+        "round": 1,
+        "operator": "cross-domain analogy",
+        "idea": {
+          "title": "The Reversible Repair",
+          "pitch": "On a miss, abort dispatch and print the recognized command prefix with a conservator’s removable insert, `tool remote [add|remove]`, plus `tool remote --help` for a safe retry. Assumes access to the matched path, child names and action-free help."
+        },
+        "check": {
+          "id": 4,
+          "novelty": 2,
+          "usefulness": 5,
+          "feasibility": 5,
+          "crossing": null,
+          "grounded": true,
+          "file": "lib/mercenary/command.rb",
+          "grounding": "full_name builds the canonical path, commands exposes children and --help exits. Miss handling is new.",
+          "feedback": "Differentiate this from the first pitch by explaining why parent help is preferable."
+        },
+        "critique": {
+          "id": 4,
+          "failure": "A deeper miss produces help for the wrong ancestor.",
+          "check": "Trace `tool remote origin typo`. Expect only origin's children and `tool remote origin --help`."
+        },
+        "decision": {
+          "id": 4,
+          "novelty": 2,
+          "usefulness": 4,
+          "feasibility": 5,
+          "verdict": "kill",
+          "reason": "duplicate of #12",
+          "file": "lib/mercenary/command.rb",
+          "grounding": "full_name builds the matched command path and commands exposes local choices. Miss-specific help is unverified."
+        }
+      },
+      {
+        "id": 7,
+        "round": 2,
+        "operator": "cross-domain analogy",
+        "idea": {
+          "title": "The Loan Desk",
+          "pitch": "On a miss, cancel dispatch and print a numbered A–Z catalogue of local commands, aliases filed together. Borrow a label with `tool --label remote 3` to read usage only. Assumes enumerable children and aliases."
+        },
+        "check": {
+          "id": 7,
+          "novelty": 3,
+          "usefulness": 3,
+          "feasibility": 4,
+          "crossing": null,
+          "grounded": true,
+          "file": "lib/mercenary/presenter.rb",
+          "grounding": "Subcommand presentation deduplicates aliases and renders summaries. Numbering and the usage-only switch are proposed.",
+          "feedback": "Print a direct help retry alongside each numbered choice."
+        },
+        "critique": {
+          "id": 7,
+          "failure": "Adding an alphabetically earlier command silently changes what label 3 means.",
+          "check": "Compare numbered catalogues before and after inserting one earlier sibling."
+        },
+        "decision": {
+          "id": 7,
+          "novelty": 3,
+          "usefulness": 2,
+          "feasibility": 3,
+          "verdict": "kill",
+          "reason": "Alphabetical labels shift when commands change, making saved retries unreliable.",
+          "file": "lib/mercenary/presenter.rb",
+          "grounding": "The presenter groups aliases by command identity. Numbered lookup and --label are unverified."
+        }
+      },
+      {
+        "id": 8,
+        "round": 2,
+        "operator": "cross-domain analogy",
+        "idea": {
+          "title": "The Restoration Lightbox",
+          "pitch": "On a miss, halt dispatch and exhibit local commands in three bands by letters changed, counting each alias toward its original’s best match. Try `tool --compare remote remove` to inspect the spelling repair without dispatch. Assumes readable names and aliases."
+        },
+        "check": {
+          "id": 8,
+          "novelty": 3,
+          "usefulness": 3,
+          "feasibility": 3,
+          "crossing": null,
+          "grounded": true,
+          "file": "lib/mercenary/command.rb",
+          "grounding": "Names and aliases are readable. Alias entries reference the same command. Distance scoring and comparison mode are proposed.",
+          "feedback": "Show the closest repair inline with a safe help retry."
+        },
+        "critique": {
+          "id": 8,
+          "failure": "The comparison invocation omits the original typo, so it cannot explain the repair.",
+          "check": "Trace two different typos yielding the same `--compare remote remove` invocation."
+        },
+        "decision": {
+          "id": 8,
+          "novelty": 3,
+          "usefulness": 2,
+          "feasibility": 3,
+          "verdict": "kill",
+          "reason": "The comparison retry loses the original typo, so it cannot explain the spelling change.",
+          "file": "lib/mercenary/command.rb",
+          "grounding": "Names and aliases are readable. Distance ranking and --compare are unverified."
+        }
+      },
+      {
+        "id": 10,
+        "round": 3,
+        "operator": "inversion",
+        "idea": {
+          "title": "The Flag Snitch",
+          "pitch": "On a miss, block all actions. Show `list, clear` and mark which accepts the supplied `--verbose` flag. Never echo values. Offer `tool cache --help`. Assumes readable option names and action-free help."
+        },
+        "check": {
+          "id": 10,
+          "novelty": 4,
+          "usefulness": 4,
+          "feasibility": 4,
+          "crossing": null,
+          "grounded": true,
+          "file": "lib/mercenary/option.rb",
+          "grounding": "Option#switches exposes short and long definitions. The example flag mapping is unverified.",
+          "feedback": "Account for inherited flags and handle misses without flags."
+        },
+        "critique": {
+          "id": 10,
+          "failure": "An inherited flag appears unsupported because only child options are inspected.",
+          "check": "Sketch a parent-only `--verbose` flag and verify both children inherit its compatibility."
+        },
+        "decision": {
+          "id": 10,
+          "novelty": 4,
+          "usefulness": 3,
+          "feasibility": 3,
+          "verdict": "kill",
+          "reason": "duplicate of #11",
+          "file": "lib/mercenary/option.rb",
+          "grounding": "Option#switches exposes short and long definitions. Inherited compatibility and the example flag mapping are unverified."
+        }
+      },
+      {
+        "id": 11,
+        "round": 3,
+        "operator": "cross-domain analogy",
+        "idea": {
+          "title": "The Condition Report",
+          "pitch": "On a miss, freeze dispatch and mark which local commands accept the supplied flag names. Print `1. list ✓ --all → tool cache list --help` and `2. clear ✗ --all → tool cache clear --help`. Discard values and exit. Assumes readable flag definitions and action-free help."
+        },
+        "check": {
+          "id": 11,
+          "novelty": 2,
+          "usefulness": 5,
+          "feasibility": 4,
+          "crossing": null,
+          "grounded": true,
+          "file": "lib/mercenary/command.rb",
+          "grounding": "Commands expose options and full names. Help prints and exits. Example flag compatibility is unverified.",
+          "feedback": "Distinguish unknown flags from incompatible ones without exposing values."
+        },
+        "critique": {
+          "id": 11,
+          "failure": "An unknown flag earns a rejection mark beside every child, implying a known compatibility conflict.",
+          "check": "Compare proposed output for an unknown flag and a flag declared by exactly one sibling."
+        },
+        "decision": {
+          "id": 11,
+          "novelty": 3,
+          "usefulness": 4,
+          "feasibility": 3,
+          "verdict": "kill",
+          "reason": "Compatibility marks can mislead on unknown or inherited flags and add little when users supply no flags.",
+          "file": "lib/mercenary/command.rb",
+          "grounding": "Command#go registers options along the matched path. Sibling compatibility checks and value filtering are unverified."
+        }
+      },
+      {
+        "id": 2,
+        "round": 1,
+        "operator": "inversion",
+        "idea": {
+          "title": "The Fake Command",
+          "pitch": "Register a help-only trap for unknown children. At `tool cache`, it lists `list` and `clear`, prints `tool cache --help`, then exits before parent dispatch. Assumes a lookup hook and action-free help."
+        },
+        "check": {
+          "id": 2,
+          "novelty": 3,
+          "usefulness": 5,
+          "feasibility": 3,
+          "crossing": null,
+          "grounded": false,
+          "file": "lib/mercenary/command.rb",
+          "grounding": "Lookup uses exact keys and returns self on misses. The assumed trap hook is absent. Help exits.",
+          "feedback": "Define how the trap intercepts misses without becoming a selectable command."
+        },
+        "decision": {
+          "id": 2,
+          "novelty": 3,
+          "usefulness": 5,
+          "feasibility": 3,
+          "file": "lib/mercenary/command.rb",
+          "grounding": "Lookup uses exact keys and returns self on misses. The assumed trap hook is absent. Help exits.",
+          "verdict": "kill",
+          "reason": "Unverified premise."
+        }
+      }
+    ],
+    "integration": {
+      "experiment": "Mock `tool cache` with `key` (50 children, one alias) and `stats` (leaf). Mistype `tool cache keey`. Fail if either help retry falls outside the first 6 lines at 80 columns, previews exceed 3 names, aliases get separate rows, or any action runs.",
+      "first_step": "Add one failing spec for the wide subtree, captured output and zero action calls. Assume `commands` and `full_name` are readable and help exits before dispatch."
+    }
+  },
+  "ideas": [
+    {
+      "title": "The Cutaway Model",
+      "pitch": "On a miss, expose one layer beneath each local choice: `1. key (list, drop) → tool cache key --help` and `2. stats (leaf) → tool cache stats --help`. Skip the scouting trip through parent help. Exit before dispatch. Assumes readable descendants and action-free help."
+    },
+    {
+      "title": "The Stolen Space",
+      "pitch": "On `tool cache keylist`, test splits against the command tree. Show choices `key, stats`, illustrative gap `key␣list`, and copyable `tool cache key list --help`. Abort before dispatch. Assumes readable descendants and action-free help."
+    },
+    {
+      "title": "The Wrong Floor",
+      "pitch": "On `tool cache deploy`, search other branches for an exact `deploy` match. Show local choices `list, clear` and copyable `tool release deploy --help` if unique. Abort before dispatch. Assumes traversable commands and action-free help."
+    }
+  ],
+  "verdicts": [
+    "keeper",
+    "keeper",
+    "keeper"
+  ],
+  "status": "complete"
+}

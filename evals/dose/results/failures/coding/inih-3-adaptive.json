@@ -1,0 +1,120 @@
+{
+  "test": "coding",
+  "project": "inih",
+  "block": 3,
+  "arm": "adaptive",
+  "model": "gpt-6.3-astra",
+  "effort": "high",
+  "calls": [
+    {
+      "stage": "brief",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8194,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 133,
+        "reasoning_output_tokens": 0
+      },
+      "output": "{\"goal\":\"Propose small C features that help embedded developers pinpoint mistakes in streamed INI input.\",\"constraints\":\"Preserve the parser API. Keep memory use bounded. Add no dependencies. Assume ini.c and ini.h are the core parser files. Exact memory budget is unknown.\",\"success\":\"Each proposal shows a malformed INI example, the expected diagnostic, and its memory cost. Existing callers work unchanged.\",\"boundaries\":[\"No files explicitly off-limits.\",\"No breaking parser API changes.\",\"No new dependencies.\",\"Stay within streamed INI diagnostics.\",\"Avoid buffering the entire input.\"],\"starting_doses\":{\"inversion\":2,\"cross-domain analogy\":2}}"
+    },
+    {
+      "stage": "psychonaut",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8276,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 382,
+        "reasoning_output_tokens": 243
+      },
+      "output": "[\n  {\n    \"title\": \"Ghost Section\",\n    \"pitch\": \"Add an opt-in warning for `[old]\\\\n[new\\\\nrate=5` → `L3 still uses previous section after broken header L2`. Remember the failed header until a valid one arrives. Cost: one int. API unchanged.\"\n  },\n  {\n    \"title\": \"Counterfeit Equals\",\n    \"pitch\": \"On assignment failure, optionally scan `rate＝5` for the UTF-8 impostor → `L1 byte 5: fullwidth equals, expected ASCII =`. Cost: one temporary pointer and four constant bytes. API unchanged.\"\n  }\n]"
+    },
+    {
+      "stage": "psychonaut",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8287,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 361,
+        "reasoning_output_tokens": 259
+      },
+      "output": "[{\"title\":\"Reversible Infill\",\"pitch\":\"An opt-in macro would exhibit missing pieces without repairing input: `[net` → `L1 C5: missing ]`. One size_t of scratch space.\"},{\"title\":\"Raking Light\",\"pitch\":\"An opt-in macro would reveal hidden indentation with multiline parsing enabled: `a=1\\\\n b=2` → `L2 C1: indentation turns assignment into continuation`. No extra buffer or persistent state.\"}]"
+    },
+    {
+      "stage": "check",
+      "access": "read",
+      "usage": {
+        "input_tokens": 33643,
+        "cached_input_tokens": 26696,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 555,
+        "reasoning_output_tokens": 12
+      },
+      "output": "[\n  {\n    \"id\": 1,\n    \"novelty\": 4,\n    \"usefulness\": 5,\n    \"feasibility\": 5,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"ini.c\",\n    \"grounding\": \"Malformed headers leave the previous section intact. One int can track the failed line. Warning delivery remains unverified.\",\n    \"feedback\": \"Specify repeated failures and when warnings stop.\"\n  },\n  {\n    \"id\": 2,\n    \"novelty\": 3,\n    \"usefulness\": 4,\n    \"feasibility\": 5,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"ini.c\",\n    \"grounding\": \"Assignment detection accepts ASCII equals and colon. The buffered line permits a UTF-8 scan. Exact compiled memory cost is unverified.\",\n    \"feedback\": \"Exclude comments and clarify byte numbering.\"\n  },\n  {\n    \"id\": 3,\n    \"novelty\": 2,\n    \"usefulness\": 5,\n    \"feasibility\": 5,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"ini.c\",\n    \"grounding\": \"The missing-bracket branch retains the scan endpoint, supporting column calculation. Macro implementation and exact scratch cost are unverified.\",\n    \"feedback\": \"Define insertion columns around trailing whitespace and comments.\"\n  },\n  {\n    \"id\": 4,\n    \"novelty\": 4,\n    \"usefulness\": 4,\n    \"feasibility\": 5,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"ini.c\",\n    \"grounding\": \"Indented continuations precede assignment detection. Existing pointers support inspection without another buffer. Warning accuracy is unverified.\",\n    \"feedback\": \"Distinguish likely mistakes from intentional multiline values.\"\n  }\n]"
+    },
+    {
+      "stage": "psychonaut",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8541,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 499,
+        "reasoning_output_tokens": 356
+      },
+      "output": "[{\"title\":\"Error Avalanche\",\"pitch\":\"An opt-in macro would compress `oops\\\\nbad\\\\nnope\\\\nx=1` into `L1: invalid assignment` then `L2–3: 2 more` at the first different line or EOF. Each new run starts fresh. Cost: one int. API unchanged.\"},{\"title\":\"Dead Letter Office\",\"pitch\":\"An opt-in hook would flag `[net]port=80` → `L1 C6: assignment after ] ignored`. Skip comments, warn on the first offending header, then stay quiet until a clean header arrives. Cost: one flag byte and one scratch pointer. API unchanged.\"}]"
+    },
+    {
+      "stage": "psychonaut",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8539,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 705,
+        "reasoning_output_tokens": 579
+      },
+      "output": "[{\"title\":\"Loan Conditions\",\"pitch\":\"Give keys museum-style handling rules via an optional macro. `port=80\\\\n  81` → `L2: continuation forbidden for single-line key`. Leave multiline keys alone. One flag byte. API unchanged.\"},{\"title\":\"Beyond the Mat\",\"pitch\":\"Exhibit the edge a window mat hides. With an 8-byte fixed buffer, inspect the first overflow byte of `msg=a\\\\n  abcdef\\\\n` → `L2 byte 8: continuation exceeds buffer`. One temporary int. Opt-in, API unchanged.\"}]"
+    },
+    {
+      "stage": "check",
+      "access": "read",
+      "usage": {
+        "input_tokens": 34723,
+        "cached_input_tokens": 27222,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 576,
+        "reasoning_output_tokens": 42
+      },
+      "output": "[\n  {\n    \"id\": 5,\n    \"novelty\": 3,\n    \"usefulness\": 4,\n    \"feasibility\": 5,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"ini.c\",\n    \"grounding\": \"The parser tracks line numbers and retains the first error while scanning. Run compression and its one-int cost are unverified.\",\n    \"feedback\": \"Show how separate error runs preserve the first failure.\"\n  },\n  {\n    \"id\": 6,\n    \"novelty\": 4,\n    \"usefulness\": 5,\n    \"feasibility\": 5,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"ini.c\",\n    \"grounding\": \"Section parsing ignores text after the closing bracket. The warning hook, suppression rule and memory cost are unverified.\",\n    \"feedback\": \"Show how legitimate trailing comments avoid false alarms.\"\n  },\n  {\n    \"id\": 7,\n    \"novelty\": 3,\n    \"usefulness\": 4,\n    \"feasibility\": 4,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"ini.c\",\n    \"grounding\": \"Indented continuations reuse the previous key when multiline parsing is enabled. Per-key rules and their one-byte cost are unverified.\",\n    \"feedback\": \"Specify how callers declare single-line keys and account for rule storage.\"\n  },\n  {\n    \"id\": 8,\n    \"novelty\": 4,\n    \"usefulness\": 5,\n    \"feasibility\": 4,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"ini.c\",\n    \"grounding\": \"The overflow loop reads discarded bytes before continuation classification. Byte eight is the first discarded byte here. The diagnostic and one-int cost are unverified.\",\n    \"feedback\": \"Distinguish overflowing content from a newline just beyond the buffer.\"\n  }\n]"
+    },
+    {
+      "stage": "psychonaut",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8820,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 433,
+        "reasoning_output_tokens": 277
+      },
+      "output": "[\n  {\n    \"title\": \"Blame the Last Line\",\n    \"pitch\": \"An opt-in macro would pair each failure with the original verdict. `oops\\\\nx=1\\\\nport=bad` → `L3: handler rejected assignment, first failure L1`. Reuse the parser’s error int. Zero extra RAM. API unchanged.\"\n  },\n  {\n    \"title\": \"Comment Trap\",\n    \"pitch\": \"With inline comments enabled, an opt-in scan would catch separators buried in comments. `a ;=1\\\\nx=1\\\\nb ;=2` → `L1 and L3: ; hid =`. Return L1 across both runs. One scratch pointer. API unchanged.\"\n  }\n]"
+    },
+    {
+      "stage": "psychonaut",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8831,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 722,
+        "reasoning_output_tokens": 567
+      },
+      "output": "[{\"title\":\"Accession Ledger\",\"pitch\":\"Declare single-line, once-per-section keys with INI_SINGLE_ONCE(X) X(0,\\\"port\\\"). Stamp a bit per entry. `port=80\\\\nport=81` → `L2: duplicate key in section`. Eight slots cost 1 RAM byte plus key strings in ROM. API unchanged.\"},{\"title\":\"Exploded Exhibit\",\"pitch\":\"Declare single-line keys with INI_SINGLE_KEYS(X) X(\\\"port\\\") X(\\\"baud\\\"). Scan their values for a second listed assignment. `port=80 baud=9600` → `L1 C9: possible joined settings`. One scratch pointer plus 10 ROM bytes for these names. API unchanged.\"}"
+    }
+  ],
+  "status": "failed",
+  "failure": "ValueError"
+}

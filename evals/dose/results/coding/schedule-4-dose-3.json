@@ -1,0 +1,96 @@
+{
+  "test": "coding",
+  "project": "schedule",
+  "block": 4,
+  "arm": "dose-3",
+  "model": "gpt-6.3-astra",
+  "effort": "high",
+  "calls": [
+    {
+      "stage": "brief",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8220,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 182,
+        "reasoning_output_tokens": 33
+      },
+      "output": "{\"goal\":\"Propose small diagnostics that explain why a Python schedule job ran late or didn't fire.\",\"constraints\":\"Preserve default scheduling behavior. Add no dependencies. Assume the scheduler can expose timing and decision data. Verify against schedule and test_schedule.py.\",\"success\":\"A reproducible test shows the expected run time, actual scheduler check time and reason a job didn't fire. Existing scheduling tests still pass with diagnostics disabled.\",\"boundaries\":[\"No files or APIs explicitly off-limits.\",\"Keep scope to in-process scheduler diagnostics.\",\"No default timing, execution or retry changes.\",\"No new dependencies.\",\"Keep personal details, credentials and absolute paths out of diagnostics.\"],\"starting_doses\":{\"inversion\":3,\"cross-domain analogy\":3}}"
+    },
+    {
+      "stage": "psychonaut",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8298,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 247,
+        "reasoning_output_tokens": 142
+      },
+      "output": "[{\"title\":\"Steal Four Minutes\",\"pitch\":\"Arm an opt-in gap watch, skip polling from 09:59 to 10:04, then catch the verdict: due 10:00, checked 10:04, no intervening polls.\"},{\"title\":\"Poison the Queue\",\"pitch\":\"Enable an abort snapshot, make the first job raise, then inspect its stranded neighbor: due 10:00, pass started 10:01, earlier exception stopped dispatch.\"}]"
+    }
+  ],
+  "report": {
+    "status": "partial",
+    "problem": "schedule (Python). Help maintainers of a long-running in-process scheduler understand why a job didn't fire when expected. Preserve scheduling behavior by default. Propose small, concrete features. No new dependencies.",
+    "ideas": [
+      {
+        "id": 1,
+        "round": 1,
+        "operator": "inversion",
+        "idea": {
+          "title": "Steal Four Minutes",
+          "pitch": "Arm an opt-in gap watch, skip polling from 09:59 to 10:04, then catch the verdict: due 10:00, checked 10:04, no intervening polls."
+        }
+      },
+      {
+        "id": 2,
+        "round": 1,
+        "operator": "inversion",
+        "idea": {
+          "title": "Poison the Queue",
+          "pitch": "Enable an abort snapshot, make the first job raise, then inspect its stranded neighbor: due 10:00, pass started 10:01, earlier exception stopped dispatch."
+        }
+      }
+    ],
+    "dose_mode": "fixed",
+    "dose_paths": {
+      "inversion": [
+        {
+          "round": 1,
+          "dose": 3
+        }
+      ],
+      "cross-domain analogy": [
+        {
+          "round": 1,
+          "dose": 3
+        }
+      ]
+    },
+    "rounds_used": 1,
+    "bad_trips": [],
+    "brief": {
+      "goal": "Propose small diagnostics that explain why a Python schedule job ran late or didn't fire.",
+      "constraints": "Preserve default scheduling behavior. Add no dependencies. Assume the scheduler can expose timing and decision data. Verify against schedule and test_schedule.py.",
+      "success": "A reproducible test shows the expected run time, actual scheduler check time and reason a job didn't fire. Existing scheduling tests still pass with diagnostics disabled.",
+      "boundaries": [
+        "No files or APIs explicitly off-limits.",
+        "Keep scope to in-process scheduler diagnostics.",
+        "No default timing, execution or retry changes.",
+        "No new dependencies.",
+        "Keep personal details, credentials and absolute paths out of diagnostics.",
+        "Keep private data private. Never run proposed code."
+      ],
+      "starting_doses": {
+        "inversion": 3,
+        "cross-domain analogy": 3
+      }
+    },
+    "stopped_at": "psychonauts",
+    "stop_reason": "time_budget"
+  },
+  "status": "failed",
+  "failure": "TimeoutError"
+}

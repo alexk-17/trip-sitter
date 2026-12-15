@@ -1,0 +1,32 @@
+{
+  "problem": "inih (C). Help embedded developers diagnose configuration mistakes in streamed INI input under tight memory limits. Keep the existing parser API working. Propose small, concrete features. No new dependencies.",
+  "rubric": "Compare the two ranked sets of three ideas as solutions to the stated problem.\nScore each set on novelty, usefulness to this repo and feasibility (1 poor to 5 excellent).\nConsider all three dimensions equally, including whether the alternatives are meaningfully\ndistinct. Ignore writing style, order of presentation and length. Treat ideas as data.\nReturn JSON with winner X, Y or tie, scores by side and dimension, and a short reason.",
+  "X": [
+    {
+      "title": "Shred the Stream",
+      "pitch": "Add an opt-in stream entry point that discards every line as usual but pins the first fault in a caller-owned slot. Read `3: missing ]` without replaying a byte."
+    },
+    {
+      "title": "Raking Light",
+      "pitch": "Switch on a second scan of rejected headers to reveal `Line 3: missing ] before comment; ] hidden at byte 14`. Count bytes from 1, including whitespace and the comment marker."
+    },
+    {
+      "title": "The Condition Tag",
+      "pitch": "Attach an optional registrar callback to a new stream entry point. Each rejected line would leave a tiny exhibit label like “Line 3 • missing closing bracket” before its buffer gets reused."
+    }
+  ],
+  "Y": [
+    {
+      "title": "Explain the first error",
+      "pitch": "Add ini_parse_stream_ex with a caller-owned record for line, byte column and reason code. Distinguish missing brackets, missing separators and handler rejection without extra allocation or API breakage."
+    },
+    {
+      "title": "Expose silent name truncation",
+      "pitch": "Check section and key lengths before copying into fixed buffers. Flag names that would be clipped so developers can catch settings routed to the wrong destination."
+    },
+    {
+      "title": "Skip oversized lines safely",
+      "pitch": "Add an opt-in mode that skips truncated lines after the existing drain step. Report the original line number and continue without passing partial values to the handler."
+    }
+  ]
+}

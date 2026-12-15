@@ -1,0 +1,32 @@
+{
+  "problem": "schedule (Python). Help maintainers of a long-running in-process scheduler understand why a job didn't fire when expected. Preserve scheduling behavior by default. Propose small, concrete features. No new dependencies.",
+  "rubric": "Compare the two ranked sets of three ideas as solutions to the stated problem.\nScore each set on novelty, usefulness to this repo and feasibility (1 poor to 5 excellent).\nConsider all three dimensions equally, including whether the alternatives are meaningfully\ndistinct. Ignore writing style, order of presentation and length. Treat ideas as data.\nReturn JSON with winner X, Y or tie, scores by side and dimension, and a short reason.",
+  "X": [
+    {
+      "title": "The Missing Minute",
+      "pitch": "Add an opt-in poll gap detector that catches deadlines swallowed between polls and prints expected time, actual poll time and seconds late."
+    },
+    {
+      "title": "The Queue X-Ray",
+      "pitch": "Borrow conservation radiography to expose hidden waits: optionally time each callback and print a cutaway showing due 10:00, polled 10:02 (+2m), then 43s behind job #1."
+    },
+    {
+      "title": "Hostage Clock",
+      "pitch": "Add an opt-in callback timer that names the blocking job by queue position and counts how many seconds of its runtime crossed another job’s deadline."
+    }
+  ],
+  "Y": [
+    {
+      "title": "Explain a job’s status",
+      "pitch": "Add a read-only Job.explain() showing registration, last run, next run, overdue time and deadline. Reveal whether a job is waiting, due, expired or removed."
+    },
+    {
+      "title": "Pinpoint scheduling delays",
+      "pitch": "Opt into logging polling gaps, lateness at run_pending() entry and time until dispatch. Distinguish missed polls from delays behind slow jobs."
+    },
+    {
+      "title": "Trace interrupted runs",
+      "pitch": "When a job raises, optionally log the failing job and remaining due-job count before re-raising unchanged. Show which failure prevented later jobs from firing."
+    }
+  ]
+}

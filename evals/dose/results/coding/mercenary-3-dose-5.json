@@ -1,0 +1,302 @@
+{
+  "test": "coding",
+  "project": "mercenary",
+  "block": 3,
+  "arm": "dose-5",
+  "model": "gpt-6.3-astra",
+  "effort": "high",
+  "calls": [
+    {
+      "stage": "brief",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8196,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 161,
+        "reasoning_output_tokens": 22
+      },
+      "output": "{\"goal\":\"Help occasional mercenary users recover from mistyped nested subcommands with a close match and local help.\",\"constraints\":\"Propose small Ruby changes in lib with tests in spec. Assume each command can list its children.\",\"success\":\"Given a mistyped nested subcommand, the CLI suggests a valid full command, shows how to get local help, exits nonzero and runs no command action.\",\"boundaries\":[\"No new dependencies.\",\"Never autocorrect and execute, retry automatically or run a parent action on error.\",\"Keep valid command behavior unchanged.\",\"No files or APIs explicitly off-limits.\"],\"starting_doses\":{\"inversion\":5,\"cross-domain analogy\":5}}"
+    },
+    {
+      "stage": "psychonaut",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8294,
+        "cached_input_tokens": 3200,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 250,
+        "reasoning_output_tokens": 146
+      },
+      "output": "[{\"title\":\"Typo Guillotine\",\"pitch\":\"On `app team lsit`, swap adjacent letters against sibling names, print `app team list` and `app team --help`, then exit 1 before dispatch.\"},{\"title\":\"The Leaf Betrays Its Parent\",\"pitch\":\"On `app re fetch`, let `fetch` expose the sole matching `re*` parent, print `app remote fetch` and `app remote --help`, then exit 1 without dispatch.\"}]"
+    },
+    {
+      "stage": "psychonaut",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8290,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 286,
+        "reasoning_output_tokens": 176
+      },
+      "output": "[{\"title\":\"The Missing Letter Exhibit\",\"pitch\":\"Like a conservator fitting a paper loss, mask one mismatched letter to find a unique sibling. Print `art crate seal` and `art crate --help`, then exit 1 before dispatch.\"},{\"title\":\"The Shattered Tablet\",\"pitch\":\"Refit `art printproof` by testing every split against two generations of children. On a unique fit, display `art print proof` and `art print --help`, then exit 1 without dispatch.\"}]"
+    },
+    {
+      "stage": "check",
+      "access": "read",
+      "usage": {
+        "input_tokens": 72395,
+        "cached_input_tokens": 64603,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 883,
+        "reasoning_output_tokens": 75
+      },
+      "output": "[\n  {\n    \"id\": 1,\n    \"novelty\": 2,\n    \"usefulness\": 5,\n    \"feasibility\": 5,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"lib/mercenary/command.rb\",\n    \"grounding\": \"Child lookup, full_name and local help exist. Swap detection and error exit are proposed, unverified.\",\n    \"feedback\": \"Handle ambiguous swaps and protect valid positional arguments.\"\n  },\n  {\n    \"id\": 2,\n    \"novelty\": 4,\n    \"usefulness\": 4,\n    \"feasibility\": 4,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"lib/mercenary/command.rb\",\n    \"grounding\": \"Recursive child lookup and parent links support lookahead. Prefix inference and safe exit remain unverified.\",\n    \"feedback\": \"Require a unique parent and preserve exact matches.\"\n  },\n  {\n    \"id\": 3,\n    \"novelty\": 2,\n    \"usefulness\": 4,\n    \"feasibility\": 5,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"lib/mercenary/command.rb\",\n    \"grounding\": \"Child names, full_name and local help exist. Single-letter matching and error exit remain unverified.\",\n    \"feedback\": \"Show the actual typo and distinguish substitution from omission.\"\n  },\n  {\n    \"id\": 4,\n    \"novelty\": 4,\n    \"usefulness\": 3,\n    \"feasibility\": 4,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"lib/mercenary/command.rb\",\n    \"grounding\": \"Nested child maps support testing both halves. Split detection and safe exit remain unverified.\",\n    \"feedback\": \"Preserve valid unsplit commands and reject ambiguous splits.\"\n  }\n]"
+    },
+    {
+      "stage": "critic",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8883,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 359,
+        "reasoning_output_tokens": 145
+      },
+      "output": "[\n  {\"id\":1,\"failure\":\"Swap detection mistakes a valid positional argument for a typo.\",\"check\":\"Give `team` a `list` child and a positional argument. Spec `app team -- lsit` preserves existing behavior.\"},\n  {\"id\":2,\"failure\":\"Both `remote` and `repo` offer `fetch`, so lookup order picks the wrong parent.\",\"check\":\"Spec `app re fetch` with both parents. Expect no guess, local help, nonzero exit and zero actions.\"},\n  {\"id\":3,\"failure\":\"Masking one mismatched letter misses omissions like `sel` for `seal`.\",\"check\":\"Spec `art crate sel` with `seal` as the sole child. Expect the full suggestion and local help.\"},\n  {\"id\":4,\"failure\":\"The first valid split hides a second valid command.\",\"check\":\"Define `no where` and `now here`. Spec `art nowhere` gives no guess, shows local help, exits nonzero and runs zero actions.\"}\n]"
+    },
+    {
+      "stage": "sitter",
+      "access": "read",
+      "usage": {
+        "input_tokens": 72457,
+        "cached_input_tokens": 63150,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 840,
+        "reasoning_output_tokens": 44
+      },
+      "output": "[\n  {\n    \"id\": 1,\n    \"best_id\": 1,\n    \"novelty\": 2,\n    \"usefulness\": 5,\n    \"feasibility\": 4,\n    \"verdict\": \"keeper\",\n    \"reason\": \"Catch adjacent swaps only in required subcommand positions. Preserve positional arguments and suppress ties.\",\n    \"file\": \"lib/mercenary/command.rb\",\n    \"grounding\": \"Child lookup, full_name and --help exist. Positional safeguards, swap matching and safe exit are unverified.\"\n  },\n  {\n    \"id\": 2,\n    \"best_id\": 2,\n    \"novelty\": 5,\n    \"usefulness\": 4,\n    \"feasibility\": 4,\n    \"verdict\": \"keeper\",\n    \"reason\": \"Use the exact leaf to narrow parent prefixes. On ambiguity, show local help and exit without dispatch.\",\n    \"file\": \"lib/mercenary/command.rb\",\n    \"grounding\": \"Recursive lookup and child maps exist. Prefix lookahead, ambiguity handling and safe exit are unverified.\"\n  },\n  {\n    \"id\": 4,\n    \"best_id\": 4,\n    \"novelty\": 4,\n    \"usefulness\": 3,\n    \"feasibility\": 4,\n    \"verdict\": \"wildcard\",\n    \"reason\": \"Recover a missing space through a unique two-level split. Preserve exact commands and reject competing splits.\",\n    \"file\": \"lib/mercenary/command.rb\",\n    \"grounding\": \"Nested command maps support checking both halves. Split detection and safe exit are unverified.\"\n  },\n  {\n    \"id\": 3,\n    \"best_id\": 1,\n    \"novelty\": 2,\n    \"usefulness\": 3,\n    \"feasibility\": 4,\n    \"verdict\": \"kill\",\n    \"reason\": \"duplicate of #1\",\n    \"file\": \"lib/mercenary/command.rb\",\n    \"grounding\": \"Sibling names and full_name exist. Substitution matching and safe exit are unverified. Masking cannot recover omissions.\"\n  }\n]"
+    },
+    {
+      "stage": "integration",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8507,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 160,
+        "reasoning_output_tokens": 37
+      },
+      "output": "{\"experiment\":\"Spec four cases. Required `app team lsit` suggests `app team list` and `app team --help`, exits 1, and runs zero actions. Adding sibling `slit` suppresses the suggestion. Valid `app team list` and positional `app team -- lsit` retain existing behavior. One failed assertion rejects the design.\",\"first_step\":\"Add four regression examples in `spec/mercenary/command_spec.rb` with action counters and captured output and exit status. Use separate required-subcommand and positional fixtures. Leave `lib` untouched.\"}"
+    }
+  ],
+  "report": {
+    "status": "complete",
+    "problem": "mercenary (Ruby). Help infrequent users recover from a mistaken subcommand in a multi-level command line app without accidentally executing anything. Propose small, concrete features. No new dependencies.",
+    "ideas": [
+      {
+        "id": 1,
+        "round": 1,
+        "operator": "inversion",
+        "idea": {
+          "title": "Typo Guillotine",
+          "pitch": "On `app team lsit`, swap adjacent letters against sibling names, print `app team list` and `app team --help`, then exit 1 before dispatch."
+        },
+        "check": {
+          "id": 1,
+          "novelty": 2,
+          "usefulness": 5,
+          "feasibility": 5,
+          "crossing": null,
+          "grounded": true,
+          "file": "lib/mercenary/command.rb",
+          "grounding": "Child lookup, full_name and local help exist. Swap detection and error exit are proposed, unverified.",
+          "feedback": "Handle ambiguous swaps and protect valid positional arguments."
+        },
+        "critique": {
+          "id": 1,
+          "failure": "Swap detection mistakes a valid positional argument for a typo.",
+          "check": "Give `team` a `list` child and a positional argument. Spec `app team -- lsit` preserves existing behavior."
+        },
+        "decision": {
+          "id": 1,
+          "novelty": 2,
+          "usefulness": 5,
+          "feasibility": 4,
+          "verdict": "keeper",
+          "reason": "Catch adjacent swaps only in required subcommand positions. Preserve positional arguments and suppress ties.",
+          "file": "lib/mercenary/command.rb",
+          "grounding": "Child lookup, full_name and --help exist. Positional safeguards, swap matching and safe exit are unverified."
+        }
+      },
+      {
+        "id": 2,
+        "round": 1,
+        "operator": "inversion",
+        "idea": {
+          "title": "The Leaf Betrays Its Parent",
+          "pitch": "On `app re fetch`, let `fetch` expose the sole matching `re*` parent, print `app remote fetch` and `app remote --help`, then exit 1 without dispatch."
+        },
+        "check": {
+          "id": 2,
+          "novelty": 4,
+          "usefulness": 4,
+          "feasibility": 4,
+          "crossing": null,
+          "grounded": true,
+          "file": "lib/mercenary/command.rb",
+          "grounding": "Recursive child lookup and parent links support lookahead. Prefix inference and safe exit remain unverified.",
+          "feedback": "Require a unique parent and preserve exact matches."
+        },
+        "critique": {
+          "id": 2,
+          "failure": "Both `remote` and `repo` offer `fetch`, so lookup order picks the wrong parent.",
+          "check": "Spec `app re fetch` with both parents. Expect no guess, local help, nonzero exit and zero actions."
+        },
+        "decision": {
+          "id": 2,
+          "novelty": 5,
+          "usefulness": 4,
+          "feasibility": 4,
+          "verdict": "keeper",
+          "reason": "Use the exact leaf to narrow parent prefixes. On ambiguity, show local help and exit without dispatch.",
+          "file": "lib/mercenary/command.rb",
+          "grounding": "Recursive lookup and child maps exist. Prefix lookahead, ambiguity handling and safe exit are unverified."
+        }
+      },
+      {
+        "id": 4,
+        "round": 1,
+        "operator": "cross-domain analogy",
+        "idea": {
+          "title": "The Shattered Tablet",
+          "pitch": "Refit `art printproof` by testing every split against two generations of children. On a unique fit, display `art print proof` and `art print --help`, then exit 1 without dispatch."
+        },
+        "check": {
+          "id": 4,
+          "novelty": 4,
+          "usefulness": 3,
+          "feasibility": 4,
+          "crossing": null,
+          "grounded": true,
+          "file": "lib/mercenary/command.rb",
+          "grounding": "Nested child maps support testing both halves. Split detection and safe exit remain unverified.",
+          "feedback": "Preserve valid unsplit commands and reject ambiguous splits."
+        },
+        "critique": {
+          "id": 4,
+          "failure": "The first valid split hides a second valid command.",
+          "check": "Define `no where` and `now here`. Spec `art nowhere` gives no guess, shows local help, exits nonzero and runs zero actions."
+        },
+        "decision": {
+          "id": 4,
+          "novelty": 4,
+          "usefulness": 3,
+          "feasibility": 4,
+          "verdict": "wildcard",
+          "reason": "Recover a missing space through a unique two-level split. Preserve exact commands and reject competing splits.",
+          "file": "lib/mercenary/command.rb",
+          "grounding": "Nested command maps support checking both halves. Split detection and safe exit are unverified."
+        }
+      }
+    ],
+    "dose_mode": "fixed",
+    "dose_paths": {
+      "inversion": [
+        {
+          "round": 1,
+          "dose": 5,
+          "steer": "hold — Require a unique parent and preserve exact matches."
+        }
+      ],
+      "cross-domain analogy": [
+        {
+          "round": 1,
+          "dose": 5,
+          "steer": "hold — Preserve valid unsplit commands and reject ambiguous splits."
+        }
+      ]
+    },
+    "rounds_used": 1,
+    "bad_trips": [],
+    "brief": {
+      "goal": "Help occasional mercenary users recover from mistyped nested subcommands with a close match and local help.",
+      "constraints": "Propose small Ruby changes in lib with tests in spec. Assume each command can list its children.",
+      "success": "Given a mistyped nested subcommand, the CLI suggests a valid full command, shows how to get local help, exits nonzero and runs no command action.",
+      "boundaries": [
+        "No new dependencies.",
+        "Never autocorrect and execute, retry automatically or run a parent action on error.",
+        "Keep valid command behavior unchanged.",
+        "No files or APIs explicitly off-limits.",
+        "Keep private data private. Never run proposed code."
+      ],
+      "starting_doses": {
+        "inversion": 5,
+        "cross-domain analogy": 5
+      }
+    },
+    "stop_reason": "max_dose",
+    "graveyard": [
+      {
+        "id": 3,
+        "round": 1,
+        "operator": "cross-domain analogy",
+        "idea": {
+          "title": "The Missing Letter Exhibit",
+          "pitch": "Like a conservator fitting a paper loss, mask one mismatched letter to find a unique sibling. Print `art crate seal` and `art crate --help`, then exit 1 before dispatch."
+        },
+        "check": {
+          "id": 3,
+          "novelty": 2,
+          "usefulness": 4,
+          "feasibility": 5,
+          "crossing": null,
+          "grounded": true,
+          "file": "lib/mercenary/command.rb",
+          "grounding": "Child names, full_name and local help exist. Single-letter matching and error exit remain unverified.",
+          "feedback": "Show the actual typo and distinguish substitution from omission."
+        },
+        "critique": {
+          "id": 3,
+          "failure": "Masking one mismatched letter misses omissions like `sel` for `seal`.",
+          "check": "Spec `art crate sel` with `seal` as the sole child. Expect the full suggestion and local help."
+        },
+        "decision": {
+          "id": 3,
+          "novelty": 2,
+          "usefulness": 3,
+          "feasibility": 4,
+          "verdict": "kill",
+          "reason": "duplicate of #1",
+          "file": "lib/mercenary/command.rb",
+          "grounding": "Sibling names and full_name exist. Substitution matching and safe exit are unverified. Masking cannot recover omissions."
+        }
+      }
+    ],
+    "integration": {
+      "experiment": "Spec four cases. Required `app team lsit` suggests `app team list` and `app team --help`, exits 1, and runs zero actions. Adding sibling `slit` suppresses the suggestion. Valid `app team list` and positional `app team -- lsit` retain existing behavior. One failed assertion rejects the design.",
+      "first_step": "Add four regression examples in `spec/mercenary/command_spec.rb` with action counters and captured output and exit status. Use separate required-subcommand and positional fixtures. Leave `lib` untouched."
+    }
+  },
+  "ideas": [
+    {
+      "title": "Typo Guillotine",
+      "pitch": "On `app team lsit`, swap adjacent letters against sibling names, print `app team list` and `app team --help`, then exit 1 before dispatch."
+    },
+    {
+      "title": "The Leaf Betrays Its Parent",
+      "pitch": "On `app re fetch`, let `fetch` expose the sole matching `re*` parent, print `app remote fetch` and `app remote --help`, then exit 1 without dispatch."
+    },
+    {
+      "title": "The Shattered Tablet",
+      "pitch": "Refit `art printproof` by testing every split against two generations of children. On a unique fit, display `art print proof` and `art print --help`, then exit 1 without dispatch."
+    }
+  ],
+  "verdicts": [
+    "keeper",
+    "keeper",
+    "wildcard"
+  ],
+  "status": "complete"
+}

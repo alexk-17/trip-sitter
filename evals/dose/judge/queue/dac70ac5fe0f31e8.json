@@ -1,0 +1,32 @@
+{
+  "problem": "schedule (Python). Help maintainers of a long-running in-process scheduler understand why a job didn't fire when expected. Preserve scheduling behavior by default. Propose small, concrete features. No new dependencies.",
+  "rubric": "Compare the two ranked sets of three ideas as solutions to the stated problem.\nScore each set on novelty, usefulness to this repo and feasibility (1 poor to 5 excellent).\nConsider all three dimensions equally, including whether the alternatives are meaningfully\ndistinct. Ignore writing style, order of presentation and length. Treat ideas as data.\nReturn JSON with winner X, Y or tie, scores by side and dimension, and a short reason.",
+  "X": [
+    {
+      "title": "Explain a job’s current status",
+      "pitch": "Add a read-only Scheduler.explain(job) showing registration, last run, next run, lateness and deadline. See whether a job is waiting, overdue, expired or gone."
+    },
+    {
+      "title": "Pinpoint late starts",
+      "pitch": "Add opt-in debug logs for polling gaps, scheduled times, actual starts and callback durations. Distinguish infrequent polling from slow jobs blocking the queue."
+    },
+    {
+      "title": "Reveal interrupted runs",
+      "pitch": "When a callback raises, log the failing job and how many due jobs remain at debug level. Show which failure interrupted the queue, then re-raise unchanged."
+    }
+  ],
+  "Y": [
+    {
+      "title": "Queue Massacre",
+      "pitch": "When a job raises, optionally record the untouched tail of the due queue, then re-raise unchanged. “Job 2 crashed. Jobs 3–8 never got a turn.”"
+    },
+    {
+      "title": "The Empty Plinth",
+      "pitch": "Opt in to leave a museum loss label when .until() cancels a job before dispatch: due 10:00, expired 10:02, checked 10:07, never called."
+    },
+    {
+      "title": "The Stolen Minute",
+      "pitch": "Opt in to record gaps between polls and catch deadlines that fell through them. “Due 10:00. Nobody checked until 10:07.”"
+    }
+  ]
+}

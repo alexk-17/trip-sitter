@@ -1,0 +1,674 @@
+{
+  "test": "coding",
+  "project": "mercenary",
+  "block": 5,
+  "arm": "adaptive",
+  "model": "gpt-6.3-astra",
+  "effort": "high",
+  "calls": [
+    {
+      "stage": "brief",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8193,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 164,
+        "reasoning_output_tokens": 31
+      },
+      "output": "{\"goal\":\"Propose small Ruby CLI features that help occasional Mercenary users recover from mistyped nested subcommands.\",\"constraints\":\"Assume lib contains command handling and spec covers behavior. Keep proposals small and dependency-free.\",\"success\":\"For `app project lsit`, show `app project list` and how to get project help. Exit nonzero without running any command handler.\",\"boundaries\":[\"No automatic correction, execution or fallback to a parent command.\",\"No new dependencies.\",\"Proposals only. No file access or edits.\",\"No specific files or APIs are excluded.\"],\"starting_doses\":{\"inversion\":2,\"cross-domain analogy\":2}}"
+    },
+    {
+      "stage": "psychonaut",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8278,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 211,
+        "reasoning_output_tokens": 115
+      },
+      "output": "[{\"title\":\"The Typo Trap\",\"pitch\":\"Try adjacent letter swaps against registered children. For `lsit`, print `app project list` and `app project --help`, then exit 1 before dispatch.\"},{\"title\":\"The Wrong Turn Menu\",\"pitch\":\"Turn an unknown child into a read-only menu of fully spelled sibling commands, including `app project list` and `app project --help`. Exit 1 without invoking handlers.\"}]"
+    },
+    {
+      "stage": "psychonaut",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8280,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 198,
+        "reasoning_output_tokens": 93
+      },
+      "output": "[{\"title\":\"Raking Light\",\"pitch\":\"Spot one adjacent letter swap among sibling names, mark the flaw in `lsit`, and exhibit `app project list` beside `app project --help`. Exit 1 before dispatch.\"},{\"title\":\"Open Storage\",\"pitch\":\"On a miss, open the last matched command’s drawer and display every child as a full invocation, including `app project list`, with `app project --help` on the label. Exit 1 before dispatch.\"}]"
+    },
+    {
+      "stage": "check",
+      "access": "read",
+      "usage": {
+        "input_tokens": 67153,
+        "cached_input_tokens": 59777,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 792,
+        "reasoning_output_tokens": 24
+      },
+      "output": "[\n  {\n    \"id\": 1,\n    \"novelty\": 3,\n    \"usefulness\": 5,\n    \"feasibility\": 5,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"lib/mercenary/command.rb\",\n    \"grounding\": \"Child lookup, full names and --help exist. Swap detection and early failure are proposed, unverified.\",\n    \"feedback\": \"Cover ambiguous swaps and misses with no matching swap.\"\n  },\n  {\n    \"id\": 2,\n    \"novelty\": 2,\n    \"usefulness\": 4,\n    \"feasibility\": 5,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"lib/mercenary/command.rb\",\n    \"grounding\": \"Registered children, full names and --help support the menu. Miss handling and exit status remain unverified.\",\n    \"feedback\": \"Put the likeliest correction first to reduce scanning.\"\n  },\n  {\n    \"id\": 3,\n    \"novelty\": 3,\n    \"usefulness\": 5,\n    \"feasibility\": 4,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"lib/mercenary/command.rb\",\n    \"grounding\": \"Child names, full paths and --help are available. Swap highlighting and early failure remain unverified.\",\n    \"feedback\": \"Show the swapped letters clearly without relying on color.\"\n  },\n  {\n    \"id\": 4,\n    \"novelty\": 1,\n    \"usefulness\": 4,\n    \"feasibility\": 5,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"lib/mercenary/presenter.rb\",\n    \"grounding\": \"The presenter lists unique children. Full invocation formatting and failure before dispatch remain unverified.\",\n    \"feedback\": \"Differentiate this from the menu with a compact recovery hint.\"\n  }\n]"
+    },
+    {
+      "stage": "psychonaut",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8506,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 288,
+        "reasoning_output_tokens": 179
+      },
+      "output": "[{\"title\":\"The Letter Shredder\",\"pitch\":\"Match sibling names by sorted letters. For `lsit`, show `app project list`. Show all ties, always print `app project --help`, then exit 1 before dispatch.\"},{\"title\":\"The Rejection Dictionary\",\"pitch\":\"Let authors register rejection-only hints like `lsit` → `app project list`. Print every matching hint or just `app project --help` on a miss. Always include help and exit 1 before dispatch.\"}]"
+    },
+    {
+      "stage": "psychonaut",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8508,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 248,
+        "reasoning_output_tokens": 135
+      },
+      "output": "[{\"title\":\"Accession Match\",\"pitch\":\"Match sorted letters to a unique child’s catalog key. Exhibit `l[si]t → l[is]t`, `app project list` and `app project --help`. Exit 1 before dispatch.\"},{\"title\":\"The Errata Label\",\"pitch\":\"Let authors pin a museum-style correction label to a known typo. For `lsit`, print `si → is`, `app project list` and `app project --help`. Exit 1 without invoking handlers.\"}]"
+    },
+    {
+      "stage": "check",
+      "access": "read",
+      "usage": {
+        "input_tokens": 68005,
+        "cached_input_tokens": 60963,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 702,
+        "reasoning_output_tokens": 7
+      },
+      "output": "[\n  {\n    \"id\": 5,\n    \"novelty\": 3,\n    \"usefulness\": 5,\n    \"feasibility\": 5,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"lib/mercenary/command.rb\",\n    \"grounding\": \"Child lookup, full names and help switches exist. Sorted-letter matching and early rejection are proposed.\",\n    \"feedback\": \"Deduplicate aliases and rank closer spellings first.\"\n  },\n  {\n    \"id\": 6,\n    \"novelty\": 3,\n    \"usefulness\": 4,\n    \"feasibility\": 4,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"lib/mercenary/command.rb\",\n    \"grounding\": \"Commands register children and executable aliases. Rejection-only hints would need separate storage.\",\n    \"feedback\": \"Validate hint targets and cover unregistered typos.\"\n  },\n  {\n    \"id\": 7,\n    \"novelty\": 2,\n    \"usefulness\": 4,\n    \"feasibility\": 4,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"lib/mercenary/command.rb\",\n    \"grounding\": \"Child names and full command paths are available. Catalog keys and difference highlighting are proposed.\",\n    \"feedback\": \"Define safe output for ties and unmatched spellings.\"\n  },\n  {\n    \"id\": 8,\n    \"novelty\": 2,\n    \"usefulness\": 4,\n    \"feasibility\": 4,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"lib/mercenary/command.rb\",\n    \"grounding\": \"Commands support nested registration and help. Typo labels and rejection handling would be new.\",\n    \"feedback\": \"Generate the highlighted difference and guarantee rejection on unknown typos.\"\n  }\n]"
+    },
+    {
+      "stage": "psychonaut",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8740,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 203,
+        "reasoning_output_tokens": 78
+      },
+      "output": "[\n  {\"title\":\"Alias Knockout\",\"pitch\":\"Rank siblings by fewest single-letter edits, letting each command keep only its best alias or name score. For `lsit`, print `app project list` and `app project --help`, then exit 1 before dispatch.\"},\n  {\"title\":\"The Order Snitch\",\"pitch\":\"Rank siblings by the fraction of letter pairs still in order (`lsit` keeps 5 of 6). Merge aliases by best score, print `app project list` and `app project --help`, then exit 1 before dispatch.\"}\n]"
+    },
+    {
+      "stage": "psychonaut",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8744,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 464,
+        "reasoning_output_tokens": 339
+      },
+      "output": "[{\"title\":\"The Window Mount\",\"pitch\":\"Mat out the middle of `lsit`. Match siblings by length and exposed ends. Exhibit `app project list` if unique. Always print `app project --help`, alone on ties or misses. Exit 1 before dispatch.\"},{\"title\":\"The Consonant Cast\",\"pitch\":\"Cast each sibling’s consonants in order. Fit `lsit` to `lst` and display `app project list` for manual retyping. Always show `app project --help`, alone on ties or misses. Exit 1 without running handlers.\"}]"
+    },
+    {
+      "stage": "check",
+      "access": "read",
+      "usage": {
+        "input_tokens": 58962,
+        "cached_input_tokens": 51770,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 732,
+        "reasoning_output_tokens": 40
+      },
+      "output": "[\n  {\n    \"id\": 9,\n    \"novelty\": 3,\n    \"usefulness\": 4,\n    \"feasibility\": 4,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"lib/mercenary/command.rb\",\n    \"grounding\": \"Aliases share command objects. Full names are available. Edit ranking and safe exit remain unverified.\",\n    \"feedback\": \"Count adjacent swaps as one edit and define a tie policy.\"\n  },\n  {\n    \"id\": 10,\n    \"novelty\": 4,\n    \"usefulness\": 4,\n    \"feasibility\": 4,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"lib/mercenary/command.rb\",\n    \"grounding\": \"Sibling names and aliases are available. The 5-of-6 count checks out. Ranking and exit behavior remain unverified.\",\n    \"feedback\": \"Define how repeated letters and missing pairs affect scores.\"\n  },\n  {\n    \"id\": 11,\n    \"novelty\": 3,\n    \"usefulness\": 3,\n    \"feasibility\": 5,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"lib/mercenary/command.rb\",\n    \"grounding\": \"Child names and full command paths are available. Unique matching and safe exit remain unverified.\",\n    \"feedback\": \"Check interior letters too, so unrelated words cannot win by their ends alone.\"\n  },\n  {\n    \"id\": 12,\n    \"novelty\": 3,\n    \"usefulness\": 3,\n    \"feasibility\": 5,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"lib/mercenary/command.rb\",\n    \"grounding\": \"Child names are accessible. Both example spellings yield lst. Consonant matching and safe exit remain unverified.\",\n    \"feedback\": \"Reject empty consonant signatures and limit length differences.\"\n  }\n]"
+    },
+    {
+      "stage": "critic",
+      "access": "none",
+      "usage": {
+        "input_tokens": 10307,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 755,
+        "reasoning_output_tokens": 159
+      },
+      "output": "[\n  {\"id\":1,\"failure\":\"A missing letter bypasses the swap trap and may reach the parent handler.\",\"check\":\"Spec `app project lst` with handler spies. Require project help, exit 1 and zero calls.\"},\n  {\"id\":2,\"failure\":\"A long sibling menu buries the likely correction.\",\"check\":\"Mock 30 siblings with `list` registered last. Check whether `app project list` appears in the first three suggestions.\"},\n  {\"id\":3,\"failure\":\"Color-only highlighting makes the swapped letters invisible in plain text.\",\"check\":\"Inspect a color-free output fixture for `l[si]t → l[is]t`.\"},\n  {\"id\":4,\"failure\":\"At greater depth, the presenter may drop an ancestor from the suggested invocation.\",\"check\":\"Spec `app team project lsit`. Require `app team project list` and `app team project --help`.\"},\n  {\"id\":5,\"failure\":\"Distant anagrams get equal billing with a one-swap correction.\",\"check\":\"Compare `lsit` against `silt` and `list` in that order. Check whether `list` ranks first.\"},\n  {\"id\":6,\"failure\":\"A rejection hint stored as an alias could execute the suggested command.\",\"check\":\"Spec a registered `lsit` hint with parent and child spies. Require exit 1 and zero calls.\"},\n  {\"id\":7,\"failure\":\"A shared catalog key can suppress the obvious correction.\",\"check\":\"Give `list` and `silt` the same parent. Check whether `lsit` still surfaces `app project list`.\"},\n  {\"id\":8,\"failure\":\"A hand-written correction label can point to a renamed command.\",\"check\":\"Rename `list` to `show` in a fixture and retain the old label. Check for a stale `app project list` suggestion.\"},\n  {\"id\":9,\"failure\":\"Counting a swap as two edits lets an unrelated alias beat `list`.\",\"check\":\"Compare `lsit` against `list` and another command's alias `sit`. Check whether `list` survives the ranking.\"},\n  {\"id\":10,\"failure\":\"A longer command containing every input letter in order can outrank `list`.\",\"check\":\"Score `lsit` against `ls-item` and `list` by hand. Look for a 6/6 versus 5/6 upset.\"},\n  {\"id\":11,\"failure\":\"An unrelated sibling with matching ends can hide the correction.\",\"check\":\"Give `list` and `lint` the same parent. Check whether `lsit` yields help alone.\"},\n  {\"id\":12,\"failure\":\"Removing vowels collapses `list` and `last` into the same signature.\",\"check\":\"Compare `lsit`, `list` and `last` by hand. All yield `lst`, triggering help alone.\"}\n]"
+    },
+    {
+      "stage": "sitter",
+      "access": "read",
+      "usage": {
+        "input_tokens": 82807,
+        "cached_input_tokens": 72803,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 1760,
+        "reasoning_output_tokens": 101
+      },
+      "output": "[\n  {\n    \"id\": 9,\n    \"best_id\": 9,\n    \"novelty\": 3,\n    \"usefulness\": 5,\n    \"feasibility\": 4,\n    \"verdict\": \"keeper\",\n    \"reason\": \"Covers swaps and omissions. Count swaps as one edit, retain ties and reject every miss before dispatch.\",\n    \"file\": \"lib/mercenary/command.rb\",\n    \"grounding\": \"Aliases share command objects. Edit ranking and safe rejection are unverified.\"\n  },\n  {\n    \"id\": 1,\n    \"best_id\": 1,\n    \"novelty\": 3,\n    \"usefulness\": 5,\n    \"feasibility\": 5,\n    \"verdict\": \"keeper\",\n    \"reason\": \"One adjacent swap finds list cheaply. Show all matches and reject unmatched typos with project help.\",\n    \"file\": \"lib/mercenary/command.rb\",\n    \"grounding\": \"Child lookup, full_name and --help exist. A miss returns self. Swap detection and early exit are unverified.\"\n  },\n  {\n    \"id\": 2,\n    \"best_id\": 2,\n    \"novelty\": 2,\n    \"usefulness\": 4,\n    \"feasibility\": 5,\n    \"verdict\": \"keeper\",\n    \"reason\": \"Every registered sibling remains discoverable even after a severe typo. Long menus cost scanning time.\",\n    \"file\": \"lib/mercenary/presenter.rb\",\n    \"grounding\": \"The presenter lists unique child commands. Full invocation menus and rejection before dispatch are unverified.\"\n  },\n  {\n    \"id\": 6,\n    \"best_id\": 6,\n    \"novelty\": 4,\n    \"usefulness\": 3,\n    \"feasibility\": 4,\n    \"verdict\": \"wildcard\",\n    \"reason\": \"Author hints catch recurring mistakes beyond spelling similarity. Validate targets and keep hints outside executable aliases.\",\n    \"file\": \"lib/mercenary/command.rb\",\n    \"grounding\": \"Aliases enter the executable command lookup. Separate rejection hints and safe exit are unverified.\"\n  },\n  {\n    \"id\": 3,\n    \"best_id\": 1,\n    \"novelty\": 3,\n    \"usefulness\": 4,\n    \"feasibility\": 4,\n    \"verdict\": \"kill\",\n    \"reason\": \"duplicate of #1\",\n    \"file\": \"lib/mercenary/command.rb\",\n    \"grounding\": \"Child names and full_name exist. Swap highlighting and safe rejection are unverified.\"\n  },\n  {\n    \"id\": 4,\n    \"best_id\": 2,\n    \"novelty\": 2,\n    \"usefulness\": 4,\n    \"feasibility\": 5,\n    \"verdict\": \"kill\",\n    \"reason\": \"duplicate of #2\",\n    \"file\": \"lib/mercenary/presenter.rb\",\n    \"grounding\": \"The presenter deduplicates child summaries. Full invocation formatting and early exit are unverified.\"\n  },\n  {\n    \"id\": 5,\n    \"best_id\": 5,\n    \"novelty\": 3,\n    \"usefulness\": 3,\n    \"feasibility\": 5,\n    \"verdict\": \"kill\",\n    \"reason\": \"Sorted letters give silt and list equal weight and miss every omitted letter.\",\n    \"file\": \"lib/mercenary/command.rb\",\n    \"grounding\": \"Registered child names are available. Anagram matching and safe rejection are unverified.\"\n  },\n  {\n    \"id\": 7,\n    \"best_id\": 5,\n    \"novelty\": 2,\n    \"usefulness\": 2,\n    \"feasibility\": 4,\n    \"verdict\": \"kill\",\n    \"reason\": \"duplicate of #5\",\n    \"file\": \"lib/mercenary/command.rb\",\n    \"grounding\": \"Child names and recursive full_name exist. Sorted keys, highlighting and early exit are unverified.\"\n  },\n  {\n    \"id\": 8,\n    \"best_id\": 6,\n    \"novelty\": 2,\n    \"usefulness\": 3,\n    \"feasibility\": 4,\n    \"verdict\": \"kill\",\n    \"reason\": \"duplicate of #6\",\n    \"file\": \"lib/mercenary/command.rb\",\n    \"grounding\": \"Nested command registration exists. Typo labels, target validation and safe rejection are unverified.\"\n  },\n  {\n    \"id\": 10,\n    \"best_id\": 10,\n    \"novelty\": 4,\n    \"usefulness\": 2,\n    \"feasibility\": 3,\n    \"verdict\": \"kill\",\n    \"reason\": \"ls-item preserves all six input pairs and beats list's five despite being a worse correction.\",\n    \"file\": \"lib/mercenary/command.rb\",\n    \"grounding\": \"Names and aliases are available. Pair counts follow from the examples. Ranking and safe exit are unverified.\"\n  },\n  {\n    \"id\": 11,\n    \"best_id\": 11,\n    \"novelty\": 3,\n    \"usefulness\": 2,\n    \"feasibility\": 5,\n    \"verdict\": \"kill\",\n    \"reason\": \"List and lint share length and endpoints, suppressing the intended suggestion.\",\n    \"file\": \"lib/mercenary/command.rb\",\n    \"grounding\": \"Child names are accessible. Endpoint matching and safe rejection are unverified.\"\n  },\n  {\n    \"id\": 12,\n    \"best_id\": 12,\n    \"novelty\": 3,\n    \"usefulness\": 2,\n    \"feasibility\": 5,\n    \"verdict\": \"kill\",\n    \"reason\": \"List, last and lsit collapse to lst, hiding the correction whenever both siblings exist.\",\n    \"file\": \"lib/mercenary/command.rb\",\n    \"grounding\": \"Child names are accessible. Consonant matching and safe rejection are unverified.\"\n  }\n]"
+    },
+    {
+      "stage": "integration",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8512,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 161,
+        "reasoning_output_tokens": 69
+      },
+      "output": "{\"experiment\":\"Give `status` the alias `sit`. For `app project lsit`, a swap and a deletion should tie at one edit. Fail if either canonical suggestion or `app project --help` is missing, exit status differs from 1, or any handler runs.\",\"first_step\":\"Add one regression spec with sibling commands `list` and `status`, alias `sit`, and handler spies at every level.\"}"
+    }
+  ],
+  "report": {
+    "status": "complete",
+    "problem": "mercenary (Ruby). Help infrequent users recover from a mistaken subcommand in a multi-level command line app without accidentally executing anything. Propose small, concrete features. No new dependencies.",
+    "ideas": [
+      {
+        "id": 9,
+        "round": 3,
+        "operator": "inversion",
+        "idea": {
+          "title": "Alias Knockout",
+          "pitch": "Rank siblings by fewest single-letter edits, letting each command keep only its best alias or name score. For `lsit`, print `app project list` and `app project --help`, then exit 1 before dispatch."
+        },
+        "check": {
+          "id": 9,
+          "novelty": 3,
+          "usefulness": 4,
+          "feasibility": 4,
+          "crossing": null,
+          "grounded": true,
+          "file": "lib/mercenary/command.rb",
+          "grounding": "Aliases share command objects. Full names are available. Edit ranking and safe exit remain unverified.",
+          "feedback": "Count adjacent swaps as one edit and define a tie policy."
+        },
+        "critique": {
+          "id": 9,
+          "failure": "Counting a swap as two edits lets an unrelated alias beat `list`.",
+          "check": "Compare `lsit` against `list` and another command's alias `sit`. Check whether `list` survives the ranking."
+        },
+        "decision": {
+          "id": 9,
+          "novelty": 3,
+          "usefulness": 5,
+          "feasibility": 4,
+          "verdict": "keeper",
+          "reason": "Covers swaps and omissions. Count swaps as one edit, retain ties and reject every miss before dispatch.",
+          "file": "lib/mercenary/command.rb",
+          "grounding": "Aliases share command objects. Edit ranking and safe rejection are unverified."
+        }
+      },
+      {
+        "id": 1,
+        "round": 1,
+        "operator": "inversion",
+        "idea": {
+          "title": "The Typo Trap",
+          "pitch": "Try adjacent letter swaps against registered children. For `lsit`, print `app project list` and `app project --help`, then exit 1 before dispatch."
+        },
+        "check": {
+          "id": 1,
+          "novelty": 3,
+          "usefulness": 5,
+          "feasibility": 5,
+          "crossing": null,
+          "grounded": true,
+          "file": "lib/mercenary/command.rb",
+          "grounding": "Child lookup, full names and --help exist. Swap detection and early failure are proposed, unverified.",
+          "feedback": "Cover ambiguous swaps and misses with no matching swap."
+        },
+        "critique": {
+          "id": 1,
+          "failure": "A missing letter bypasses the swap trap and may reach the parent handler.",
+          "check": "Spec `app project lst` with handler spies. Require project help, exit 1 and zero calls."
+        },
+        "decision": {
+          "id": 1,
+          "novelty": 3,
+          "usefulness": 5,
+          "feasibility": 5,
+          "verdict": "keeper",
+          "reason": "One adjacent swap finds list cheaply. Show all matches and reject unmatched typos with project help.",
+          "file": "lib/mercenary/command.rb",
+          "grounding": "Child lookup, full_name and --help exist. A miss returns self. Swap detection and early exit are unverified."
+        }
+      },
+      {
+        "id": 2,
+        "round": 1,
+        "operator": "inversion",
+        "idea": {
+          "title": "The Wrong Turn Menu",
+          "pitch": "Turn an unknown child into a read-only menu of fully spelled sibling commands, including `app project list` and `app project --help`. Exit 1 without invoking handlers."
+        },
+        "check": {
+          "id": 2,
+          "novelty": 2,
+          "usefulness": 4,
+          "feasibility": 5,
+          "crossing": null,
+          "grounded": true,
+          "file": "lib/mercenary/command.rb",
+          "grounding": "Registered children, full names and --help support the menu. Miss handling and exit status remain unverified.",
+          "feedback": "Put the likeliest correction first to reduce scanning."
+        },
+        "critique": {
+          "id": 2,
+          "failure": "A long sibling menu buries the likely correction.",
+          "check": "Mock 30 siblings with `list` registered last. Check whether `app project list` appears in the first three suggestions."
+        },
+        "decision": {
+          "id": 2,
+          "novelty": 2,
+          "usefulness": 4,
+          "feasibility": 5,
+          "verdict": "keeper",
+          "reason": "Every registered sibling remains discoverable even after a severe typo. Long menus cost scanning time.",
+          "file": "lib/mercenary/presenter.rb",
+          "grounding": "The presenter lists unique child commands. Full invocation menus and rejection before dispatch are unverified."
+        }
+      },
+      {
+        "id": 6,
+        "round": 2,
+        "operator": "inversion",
+        "idea": {
+          "title": "The Rejection Dictionary",
+          "pitch": "Let authors register rejection-only hints like `lsit` → `app project list`. Print every matching hint or just `app project --help` on a miss. Always include help and exit 1 before dispatch."
+        },
+        "check": {
+          "id": 6,
+          "novelty": 3,
+          "usefulness": 4,
+          "feasibility": 4,
+          "crossing": null,
+          "grounded": true,
+          "file": "lib/mercenary/command.rb",
+          "grounding": "Commands register children and executable aliases. Rejection-only hints would need separate storage.",
+          "feedback": "Validate hint targets and cover unregistered typos."
+        },
+        "critique": {
+          "id": 6,
+          "failure": "A rejection hint stored as an alias could execute the suggested command.",
+          "check": "Spec a registered `lsit` hint with parent and child spies. Require exit 1 and zero calls."
+        },
+        "decision": {
+          "id": 6,
+          "novelty": 4,
+          "usefulness": 3,
+          "feasibility": 4,
+          "verdict": "wildcard",
+          "reason": "Author hints catch recurring mistakes beyond spelling similarity. Validate targets and keep hints outside executable aliases.",
+          "file": "lib/mercenary/command.rb",
+          "grounding": "Aliases enter the executable command lookup. Separate rejection hints and safe exit are unverified."
+        }
+      }
+    ],
+    "dose_mode": "adaptive",
+    "dose_paths": {
+      "inversion": [
+        {
+          "round": 1,
+          "dose": 2,
+          "steer": "hold — Cover ambiguous swaps and misses with no matching swap."
+        },
+        {
+          "round": 2,
+          "dose": 2,
+          "steer": "hold — Deduplicate aliases and rank closer spellings first."
+        },
+        {
+          "round": 3,
+          "dose": 2,
+          "steer": "hold — Count adjacent swaps as one edit and define a tie policy."
+        }
+      ],
+      "cross-domain analogy": [
+        {
+          "round": 1,
+          "dose": 2,
+          "steer": "hold — Show the swapped letters clearly without relying on color."
+        },
+        {
+          "round": 2,
+          "dose": 2,
+          "steer": "trip more — Define safe output for ties and unmatched spellings."
+        },
+        {
+          "round": 3,
+          "dose": 3,
+          "steer": "hold — Check interior letters too, so unrelated words cannot win by their ends alone."
+        }
+      ]
+    },
+    "rounds_used": 3,
+    "bad_trips": [],
+    "brief": {
+      "goal": "Propose small Ruby CLI features that help occasional Mercenary users recover from mistyped nested subcommands.",
+      "constraints": "Assume lib contains command handling and spec covers behavior. Keep proposals small and dependency-free.",
+      "success": "For `app project lsit`, show `app project list` and how to get project help. Exit nonzero without running any command handler.",
+      "boundaries": [
+        "No automatic correction, execution or fallback to a parent command.",
+        "No new dependencies.",
+        "Proposals only. No file access or edits.",
+        "No specific files or APIs are excluded.",
+        "Keep private data private. Never run proposed code."
+      ],
+      "starting_doses": {
+        "inversion": 2,
+        "cross-domain analogy": 2
+      }
+    },
+    "stop_reason": "max_rounds",
+    "graveyard": [
+      {
+        "id": 3,
+        "round": 1,
+        "operator": "cross-domain analogy",
+        "idea": {
+          "title": "Raking Light",
+          "pitch": "Spot one adjacent letter swap among sibling names, mark the flaw in `lsit`, and exhibit `app project list` beside `app project --help`. Exit 1 before dispatch."
+        },
+        "check": {
+          "id": 3,
+          "novelty": 3,
+          "usefulness": 5,
+          "feasibility": 4,
+          "crossing": null,
+          "grounded": true,
+          "file": "lib/mercenary/command.rb",
+          "grounding": "Child names, full paths and --help are available. Swap highlighting and early failure remain unverified.",
+          "feedback": "Show the swapped letters clearly without relying on color."
+        },
+        "critique": {
+          "id": 3,
+          "failure": "Color-only highlighting makes the swapped letters invisible in plain text.",
+          "check": "Inspect a color-free output fixture for `l[si]t → l[is]t`."
+        },
+        "decision": {
+          "id": 3,
+          "novelty": 3,
+          "usefulness": 4,
+          "feasibility": 4,
+          "verdict": "kill",
+          "reason": "duplicate of #1",
+          "file": "lib/mercenary/command.rb",
+          "grounding": "Child names and full_name exist. Swap highlighting and safe rejection are unverified."
+        }
+      },
+      {
+        "id": 4,
+        "round": 1,
+        "operator": "cross-domain analogy",
+        "idea": {
+          "title": "Open Storage",
+          "pitch": "On a miss, open the last matched command’s drawer and display every child as a full invocation, including `app project list`, with `app project --help` on the label. Exit 1 before dispatch."
+        },
+        "check": {
+          "id": 4,
+          "novelty": 1,
+          "usefulness": 4,
+          "feasibility": 5,
+          "crossing": null,
+          "grounded": true,
+          "file": "lib/mercenary/presenter.rb",
+          "grounding": "The presenter lists unique children. Full invocation formatting and failure before dispatch remain unverified.",
+          "feedback": "Differentiate this from the menu with a compact recovery hint."
+        },
+        "critique": {
+          "id": 4,
+          "failure": "At greater depth, the presenter may drop an ancestor from the suggested invocation.",
+          "check": "Spec `app team project lsit`. Require `app team project list` and `app team project --help`."
+        },
+        "decision": {
+          "id": 4,
+          "novelty": 2,
+          "usefulness": 4,
+          "feasibility": 5,
+          "verdict": "kill",
+          "reason": "duplicate of #2",
+          "file": "lib/mercenary/presenter.rb",
+          "grounding": "The presenter deduplicates child summaries. Full invocation formatting and early exit are unverified."
+        }
+      },
+      {
+        "id": 5,
+        "round": 2,
+        "operator": "inversion",
+        "idea": {
+          "title": "The Letter Shredder",
+          "pitch": "Match sibling names by sorted letters. For `lsit`, show `app project list`. Show all ties, always print `app project --help`, then exit 1 before dispatch."
+        },
+        "check": {
+          "id": 5,
+          "novelty": 3,
+          "usefulness": 5,
+          "feasibility": 5,
+          "crossing": null,
+          "grounded": true,
+          "file": "lib/mercenary/command.rb",
+          "grounding": "Child lookup, full names and help switches exist. Sorted-letter matching and early rejection are proposed.",
+          "feedback": "Deduplicate aliases and rank closer spellings first."
+        },
+        "critique": {
+          "id": 5,
+          "failure": "Distant anagrams get equal billing with a one-swap correction.",
+          "check": "Compare `lsit` against `silt` and `list` in that order. Check whether `list` ranks first."
+        },
+        "decision": {
+          "id": 5,
+          "novelty": 3,
+          "usefulness": 3,
+          "feasibility": 5,
+          "verdict": "kill",
+          "reason": "Sorted letters give silt and list equal weight and miss every omitted letter.",
+          "file": "lib/mercenary/command.rb",
+          "grounding": "Registered child names are available. Anagram matching and safe rejection are unverified."
+        }
+      },
+      {
+        "id": 7,
+        "round": 2,
+        "operator": "cross-domain analogy",
+        "idea": {
+          "title": "Accession Match",
+          "pitch": "Match sorted letters to a unique child’s catalog key. Exhibit `l[si]t → l[is]t`, `app project list` and `app project --help`. Exit 1 before dispatch."
+        },
+        "check": {
+          "id": 7,
+          "novelty": 2,
+          "usefulness": 4,
+          "feasibility": 4,
+          "crossing": null,
+          "grounded": true,
+          "file": "lib/mercenary/command.rb",
+          "grounding": "Child names and full command paths are available. Catalog keys and difference highlighting are proposed.",
+          "feedback": "Define safe output for ties and unmatched spellings."
+        },
+        "critique": {
+          "id": 7,
+          "failure": "A shared catalog key can suppress the obvious correction.",
+          "check": "Give `list` and `silt` the same parent. Check whether `lsit` still surfaces `app project list`."
+        },
+        "decision": {
+          "id": 7,
+          "novelty": 2,
+          "usefulness": 2,
+          "feasibility": 4,
+          "verdict": "kill",
+          "reason": "duplicate of #5",
+          "file": "lib/mercenary/command.rb",
+          "grounding": "Child names and recursive full_name exist. Sorted keys, highlighting and early exit are unverified."
+        }
+      },
+      {
+        "id": 8,
+        "round": 2,
+        "operator": "cross-domain analogy",
+        "idea": {
+          "title": "The Errata Label",
+          "pitch": "Let authors pin a museum-style correction label to a known typo. For `lsit`, print `si → is`, `app project list` and `app project --help`. Exit 1 without invoking handlers."
+        },
+        "check": {
+          "id": 8,
+          "novelty": 2,
+          "usefulness": 4,
+          "feasibility": 4,
+          "crossing": null,
+          "grounded": true,
+          "file": "lib/mercenary/command.rb",
+          "grounding": "Commands support nested registration and help. Typo labels and rejection handling would be new.",
+          "feedback": "Generate the highlighted difference and guarantee rejection on unknown typos."
+        },
+        "critique": {
+          "id": 8,
+          "failure": "A hand-written correction label can point to a renamed command.",
+          "check": "Rename `list` to `show` in a fixture and retain the old label. Check for a stale `app project list` suggestion."
+        },
+        "decision": {
+          "id": 8,
+          "novelty": 2,
+          "usefulness": 3,
+          "feasibility": 4,
+          "verdict": "kill",
+          "reason": "duplicate of #6",
+          "file": "lib/mercenary/command.rb",
+          "grounding": "Nested command registration exists. Typo labels, target validation and safe rejection are unverified."
+        }
+      },
+      {
+        "id": 10,
+        "round": 3,
+        "operator": "inversion",
+        "idea": {
+          "title": "The Order Snitch",
+          "pitch": "Rank siblings by the fraction of letter pairs still in order (`lsit` keeps 5 of 6). Merge aliases by best score, print `app project list` and `app project --help`, then exit 1 before dispatch."
+        },
+        "check": {
+          "id": 10,
+          "novelty": 4,
+          "usefulness": 4,
+          "feasibility": 4,
+          "crossing": null,
+          "grounded": true,
+          "file": "lib/mercenary/command.rb",
+          "grounding": "Sibling names and aliases are available. The 5-of-6 count checks out. Ranking and exit behavior remain unverified.",
+          "feedback": "Define how repeated letters and missing pairs affect scores."
+        },
+        "critique": {
+          "id": 10,
+          "failure": "A longer command containing every input letter in order can outrank `list`.",
+          "check": "Score `lsit` against `ls-item` and `list` by hand. Look for a 6/6 versus 5/6 upset."
+        },
+        "decision": {
+          "id": 10,
+          "novelty": 4,
+          "usefulness": 2,
+          "feasibility": 3,
+          "verdict": "kill",
+          "reason": "ls-item preserves all six input pairs and beats list's five despite being a worse correction.",
+          "file": "lib/mercenary/command.rb",
+          "grounding": "Names and aliases are available. Pair counts follow from the examples. Ranking and safe exit are unverified."
+        }
+      },
+      {
+        "id": 11,
+        "round": 3,
+        "operator": "cross-domain analogy",
+        "idea": {
+          "title": "The Window Mount",
+          "pitch": "Mat out the middle of `lsit`. Match siblings by length and exposed ends. Exhibit `app project list` if unique. Always print `app project --help`, alone on ties or misses. Exit 1 before dispatch."
+        },
+        "check": {
+          "id": 11,
+          "novelty": 3,
+          "usefulness": 3,
+          "feasibility": 5,
+          "crossing": null,
+          "grounded": true,
+          "file": "lib/mercenary/command.rb",
+          "grounding": "Child names and full command paths are available. Unique matching and safe exit remain unverified.",
+          "feedback": "Check interior letters too, so unrelated words cannot win by their ends alone."
+        },
+        "critique": {
+          "id": 11,
+          "failure": "An unrelated sibling with matching ends can hide the correction.",
+          "check": "Give `list` and `lint` the same parent. Check whether `lsit` yields help alone."
+        },
+        "decision": {
+          "id": 11,
+          "novelty": 3,
+          "usefulness": 2,
+          "feasibility": 5,
+          "verdict": "kill",
+          "reason": "List and lint share length and endpoints, suppressing the intended suggestion.",
+          "file": "lib/mercenary/command.rb",
+          "grounding": "Child names are accessible. Endpoint matching and safe rejection are unverified."
+        }
+      },
+      {
+        "id": 12,
+        "round": 3,
+        "operator": "cross-domain analogy",
+        "idea": {
+          "title": "The Consonant Cast",
+          "pitch": "Cast each sibling’s consonants in order. Fit `lsit` to `lst` and display `app project list` for manual retyping. Always show `app project --help`, alone on ties or misses. Exit 1 without running handlers."
+        },
+        "check": {
+          "id": 12,
+          "novelty": 3,
+          "usefulness": 3,
+          "feasibility": 5,
+          "crossing": null,
+          "grounded": true,
+          "file": "lib/mercenary/command.rb",
+          "grounding": "Child names are accessible. Both example spellings yield lst. Consonant matching and safe exit remain unverified.",
+          "feedback": "Reject empty consonant signatures and limit length differences."
+        },
+        "critique": {
+          "id": 12,
+          "failure": "Removing vowels collapses `list` and `last` into the same signature.",
+          "check": "Compare `lsit`, `list` and `last` by hand. All yield `lst`, triggering help alone."
+        },
+        "decision": {
+          "id": 12,
+          "novelty": 3,
+          "usefulness": 2,
+          "feasibility": 5,
+          "verdict": "kill",
+          "reason": "List, last and lsit collapse to lst, hiding the correction whenever both siblings exist.",
+          "file": "lib/mercenary/command.rb",
+          "grounding": "Child names are accessible. Consonant matching and safe rejection are unverified."
+        }
+      }
+    ],
+    "integration": {
+      "experiment": "Give `status` the alias `sit`. For `app project lsit`, a swap and a deletion should tie at one edit. Fail if either canonical suggestion or `app project --help` is missing, exit status differs from 1, or any handler runs.",
+      "first_step": "Add one regression spec with sibling commands `list` and `status`, alias `sit`, and handler spies at every level."
+    }
+  },
+  "ideas": [
+    {
+      "title": "Alias Knockout",
+      "pitch": "Rank siblings by fewest single-letter edits, letting each command keep only its best alias or name score. For `lsit`, print `app project list` and `app project --help`, then exit 1 before dispatch."
+    },
+    {
+      "title": "The Typo Trap",
+      "pitch": "Try adjacent letter swaps against registered children. For `lsit`, print `app project list` and `app project --help`, then exit 1 before dispatch."
+    },
+    {
+      "title": "The Wrong Turn Menu",
+      "pitch": "Turn an unknown child into a read-only menu of fully spelled sibling commands, including `app project list` and `app project --help`. Exit 1 without invoking handlers."
+    }
+  ],
+  "verdicts": [
+    "keeper",
+    "keeper",
+    "keeper"
+  ],
+  "status": "complete"
+}

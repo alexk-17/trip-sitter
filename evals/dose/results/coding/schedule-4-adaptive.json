@@ -1,0 +1,654 @@
+{
+  "test": "coding",
+  "project": "schedule",
+  "block": 4,
+  "arm": "adaptive",
+  "model": "gpt-6.3-astra",
+  "effort": "high",
+  "calls": [
+    {
+      "stage": "brief",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8217,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 223,
+        "reasoning_output_tokens": 87
+      },
+      "output": "{\"goal\":\"Propose small diagnostics that help schedule maintainers explain missed or late jobs in long-running Python processes.\",\"constraints\":\"Preserve default scheduling behavior. Add no dependencies. Assume schedule contains runtime code and test_schedule.py covers scheduling behavior.\",\"success\":\"An opt-in diagnostic shows expected and actual poll times, distinguishing a job not yet due from a late poll. With diagnostics disabled, existing tests pass and execution times remain unchanged.\",\"boundaries\":[\"No explicitly excluded files or APIs.\",\"No new dependencies.\",\"No default scheduling changes.\",\"Keep proposals small and focused on in-process diagnostics.\"],\"starting_doses\":{\"inversion\":2,\"cross-domain analogy\":2}}"
+    },
+    {
+      "stage": "psychonaut",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8283,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 220,
+        "reasoning_output_tokens": 112
+      },
+      "output": "[{\"title\":\"Silence Receipt\",\"pitch\":\"Opt in to make empty polls explain themselves: polled 09:59, due 10:00, too early. Next poll at 10:04? Report four minutes late.\"},{\"title\":\"Who Ate My Minute?\",\"pitch\":\"Opt in to time callbacks and flag stolen deadlines: due 10:00, another callback ran 09:58–10:03, next poll 10:04. Omit job names and arguments.\"}]"
+    },
+    {
+      "stage": "psychonaut",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8285,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 238,
+        "reasoning_output_tokens": 150
+      },
+      "output": "[\n  {\"title\":\"Condition Report\",\"pitch\":\"Opt in to give each job a museum label showing its due time, actual poll time and verdict — not yet due, on time or polled late.\"},\n  {\"title\":\"The Empty Plinth\",\"pitch\":\"Opt in to exhibit gaps between consecutive polls, placing each missed due time inside the gap so maintainers can see how long nobody checked.\"}\n]"
+    },
+    {
+      "stage": "check",
+      "access": "read",
+      "usage": {
+        "input_tokens": 54705,
+        "cached_input_tokens": 41084,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 1015,
+        "reasoning_output_tokens": 27
+      },
+      "output": "[\n  {\n    \"id\": 1,\n    \"novelty\": 3,\n    \"usefulness\": 5,\n    \"feasibility\": 5,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"schedule/__init__.py\",\n    \"grounding\": \"Job.should_run compares the current time with next_run. Diagnostic output and disabled-mode performance remain unverified.\",\n    \"feedback\": \"Include both early and late polls in the same compact format.\"\n  },\n  {\n    \"id\": 2,\n    \"novelty\": 4,\n    \"usefulness\": 4,\n    \"feasibility\": 4,\n    \"crossing\": null,\n    \"grounded\": false,\n    \"file\": \"schedule/__init__.py\",\n    \"grounding\": \"Callbacks execute sequentially after due-job selection. Timing overlap is observable, but causal attribution remains unverified.\",\n    \"feedback\": \"Report overlap without claiming causation. Include early polls too.\"\n  },\n  {\n    \"id\": 3,\n    \"novelty\": 2,\n    \"usefulness\": 5,\n    \"feasibility\": 5,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"schedule/__init__.py\",\n    \"grounding\": \"Each job stores next_run and checks it against the current time. Proposed verdicts and disabled-mode performance remain unverified.\",\n    \"feedback\": \"Show signed lateness and keep each report free of identifying details.\"\n  },\n  {\n    \"id\": 4,\n    \"novelty\": 4,\n    \"usefulness\": 3,\n    \"feasibility\": 3,\n    \"crossing\": null,\n    \"grounded\": false,\n    \"file\": \"schedule/__init__.py\",\n    \"grounding\": \"Jobs retain their next due time and skip missed repetitions. Reconstruction of every missed deadline remains unverified, especially for randomized intervals.\",\n    \"feedback\": \"Mark only known deadlines and distinguish gaps with nothing due.\"\n  }\n]"
+    },
+    {
+      "stage": "psychonaut",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8504,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 452,
+        "reasoning_output_tokens": 331
+      },
+      "output": "[{\"title\":\"Blame the Alarm\",\"pitch\":\"Opt in to pass the planned wake time into run_pending and expose two verdicts at once: wake 10:00→10:02 +2m late, job 10:03→10:02 −1m early.\"},{\"title\":\"Moving Goalposts\",\"pitch\":\"Opt in to retain the previous deadline when a pending job is rescheduled and catch the switch: old 10:00→10:04 +4m late, new 10:05→10:04 −1m early.\"}]"
+    },
+    {
+      "stage": "psychonaut",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8509,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 442,
+        "reasoning_output_tokens": 309
+      },
+      "output": "[{\"title\":\"The Shock Crate\",\"pitch\":\"Arm a loan crate’s shock recorder, then crack it open for the two extremes only: due 10:00, polled 09:58 (−2m, early) and 10:07 (+7m, late). No IDs.\"},{\"title\":\"The Pentimento\",\"pitch\":\"Opt in to trace a deadline before rescheduling, then peel back the new date at poll time: polled 10:04, original due 10:00 (+4m), revised due 10:10 (−6m, not yet due). Times only.\"}]"
+    },
+    {
+      "stage": "check",
+      "access": "read",
+      "usage": {
+        "input_tokens": 57829,
+        "cached_input_tokens": 42891,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 924,
+        "reasoning_output_tokens": 34
+      },
+      "output": "[\n  {\n    \"id\": 5,\n    \"novelty\": 4,\n    \"usefulness\": 5,\n    \"feasibility\": 5,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"schedule/__init__.py\",\n    \"grounding\": \"run_pending checks each job against next_run. Caller-supplied wake times are proposed. Disabled-mode timing remains unverified.\",\n    \"feedback\": \"Keep both verdicts and distinguish poll arrival from job evaluation.\"\n  },\n  {\n    \"id\": 6,\n    \"novelty\": 3,\n    \"usefulness\": 2,\n    \"feasibility\": 3,\n    \"crossing\": null,\n    \"grounded\": false,\n    \"file\": \"schedule/__init__.py\",\n    \"grounding\": \"Job.run reschedules after execution. Deadline changes for an unexecuted pending job are unverified.\",\n    \"feedback\": \"Identify what moves a pending deadline before treating it as missed.\"\n  },\n  {\n    \"id\": 7,\n    \"novelty\": 3,\n    \"usefulness\": 4,\n    \"feasibility\": 5,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"schedule/__init__.py\",\n    \"grounding\": \"Job.should_run compares current time with next_run. Retaining extreme offsets is proposed. Timing impact remains unverified.\",\n    \"feedback\": \"Pair both extremes with the same deadline and define when recording resets.\"\n  },\n  {\n    \"id\": 8,\n    \"novelty\": 2,\n    \"usefulness\": 2,\n    \"feasibility\": 3,\n    \"crossing\": null,\n    \"grounded\": false,\n    \"file\": \"schedule/__init__.py\",\n    \"grounding\": \"Job.run replaces next_run after execution. Revision of an outstanding deadline before execution is unverified.\",\n    \"feedback\": \"Distinguish completed runs from displaced deadlines and show the expected poll time.\"\n  }\n]"
+    },
+    {
+      "stage": "psychonaut",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8768,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 498,
+        "reasoning_output_tokens": 376
+      },
+      "output": "[{\"title\":\"Freeze the Clock\",\"pitch\":\"Opt in to replay each due check against poll entry time. Due 10:00, arrived 09:59 (not yet due), evaluated 10:01 (due). Catch a slow scan masquerading as a late poll.\"},{\"title\":\"The Missing Stamp\",\"pitch\":\"Opt in to number polls and stamp completed checks. Due 10:00, poll #7 checked 09:59 (not yet due), poll #8 arrived 10:03 (late) but aborted with stamp #7 still showing.\"}]"
+    },
+    {
+      "stage": "psychonaut",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8775,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 402,
+        "reasoning_output_tokens": 284
+      },
+      "output": "[{\"title\":\"The Contact Sheet\",\"pitch\":\"Opt in to stamp every poll onto one deadline’s contact sheet. For 10:00, read 09:58 ×3 early and 10:07 ×1 late. Start a fresh sheet when the deadline changes.\"},{\"title\":\"The Reference Strip\",\"pitch\":\"Opt in to mount a clock reference beside each deadline. For 10:00, one poll reads 10:07 late by wall clock but 09:58 early by monotonic elapsed time. Recalibrate each new deadline.\"}]"
+    },
+    {
+      "stage": "check",
+      "access": "read",
+      "usage": {
+        "input_tokens": 87954,
+        "cached_input_tokens": 75667,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 878,
+        "reasoning_output_tokens": 20
+      },
+      "output": "[\n  {\n    \"id\": 9,\n    \"novelty\": 4,\n    \"usefulness\": 5,\n    \"feasibility\": 4,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"schedule/__init__.py\",\n    \"grounding\": \"Each should_run check reads the wall clock independently. Poll-entry replay is new. Timing impact unverified.\",\n    \"feedback\": \"Keep replay observational and capture the exact evaluation timestamp.\"\n  },\n  {\n    \"id\": 10,\n    \"novelty\": 4,\n    \"usefulness\": 4,\n    \"feasibility\": 4,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"schedule/__init__.py\",\n    \"grounding\": \"run_pending evaluates all due checks before callbacks. Exceptions can interrupt polling. Completion stamps are new and unverified.\",\n    \"feedback\": \"Distinguish interrupted checks from failures after all checks finish.\"\n  },\n  {\n    \"id\": 11,\n    \"novelty\": 2,\n    \"usefulness\": 4,\n    \"feasibility\": 4,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"schedule/__init__.py\",\n    \"grounding\": \"Jobs retain next_run between polls and reschedule after successful execution. Poll aggregation and memory bounds are unverified.\",\n    \"feedback\": \"Bound timestamp buckets and preserve the final late reading across resets.\"\n  },\n  {\n    \"id\": 12,\n    \"novelty\": 4,\n    \"usefulness\": 4,\n    \"feasibility\": 3,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"schedule/__init__.py\",\n    \"grounding\": \"Due checks use local wall time. The time module is imported. Monotonic projections and clock divergence detection are unverified.\",\n    \"feedback\": \"Label elapsed-time projections clearly and account for daylight-saving transitions.\"\n  }\n]"
+    },
+    {
+      "stage": "critic",
+      "access": "none",
+      "usage": {
+        "input_tokens": 9649,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 641,
+        "reasoning_output_tokens": 106
+      },
+      "output": "[\n  {\n    \"id\": 1,\n    \"failure\": \"Empty-poll reporting goes silent when the late poll finally runs the job.\",\n    \"check\": \"Trace a 10:00 job through polls at 09:59 and 10:04. Look for both receipts.\"\n  },\n  {\n    \"id\": 3,\n    \"failure\": \"Rounded timestamps look identical while the verdict says late.\",\n    \"check\": \"Compare a 10:00:00 deadline with a poll one millisecond later. Check whether the displayed times explain the verdict.\"\n  },\n  {\n    \"id\": 5,\n    \"failure\": \"Using job evaluation time for both verdicts blames a slow scan on the caller.\",\n    \"check\": \"Trace a 10:00 wake, 10:00 arrival and 10:02 evaluation for a 10:01 job. Expect zero wake delay and one minute past due.\"\n  },\n  {\n    \"id\": 7,\n    \"failure\": \"The recorder pairs an early poll from one deadline with a late poll from another.\",\n    \"check\": \"Sketch a 10:00 deadline polled at 09:58 and 10:00, then an 11:00 deadline polled at 11:07. Check whether the extremes get paired.\"\n  },\n  {\n    \"id\": 9,\n    \"failure\": \"A second clock read crosses the deadline and reports due after the real check returned false.\",\n    \"check\": \"Trace a check one millisecond before the deadline and a diagnostic read one millisecond after. Verify the report uses the original reading.\"\n  },\n  {\n    \"id\": 10,\n    \"failure\": \"A callback exception leaves a stale stamp even though every due check finished.\",\n    \"check\": \"Trace poll #8 with all checks complete and the first callback raising. The completion stamp should already show #8.\"\n  },\n  {\n    \"id\": 11,\n    \"failure\": \"Successful rescheduling clears the late reading before anyone can inspect it.\",\n    \"check\": \"Trace a 10:00 job polled at 10:07 through rescheduling. Check whether the seven-minute delay remains visible afterward.\"\n  },\n  {\n    \"id\": 12,\n    \"failure\": \"A daylight-saving jump makes the elapsed-time projection flag a routine clock change as unexplained drift.\",\n    \"check\": \"Trace two elapsed minutes from 01:59 to 03:01 across spring-forward. Check how the report labels the nonexistent 02:01 projection.\"\n  }\n]"
+    },
+    {
+      "stage": "sitter",
+      "access": "read",
+      "usage": {
+        "input_tokens": 71192,
+        "cached_input_tokens": 61459,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 1567,
+        "reasoning_output_tokens": 171
+      },
+      "output": "[\n  {\n    \"id\": 5,\n    \"best_id\": 5,\n    \"novelty\": 5,\n    \"usefulness\": 5,\n    \"feasibility\": 4,\n    \"verdict\": \"keeper\",\n    \"reason\": \"Compare planned wake with poll entry and job deadline with evaluation to isolate caller delay.\",\n    \"file\": \"schedule/__init__.py\",\n    \"grounding\": \"Both run_pending APIs take no wake time. Optional wake tracking and unchanged timing are unverified.\"\n  },\n  {\n    \"id\": 9,\n    \"best_id\": 9,\n    \"novelty\": 4,\n    \"usefulness\": 5,\n    \"feasibility\": 4,\n    \"verdict\": \"keeper\",\n    \"reason\": \"Replay eligibility at poll entry using the original check timestamp to expose deadlines crossed during scanning.\",\n    \"file\": \"schedule/__init__.py\",\n    \"grounding\": \"Job.should_run reads datetime.now independently for each check. Observational replay and timing impact are unverified.\"\n  },\n  {\n    \"id\": 3,\n    \"best_id\": 3,\n    \"novelty\": 2,\n    \"usefulness\": 5,\n    \"feasibility\": 5,\n    \"verdict\": \"keeper\",\n    \"reason\": \"Show each deadline, check time and precise signed offset so even millisecond delays make sense.\",\n    \"file\": \"schedule/__init__.py\",\n    \"grounding\": \"Job.should_run compares datetime.now against next_run using >=. Diagnostic reports and disabled-mode timing are unverified.\"\n  },\n  {\n    \"id\": 10,\n    \"best_id\": 10,\n    \"novelty\": 5,\n    \"usefulness\": 4,\n    \"feasibility\": 4,\n    \"verdict\": \"wildcard\",\n    \"reason\": \"Stamp scan completion before callbacks to distinguish interrupted checks from execution failures.\",\n    \"file\": \"schedule/__init__.py\",\n    \"grounding\": \"sorted consumes the due-check generator before callbacks run. Completion stamps and interruption reporting are unverified.\"\n  },\n  {\n    \"id\": 1,\n    \"best_id\": 3,\n    \"novelty\": 2,\n    \"usefulness\": 4,\n    \"feasibility\": 5,\n    \"verdict\": \"kill\",\n    \"reason\": \"duplicate of #3\",\n    \"file\": \"schedule/__init__.py\",\n    \"grounding\": \"run_pending filters jobs through should_run. Empty-poll receipts and late-poll coverage are unverified.\"\n  },\n  {\n    \"id\": 7,\n    \"best_id\": 7,\n    \"novelty\": 3,\n    \"usefulness\": 3,\n    \"feasibility\": 4,\n    \"verdict\": \"kill\",\n    \"reason\": \"Extreme offsets can mix deadlines and discard the intervening polls needed to explain a delay.\",\n    \"file\": \"schedule/__init__.py\",\n    \"grounding\": \"Job.run reschedules after the callback returns. Deadline-scoped extrema and reset behavior are unverified.\"\n  },\n  {\n    \"id\": 11,\n    \"best_id\": 7,\n    \"novelty\": 2,\n    \"usefulness\": 3,\n    \"feasibility\": 3,\n    \"verdict\": \"kill\",\n    \"reason\": \"duplicate of #7\",\n    \"file\": \"schedule/__init__.py\",\n    \"grounding\": \"Job._schedule_next_run replaces next_run. Bounded poll aggregation and retention across resets are unverified.\"\n  },\n  {\n    \"id\": 12,\n    \"best_id\": 12,\n    \"novelty\": 5,\n    \"usefulness\": 3,\n    \"feasibility\": 2,\n    \"verdict\": \"kill\",\n    \"reason\": \"Elapsed-time projections can mislabel routine daylight-saving changes as clock drift.\",\n    \"file\": \"schedule/__init__.py\",\n    \"grounding\": \"The scheduler stores naive local deadlines and imports time. Monotonic projections and drift attribution are unverified.\"\n  }\n]"
+    },
+    {
+      "stage": "integration",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8538,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 153,
+        "reasoning_output_tokens": 20
+      },
+      "output": "{\"experiment\":\"Fake two polls. A 10:00 wake, 10:00 arrival and 10:02 evaluation of a 10:01 job must report zero poll delay and 60s overdue. A 10:00 wake and 10:02 arrival/evaluation of a 10:03 job must report 120s poll delay and 60s until due. Fail on any mismatch or any change in execution times with diagnostics off.\",\"first_step\":\"Add two fake-clock regression cases to test_schedule.py. Assert separate poll-entry and job-evaluation timestamps, verdicts and unchanged execution times with diagnostics off.\"}"
+    }
+  ],
+  "report": {
+    "status": "complete",
+    "problem": "schedule (Python). Help maintainers of a long-running in-process scheduler understand why a job didn't fire when expected. Preserve scheduling behavior by default. Propose small, concrete features. No new dependencies.",
+    "ideas": [
+      {
+        "id": 5,
+        "round": 2,
+        "operator": "inversion",
+        "idea": {
+          "title": "Blame the Alarm",
+          "pitch": "Opt in to pass the planned wake time into run_pending and expose two verdicts at once: wake 10:00→10:02 +2m late, job 10:03→10:02 −1m early."
+        },
+        "check": {
+          "id": 5,
+          "novelty": 4,
+          "usefulness": 5,
+          "feasibility": 5,
+          "crossing": null,
+          "grounded": true,
+          "file": "schedule/__init__.py",
+          "grounding": "run_pending checks each job against next_run. Caller-supplied wake times are proposed. Disabled-mode timing remains unverified.",
+          "feedback": "Keep both verdicts and distinguish poll arrival from job evaluation."
+        },
+        "critique": {
+          "id": 5,
+          "failure": "Using job evaluation time for both verdicts blames a slow scan on the caller.",
+          "check": "Trace a 10:00 wake, 10:00 arrival and 10:02 evaluation for a 10:01 job. Expect zero wake delay and one minute past due."
+        },
+        "decision": {
+          "id": 5,
+          "novelty": 5,
+          "usefulness": 5,
+          "feasibility": 4,
+          "verdict": "keeper",
+          "reason": "Compare planned wake with poll entry and job deadline with evaluation to isolate caller delay.",
+          "file": "schedule/__init__.py",
+          "grounding": "Both run_pending APIs take no wake time. Optional wake tracking and unchanged timing are unverified."
+        }
+      },
+      {
+        "id": 9,
+        "round": 3,
+        "operator": "inversion",
+        "idea": {
+          "title": "Freeze the Clock",
+          "pitch": "Opt in to replay each due check against poll entry time. Due 10:00, arrived 09:59 (not yet due), evaluated 10:01 (due). Catch a slow scan masquerading as a late poll."
+        },
+        "check": {
+          "id": 9,
+          "novelty": 4,
+          "usefulness": 5,
+          "feasibility": 4,
+          "crossing": null,
+          "grounded": true,
+          "file": "schedule/__init__.py",
+          "grounding": "Each should_run check reads the wall clock independently. Poll-entry replay is new. Timing impact unverified.",
+          "feedback": "Keep replay observational and capture the exact evaluation timestamp."
+        },
+        "critique": {
+          "id": 9,
+          "failure": "A second clock read crosses the deadline and reports due after the real check returned false.",
+          "check": "Trace a check one millisecond before the deadline and a diagnostic read one millisecond after. Verify the report uses the original reading."
+        },
+        "decision": {
+          "id": 9,
+          "novelty": 4,
+          "usefulness": 5,
+          "feasibility": 4,
+          "verdict": "keeper",
+          "reason": "Replay eligibility at poll entry using the original check timestamp to expose deadlines crossed during scanning.",
+          "file": "schedule/__init__.py",
+          "grounding": "Job.should_run reads datetime.now independently for each check. Observational replay and timing impact are unverified."
+        }
+      },
+      {
+        "id": 3,
+        "round": 1,
+        "operator": "cross-domain analogy",
+        "idea": {
+          "title": "Condition Report",
+          "pitch": "Opt in to give each job a museum label showing its due time, actual poll time and verdict — not yet due, on time or polled late."
+        },
+        "check": {
+          "id": 3,
+          "novelty": 2,
+          "usefulness": 5,
+          "feasibility": 5,
+          "crossing": null,
+          "grounded": true,
+          "file": "schedule/__init__.py",
+          "grounding": "Each job stores next_run and checks it against the current time. Proposed verdicts and disabled-mode performance remain unverified.",
+          "feedback": "Show signed lateness and keep each report free of identifying details."
+        },
+        "critique": {
+          "id": 3,
+          "failure": "Rounded timestamps look identical while the verdict says late.",
+          "check": "Compare a 10:00:00 deadline with a poll one millisecond later. Check whether the displayed times explain the verdict."
+        },
+        "decision": {
+          "id": 3,
+          "novelty": 2,
+          "usefulness": 5,
+          "feasibility": 5,
+          "verdict": "keeper",
+          "reason": "Show each deadline, check time and precise signed offset so even millisecond delays make sense.",
+          "file": "schedule/__init__.py",
+          "grounding": "Job.should_run compares datetime.now against next_run using >=. Diagnostic reports and disabled-mode timing are unverified."
+        }
+      },
+      {
+        "id": 10,
+        "round": 3,
+        "operator": "inversion",
+        "idea": {
+          "title": "The Missing Stamp",
+          "pitch": "Opt in to number polls and stamp completed checks. Due 10:00, poll #7 checked 09:59 (not yet due), poll #8 arrived 10:03 (late) but aborted with stamp #7 still showing."
+        },
+        "check": {
+          "id": 10,
+          "novelty": 4,
+          "usefulness": 4,
+          "feasibility": 4,
+          "crossing": null,
+          "grounded": true,
+          "file": "schedule/__init__.py",
+          "grounding": "run_pending evaluates all due checks before callbacks. Exceptions can interrupt polling. Completion stamps are new and unverified.",
+          "feedback": "Distinguish interrupted checks from failures after all checks finish."
+        },
+        "critique": {
+          "id": 10,
+          "failure": "A callback exception leaves a stale stamp even though every due check finished.",
+          "check": "Trace poll #8 with all checks complete and the first callback raising. The completion stamp should already show #8."
+        },
+        "decision": {
+          "id": 10,
+          "novelty": 5,
+          "usefulness": 4,
+          "feasibility": 4,
+          "verdict": "wildcard",
+          "reason": "Stamp scan completion before callbacks to distinguish interrupted checks from execution failures.",
+          "file": "schedule/__init__.py",
+          "grounding": "sorted consumes the due-check generator before callbacks run. Completion stamps and interruption reporting are unverified."
+        }
+      }
+    ],
+    "dose_mode": "adaptive",
+    "dose_paths": {
+      "inversion": [
+        {
+          "round": 1,
+          "dose": 2,
+          "steer": "hold — Include both early and late polls in the same compact format."
+        },
+        {
+          "round": 2,
+          "dose": 2,
+          "steer": "hold — Keep both verdicts and distinguish poll arrival from job evaluation."
+        },
+        {
+          "round": 3,
+          "dose": 2,
+          "steer": "hold — Keep replay observational and capture the exact evaluation timestamp."
+        }
+      ],
+      "cross-domain analogy": [
+        {
+          "round": 1,
+          "dose": 2,
+          "steer": "trip more — Show signed lateness and keep each report free of identifying details."
+        },
+        {
+          "round": 2,
+          "dose": 3,
+          "steer": "hold — Pair both extremes with the same deadline and define when recording resets."
+        },
+        {
+          "round": 3,
+          "dose": 3,
+          "steer": "hold — Label elapsed-time projections clearly and account for daylight-saving transitions."
+        }
+      ]
+    },
+    "rounds_used": 3,
+    "bad_trips": [],
+    "brief": {
+      "goal": "Propose small diagnostics that help schedule maintainers explain missed or late jobs in long-running Python processes.",
+      "constraints": "Preserve default scheduling behavior. Add no dependencies. Assume schedule contains runtime code and test_schedule.py covers scheduling behavior.",
+      "success": "An opt-in diagnostic shows expected and actual poll times, distinguishing a job not yet due from a late poll. With diagnostics disabled, existing tests pass and execution times remain unchanged.",
+      "boundaries": [
+        "No explicitly excluded files or APIs.",
+        "No new dependencies.",
+        "No default scheduling changes.",
+        "Keep proposals small and focused on in-process diagnostics.",
+        "Keep private data private. Never run proposed code."
+      ],
+      "starting_doses": {
+        "inversion": 2,
+        "cross-domain analogy": 2
+      }
+    },
+    "stop_reason": "max_rounds",
+    "graveyard": [
+      {
+        "id": 1,
+        "round": 1,
+        "operator": "inversion",
+        "idea": {
+          "title": "Silence Receipt",
+          "pitch": "Opt in to make empty polls explain themselves: polled 09:59, due 10:00, too early. Next poll at 10:04? Report four minutes late."
+        },
+        "check": {
+          "id": 1,
+          "novelty": 3,
+          "usefulness": 5,
+          "feasibility": 5,
+          "crossing": null,
+          "grounded": true,
+          "file": "schedule/__init__.py",
+          "grounding": "Job.should_run compares the current time with next_run. Diagnostic output and disabled-mode performance remain unverified.",
+          "feedback": "Include both early and late polls in the same compact format."
+        },
+        "critique": {
+          "id": 1,
+          "failure": "Empty-poll reporting goes silent when the late poll finally runs the job.",
+          "check": "Trace a 10:00 job through polls at 09:59 and 10:04. Look for both receipts."
+        },
+        "decision": {
+          "id": 1,
+          "novelty": 2,
+          "usefulness": 4,
+          "feasibility": 5,
+          "verdict": "kill",
+          "reason": "duplicate of #3",
+          "file": "schedule/__init__.py",
+          "grounding": "run_pending filters jobs through should_run. Empty-poll receipts and late-poll coverage are unverified."
+        }
+      },
+      {
+        "id": 7,
+        "round": 2,
+        "operator": "cross-domain analogy",
+        "idea": {
+          "title": "The Shock Crate",
+          "pitch": "Arm a loan crate’s shock recorder, then crack it open for the two extremes only: due 10:00, polled 09:58 (−2m, early) and 10:07 (+7m, late). No IDs."
+        },
+        "check": {
+          "id": 7,
+          "novelty": 3,
+          "usefulness": 4,
+          "feasibility": 5,
+          "crossing": null,
+          "grounded": true,
+          "file": "schedule/__init__.py",
+          "grounding": "Job.should_run compares current time with next_run. Retaining extreme offsets is proposed. Timing impact remains unverified.",
+          "feedback": "Pair both extremes with the same deadline and define when recording resets."
+        },
+        "critique": {
+          "id": 7,
+          "failure": "The recorder pairs an early poll from one deadline with a late poll from another.",
+          "check": "Sketch a 10:00 deadline polled at 09:58 and 10:00, then an 11:00 deadline polled at 11:07. Check whether the extremes get paired."
+        },
+        "decision": {
+          "id": 7,
+          "novelty": 3,
+          "usefulness": 3,
+          "feasibility": 4,
+          "verdict": "kill",
+          "reason": "Extreme offsets can mix deadlines and discard the intervening polls needed to explain a delay.",
+          "file": "schedule/__init__.py",
+          "grounding": "Job.run reschedules after the callback returns. Deadline-scoped extrema and reset behavior are unverified."
+        }
+      },
+      {
+        "id": 11,
+        "round": 3,
+        "operator": "cross-domain analogy",
+        "idea": {
+          "title": "The Contact Sheet",
+          "pitch": "Opt in to stamp every poll onto one deadline’s contact sheet. For 10:00, read 09:58 ×3 early and 10:07 ×1 late. Start a fresh sheet when the deadline changes."
+        },
+        "check": {
+          "id": 11,
+          "novelty": 2,
+          "usefulness": 4,
+          "feasibility": 4,
+          "crossing": null,
+          "grounded": true,
+          "file": "schedule/__init__.py",
+          "grounding": "Jobs retain next_run between polls and reschedule after successful execution. Poll aggregation and memory bounds are unverified.",
+          "feedback": "Bound timestamp buckets and preserve the final late reading across resets."
+        },
+        "critique": {
+          "id": 11,
+          "failure": "Successful rescheduling clears the late reading before anyone can inspect it.",
+          "check": "Trace a 10:00 job polled at 10:07 through rescheduling. Check whether the seven-minute delay remains visible afterward."
+        },
+        "decision": {
+          "id": 11,
+          "novelty": 2,
+          "usefulness": 3,
+          "feasibility": 3,
+          "verdict": "kill",
+          "reason": "duplicate of #7",
+          "file": "schedule/__init__.py",
+          "grounding": "Job._schedule_next_run replaces next_run. Bounded poll aggregation and retention across resets are unverified."
+        }
+      },
+      {
+        "id": 12,
+        "round": 3,
+        "operator": "cross-domain analogy",
+        "idea": {
+          "title": "The Reference Strip",
+          "pitch": "Opt in to mount a clock reference beside each deadline. For 10:00, one poll reads 10:07 late by wall clock but 09:58 early by monotonic elapsed time. Recalibrate each new deadline."
+        },
+        "check": {
+          "id": 12,
+          "novelty": 4,
+          "usefulness": 4,
+          "feasibility": 3,
+          "crossing": null,
+          "grounded": true,
+          "file": "schedule/__init__.py",
+          "grounding": "Due checks use local wall time. The time module is imported. Monotonic projections and clock divergence detection are unverified.",
+          "feedback": "Label elapsed-time projections clearly and account for daylight-saving transitions."
+        },
+        "critique": {
+          "id": 12,
+          "failure": "A daylight-saving jump makes the elapsed-time projection flag a routine clock change as unexplained drift.",
+          "check": "Trace two elapsed minutes from 01:59 to 03:01 across spring-forward. Check how the report labels the nonexistent 02:01 projection."
+        },
+        "decision": {
+          "id": 12,
+          "novelty": 5,
+          "usefulness": 3,
+          "feasibility": 2,
+          "verdict": "kill",
+          "reason": "Elapsed-time projections can mislabel routine daylight-saving changes as clock drift.",
+          "file": "schedule/__init__.py",
+          "grounding": "The scheduler stores naive local deadlines and imports time. Monotonic projections and drift attribution are unverified."
+        }
+      },
+      {
+        "id": 2,
+        "round": 1,
+        "operator": "inversion",
+        "idea": {
+          "title": "Who Ate My Minute?",
+          "pitch": "Opt in to time callbacks and flag stolen deadlines: due 10:00, another callback ran 09:58–10:03, next poll 10:04. Omit job names and arguments."
+        },
+        "check": {
+          "id": 2,
+          "novelty": 4,
+          "usefulness": 4,
+          "feasibility": 4,
+          "crossing": null,
+          "grounded": false,
+          "file": "schedule/__init__.py",
+          "grounding": "Callbacks execute sequentially after due-job selection. Timing overlap is observable, but causal attribution remains unverified.",
+          "feedback": "Report overlap without claiming causation. Include early polls too."
+        },
+        "decision": {
+          "id": 2,
+          "novelty": 4,
+          "usefulness": 4,
+          "feasibility": 4,
+          "file": "schedule/__init__.py",
+          "grounding": "Callbacks execute sequentially after due-job selection. Timing overlap is observable, but causal attribution remains unverified.",
+          "verdict": "kill",
+          "reason": "Unverified premise."
+        }
+      },
+      {
+        "id": 4,
+        "round": 1,
+        "operator": "cross-domain analogy",
+        "idea": {
+          "title": "The Empty Plinth",
+          "pitch": "Opt in to exhibit gaps between consecutive polls, placing each missed due time inside the gap so maintainers can see how long nobody checked."
+        },
+        "check": {
+          "id": 4,
+          "novelty": 4,
+          "usefulness": 3,
+          "feasibility": 3,
+          "crossing": null,
+          "grounded": false,
+          "file": "schedule/__init__.py",
+          "grounding": "Jobs retain their next due time and skip missed repetitions. Reconstruction of every missed deadline remains unverified, especially for randomized intervals.",
+          "feedback": "Mark only known deadlines and distinguish gaps with nothing due."
+        },
+        "decision": {
+          "id": 4,
+          "novelty": 4,
+          "usefulness": 3,
+          "feasibility": 3,
+          "file": "schedule/__init__.py",
+          "grounding": "Jobs retain their next due time and skip missed repetitions. Reconstruction of every missed deadline remains unverified, especially for randomized intervals.",
+          "verdict": "kill",
+          "reason": "Unverified premise."
+        }
+      },
+      {
+        "id": 6,
+        "round": 2,
+        "operator": "inversion",
+        "idea": {
+          "title": "Moving Goalposts",
+          "pitch": "Opt in to retain the previous deadline when a pending job is rescheduled and catch the switch: old 10:00→10:04 +4m late, new 10:05→10:04 −1m early."
+        },
+        "check": {
+          "id": 6,
+          "novelty": 3,
+          "usefulness": 2,
+          "feasibility": 3,
+          "crossing": null,
+          "grounded": false,
+          "file": "schedule/__init__.py",
+          "grounding": "Job.run reschedules after execution. Deadline changes for an unexecuted pending job are unverified.",
+          "feedback": "Identify what moves a pending deadline before treating it as missed."
+        },
+        "decision": {
+          "id": 6,
+          "novelty": 3,
+          "usefulness": 2,
+          "feasibility": 3,
+          "file": "schedule/__init__.py",
+          "grounding": "Job.run reschedules after execution. Deadline changes for an unexecuted pending job are unverified.",
+          "verdict": "kill",
+          "reason": "Unverified premise."
+        }
+      },
+      {
+        "id": 8,
+        "round": 2,
+        "operator": "cross-domain analogy",
+        "idea": {
+          "title": "The Pentimento",
+          "pitch": "Opt in to trace a deadline before rescheduling, then peel back the new date at poll time: polled 10:04, original due 10:00 (+4m), revised due 10:10 (−6m, not yet due). Times only."
+        },
+        "check": {
+          "id": 8,
+          "novelty": 2,
+          "usefulness": 2,
+          "feasibility": 3,
+          "crossing": null,
+          "grounded": false,
+          "file": "schedule/__init__.py",
+          "grounding": "Job.run replaces next_run after execution. Revision of an outstanding deadline before execution is unverified.",
+          "feedback": "Distinguish completed runs from displaced deadlines and show the expected poll time."
+        },
+        "decision": {
+          "id": 8,
+          "novelty": 2,
+          "usefulness": 2,
+          "feasibility": 3,
+          "file": "schedule/__init__.py",
+          "grounding": "Job.run replaces next_run after execution. Revision of an outstanding deadline before execution is unverified.",
+          "verdict": "kill",
+          "reason": "Unverified premise."
+        }
+      }
+    ],
+    "integration": {
+      "experiment": "Fake two polls. A 10:00 wake, 10:00 arrival and 10:02 evaluation of a 10:01 job must report zero poll delay and 60s overdue. A 10:00 wake and 10:02 arrival/evaluation of a 10:03 job must report 120s poll delay and 60s until due. Fail on any mismatch or any change in execution times with diagnostics off.",
+      "first_step": "Add two fake-clock regression cases to test_schedule.py. Assert separate poll-entry and job-evaluation timestamps, verdicts and unchanged execution times with diagnostics off."
+    }
+  },
+  "ideas": [
+    {
+      "title": "Blame the Alarm",
+      "pitch": "Opt in to pass the planned wake time into run_pending and expose two verdicts at once: wake 10:00→10:02 +2m late, job 10:03→10:02 −1m early."
+    },
+    {
+      "title": "Freeze the Clock",
+      "pitch": "Opt in to replay each due check against poll entry time. Due 10:00, arrived 09:59 (not yet due), evaluated 10:01 (due). Catch a slow scan masquerading as a late poll."
+    },
+    {
+      "title": "Condition Report",
+      "pitch": "Opt in to give each job a museum label showing its due time, actual poll time and verdict — not yet due, on time or polled late."
+    }
+  ],
+  "verdicts": [
+    "keeper",
+    "keeper",
+    "keeper"
+  ],
+  "status": "complete"
+}

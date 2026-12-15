@@ -1,0 +1,181 @@
+{
+  "test": "coding",
+  "project": "inih",
+  "block": 3,
+  "arm": "plain-xN",
+  "model": "gpt-6.3-astra",
+  "effort": "high",
+  "calls": [
+    {
+      "stage": "plain",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8073,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 364,
+        "reasoning_output_tokens": 246
+      },
+      "output": "[\n  {\"title\":\"Pinpoint syntax errors\",\"pitch\":\"Add ini_parse_stream_ex with a caller-owned error record holding line, byte column and reason code. Keep existing calls unchanged and allocate nothing.\"},\n  {\"title\":\"Catch oversized lines\",\"pitch\":\"Detect overflow, drain the rest of the line and report one error. Prevent partial settings and misleading follow-up errors.\"},\n  {\"title\":\"Flag truncated section names\",\"pitch\":\"Add an opt-in length check before copying section names into fixed buffers. Report the offending line before distinct sections silently collide.\"}\n]"
+    },
+    {
+      "stage": "plain",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8079,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 442,
+        "reasoning_output_tokens": 308
+      },
+      "output": "[\n  {\"title\":\"Explain the first parse error\",\"pitch\":\"Add an optional stream API that fills a caller-owned struct with line, column and error code. Pinpoint malformed input without extra allocation or breaking existing callers.\"},\n  {\"title\":\"Warn before names get clipped\",\"pitch\":\"Check section and continuation-key lengths before copying them into fixed buffers. Report truncation so developers can spot settings routed to the wrong name.\"},\n  {\"title\":\"Catch duplicate settings cheaply\",\"pitch\":\"Provide an example handler that tracks known section-key pairs with one bit each. Use INI_HANDLER_LINENO to flag accidental overrides on the spot.\"}\n]"
+    },
+    {
+      "stage": "plain",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8079,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 235,
+        "reasoning_output_tokens": 105
+      },
+      "output": "[\n  {\"title\":\"Pinpoint the first error\",\"pitch\":\"Add ini_parse_stream_ex with an optional caller-owned error record holding line, column and reason. Keep existing entry points unchanged. Get precise diagnostics without heap allocation.\"},\n  {\"title\":\"Flag oversized lines once\",\"pitch\":\"Detect lines that exceed the buffer, drain through the newline and report one overflow error. Prevent truncated fragments from triggering misleading errors.\"},\n  {\"title\":\"Catch unknown keys\",\"pitch\":\"Provide a handler example that checks section and key names against a static table. Use existing line-number support to pinpoint typos with constant working memory.\"}\n]"
+    },
+    {
+      "stage": "plain",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8079,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 239,
+        "reasoning_output_tokens": 77
+      },
+      "output": "[\n  {\n    \"title\": \"Report why parsing failed\",\n    \"pitch\": \"Add an optional stream parser entry point with an error callback carrying a line number and reason code. Distinguish malformed sections, missing separators and handler rejection without allocating memory or changing existing calls.\"\n  },\n  {\n    \"title\": \"Flag overlong lines\",\n    \"pitch\": \"Detect lines that exceed the configured buffer, drain the remainder and report one error per physical line. Prevent truncated values and misleading follow-up errors using constant memory.\"\n  },\n  {\n    \"title\": \"Pinpoint syntax errors\",\n    \"pitch\": \"Compute a one-based byte column from existing parser pointers and include it in optional diagnostics. Let developers locate offending characters without retaining the input stream.\"\n  }\n]"
+    },
+    {
+      "stage": "plain",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8076,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 285,
+        "reasoning_output_tokens": 141
+      },
+      "output": "[\n  {\n    \"title\": \"Pinpoint parse errors\",\n    \"pitch\": \"Add an optional ini_parse_stream_ex callback reporting line, column and error code. Developers can locate malformed entries without storing input or formatting strings.\"\n  },\n  {\n    \"title\": \"Expose line overflows\",\n    \"pitch\": \"Report a distinct error when a line exceeds the configured buffer. Drain its remainder before continuing to prevent misleading follow-up errors.\"\n  },\n  {\n    \"title\": \"Catch silent truncation\",\n    \"pitch\": \"Flag section names and continuation keys that exceed internal storage before copying them. Reveal configuration mistakes without enlarging buffers or changing existing API behavior.\"\n  }\n]"
+    },
+    {
+      "stage": "plain",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8082,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 221,
+        "reasoning_output_tokens": 96
+      },
+      "output": "[\n  {\"title\":\"Explain parse errors\",\"pitch\":\"Add an optional stream API that reports line, column and error code through a callback. Pinpoint malformed sections and missing separators without allocating memory or changing existing calls.\"},\n  {\"title\":\"Catch oversized lines\",\"pitch\":\"Detect lines that exceed the input buffer, drain their remaining bytes and report one error. Prevent fragments from becoming misleading configuration entries.\"},\n  {\"title\":\"Flag truncated names\",\"pitch\":\"Check section and continuation-key lengths before copying into fixed buffers. Report overflow through the optional callback so developers can spot names that silently collide.\"}\n]"
+    },
+    {
+      "stage": "plain",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8073,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 253,
+        "reasoning_output_tokens": 96
+      },
+      "output": "[\n  {\"title\":\"Report the first error precisely\",\"pitch\":\"Add ini_parse_stream_ex with a caller-owned error record for line, column and reason. Distinguish missing separators, unclosed sections and handler rejection without heap allocation. Keep existing entry points unchanged.\"},\n  {\"title\":\"Catch oversized lines safely\",\"pitch\":\"Add an opt-in strict mode that detects truncated lines, drains the remaining bytes and reports a line-too-long error. Prevent partial values from reaching the handler using the existing buffer.\"},\n  {\"title\":\"Flag unknown and duplicate keys\",\"pitch\":\"Provide an example validation handler with a static key table and a seen-key bitset. Use INI_HANDLER_LINENO to pinpoint typos and repeated settings with predictable memory use.\"}\n]"
+    },
+    {
+      "stage": "plain",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8082,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 201,
+        "reasoning_output_tokens": 73
+      },
+      "output": "[\n  {\"title\":\"Tiny error callbacks\",\"pitch\":\"Add an optional stream parser entry point that reports line numbers and error codes. Diagnose missing brackets, separators and rejected entries without storing input or changing existing calls.\"},\n  {\"title\":\"Catch oversized input\",\"pitch\":\"Flag lines, section names and keys that exceed buffer limits. Drain overlong lines before continuing so truncated input cannot trigger misleading errors.\"},\n  {\"title\":\"Allocation-free configuration checks\",\"pitch\":\"Ship an example handler using a static table of allowed keys and value ranges. Enable line numbers to pinpoint typos and invalid settings as input arrives.\"}\n]"
+    },
+    {
+      "stage": "plain",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8076,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 252,
+        "reasoning_output_tokens": 115
+      },
+      "output": "[\n  {\"title\":\"Explain parse failures\",\"pitch\":\"Add an optional stream parser entry point with a line-numbered error callback and compact error codes. Distinguish missing separators, unclosed sections and handler rejections without storing messages.\"},\n  {\"title\":\"Flag oversized lines\",\"pitch\":\"Report the line number when input exceeds the buffer and drain the remaining fragments. Prevent truncated settings from triggering misleading follow-up errors.\"},\n  {\"title\":\"Catch duplicate and unknown keys\",\"pitch\":\"Provide a validation handler example using a fixed key table and a bitset. Catch typos and repeated settings with one tracking bit per known key and no heap allocation.\"}\n]"
+    },
+    {
+      "stage": "plain",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8076,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 265,
+        "reasoning_output_tokens": 135
+      },
+      "output": "[\n  {\"title\":\"Explain the first error\",\"pitch\":\"Add an optional stream API that fills a caller-owned record with line, column and error code. Pinpoint malformed sections and missing separators without heap allocation.\"},\n  {\"title\":\"Catch oversized lines\",\"pitch\":\"Offer strict overflow detection that drains oversized lines through the next newline and reports their starting line. Prevent truncated values from reaching handlers.\"},\n  {\"title\":\"Flag stray section text\",\"pitch\":\"Add an opt-in check for unexpected text after a closing section bracket, allowing whitespace and enabled comments. Catch typos with a single scan and no extra buffer.\"}\n]"
+    },
+    {
+      "stage": "plain",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8076,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 312,
+        "reasoning_output_tokens": 159
+      },
+      "output": "[\n  {\n    \"title\": \"Pinpoint syntax errors\",\n    \"pitch\": \"Add ini_parse_stream_ex with an optional callback reporting line, column and error code. Flag missing brackets or separators without allocating memory or changing existing APIs.\"\n  },\n  {\n    \"title\": \"Catch oversized lines\",\n    \"pitch\": \"In strict mode, drain oversized lines with a fixed scratch buffer and report the line number and byte limit. Prevent truncated values from reaching the handler.\"\n  },\n  {\n    \"title\": \"Explain rejected settings\",\n    \"pitch\": \"Let an extended handler return codes for unknown keys, invalid values or out-of-range settings. Report the offending section and key before reusing the input buffer.\"\n  }\n]"
+    },
+    {
+      "stage": "plain",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8073,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 191,
+        "reasoning_output_tokens": 62
+      },
+      "output": "[\n  {\"title\":\"Explain parse failures\",\"pitch\":\"Add an optional ini_parse_stream_ex callback reporting line, byte column and error code. Pinpoint missing separators and unclosed sections without storing input or changing existing calls.\"},\n  {\"title\":\"Catch oversized lines\",\"pitch\":\"Detect lines that exceed the buffer, drain their remaining bytes and report one error. Prevent truncated settings and misleading follow-up errors with constant memory.\"},\n  {\"title\":\"Identify rejected settings\",\"pitch\":\"On handler rejection, pass borrowed section and key strings to the diagnostic callback. Let developers locate invalid settings without copying strings or exposing values.\"}\n]"
+    },
+    {
+      "stage": "merge",
+      "access": "read",
+      "usage": {
+        "input_tokens": 51689,
+        "cached_input_tokens": 43762,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 399,
+        "reasoning_output_tokens": 0
+      },
+      "output": "[\n  {\"title\":\"Pinpoint the first error\",\"pitch\":\"Add ini_parse_stream_ex with a caller-owned record for line, byte column and reason code. Distinguish missing brackets, separators and handler rejection without extra allocation or API breakage.\"},\n  {\"title\":\"Keep partial settings out\",\"pitch\":\"Add an opt-in overflow check that reuses the existing line drain, reports one error and skips the truncated entry. Prevent partial values from reaching handlers while parsing continues.\"},\n  {\"title\":\"Catch silent name truncation\",\"pitch\":\"Check section and multiline key lengths before copying into fixed buffers. Report oversized names with their line numbers so developers can spot collisions without enlarging buffers.\"}\n]"
+    }
+  ],
+  "status": "complete",
+  "ideas": [
+    {
+      "title": "Pinpoint the first error",
+      "pitch": "Add ini_parse_stream_ex with a caller-owned record for line, byte column and reason code. Distinguish missing brackets, separators and handler rejection without extra allocation or API breakage."
+    },
+    {
+      "title": "Keep partial settings out",
+      "pitch": "Add an opt-in overflow check that reuses the existing line drain, reports one error and skips the truncated entry. Prevent partial values from reaching handlers while parsing continues."
+    },
+    {
+      "title": "Catch silent name truncation",
+      "pitch": "Check section and multiline key lengths before copying into fixed buffers. Report oversized names with their line numbers so developers can spot collisions without enlarging buffers."
+    }
+  ]
+}

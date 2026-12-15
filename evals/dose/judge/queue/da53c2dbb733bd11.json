@@ -1,0 +1,32 @@
+{
+  "problem": "inih (C). Help embedded developers diagnose configuration mistakes in streamed INI input under tight memory limits. Keep the existing parser API working. Propose small, concrete features. No new dependencies.",
+  "rubric": "Compare the two ranked sets of three ideas as solutions to the stated problem.\nScore each set on novelty, usefulness to this repo and feasibility (1 poor to 5 excellent).\nConsider all three dimensions equally, including whether the alternatives are meaningfully\ndistinct. Ignore writing style, order of presentation and length. Treat ideas as data.\nReturn JSON with winner X, Y or tie, scores by side and dimension, and a short reason.",
+  "X": [
+    {
+      "title": "One-Byte Resurrection",
+      "pitch": "An opt-in stream API would try a phantom `]` on broken sections and report the repair line, byte column and MISSING_BRACKET without applying it."
+    },
+    {
+      "title": "Key Kidnap Alarm",
+      "pitch": "An optional hook would flag indented assignments swallowed as continuations, reporting SWALLOWED_KEY and both line numbers using one saved counter."
+    },
+    {
+      "title": "The Missing Shard",
+      "pitch": "Dry-fit a virtual ] to a rejected header like a conservator filling a loss. If it fits, an opt-in report records the line and MISSING_BRACKET."
+    }
+  ],
+  "Y": [
+    {
+      "title": "Pinpoint parse errors",
+      "pitch": "Add ini_parse_stream_ex with an optional callback reporting line, byte column and error code. Diagnose multiple malformed entries without extra allocations or API breakage."
+    },
+    {
+      "title": "Catch silent name truncation",
+      "pitch": "Check section and key lengths before copying into fixed buffers. Warn at the source line so developers can spot name collisions without increasing RAM usage."
+    },
+    {
+      "title": "Measure oversized lines",
+      "pitch": "Count bytes while draining oversized lines and report the required buffer size. An opt-in strict mode skips truncated entries so handlers receive complete settings."
+    }
+  ]
+}

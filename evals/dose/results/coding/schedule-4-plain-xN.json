@@ -1,0 +1,181 @@
+{
+  "test": "coding",
+  "project": "schedule",
+  "block": 4,
+  "arm": "plain-xN",
+  "model": "gpt-6.3-astra",
+  "effort": "high",
+  "calls": [
+    {
+      "stage": "plain",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8093,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 186,
+        "reasoning_output_tokens": 57
+      },
+      "output": "[\n  {\"title\":\"Explain a job’s status\",\"pitch\":\"Add Job.explain() to report last run, next run, overdue time and cancellation deadline. Show why a job is waiting or eligible to run.\"},\n  {\"title\":\"Expose polling gaps\",\"pitch\":\"Record the previous run_pending() call time and optionally log overdue jobs after a polling gap. Reveal missed checks without replaying missed runs.\"},\n  {\"title\":\"Trace slow jobs\",\"pitch\":\"Use time.monotonic() to measure job duration and emit opt-in debug logs. Show when a slow job delayed others in the same queue.\"}\n]"
+    },
+    {
+      "stage": "plain",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8096,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 289,
+        "reasoning_output_tokens": 112
+      },
+      "output": "[\n  {\n    \"title\": \"Explain a job’s current state\",\n    \"pitch\": \"Add a read-only job.explain() that reports last run, next run, deadline and whether the job is waiting, due or expired. Make timing surprises easy to spot.\"\n  },\n  {\n    \"title\": \"Reveal gaps between scheduler checks\",\n    \"pitch\": \"Add opt-in debug logs when a job became due between run_pending() calls. Show the polling gap and start delay so maintainers can see why missed runs weren’t replayed.\"\n  },\n  {\n    \"title\": \"Spot jobs that block the queue\",\n    \"pitch\": \"Log job starts, finishes and failures at debug level. Measure elapsed time with time.monotonic() and re-raise exceptions unchanged so maintainers can trace delays to earlier jobs.\"\n  }\n]"
+    },
+    {
+      "stage": "plain",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8099,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 217,
+        "reasoning_output_tokens": 94
+      },
+      "output": "[\n  {\"title\":\"Spot polling gaps\",\"pitch\":\"Track the time between run_pending() calls with time.monotonic(). An opt-in warning threshold reveals when the scheduler went unchecked.\"},\n  {\"title\":\"Show job delays and runtime\",\"pitch\":\"Log scheduled time, actual start and elapsed runtime at debug level. Maintainers can see when a slow job held up the queue.\"},\n  {\"title\":\"Explain job removal\",\"pitch\":\"Log why a job left the schedule at debug level, distinguishing expired deadlines, CancelJob returns and explicit removal. Missing jobs become traceable.\"}\n]"
+    },
+    {
+      "stage": "plain",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8102,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 238,
+        "reasoning_output_tokens": 110
+      },
+      "output": "[\n  {\"title\":\"Explain a job’s status\",\"pitch\":\"Add a read-only job.explain() showing last run, next run, deadline and whether the job is waiting, due or expired.\"},\n  {\"title\":\"Trace late starts\",\"pitch\":\"Add opt-in debug logs for polling gaps, start delays and job runtimes so maintainers can distinguish infrequent polling from a slow preceding job.\"},\n  {\"title\":\"Record why jobs disappear\",\"pitch\":\"Log removals at debug level with the job’s tags and reason, making expired deadlines, CancelJob returns and explicit cancellations easy to trace.\"}\n]"
+    },
+    {
+      "stage": "plain",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8102,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 231,
+        "reasoning_output_tokens": 103
+      },
+      "output": "[\n  {\"title\":\"Explain a job’s status\",\"pitch\":\"Add a read-only job.explain() showing last run, next run, deadline and whether the job is waiting, due or overdue. Diagnose timing without changing it.\"},\n  {\"title\":\"Expose polling gaps\",\"pitch\":\"Add opt-in debug logs for time between run_pending() calls and how late each job starts. Reveal stalled polling and slow preceding jobs.\"},\n  {\"title\":\"Trace job removal\",\"pitch\":\"Log when jobs leave the scheduler and why, covering cancellation, expired deadlines and clear(). Explain why a recurring job went silent.\"}\n]"
+    },
+    {
+      "stage": "plain",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8099,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 186,
+        "reasoning_output_tokens": 31
+      },
+      "output": "[\n  {\n    \"title\": \"Explain a job’s current state\",\n    \"pitch\": \"Add job.explain() returning last_run, next_run, deadline and due status. Show why a job is waiting or overdue without changing its schedule.\"\n  },\n  {\n    \"title\": \"Trace missed scheduling windows\",\n    \"pitch\": \"Add opt-in debug logs for polling gaps and job start delays. Reveal when infrequent polling caused late runs and why missed intervals were skipped.\"\n  },\n  {\n    \"title\": \"Spot blocking jobs\",\n    \"pitch\": \"Time job execution with time.monotonic() and optionally warn above a configured threshold. Identify slow jobs delaying the queue while preserving execution order and exception behavior.\"\n  }\n]"
+    },
+    {
+      "stage": "plain",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8096,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 299,
+        "reasoning_output_tokens": 169
+      },
+      "output": "[\n  {\"title\":\"Explain a job’s status\",\"pitch\":\"Add job.explain() to report last run, next run, current time, and whether it’s due or past its deadline. Diagnose timing surprises without changing state.\"},\n  {\"title\":\"Trace polling gaps\",\"pitch\":\"Add opt-in DEBUG logs for run_pending() entry, exit, and elapsed time. Spot missed polls and slow scheduling cycles.\"},\n  {\"title\":\"Show job delays and failures\",\"pitch\":\"Log job tags, start lateness, runtime, and exceptions at DEBUG level. Identify blocking jobs and interrupted runs while preserving exception behavior.\"}\n]"
+    },
+    {
+      "stage": "plain",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8096,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 240,
+        "reasoning_output_tokens": 80
+      },
+      "output": "[\n  {\n    \"title\": \"Explain a job’s current state\",\n    \"pitch\": \"Add a read-only job.explain() that reports last run, next run, deadline and whether the job is due. Make timing surprises visible without running the job.\"\n  },\n  {\n    \"title\": \"Spot gaps in scheduler polling\",\n    \"pitch\": \"Optionally track the last two run_pending() calls and flag gaps that crossed a job’s scheduled time. Show when late polling explains a missed interval.\"\n  },\n  {\n    \"title\": \"Trace slow and failed jobs\",\n    \"pitch\": \"Emit opt-in debug logs for scheduled time, actual start, duration and outcome. Reveal which earlier job delayed the queue while preserving exception behavior.\"\n  }\n]"
+    },
+    {
+      "stage": "plain",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8093,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 266,
+        "reasoning_output_tokens": 119
+      },
+      "output": "[\n  {\"title\":\"Explain job readiness\",\"pitch\":\"Add a read-only job.explain() that reports the current time, next run, last run and deadline. Show whether the job is waiting, due or expired without changing its schedule.\"},\n  {\"title\":\"Spot polling gaps\",\"pitch\":\"Add opt-in debug logging for the gap between run_pending() calls and how late each due job was at poll time. Reveal missed polling windows without replaying missed runs.\"},\n  {\"title\":\"Trace job removal\",\"pitch\":\"Log the job, tags and removal reason at debug level when a deadline expires, a callback returns CancelJob or the scheduler removes a job explicitly. Explain why future runs disappeared.\"}\n]"
+    },
+    {
+      "stage": "plain",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8099,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 259,
+        "reasoning_output_tokens": 118
+      },
+      "output": "[\n  {\"title\":\"Explain why a job is waiting\",\"pitch\":\"Add job.explain() to report the current time, last run, next run and cancellation deadline. Show whether the job is waiting, due or expired without running it.\"},\n  {\"title\":\"Pinpoint late starts\",\"pitch\":\"Add opt-in debug logs comparing each job’s due time with poll entry and actual start. Distinguish late polling from time spent behind other jobs.\"},\n  {\"title\":\"Keep a short event history\",\"pitch\":\"Use an opt-in, bounded deque to record runs, exceptions and cancellations. Reveal why a job disappeared or a poll stopped early while preserving exception behavior.\"}\n]"
+    },
+    {
+      "stage": "plain",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8099,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 351,
+        "reasoning_output_tokens": 207
+      },
+      "output": "[\n  {\n    \"title\": \"Explain why a job is waiting\",\n    \"pitch\": \"Add a read-only job status method showing last run, next run, deadline and time overdue. Reveal scheduling surprises without executing the job.\"\n  },\n  {\n    \"title\": \"Spot missed polling windows\",\n    \"pitch\": \"Track gaps between run_pending() calls with a monotonic clock. Log the gap alongside late starts to expose polling delays.\"\n  },\n  {\n    \"title\": \"Trace skipped and interrupted runs\",\n    \"pitch\": \"Add opt-in debug logs for expired deadlines, self-cancellation and job exceptions. Preserve exception propagation while revealing why execution stopped.\"\n  }\n]"
+    },
+    {
+      "stage": "plain",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8099,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 237,
+        "reasoning_output_tokens": 85
+      },
+      "output": "[\n  {\"title\":\"Explain a job’s status\",\"pitch\":\"Add Job.explain() to show the current time, last run, next run and how early or overdue the job is. Check eligibility without running or rescheduling it.\"},\n  {\"title\":\"Spot gaps between polls\",\"pitch\":\"Add an opt-in warning when a job came due between the previous run_pending() return and the next call. Show the gap and lateness so maintainers can spot infrequent polling.\"},\n  {\"title\":\"Trace jobs that hold up the queue\",\"pitch\":\"Log job starts, elapsed times and failures at debug level. Re-raise exceptions unchanged so maintainers can see which job delayed or interrupted the rest of the queue.\"}\n]"
+    },
+    {
+      "stage": "merge",
+      "access": "read",
+      "usage": {
+        "input_tokens": 47669,
+        "cached_input_tokens": 41656,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 574,
+        "reasoning_output_tokens": 0
+      },
+      "output": "[\n  {\"title\":\"Explain a job’s status\",\"pitch\":\"Add read-only Job.explain() showing last run, next run, deadline and time overdue. See whether a job is waiting, due or expired without changing its schedule.\"},\n  {\"title\":\"Pinpoint late starts\",\"pitch\":\"Add opt-in debug logs for polling gaps, scheduled times, actual starts and runtimes. Distinguish infrequent polling from slow jobs blocking the queue.\"},\n  {\"title\":\"Trace disappearing jobs\",\"pitch\":\"Log removal reasons at debug level, distinguishing expired deadlines, CancelJob returns, explicit cancellations and clear(). Reveal why recurring jobs went silent.\"}\n]"
+    }
+  ],
+  "status": "complete",
+  "ideas": [
+    {
+      "title": "Explain a job’s status",
+      "pitch": "Add read-only Job.explain() showing last run, next run, deadline and time overdue. See whether a job is waiting, due or expired without changing its schedule."
+    },
+    {
+      "title": "Pinpoint late starts",
+      "pitch": "Add opt-in debug logs for polling gaps, scheduled times, actual starts and runtimes. Distinguish infrequent polling from slow jobs blocking the queue."
+    },
+    {
+      "title": "Trace disappearing jobs",
+      "pitch": "Log removal reasons at debug level, distinguishing expired deadlines, CancelJob returns, explicit cancellations and clear(). Reveal why recurring jobs went silent."
+    }
+  ]
+}

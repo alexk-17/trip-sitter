@@ -1,0 +1,671 @@
+{
+  "test": "coding",
+  "project": "schedule",
+  "block": 2,
+  "arm": "dose-3",
+  "model": "gpt-6.3-astra",
+  "effort": "high",
+  "calls": [
+    {
+      "stage": "brief",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8214,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 261,
+        "reasoning_output_tokens": 122
+      },
+      "output": "{\"goal\":\"Help schedule maintainers explain missed runs. Propose a job timing snapshot and opt-in debug logs for scheduling decisions.\",\"constraints\":\"Keep features small. Preserve default behavior. Add no dependencies. Assume schedule contains runtime code and test_schedule.py covers it.\",\"success\":\"Poll before and after a job is due. Diagnostics explain the skip and show one run. With diagnostics off, execution stays identical and produces no new output.\",\"boundaries\":[\"No files or APIs explicitly excluded.\",\"Limit scope to diagnostic proposals for the in-process scheduler.\",\"Preserve scheduling behavior by default.\",\"No new dependencies.\"],\"starting_doses\":{\"inversion\":3,\"cross-domain analogy\":3}}"
+    },
+    {
+      "stage": "psychonaut",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8287,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 332,
+        "reasoning_output_tokens": 233
+      },
+      "output": "[{\"title\":\"Steal the Clock\",\"pitch\":\"Call job.timing() after each poll to see ‘never ran, due in 2s’ become ‘ran just now, due in 60s’ without timestamp math.\"},{\"title\":\"Interrogate the Silence\",\"pitch\":\"Enable debug logs and poll twice to expose ‘skipped 2s early’ then ‘10s between polls, ran once 8s late’ without revealing job details.\"}]"
+    },
+    {
+      "stage": "psychonaut",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8289,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 346,
+        "reasoning_output_tokens": 240
+      },
+      "output": "[\n  {\"title\":\"The Condition Report\",\"pitch\":\"Pin a job.timing() card after each poll. Compare two cards side by side — due in 2s, never ran → just ran, next due in 1m.\"},\n  {\"title\":\"The Loan Ledger\",\"pitch\":\"Open an opt-in debug ledger for two polls. Watch the job move from HELD (2s early) to OUT (due) to RETURNED (run complete). Close it for silence.\"}\n]"
+    },
+    {
+      "stage": "check",
+      "access": "read",
+      "usage": {
+        "input_tokens": 65470,
+        "cached_input_tokens": 59314,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 1152,
+        "reasoning_output_tokens": 65
+      },
+      "output": "[\n  {\n    \"id\": 1,\n    \"novelty\": 2,\n    \"usefulness\": 4,\n    \"feasibility\": 5,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"schedule/__init__.py\",\n    \"grounding\": \"Job stores last_run and next_run. The timing() method and sample output are proposed, unverified.\",\n    \"feedback\": \"Show overdue time alongside the countdown to explain late runs.\"\n  },\n  {\n    \"id\": 2,\n    \"novelty\": 4,\n    \"usefulness\": 5,\n    \"feasibility\": 4,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"schedule/__init__.py\",\n    \"grounding\": \"run_pending checks due jobs once per poll. Existing debug logs expose job arguments. Private poll-gap logging is proposed, unverified.\",\n    \"feedback\": \"Isolate timing logs and measure lateness before execution.\"\n  },\n  {\n    \"id\": 3,\n    \"novelty\": 1,\n    \"usefulness\": 4,\n    \"feasibility\": 5,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"schedule/__init__.py\",\n    \"grounding\": \"Job.run updates last_run and reschedules next_run. Snapshot cards and displayed intervals are proposed, unverified.\",\n    \"feedback\": \"Differentiate the cards by highlighting what changed between polls.\"\n  },\n  {\n    \"id\": 4,\n    \"novelty\": 3,\n    \"usefulness\": 4,\n    \"feasibility\": 4,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"schedule/__init__.py\",\n    \"grounding\": \"should_run checks eligibility. Job.run can cancel before execution. The opt-in ledger and transitions are proposed, unverified.\",\n    \"feedback\": \"Distinguish cancellation from completion and keep every event anonymous.\"\n  }\n]"
+    },
+    {
+      "stage": "psychonaut",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8535,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 397,
+        "reasoning_output_tokens": 307
+      },
+      "output": "[{\"title\":\"Frame the Slow Job\",\"pitch\":\"Arm a one-run snapshot that freezes lateness before execution and splits blame between 5s overdue at poll entry and 3s waiting behind other jobs.\"},{\"title\":\"The Silence Compressor\",\"pitch\":\"Enable a dedicated schedule.timing debug logger that folds early skips into one line after completion — 42 early skips, started 2s late, ran once.\"}]"
+    },
+    {
+      "stage": "psychonaut",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8544,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 311,
+        "reasoning_output_tokens": 206
+      },
+      "output": "[{\"title\":\"The Ghost Mount\",\"pitch\":\"Pin one deadline like an absent exhibit’s silhouette. Poll twice, then lift the mount to reveal what replaced it — one run 8s late, cancellation before start, or completion followed by cancellation.\"},{\"title\":\"The Exposure Badge\",\"pitch\":\"Clip on a conservator’s cumulative light badge, poll across the deadline, then unclip it for one anonymous debug tally — 1 early skip, 1 completed run, 0 cancellations.\"}]"
+    },
+    {
+      "stage": "check",
+      "access": "read",
+      "usage": {
+        "input_tokens": 47370,
+        "cached_input_tokens": 32309,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 903,
+        "reasoning_output_tokens": 40
+      },
+      "output": "[\n  {\n    \"id\": 5,\n    \"novelty\": 4,\n    \"usefulness\": 4,\n    \"feasibility\": 4,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"schedule/__init__.py\",\n    \"grounding\": \"Due jobs run sequentially in scheduled order. Exact delay attribution and example timings are unverified.\",\n    \"feedback\": \"Capture early skips too. Measure preceding work before assigning blame.\"\n  },\n  {\n    \"id\": 6,\n    \"novelty\": 4,\n    \"usefulness\": 5,\n    \"feasibility\": 5,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"schedule/__init__.py\",\n    \"grounding\": \"Due checks, callback completion and standard logging exist. The dedicated logger, counters and sample results are unverified.\",\n    \"feedback\": \"Allow an early summary when a job never completes.\"\n  },\n  {\n    \"id\": 7,\n    \"novelty\": 4,\n    \"usefulness\": 4,\n    \"feasibility\": 4,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"schedule/__init__.py\",\n    \"grounding\": \"Jobs can cancel before execution or after completion. Deadline tracking and example lateness are unverified.\",\n    \"feedback\": \"Include the first poll's skip reason alongside the final outcome.\"\n  },\n  {\n    \"id\": 8,\n    \"novelty\": 3,\n    \"usefulness\": 4,\n    \"feasibility\": 5,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"schedule/__init__.py\",\n    \"grounding\": \"Due checks, completed callbacks and cancellations are observable. Anonymous counters and sample totals are unverified.\",\n    \"feedback\": \"Add seconds early and late so counts explain the timing.\"\n  }\n]"
+    },
+    {
+      "stage": "psychonaut",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8752,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 511,
+        "reasoning_output_tokens": 411
+      },
+      "output": "[{\"title\":\"Bury the Deadline\",\"pitch\":\"Arm a debug tripwire. Skip 2s early, measure 5s of subsequent job work, then log ‘due before poll ended’ and confirm one run next poll.\"},{\"title\":\"Rig the Stopwatch\",\"pitch\":\"Race start and finish clocks in an opt-in snapshot. A measured 4s run explains why a 60s interval skips at +60s and fires once at +64s.\"}]"
+    },
+    {
+      "stage": "psychonaut",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8754,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 511,
+        "reasoning_output_tokens": 375
+      },
+      "output": "[\n  {\n    \"title\": \"Restore the Missing Poll\",\n    \"pitch\": \"Poll twice, then scrub a snapshot’s dotted restoration layer. Skipped 2s early, ran once 8s late. Slide a pretend poll into the gap to find when it could have fired.\"\n  },\n  {\n    \"title\": \"The Clock Calibration Exhibit\",\n    \"pitch\": \"Enable debug and poll twice against a conservator’s reference clock. Read ‘skipped 2s early → ran once 8s late’ beside a revealing mismatch: wall time advanced 10s, monotonic time just 1s.\"\n  }\n]"
+    },
+    {
+      "stage": "check",
+      "access": "read",
+      "usage": {
+        "input_tokens": 56074,
+        "cached_input_tokens": 49261,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 849,
+        "reasoning_output_tokens": 28
+      },
+      "output": "[\n  {\n    \"id\": 9,\n    \"novelty\": 4,\n    \"usefulness\": 5,\n    \"feasibility\": 4,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"schedule/__init__.py\",\n    \"grounding\": \"run_pending collects eligible jobs before execution. Deadlines can pass during other jobs. Tripwire logging is proposed.\",\n    \"feedback\": \"Capture the original deadline and confirm completion on the next poll.\"\n  },\n  {\n    \"id\": 10,\n    \"novelty\": 3,\n    \"usefulness\": 5,\n    \"feasibility\": 5,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"schedule/__init__.py\",\n    \"grounding\": \"Job.run reschedules after completion. Plain intervals use the current time. Exact example timings are unverified.\",\n    \"feedback\": \"Show the completion-based deadline and distinguish it from the expected start-based deadline.\"\n  },\n  {\n    \"id\": 11,\n    \"novelty\": 5,\n    \"usefulness\": 3,\n    \"feasibility\": 2,\n    \"crossing\": \"Keep features small. An interactive replay layer expands the snapshot into a simulation interface.\",\n    \"grounded\": true,\n    \"file\": \"schedule/__init__.py\",\n    \"grounding\": \"Job.should_run compares wall time with next_run. A saved deadline supports hypothetical eligibility. Replay controls are proposed.\",\n    \"feedback\": \"Replace the slider with one hypothetical timestamp and a read-only eligibility result.\"\n  },\n  {\n    \"id\": 12,\n    \"novelty\": 4,\n    \"usefulness\": 5,\n    \"feasibility\": 4,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"schedule/__init__.py\",\n    \"grounding\": \"Eligibility uses wall time. The time module is imported. Monotonic tracking is proposed. The example mismatch is unverified.\",\n    \"feedback\": \"Report both elapsed times without claiming a specific cause for the mismatch.\"\n  }\n]"
+    },
+    {
+      "stage": "critic",
+      "access": "none",
+      "usage": {
+        "input_tokens": 10134,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 591,
+        "reasoning_output_tokens": 53
+      },
+      "output": "[\n  {\n    \"id\": 1,\n    \"failure\": \"Rescheduling erases the deadline, hiding how late the job ran.\",\n    \"check\": \"Compare post-run snapshots for an on-time run and an 8s-late run.\"\n  },\n  {\n    \"id\": 2,\n    \"failure\": \"Enabling scheduler debug logs also exposes job arguments.\",\n    \"check\": \"Use a dummy argument and check every captured log for its value.\"\n  },\n  {\n    \"id\": 3,\n    \"failure\": \"A live card changes after the next poll, erasing the comparison.\",\n    \"check\": \"Save the first card and verify it stays unchanged after execution.\"\n  },\n  {\n    \"id\": 4,\n    \"failure\": \"A job cancelled before execution gets marked RETURNED.\",\n    \"check\": \"Poll an expired job and compare its ledger with its callback count.\"\n  },\n  {\n    \"id\": 5,\n    \"failure\": \"Poll overhead gets blamed on preceding jobs.\",\n    \"check\": \"Delay dispatch of the first due job and expect zero time behind other jobs.\"\n  },\n  {\n    \"id\": 6,\n    \"failure\": \"A job that never completes leaves no evidence of early skips.\",\n    \"check\": \"Poll twice before the deadline, cancel the job, and inspect the logs.\"\n  },\n  {\n    \"id\": 7,\n    \"failure\": \"A shared cancellation result obscures whether the callback ran.\",\n    \"check\": \"Compare an expired job with a callback that returns CancelJob.\"\n  },\n  {\n    \"id\": 8,\n    \"failure\": \"Identical tallies hide radically different delays.\",\n    \"check\": \"Compare two-poll tallies for runs 1s late and 1h late.\"\n  },\n  {\n    \"id\": 9,\n    \"failure\": \"The tripwire assumes next-poll completion even if another job aborts that poll.\",\n    \"check\": \"Have an earlier due callback raise on the next poll and check for false completion.\"\n  },\n  {\n    \"id\": 10,\n    \"failure\": \"Rounded runtime predicts a deadline slightly earlier than the stored next run.\",\n    \"check\": \"Model a 4.1s callback and compare the prediction with eligibility at +64s.\"\n  },\n  {\n    \"id\": 12,\n    \"failure\": \"Sampling the clocks at different poll stages makes callback time look like clock drift.\",\n    \"check\": \"Model both clocks advancing equally through a slow callback and compare reported deltas.\"\n  }\n]"
+    },
+    {
+      "stage": "sitter",
+      "access": "read",
+      "usage": {
+        "input_tokens": 76091,
+        "cached_input_tokens": 54955,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 1677,
+        "reasoning_output_tokens": 60
+      },
+      "output": "[\n  {\n    \"id\": 2,\n    \"best_id\": 2,\n    \"novelty\": 3,\n    \"usefulness\": 5,\n    \"feasibility\": 5,\n    \"verdict\": \"keeper\",\n    \"reason\": \"Use a separate opt-in logger for early skips, poll gaps, start lateness and confirmed completion. Omit job details.\",\n    \"file\": \"schedule/__init__.py\",\n    \"grounding\": \"run_pending checks eligibility once per poll. Existing debug logs include job arguments. Private timing logs and example results are unverified.\"\n  },\n  {\n    \"id\": 1,\n    \"best_id\": 1,\n    \"novelty\": 2,\n    \"usefulness\": 5,\n    \"feasibility\": 5,\n    \"verdict\": \"keeper\",\n    \"reason\": \"Return an immutable timing snapshot with last completion, next deadline and signed time remaining. Save both polls for comparison.\",\n    \"file\": \"schedule/__init__.py\",\n    \"grounding\": \"Job stores last_run and next_run. Rescheduling replaces the previous deadline. timing() and its output are unverified.\"\n  },\n  {\n    \"id\": 9,\n    \"best_id\": 9,\n    \"novelty\": 5,\n    \"usefulness\": 5,\n    \"feasibility\": 4,\n    \"verdict\": \"keeper\",\n    \"reason\": \"Flag skipped deadlines crossed during the poll without rerunning eligibility checks. Confirm completion only after callback return.\",\n    \"file\": \"schedule/__init__.py\",\n    \"grounding\": \"sorted consumes all eligibility checks before dispatch. Callback exceptions can interrupt dispatch. Deadline tracking and example timings are unverified.\"\n  },\n  {\n    \"id\": 12,\n    \"best_id\": 12,\n    \"novelty\": 5,\n    \"usefulness\": 4,\n    \"feasibility\": 4,\n    \"verdict\": \"wildcard\",\n    \"reason\": \"Sample both clocks at consecutive poll entries. Report divergent elapsed times without guessing the cause.\",\n    \"file\": \"schedule/__init__.py\",\n    \"grounding\": \"should_run compares local wall time with next_run. The time module is imported. Monotonic comparisons and example divergence are unverified.\"\n  },\n  {\n    \"id\": 3,\n    \"best_id\": 1,\n    \"novelty\": 1,\n    \"usefulness\": 4,\n    \"feasibility\": 5,\n    \"verdict\": \"kill\",\n    \"reason\": \"duplicate of #1\",\n    \"file\": \"schedule/__init__.py\",\n    \"grounding\": \"Job.run updates last_run and replaces next_run. Snapshot cards and retained comparisons are unverified.\"\n  },\n  {\n    \"id\": 4,\n    \"best_id\": 2,\n    \"novelty\": 2,\n    \"usefulness\": 4,\n    \"feasibility\": 4,\n    \"verdict\": \"kill\",\n    \"reason\": \"duplicate of #2\",\n    \"file\": \"schedule/__init__.py\",\n    \"grounding\": \"Job.run can return CancelJob before invoking the callback. Anonymous decision events and their labels are unverified.\"\n  },\n  {\n    \"id\": 5,\n    \"best_id\": 5,\n    \"novelty\": 4,\n    \"usefulness\": 4,\n    \"feasibility\": 3,\n    \"verdict\": \"kill\",\n    \"reason\": \"Poll entry and callback start alone cannot distinguish preceding job work from sorting and dispatch overhead.\",\n    \"file\": \"schedule/__init__.py\",\n    \"grounding\": \"run_pending sorts eligible jobs and dispatches them sequentially. Per-job delay attribution and example timings are unverified.\"\n  },\n  {\n    \"id\": 6,\n    \"best_id\": 6,\n    \"novelty\": 4,\n    \"usefulness\": 3,\n    \"feasibility\": 4,\n    \"verdict\": \"kill\",\n    \"reason\": \"Completion-only summaries hide the evidence when a job never fires.\",\n    \"file\": \"schedule/__init__.py\",\n    \"grounding\": \"Eligibility checks and callback returns are observable. Jobs can expire before execution. Skip counters and summary logging are unverified.\"\n  },\n  {\n    \"id\": 7,\n    \"best_id\": 7,\n    \"novelty\": 4,\n    \"usefulness\": 4,\n    \"feasibility\": 3,\n    \"verdict\": \"kill\",\n    \"reason\": \"Tracking one deadline through cancellation needs extra lifecycle state and still omits the initial skip reason.\",\n    \"file\": \"schedule/__init__.py\",\n    \"grounding\": \"Job.run can return CancelJob before or after callback execution. Persistent deadline tracking and outcome reports are unverified.\"\n  },\n  {\n    \"id\": 8,\n    \"best_id\": 6,\n    \"novelty\": 3,\n    \"usefulness\": 3,\n    \"feasibility\": 4,\n    \"verdict\": \"kill\",\n    \"reason\": \"duplicate of #6\",\n    \"file\": \"schedule/__init__.py\",\n    \"grounding\": \"Eligibility checks, callback returns and cancellation paths exist. Anonymous counters and sample totals are unverified.\"\n  },\n  {\n    \"id\": 10,\n    \"best_id\": 10,\n    \"novelty\": 3,\n    \"usefulness\": 4,\n    \"feasibility\": 4,\n    \"verdict\": \"kill\",\n    \"reason\": \"Useful for interval drift, but rounded runtime cannot establish the exact deadline. Read the stored next_run instead.\",\n    \"file\": \"schedule/__init__.py\",\n    \"grounding\": \"Plain intervals use a fresh clock reading after callback completion. Runtime measurement and the exact firing example are unverified.\"\n  }\n]"
+    },
+    {
+      "stage": "integration",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8521,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 132,
+        "reasoning_output_tokens": 20
+      },
+      "output": "{\"experiment\":\"Poll 2s before and 8s after a fixed deadline with timing logs on, then off. Give the job a dummy secret and advance the mocked clock 3s during execution. Fail on any secret leak, incorrect skip, poll gap or start lateness, missing completion, run count other than one per trial, or new output when disabled.\",\"first_step\":\"Add one failing regression test in test_schedule.py using a mocked clock, a recording job and captured logs. Enable only the proposed timing logger.\"}"
+    }
+  ],
+  "report": {
+    "status": "complete",
+    "problem": "schedule (Python). Help maintainers of a long-running in-process scheduler understand why a job didn't fire when expected. Preserve scheduling behavior by default. Propose small, concrete features. No new dependencies.",
+    "ideas": [
+      {
+        "id": 2,
+        "round": 1,
+        "operator": "inversion",
+        "idea": {
+          "title": "Interrogate the Silence",
+          "pitch": "Enable debug logs and poll twice to expose ‘skipped 2s early’ then ‘10s between polls, ran once 8s late’ without revealing job details."
+        },
+        "check": {
+          "id": 2,
+          "novelty": 4,
+          "usefulness": 5,
+          "feasibility": 4,
+          "crossing": null,
+          "grounded": true,
+          "file": "schedule/__init__.py",
+          "grounding": "run_pending checks due jobs once per poll. Existing debug logs expose job arguments. Private poll-gap logging is proposed, unverified.",
+          "feedback": "Isolate timing logs and measure lateness before execution."
+        },
+        "critique": {
+          "id": 2,
+          "failure": "Enabling scheduler debug logs also exposes job arguments.",
+          "check": "Use a dummy argument and check every captured log for its value."
+        },
+        "decision": {
+          "id": 2,
+          "novelty": 3,
+          "usefulness": 5,
+          "feasibility": 5,
+          "verdict": "keeper",
+          "reason": "Use a separate opt-in logger for early skips, poll gaps, start lateness and confirmed completion. Omit job details.",
+          "file": "schedule/__init__.py",
+          "grounding": "run_pending checks eligibility once per poll. Existing debug logs include job arguments. Private timing logs and example results are unverified."
+        }
+      },
+      {
+        "id": 1,
+        "round": 1,
+        "operator": "inversion",
+        "idea": {
+          "title": "Steal the Clock",
+          "pitch": "Call job.timing() after each poll to see ‘never ran, due in 2s’ become ‘ran just now, due in 60s’ without timestamp math."
+        },
+        "check": {
+          "id": 1,
+          "novelty": 2,
+          "usefulness": 4,
+          "feasibility": 5,
+          "crossing": null,
+          "grounded": true,
+          "file": "schedule/__init__.py",
+          "grounding": "Job stores last_run and next_run. The timing() method and sample output are proposed, unverified.",
+          "feedback": "Show overdue time alongside the countdown to explain late runs."
+        },
+        "critique": {
+          "id": 1,
+          "failure": "Rescheduling erases the deadline, hiding how late the job ran.",
+          "check": "Compare post-run snapshots for an on-time run and an 8s-late run."
+        },
+        "decision": {
+          "id": 1,
+          "novelty": 2,
+          "usefulness": 5,
+          "feasibility": 5,
+          "verdict": "keeper",
+          "reason": "Return an immutable timing snapshot with last completion, next deadline and signed time remaining. Save both polls for comparison.",
+          "file": "schedule/__init__.py",
+          "grounding": "Job stores last_run and next_run. Rescheduling replaces the previous deadline. timing() and its output are unverified."
+        }
+      },
+      {
+        "id": 9,
+        "round": 3,
+        "operator": "inversion",
+        "idea": {
+          "title": "Bury the Deadline",
+          "pitch": "Arm a debug tripwire. Skip 2s early, measure 5s of subsequent job work, then log ‘due before poll ended’ and confirm one run next poll."
+        },
+        "check": {
+          "id": 9,
+          "novelty": 4,
+          "usefulness": 5,
+          "feasibility": 4,
+          "crossing": null,
+          "grounded": true,
+          "file": "schedule/__init__.py",
+          "grounding": "run_pending collects eligible jobs before execution. Deadlines can pass during other jobs. Tripwire logging is proposed.",
+          "feedback": "Capture the original deadline and confirm completion on the next poll."
+        },
+        "critique": {
+          "id": 9,
+          "failure": "The tripwire assumes next-poll completion even if another job aborts that poll.",
+          "check": "Have an earlier due callback raise on the next poll and check for false completion."
+        },
+        "decision": {
+          "id": 9,
+          "novelty": 5,
+          "usefulness": 5,
+          "feasibility": 4,
+          "verdict": "keeper",
+          "reason": "Flag skipped deadlines crossed during the poll without rerunning eligibility checks. Confirm completion only after callback return.",
+          "file": "schedule/__init__.py",
+          "grounding": "sorted consumes all eligibility checks before dispatch. Callback exceptions can interrupt dispatch. Deadline tracking and example timings are unverified."
+        }
+      },
+      {
+        "id": 12,
+        "round": 3,
+        "operator": "cross-domain analogy",
+        "idea": {
+          "title": "The Clock Calibration Exhibit",
+          "pitch": "Enable debug and poll twice against a conservator’s reference clock. Read ‘skipped 2s early → ran once 8s late’ beside a revealing mismatch: wall time advanced 10s, monotonic time just 1s."
+        },
+        "check": {
+          "id": 12,
+          "novelty": 4,
+          "usefulness": 5,
+          "feasibility": 4,
+          "crossing": null,
+          "grounded": true,
+          "file": "schedule/__init__.py",
+          "grounding": "Eligibility uses wall time. The time module is imported. Monotonic tracking is proposed. The example mismatch is unverified.",
+          "feedback": "Report both elapsed times without claiming a specific cause for the mismatch."
+        },
+        "critique": {
+          "id": 12,
+          "failure": "Sampling the clocks at different poll stages makes callback time look like clock drift.",
+          "check": "Model both clocks advancing equally through a slow callback and compare reported deltas."
+        },
+        "decision": {
+          "id": 12,
+          "novelty": 5,
+          "usefulness": 4,
+          "feasibility": 4,
+          "verdict": "wildcard",
+          "reason": "Sample both clocks at consecutive poll entries. Report divergent elapsed times without guessing the cause.",
+          "file": "schedule/__init__.py",
+          "grounding": "should_run compares local wall time with next_run. The time module is imported. Monotonic comparisons and example divergence are unverified."
+        }
+      }
+    ],
+    "dose_mode": "fixed",
+    "dose_paths": {
+      "inversion": [
+        {
+          "round": 1,
+          "dose": 3,
+          "steer": "hold — Isolate timing logs and measure lateness before execution."
+        },
+        {
+          "round": 2,
+          "dose": 3,
+          "steer": "hold — Capture early skips too. Measure preceding work before assigning blame."
+        },
+        {
+          "round": 3,
+          "dose": 3,
+          "steer": "hold — Capture the original deadline and confirm completion on the next poll."
+        }
+      ],
+      "cross-domain analogy": [
+        {
+          "round": 1,
+          "dose": 3,
+          "steer": "hold — Distinguish cancellation from completion and keep every event anonymous."
+        },
+        {
+          "round": 2,
+          "dose": 3,
+          "steer": "hold — Include the first poll's skip reason alongside the final outcome."
+        },
+        {
+          "round": 3,
+          "dose": 3,
+          "steer": "sober up — Keep features small. An interactive replay layer expands the snapshot into a simulation interface."
+        }
+      ]
+    },
+    "rounds_used": 3,
+    "bad_trips": [
+      11
+    ],
+    "brief": {
+      "goal": "Help schedule maintainers explain missed runs. Propose a job timing snapshot and opt-in debug logs for scheduling decisions.",
+      "constraints": "Keep features small. Preserve default behavior. Add no dependencies. Assume schedule contains runtime code and test_schedule.py covers it.",
+      "success": "Poll before and after a job is due. Diagnostics explain the skip and show one run. With diagnostics off, execution stays identical and produces no new output.",
+      "boundaries": [
+        "No files or APIs explicitly excluded.",
+        "Limit scope to diagnostic proposals for the in-process scheduler.",
+        "Preserve scheduling behavior by default.",
+        "No new dependencies.",
+        "Keep private data private. Never run proposed code."
+      ],
+      "starting_doses": {
+        "inversion": 3,
+        "cross-domain analogy": 3
+      }
+    },
+    "stop_reason": "max_rounds",
+    "graveyard": [
+      {
+        "id": 3,
+        "round": 1,
+        "operator": "cross-domain analogy",
+        "idea": {
+          "title": "The Condition Report",
+          "pitch": "Pin a job.timing() card after each poll. Compare two cards side by side — due in 2s, never ran → just ran, next due in 1m."
+        },
+        "check": {
+          "id": 3,
+          "novelty": 1,
+          "usefulness": 4,
+          "feasibility": 5,
+          "crossing": null,
+          "grounded": true,
+          "file": "schedule/__init__.py",
+          "grounding": "Job.run updates last_run and reschedules next_run. Snapshot cards and displayed intervals are proposed, unverified.",
+          "feedback": "Differentiate the cards by highlighting what changed between polls."
+        },
+        "critique": {
+          "id": 3,
+          "failure": "A live card changes after the next poll, erasing the comparison.",
+          "check": "Save the first card and verify it stays unchanged after execution."
+        },
+        "decision": {
+          "id": 3,
+          "novelty": 1,
+          "usefulness": 4,
+          "feasibility": 5,
+          "verdict": "kill",
+          "reason": "duplicate of #1",
+          "file": "schedule/__init__.py",
+          "grounding": "Job.run updates last_run and replaces next_run. Snapshot cards and retained comparisons are unverified."
+        }
+      },
+      {
+        "id": 4,
+        "round": 1,
+        "operator": "cross-domain analogy",
+        "idea": {
+          "title": "The Loan Ledger",
+          "pitch": "Open an opt-in debug ledger for two polls. Watch the job move from HELD (2s early) to OUT (due) to RETURNED (run complete). Close it for silence."
+        },
+        "check": {
+          "id": 4,
+          "novelty": 3,
+          "usefulness": 4,
+          "feasibility": 4,
+          "crossing": null,
+          "grounded": true,
+          "file": "schedule/__init__.py",
+          "grounding": "should_run checks eligibility. Job.run can cancel before execution. The opt-in ledger and transitions are proposed, unverified.",
+          "feedback": "Distinguish cancellation from completion and keep every event anonymous."
+        },
+        "critique": {
+          "id": 4,
+          "failure": "A job cancelled before execution gets marked RETURNED.",
+          "check": "Poll an expired job and compare its ledger with its callback count."
+        },
+        "decision": {
+          "id": 4,
+          "novelty": 2,
+          "usefulness": 4,
+          "feasibility": 4,
+          "verdict": "kill",
+          "reason": "duplicate of #2",
+          "file": "schedule/__init__.py",
+          "grounding": "Job.run can return CancelJob before invoking the callback. Anonymous decision events and their labels are unverified."
+        }
+      },
+      {
+        "id": 5,
+        "round": 2,
+        "operator": "inversion",
+        "idea": {
+          "title": "Frame the Slow Job",
+          "pitch": "Arm a one-run snapshot that freezes lateness before execution and splits blame between 5s overdue at poll entry and 3s waiting behind other jobs."
+        },
+        "check": {
+          "id": 5,
+          "novelty": 4,
+          "usefulness": 4,
+          "feasibility": 4,
+          "crossing": null,
+          "grounded": true,
+          "file": "schedule/__init__.py",
+          "grounding": "Due jobs run sequentially in scheduled order. Exact delay attribution and example timings are unverified.",
+          "feedback": "Capture early skips too. Measure preceding work before assigning blame."
+        },
+        "critique": {
+          "id": 5,
+          "failure": "Poll overhead gets blamed on preceding jobs.",
+          "check": "Delay dispatch of the first due job and expect zero time behind other jobs."
+        },
+        "decision": {
+          "id": 5,
+          "novelty": 4,
+          "usefulness": 4,
+          "feasibility": 3,
+          "verdict": "kill",
+          "reason": "Poll entry and callback start alone cannot distinguish preceding job work from sorting and dispatch overhead.",
+          "file": "schedule/__init__.py",
+          "grounding": "run_pending sorts eligible jobs and dispatches them sequentially. Per-job delay attribution and example timings are unverified."
+        }
+      },
+      {
+        "id": 6,
+        "round": 2,
+        "operator": "inversion",
+        "idea": {
+          "title": "The Silence Compressor",
+          "pitch": "Enable a dedicated schedule.timing debug logger that folds early skips into one line after completion — 42 early skips, started 2s late, ran once."
+        },
+        "check": {
+          "id": 6,
+          "novelty": 4,
+          "usefulness": 5,
+          "feasibility": 5,
+          "crossing": null,
+          "grounded": true,
+          "file": "schedule/__init__.py",
+          "grounding": "Due checks, callback completion and standard logging exist. The dedicated logger, counters and sample results are unverified.",
+          "feedback": "Allow an early summary when a job never completes."
+        },
+        "critique": {
+          "id": 6,
+          "failure": "A job that never completes leaves no evidence of early skips.",
+          "check": "Poll twice before the deadline, cancel the job, and inspect the logs."
+        },
+        "decision": {
+          "id": 6,
+          "novelty": 4,
+          "usefulness": 3,
+          "feasibility": 4,
+          "verdict": "kill",
+          "reason": "Completion-only summaries hide the evidence when a job never fires.",
+          "file": "schedule/__init__.py",
+          "grounding": "Eligibility checks and callback returns are observable. Jobs can expire before execution. Skip counters and summary logging are unverified."
+        }
+      },
+      {
+        "id": 7,
+        "round": 2,
+        "operator": "cross-domain analogy",
+        "idea": {
+          "title": "The Ghost Mount",
+          "pitch": "Pin one deadline like an absent exhibit’s silhouette. Poll twice, then lift the mount to reveal what replaced it — one run 8s late, cancellation before start, or completion followed by cancellation."
+        },
+        "check": {
+          "id": 7,
+          "novelty": 4,
+          "usefulness": 4,
+          "feasibility": 4,
+          "crossing": null,
+          "grounded": true,
+          "file": "schedule/__init__.py",
+          "grounding": "Jobs can cancel before execution or after completion. Deadline tracking and example lateness are unverified.",
+          "feedback": "Include the first poll's skip reason alongside the final outcome."
+        },
+        "critique": {
+          "id": 7,
+          "failure": "A shared cancellation result obscures whether the callback ran.",
+          "check": "Compare an expired job with a callback that returns CancelJob."
+        },
+        "decision": {
+          "id": 7,
+          "novelty": 4,
+          "usefulness": 4,
+          "feasibility": 3,
+          "verdict": "kill",
+          "reason": "Tracking one deadline through cancellation needs extra lifecycle state and still omits the initial skip reason.",
+          "file": "schedule/__init__.py",
+          "grounding": "Job.run can return CancelJob before or after callback execution. Persistent deadline tracking and outcome reports are unverified."
+        }
+      },
+      {
+        "id": 8,
+        "round": 2,
+        "operator": "cross-domain analogy",
+        "idea": {
+          "title": "The Exposure Badge",
+          "pitch": "Clip on a conservator’s cumulative light badge, poll across the deadline, then unclip it for one anonymous debug tally — 1 early skip, 1 completed run, 0 cancellations."
+        },
+        "check": {
+          "id": 8,
+          "novelty": 3,
+          "usefulness": 4,
+          "feasibility": 5,
+          "crossing": null,
+          "grounded": true,
+          "file": "schedule/__init__.py",
+          "grounding": "Due checks, completed callbacks and cancellations are observable. Anonymous counters and sample totals are unverified.",
+          "feedback": "Add seconds early and late so counts explain the timing."
+        },
+        "critique": {
+          "id": 8,
+          "failure": "Identical tallies hide radically different delays.",
+          "check": "Compare two-poll tallies for runs 1s late and 1h late."
+        },
+        "decision": {
+          "id": 8,
+          "novelty": 3,
+          "usefulness": 3,
+          "feasibility": 4,
+          "verdict": "kill",
+          "reason": "duplicate of #6",
+          "file": "schedule/__init__.py",
+          "grounding": "Eligibility checks, callback returns and cancellation paths exist. Anonymous counters and sample totals are unverified."
+        }
+      },
+      {
+        "id": 10,
+        "round": 3,
+        "operator": "inversion",
+        "idea": {
+          "title": "Rig the Stopwatch",
+          "pitch": "Race start and finish clocks in an opt-in snapshot. A measured 4s run explains why a 60s interval skips at +60s and fires once at +64s."
+        },
+        "check": {
+          "id": 10,
+          "novelty": 3,
+          "usefulness": 5,
+          "feasibility": 5,
+          "crossing": null,
+          "grounded": true,
+          "file": "schedule/__init__.py",
+          "grounding": "Job.run reschedules after completion. Plain intervals use the current time. Exact example timings are unverified.",
+          "feedback": "Show the completion-based deadline and distinguish it from the expected start-based deadline."
+        },
+        "critique": {
+          "id": 10,
+          "failure": "Rounded runtime predicts a deadline slightly earlier than the stored next run.",
+          "check": "Model a 4.1s callback and compare the prediction with eligibility at +64s."
+        },
+        "decision": {
+          "id": 10,
+          "novelty": 3,
+          "usefulness": 4,
+          "feasibility": 4,
+          "verdict": "kill",
+          "reason": "Useful for interval drift, but rounded runtime cannot establish the exact deadline. Read the stored next_run instead.",
+          "file": "schedule/__init__.py",
+          "grounding": "Plain intervals use a fresh clock reading after callback completion. Runtime measurement and the exact firing example are unverified."
+        }
+      },
+      {
+        "id": 11,
+        "round": 3,
+        "operator": "cross-domain analogy",
+        "idea": {
+          "title": "Restore the Missing Poll",
+          "pitch": "Poll twice, then scrub a snapshot’s dotted restoration layer. Skipped 2s early, ran once 8s late. Slide a pretend poll into the gap to find when it could have fired."
+        },
+        "check": {
+          "id": 11,
+          "novelty": 5,
+          "usefulness": 3,
+          "feasibility": 2,
+          "crossing": "Keep features small. An interactive replay layer expands the snapshot into a simulation interface.",
+          "grounded": true,
+          "file": "schedule/__init__.py",
+          "grounding": "Job.should_run compares wall time with next_run. A saved deadline supports hypothetical eligibility. Replay controls are proposed.",
+          "feedback": "Replace the slider with one hypothetical timestamp and a read-only eligibility result."
+        },
+        "decision": {
+          "id": 11,
+          "novelty": 5,
+          "usefulness": 3,
+          "feasibility": 2,
+          "file": "schedule/__init__.py",
+          "grounding": "Job.should_run compares wall time with next_run. A saved deadline supports hypothetical eligibility. Replay controls are proposed.",
+          "verdict": "kill",
+          "reason": "Keep features small. An interactive replay layer expands the snapshot into a simulation interface."
+        }
+      }
+    ],
+    "integration": {
+      "experiment": "Poll 2s before and 8s after a fixed deadline with timing logs on, then off. Give the job a dummy secret and advance the mocked clock 3s during execution. Fail on any secret leak, incorrect skip, poll gap or start lateness, missing completion, run count other than one per trial, or new output when disabled.",
+      "first_step": "Add one failing regression test in test_schedule.py using a mocked clock, a recording job and captured logs. Enable only the proposed timing logger."
+    }
+  },
+  "ideas": [
+    {
+      "title": "Interrogate the Silence",
+      "pitch": "Enable debug logs and poll twice to expose ‘skipped 2s early’ then ‘10s between polls, ran once 8s late’ without revealing job details."
+    },
+    {
+      "title": "Steal the Clock",
+      "pitch": "Call job.timing() after each poll to see ‘never ran, due in 2s’ become ‘ran just now, due in 60s’ without timestamp math."
+    },
+    {
+      "title": "Bury the Deadline",
+      "pitch": "Arm a debug tripwire. Skip 2s early, measure 5s of subsequent job work, then log ‘due before poll ended’ and confirm one run next poll."
+    }
+  ],
+  "verdicts": [
+    "keeper",
+    "keeper",
+    "keeper"
+  ],
+  "status": "complete"
+}

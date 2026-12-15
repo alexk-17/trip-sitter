@@ -1,0 +1,674 @@
+{
+  "test": "coding",
+  "project": "inih",
+  "block": 4,
+  "arm": "adaptive",
+  "model": "gpt-6.3-astra",
+  "effort": "high",
+  "calls": [
+    {
+      "stage": "brief",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8191,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 244,
+        "reasoning_output_tokens": 92
+      },
+      "output": "{\"goal\":\"Propose small C features that help embedded developers pinpoint mistakes in streamed INI input.\",\"constraints\":\"Preserve the parser API. Keep memory use bounded. Add no dependencies. Assume ini.c and ini.h contain the parser and tests holds regression cases.\",\"success\":\"A streamed INI with a missing closing bracket on line 3 produces a diagnostic naming the line and mistake. Legacy callers retain existing behavior. Diagnostic memory stays constant as input grows.\",\"boundaries\":[\"No files explicitly off-limits.\",\"No breaking changes to existing parser APIs.\",\"No new dependencies or whole-stream buffering.\",\"Keep proposals focused on streamed INI diagnostics. Avoid broad rewrites.\"],\"starting_doses\":{\"inversion\":2,\"cross-domain analogy\":2}}"
+    },
+    {
+      "stage": "psychonaut",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8298,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 238,
+        "reasoning_output_tokens": 146
+      },
+      "output": "[{\"title\":\"Redact Everything\",\"pitch\":\"Add an optional error hook that emits “line 3, missing ]” directly from the failing branch, without copying a single input byte.\"},{\"title\":\"Forge the Fix\",\"pitch\":\"On failure, let an opt-in checker try a virtual ] without changing the stream. If it completes the header, record “line 3, missing ]” in one caller-owned slot.\"}]"
+    },
+    {
+      "stage": "psychonaut",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8300,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 355,
+        "reasoning_output_tokens": 262
+      },
+      "output": "[{\"title\":\"Visible Infill\",\"pitch\":\"Borrow restoration’s contrasting fills. An optional error hook could exhibit the missing piece alone: “Line 3: missing closing bracket ‘]’.”\"},{\"title\":\"Loan Ledger\",\"pitch\":\"An opt-in stream parser could track two line numbers like a museum loan register: “Line 4: key still belongs to section from line 1 after broken header on line 3.”\"}]"
+    },
+    {
+      "stage": "check",
+      "access": "read",
+      "usage": {
+        "input_tokens": 50704,
+        "cached_input_tokens": 41490,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 652,
+        "reasoning_output_tokens": 7
+      },
+      "output": "[\n  {\n    \"id\": 1,\n    \"novelty\": 2,\n    \"usefulness\": 5,\n    \"feasibility\": 5,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"ini.c\",\n    \"grounding\": \"The missing-bracket branch already records the line number. The diagnostic hook is proposed.\",\n    \"feedback\": \"Specify an opt-in callback carrying only a line number and error code.\"\n  },\n  {\n    \"id\": 2,\n    \"novelty\": 4,\n    \"usefulness\": 4,\n    \"feasibility\": 4,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"ini.c\",\n    \"grounding\": \"Header scanning identifies a missing bracket within a bounded line buffer. Virtual repair is unverified.\",\n    \"feedback\": \"Explain how virtual insertion handles comments and truncated lines.\"\n  },\n  {\n    \"id\": 3,\n    \"novelty\": 1,\n    \"usefulness\": 5,\n    \"feasibility\": 5,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"ini.c\",\n    \"grounding\": \"The parser explicitly detects a missing closing bracket and tracks its line. The hook is proposed.\",\n    \"feedback\": \"Differentiate the mechanism from the first pitch with a precise insertion position.\"\n  },\n  {\n    \"id\": 4,\n    \"novelty\": 4,\n    \"usefulness\": 3,\n    \"feasibility\": 4,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"ini.c\",\n    \"grounding\": \"Malformed headers leave the previous section active when parsing continues. Section provenance tracking is proposed.\",\n    \"feedback\": \"Report the missing bracket immediately, even when no later key appears.\"\n  }\n]"
+    },
+    {
+      "stage": "psychonaut",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8533,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 304,
+        "reasoning_output_tokens": 216
+      },
+      "output": "[{\"title\":\"Smuggle the Bracket\",\"pitch\":\"An opt-in scan could flag “line 3: ] hidden in comment” and place any virtual ] before the parser-recognized comment.\"},{\"title\":\"Cut the Feed\",\"pitch\":\"A stream wrapper could track one overflow bit, drain truncated lines, and report “line 3: header too long” instead of guessing a virtual ].\"}]"
+    },
+    {
+      "stage": "psychonaut",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8538,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 331,
+        "reasoning_output_tokens": 230
+      },
+      "output": "[{\"title\":\"Raking Light\",\"pitch\":\"Like a conservator revealing cracks, an opt-in stream reader could count columns and expose the gap at newline or EOF: “Line 3, opening [ at column 2, missing ]”.\"},{\"title\":\"Accession Stamp\",\"pitch\":\"Give each fault a museum accession number. A new fail-fast parser could immediately return {3, INI_MISSING_RBRACKET} by value while legacy calls stay unchanged.\"}]"
+    },
+    {
+      "stage": "check",
+      "access": "read",
+      "usage": {
+        "input_tokens": 51014,
+        "cached_input_tokens": 41561,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 712,
+        "reasoning_output_tokens": 40
+      },
+      "output": "[\n  {\n    \"id\": 5,\n    \"novelty\": 3,\n    \"usefulness\": 3,\n    \"feasibility\": 5,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"ini.c\",\n    \"grounding\": \"Header scanning stops at recognized inline comments. Hidden-bracket detection and virtual placement remain unverified.\",\n    \"feedback\": \"Cover ordinary missing brackets too, with comment hints as a refinement.\"\n  },\n  {\n    \"id\": 6,\n    \"novelty\": 2,\n    \"usefulness\": 2,\n    \"feasibility\": 3,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"ini.c\",\n    \"grounding\": \"The parser already drains oversized lines using fixed storage. Wrapper coordination and header-specific reporting remain unverified.\",\n    \"feedback\": \"Distinguish truncation from genuine missing brackets without consuming the next line.\"\n  },\n  {\n    \"id\": 7,\n    \"novelty\": 3,\n    \"usefulness\": 5,\n    \"feasibility\": 3,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"ini.c\",\n    \"grounding\": \"The parser tracks lines and detects missing brackets. Indented continuations complicate independent reader classification. Column reporting remains unverified.\",\n    \"feedback\": \"Capture the opening column only after confirming a section header.\"\n  },\n  {\n    \"id\": 8,\n    \"novelty\": 2,\n    \"usefulness\": 5,\n    \"feasibility\": 5,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"ini.c\",\n    \"grounding\": \"The parser records the first error line and supports compile-time early exit. Structured error returns remain unverified.\",\n    \"feedback\": \"Share parsing logic and return a fixed-size result through an additive entry point.\"\n  }\n]"
+    },
+    {
+      "stage": "psychonaut",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8744,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 312,
+        "reasoning_output_tokens": 216
+      },
+      "output": "[{\"title\":\"Scramble the Error Log\",\"pitch\":\"An opt-in decoder could unpack two 16-line bitmaps into “line 3, missing ]” and add “before comment” when both bits light up.\"},{\"title\":\"Blame the Next Line\",\"pitch\":\"An optional checker could delay “line 3, missing ]” by one line and add “stray ] on line 4” if the closer landed alone.\"}]"
+    },
+    {
+      "stage": "psychonaut",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8741,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 615,
+        "reasoning_output_tokens": 514
+      },
+      "output": "[{\"title\":\"The Type Cabinet\",\"pitch\":\"An opt-in parser could catalog the first specimen of each fault in a fixed array, so an earlier typo can't bury “line 3: missing ]”.\"},{\"title\":\"Dry-Fit the Fragments\",\"pitch\":\"After recognizing a broken section header, save its opening column and check the next line for a lone ] to exhibit “line 3, column 2: missing ] found on line 4”.\"}]"
+    },
+    {
+      "stage": "check",
+      "access": "read",
+      "usage": {
+        "input_tokens": 50331,
+        "cached_input_tokens": 34760,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 757,
+        "reasoning_output_tokens": 44
+      },
+      "output": "[\n  {\n    \"id\": 9,\n    \"novelty\": 4,\n    \"usefulness\": 3,\n    \"feasibility\": 4,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"ini.c\",\n    \"grounding\": \"Header scanning distinguishes closing brackets, inline comments and line endings. Bitmap encoding is proposed and unverified.\",\n    \"feedback\": \"Define window rollover and preserve absolute line numbers.\"\n  },\n  {\n    \"id\": 10,\n    \"novelty\": 4,\n    \"usefulness\": 4,\n    \"feasibility\": 4,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"ini.c\",\n    \"grounding\": \"The stream loop counts lines and can continue after malformed headers. A lone bracket's intended meaning is unverified.\",\n    \"feedback\": \"Flush pending errors at EOF and describe misplaced brackets tentatively.\"\n  },\n  {\n    \"id\": 11,\n    \"novelty\": 3,\n    \"usefulness\": 5,\n    \"feasibility\": 5,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"ini.c\",\n    \"grounding\": \"Distinct failure branches share one first-error variable. Per-category storage is proposed and unverified.\",\n    \"feedback\": \"Specify the category count, byte budget and repeated-fault behavior.\"\n  },\n  {\n    \"id\": 12,\n    \"novelty\": 2,\n    \"usefulness\": 4,\n    \"feasibility\": 4,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"ini.c\",\n    \"grounding\": \"The line buffer and trimmed start pointer support opening-column calculation. Cross-line bracket ownership is unverified.\",\n    \"feedback\": \"Separate the confirmed missing bracket from the possible next-line match.\"\n  }\n]"
+    },
+    {
+      "stage": "critic",
+      "access": "none",
+      "usage": {
+        "input_tokens": 10240,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 650,
+        "reasoning_output_tokens": 37
+      },
+      "output": "[\n  {\"id\":1,\"failure\":\"A first-error guard suppresses the hook when an earlier typo precedes line 3.\",\"check\":\"Trace a bad assignment on line 2 followed by a broken header on line 3. Inspect whether the hook fires twice.\"},\n  {\"id\":2,\"failure\":\"Virtual insertion misdiagnoses a truncated header whose real ] lies beyond the buffer.\",\"check\":\"Trace a header with ] one byte beyond the buffer. Check that overflow rules out virtual repair.\"},\n  {\"id\":3,\"failure\":\"The message leaves developers guessing where to insert ] when an inline comment follows the header.\",\"check\":\"Inspect the proposed output for `[net ; note`. Check whether it identifies the gap before the comment.\"},\n  {\"id\":4,\"failure\":\"A broken final header produces no warning because no later key triggers the ledger.\",\"check\":\"Trace EOF immediately after a broken header on line 3. Look for an immediate diagnostic.\"},\n  {\"id\":5,\"failure\":\"The scan treats a comment marker inside a valid section name as a comment boundary.\",\"check\":\"Trace `[net;prod]` with semicolon comments enabled. Compare the scan's boundary with the parser's whitespace rule.\"},\n  {\"id\":6,\"failure\":\"The wrapper and parser both drain an oversized header, swallowing the next valid line.\",\"check\":\"Trace reader calls for an oversized header followed by `x=1`. Check that only one layer drains the remainder.\"},\n  {\"id\":7,\"failure\":\"The reader mistakes an indented multiline value beginning with [ for a broken header.\",\"check\":\"Trace `x=one` followed by ` [two` with multiline support enabled. Check whether column reporting waits for header classification.\"},\n  {\"id\":8,\"failure\":\"Shared fail-fast logic makes legacy callers stop processing keys after the first error.\",\"check\":\"Trace both entry points through a broken header followed by `x=1` with early exit disabled. Check legacy handler delivery.\"},\n  {\"id\":9,\"failure\":\"Window rollover reuses line 1's comment bit for line 17, inventing a comment hint.\",\"check\":\"Trace a commented broken header on line 1 and a plain broken header on line 17. Inspect both bitmap resets and the line offset.\"},\n  {\"id\":10,\"failure\":\"A pending missing-bracket error disappears when the stream ends without another line.\",\"check\":\"Trace a broken line 3 ending at EOF without a newline. Inspect the pending-error flush.\"},\n  {\"id\":11,\"failure\":\"The existing first-error guard prevents later fault categories from filling their slots.\",\"check\":\"Trace a bad assignment on line 2 and broken headers on lines 3 and 4. Check that the two slots retain lines 2 and 3.\"},\n  {\"id\":12,\"failure\":\"The diagnostic claims an unrelated lone ] belongs to the preceding header.\",\"check\":\"Inspect the wording for `[net` followed by `]`. Check that it marks the connection as uncertain.\"}\n]"
+    },
+    {
+      "stage": "sitter",
+      "access": "read",
+      "usage": {
+        "input_tokens": 59985,
+        "cached_input_tokens": 48877,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 1574,
+        "reasoning_output_tokens": 79
+      },
+      "output": "[\n  {\n    \"id\": 1,\n    \"best_id\": 1,\n    \"novelty\": 2,\n    \"usefulness\": 5,\n    \"feasibility\": 5,\n    \"verdict\": \"keeper\",\n    \"reason\": \"Emit line and fault code before the first-error guard, without copying input.\",\n    \"file\": \"ini.c\",\n    \"grounding\": \"The missing-bracket branch knows lineno but guards on !error. The optional hook is unverified.\"\n  },\n  {\n    \"id\": 11,\n    \"best_id\": 11,\n    \"novelty\": 4,\n    \"usefulness\": 5,\n    \"feasibility\": 5,\n    \"verdict\": \"keeper\",\n    \"reason\": \"One line-number slot per fault category preserves later mistakes within a fixed budget.\",\n    \"file\": \"ini.c\",\n    \"grounding\": \"Distinct failure branches share one error variable. Independent category slots are unverified.\"\n  },\n  {\n    \"id\": 5,\n    \"best_id\": 5,\n    \"novelty\": 3,\n    \"usefulness\": 4,\n    \"feasibility\": 5,\n    \"verdict\": \"keeper\",\n    \"reason\": \"Scan beyond the recognized comment boundary to explain why a visible ] failed.\",\n    \"file\": \"ini.c\",\n    \"grounding\": \"The scanner recognizes inline comment prefixes after whitespace. Scanning the comment for ] is unverified.\"\n  },\n  {\n    \"id\": 4,\n    \"best_id\": 4,\n    \"novelty\": 5,\n    \"usefulness\": 4,\n    \"feasibility\": 4,\n    \"verdict\": \"wildcard\",\n    \"reason\": \"Track section provenance to expose misassigned keys, while reporting broken headers immediately.\",\n    \"file\": \"ini.c\",\n    \"grounding\": \"A malformed header leaves the previous section active when parsing continues. Provenance tracking is unverified.\"\n  },\n  {\n    \"id\": 2,\n    \"best_id\": 2,\n    \"novelty\": 4,\n    \"usefulness\": 2,\n    \"feasibility\": 3,\n    \"verdict\": \"kill\",\n    \"reason\": \"Virtual insertion adds little evidence and risks misdiagnosing truncated headers.\",\n    \"file\": \"ini.c\",\n    \"grounding\": \"Overflow handling discards remaining bytes and can continue parsing the retained prefix. Virtual repair is unverified.\"\n  },\n  {\n    \"id\": 3,\n    \"best_id\": 1,\n    \"novelty\": 1,\n    \"usefulness\": 5,\n    \"feasibility\": 5,\n    \"verdict\": \"kill\",\n    \"reason\": \"duplicate of #1\",\n    \"file\": \"ini.c\",\n    \"grounding\": \"The section branch detects a missing ]. The proposed diagnostic hook is unverified.\"\n  },\n  {\n    \"id\": 6,\n    \"best_id\": 6,\n    \"novelty\": 2,\n    \"usefulness\": 3,\n    \"feasibility\": 2,\n    \"verdict\": \"kill\",\n    \"reason\": \"A second drain risks swallowing the next line. Reuse the parser's overflow detection.\",\n    \"file\": \"ini.c\",\n    \"grounding\": \"The parser drains oversized lines through a 16-byte buffer. Wrapper coordination is unverified.\"\n  },\n  {\n    \"id\": 7,\n    \"best_id\": 7,\n    \"novelty\": 3,\n    \"usefulness\": 3,\n    \"feasibility\": 3,\n    \"verdict\": \"kill\",\n    \"reason\": \"Reader-side classification can mistake an indented continuation for a broken header.\",\n    \"file\": \"ini.c\",\n    \"grounding\": \"Multiline continuation handling precedes section recognition. Reader-side column diagnostics are unverified.\"\n  },\n  {\n    \"id\": 8,\n    \"best_id\": 1,\n    \"novelty\": 2,\n    \"usefulness\": 4,\n    \"feasibility\": 4,\n    \"verdict\": \"kill\",\n    \"reason\": \"duplicate of #1\",\n    \"file\": \"ini.h\",\n    \"grounding\": \"The stream API returns int and supports compile-time early stopping. Structured diagnostic returns are unverified.\"\n  },\n  {\n    \"id\": 9,\n    \"best_id\": 9,\n    \"novelty\": 4,\n    \"usefulness\": 2,\n    \"feasibility\": 3,\n    \"verdict\": \"kill\",\n    \"reason\": \"Bitmap rollover adds stale-bit risk and bookkeeping for two simple fault flags.\",\n    \"file\": \"ini.c\",\n    \"grounding\": \"The header scanner distinguishes comments from line endings. Bitmap storage and rollover are unverified.\"\n  },\n  {\n    \"id\": 10,\n    \"best_id\": 10,\n    \"novelty\": 4,\n    \"usefulness\": 3,\n    \"feasibility\": 4,\n    \"verdict\": \"kill\",\n    \"reason\": \"Delaying a confirmed error for a speculative match creates an avoidable EOF failure.\",\n    \"file\": \"ini.c\",\n    \"grounding\": \"The stream loop can continue after malformed headers. Bracket ownership and pending-error flushing are unverified.\"\n  },\n  {\n    \"id\": 12,\n    \"best_id\": 10,\n    \"novelty\": 2,\n    \"usefulness\": 3,\n    \"feasibility\": 4,\n    \"verdict\": \"kill\",\n    \"reason\": \"duplicate of #10\",\n    \"file\": \"ini.c\",\n    \"grounding\": \"The trimmed start pointer supports a byte offset. Cross-line bracket ownership is unverified.\"\n  }\n]"
+    },
+    {
+      "stage": "integration",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8515,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 165,
+        "reasoning_output_tokens": 57
+      },
+      "output": "{\"experiment\":\"Stream \\\"[ok]\\\\nbad\\\\n[broken\\\\n\\\" with error recovery enabled. Fail unless the hook emits exactly (2, BAD_ASSIGNMENT) then (3, MISSING_BRACKET), legacy parsing returns 2, and diagnostic storage stays constant as valid lines are appended.\",\"first_step\":\"Add ini_parse_stream_ex with an optional line-and-code callback. Emit before both first-error guards. Keep ini_parse_stream as a null-hook wrapper. Add the three-line regression case.\"}"
+    }
+  ],
+  "report": {
+    "status": "complete",
+    "problem": "inih (C). Help embedded developers diagnose configuration mistakes in streamed INI input under tight memory limits. Keep the existing parser API working. Propose small, concrete features. No new dependencies.",
+    "ideas": [
+      {
+        "id": 1,
+        "round": 1,
+        "operator": "inversion",
+        "idea": {
+          "title": "Redact Everything",
+          "pitch": "Add an optional error hook that emits “line 3, missing ]” directly from the failing branch, without copying a single input byte."
+        },
+        "check": {
+          "id": 1,
+          "novelty": 2,
+          "usefulness": 5,
+          "feasibility": 5,
+          "crossing": null,
+          "grounded": true,
+          "file": "ini.c",
+          "grounding": "The missing-bracket branch already records the line number. The diagnostic hook is proposed.",
+          "feedback": "Specify an opt-in callback carrying only a line number and error code."
+        },
+        "critique": {
+          "id": 1,
+          "failure": "A first-error guard suppresses the hook when an earlier typo precedes line 3.",
+          "check": "Trace a bad assignment on line 2 followed by a broken header on line 3. Inspect whether the hook fires twice."
+        },
+        "decision": {
+          "id": 1,
+          "novelty": 2,
+          "usefulness": 5,
+          "feasibility": 5,
+          "verdict": "keeper",
+          "reason": "Emit line and fault code before the first-error guard, without copying input.",
+          "file": "ini.c",
+          "grounding": "The missing-bracket branch knows lineno but guards on !error. The optional hook is unverified."
+        }
+      },
+      {
+        "id": 11,
+        "round": 3,
+        "operator": "cross-domain analogy",
+        "idea": {
+          "title": "The Type Cabinet",
+          "pitch": "An opt-in parser could catalog the first specimen of each fault in a fixed array, so an earlier typo can't bury “line 3: missing ]”."
+        },
+        "check": {
+          "id": 11,
+          "novelty": 3,
+          "usefulness": 5,
+          "feasibility": 5,
+          "crossing": null,
+          "grounded": true,
+          "file": "ini.c",
+          "grounding": "Distinct failure branches share one first-error variable. Per-category storage is proposed and unverified.",
+          "feedback": "Specify the category count, byte budget and repeated-fault behavior."
+        },
+        "critique": {
+          "id": 11,
+          "failure": "The existing first-error guard prevents later fault categories from filling their slots.",
+          "check": "Trace a bad assignment on line 2 and broken headers on lines 3 and 4. Check that the two slots retain lines 2 and 3."
+        },
+        "decision": {
+          "id": 11,
+          "novelty": 4,
+          "usefulness": 5,
+          "feasibility": 5,
+          "verdict": "keeper",
+          "reason": "One line-number slot per fault category preserves later mistakes within a fixed budget.",
+          "file": "ini.c",
+          "grounding": "Distinct failure branches share one error variable. Independent category slots are unverified."
+        }
+      },
+      {
+        "id": 5,
+        "round": 2,
+        "operator": "inversion",
+        "idea": {
+          "title": "Smuggle the Bracket",
+          "pitch": "An opt-in scan could flag “line 3: ] hidden in comment” and place any virtual ] before the parser-recognized comment."
+        },
+        "check": {
+          "id": 5,
+          "novelty": 3,
+          "usefulness": 3,
+          "feasibility": 5,
+          "crossing": null,
+          "grounded": true,
+          "file": "ini.c",
+          "grounding": "Header scanning stops at recognized inline comments. Hidden-bracket detection and virtual placement remain unverified.",
+          "feedback": "Cover ordinary missing brackets too, with comment hints as a refinement."
+        },
+        "critique": {
+          "id": 5,
+          "failure": "The scan treats a comment marker inside a valid section name as a comment boundary.",
+          "check": "Trace `[net;prod]` with semicolon comments enabled. Compare the scan's boundary with the parser's whitespace rule."
+        },
+        "decision": {
+          "id": 5,
+          "novelty": 3,
+          "usefulness": 4,
+          "feasibility": 5,
+          "verdict": "keeper",
+          "reason": "Scan beyond the recognized comment boundary to explain why a visible ] failed.",
+          "file": "ini.c",
+          "grounding": "The scanner recognizes inline comment prefixes after whitespace. Scanning the comment for ] is unverified."
+        }
+      },
+      {
+        "id": 4,
+        "round": 1,
+        "operator": "cross-domain analogy",
+        "idea": {
+          "title": "Loan Ledger",
+          "pitch": "An opt-in stream parser could track two line numbers like a museum loan register: “Line 4: key still belongs to section from line 1 after broken header on line 3.”"
+        },
+        "check": {
+          "id": 4,
+          "novelty": 4,
+          "usefulness": 3,
+          "feasibility": 4,
+          "crossing": null,
+          "grounded": true,
+          "file": "ini.c",
+          "grounding": "Malformed headers leave the previous section active when parsing continues. Section provenance tracking is proposed.",
+          "feedback": "Report the missing bracket immediately, even when no later key appears."
+        },
+        "critique": {
+          "id": 4,
+          "failure": "A broken final header produces no warning because no later key triggers the ledger.",
+          "check": "Trace EOF immediately after a broken header on line 3. Look for an immediate diagnostic."
+        },
+        "decision": {
+          "id": 4,
+          "novelty": 5,
+          "usefulness": 4,
+          "feasibility": 4,
+          "verdict": "wildcard",
+          "reason": "Track section provenance to expose misassigned keys, while reporting broken headers immediately.",
+          "file": "ini.c",
+          "grounding": "A malformed header leaves the previous section active when parsing continues. Provenance tracking is unverified."
+        }
+      }
+    ],
+    "dose_mode": "adaptive",
+    "dose_paths": {
+      "inversion": [
+        {
+          "round": 1,
+          "dose": 2,
+          "steer": "hold — Explain how virtual insertion handles comments and truncated lines."
+        },
+        {
+          "round": 2,
+          "dose": 2,
+          "steer": "hold — Cover ordinary missing brackets too, with comment hints as a refinement."
+        },
+        {
+          "round": 3,
+          "dose": 2,
+          "steer": "hold — Define window rollover and preserve absolute line numbers."
+        }
+      ],
+      "cross-domain analogy": [
+        {
+          "round": 1,
+          "dose": 2,
+          "steer": "hold — Report the missing bracket immediately, even when no later key appears."
+        },
+        {
+          "round": 2,
+          "dose": 2,
+          "steer": "hold — Capture the opening column only after confirming a section header."
+        },
+        {
+          "round": 3,
+          "dose": 2,
+          "steer": "hold — Specify the category count, byte budget and repeated-fault behavior."
+        }
+      ]
+    },
+    "rounds_used": 3,
+    "bad_trips": [],
+    "brief": {
+      "goal": "Propose small C features that help embedded developers pinpoint mistakes in streamed INI input.",
+      "constraints": "Preserve the parser API. Keep memory use bounded. Add no dependencies. Assume ini.c and ini.h contain the parser and tests holds regression cases.",
+      "success": "A streamed INI with a missing closing bracket on line 3 produces a diagnostic naming the line and mistake. Legacy callers retain existing behavior. Diagnostic memory stays constant as input grows.",
+      "boundaries": [
+        "No files explicitly off-limits.",
+        "No breaking changes to existing parser APIs.",
+        "No new dependencies or whole-stream buffering.",
+        "Keep proposals focused on streamed INI diagnostics. Avoid broad rewrites.",
+        "Keep private data private. Never run proposed code."
+      ],
+      "starting_doses": {
+        "inversion": 2,
+        "cross-domain analogy": 2
+      }
+    },
+    "stop_reason": "max_rounds",
+    "graveyard": [
+      {
+        "id": 2,
+        "round": 1,
+        "operator": "inversion",
+        "idea": {
+          "title": "Forge the Fix",
+          "pitch": "On failure, let an opt-in checker try a virtual ] without changing the stream. If it completes the header, record “line 3, missing ]” in one caller-owned slot."
+        },
+        "check": {
+          "id": 2,
+          "novelty": 4,
+          "usefulness": 4,
+          "feasibility": 4,
+          "crossing": null,
+          "grounded": true,
+          "file": "ini.c",
+          "grounding": "Header scanning identifies a missing bracket within a bounded line buffer. Virtual repair is unverified.",
+          "feedback": "Explain how virtual insertion handles comments and truncated lines."
+        },
+        "critique": {
+          "id": 2,
+          "failure": "Virtual insertion misdiagnoses a truncated header whose real ] lies beyond the buffer.",
+          "check": "Trace a header with ] one byte beyond the buffer. Check that overflow rules out virtual repair."
+        },
+        "decision": {
+          "id": 2,
+          "novelty": 4,
+          "usefulness": 2,
+          "feasibility": 3,
+          "verdict": "kill",
+          "reason": "Virtual insertion adds little evidence and risks misdiagnosing truncated headers.",
+          "file": "ini.c",
+          "grounding": "Overflow handling discards remaining bytes and can continue parsing the retained prefix. Virtual repair is unverified."
+        }
+      },
+      {
+        "id": 3,
+        "round": 1,
+        "operator": "cross-domain analogy",
+        "idea": {
+          "title": "Visible Infill",
+          "pitch": "Borrow restoration’s contrasting fills. An optional error hook could exhibit the missing piece alone: “Line 3: missing closing bracket ‘]’.”"
+        },
+        "check": {
+          "id": 3,
+          "novelty": 1,
+          "usefulness": 5,
+          "feasibility": 5,
+          "crossing": null,
+          "grounded": true,
+          "file": "ini.c",
+          "grounding": "The parser explicitly detects a missing closing bracket and tracks its line. The hook is proposed.",
+          "feedback": "Differentiate the mechanism from the first pitch with a precise insertion position."
+        },
+        "critique": {
+          "id": 3,
+          "failure": "The message leaves developers guessing where to insert ] when an inline comment follows the header.",
+          "check": "Inspect the proposed output for `[net ; note`. Check whether it identifies the gap before the comment."
+        },
+        "decision": {
+          "id": 3,
+          "novelty": 1,
+          "usefulness": 5,
+          "feasibility": 5,
+          "verdict": "kill",
+          "reason": "duplicate of #1",
+          "file": "ini.c",
+          "grounding": "The section branch detects a missing ]. The proposed diagnostic hook is unverified."
+        }
+      },
+      {
+        "id": 6,
+        "round": 2,
+        "operator": "inversion",
+        "idea": {
+          "title": "Cut the Feed",
+          "pitch": "A stream wrapper could track one overflow bit, drain truncated lines, and report “line 3: header too long” instead of guessing a virtual ]."
+        },
+        "check": {
+          "id": 6,
+          "novelty": 2,
+          "usefulness": 2,
+          "feasibility": 3,
+          "crossing": null,
+          "grounded": true,
+          "file": "ini.c",
+          "grounding": "The parser already drains oversized lines using fixed storage. Wrapper coordination and header-specific reporting remain unverified.",
+          "feedback": "Distinguish truncation from genuine missing brackets without consuming the next line."
+        },
+        "critique": {
+          "id": 6,
+          "failure": "The wrapper and parser both drain an oversized header, swallowing the next valid line.",
+          "check": "Trace reader calls for an oversized header followed by `x=1`. Check that only one layer drains the remainder."
+        },
+        "decision": {
+          "id": 6,
+          "novelty": 2,
+          "usefulness": 3,
+          "feasibility": 2,
+          "verdict": "kill",
+          "reason": "A second drain risks swallowing the next line. Reuse the parser's overflow detection.",
+          "file": "ini.c",
+          "grounding": "The parser drains oversized lines through a 16-byte buffer. Wrapper coordination is unverified."
+        }
+      },
+      {
+        "id": 7,
+        "round": 2,
+        "operator": "cross-domain analogy",
+        "idea": {
+          "title": "Raking Light",
+          "pitch": "Like a conservator revealing cracks, an opt-in stream reader could count columns and expose the gap at newline or EOF: “Line 3, opening [ at column 2, missing ]”."
+        },
+        "check": {
+          "id": 7,
+          "novelty": 3,
+          "usefulness": 5,
+          "feasibility": 3,
+          "crossing": null,
+          "grounded": true,
+          "file": "ini.c",
+          "grounding": "The parser tracks lines and detects missing brackets. Indented continuations complicate independent reader classification. Column reporting remains unverified.",
+          "feedback": "Capture the opening column only after confirming a section header."
+        },
+        "critique": {
+          "id": 7,
+          "failure": "The reader mistakes an indented multiline value beginning with [ for a broken header.",
+          "check": "Trace `x=one` followed by ` [two` with multiline support enabled. Check whether column reporting waits for header classification."
+        },
+        "decision": {
+          "id": 7,
+          "novelty": 3,
+          "usefulness": 3,
+          "feasibility": 3,
+          "verdict": "kill",
+          "reason": "Reader-side classification can mistake an indented continuation for a broken header.",
+          "file": "ini.c",
+          "grounding": "Multiline continuation handling precedes section recognition. Reader-side column diagnostics are unverified."
+        }
+      },
+      {
+        "id": 8,
+        "round": 2,
+        "operator": "cross-domain analogy",
+        "idea": {
+          "title": "Accession Stamp",
+          "pitch": "Give each fault a museum accession number. A new fail-fast parser could immediately return {3, INI_MISSING_RBRACKET} by value while legacy calls stay unchanged."
+        },
+        "check": {
+          "id": 8,
+          "novelty": 2,
+          "usefulness": 5,
+          "feasibility": 5,
+          "crossing": null,
+          "grounded": true,
+          "file": "ini.c",
+          "grounding": "The parser records the first error line and supports compile-time early exit. Structured error returns remain unverified.",
+          "feedback": "Share parsing logic and return a fixed-size result through an additive entry point."
+        },
+        "critique": {
+          "id": 8,
+          "failure": "Shared fail-fast logic makes legacy callers stop processing keys after the first error.",
+          "check": "Trace both entry points through a broken header followed by `x=1` with early exit disabled. Check legacy handler delivery."
+        },
+        "decision": {
+          "id": 8,
+          "novelty": 2,
+          "usefulness": 4,
+          "feasibility": 4,
+          "verdict": "kill",
+          "reason": "duplicate of #1",
+          "file": "ini.h",
+          "grounding": "The stream API returns int and supports compile-time early stopping. Structured diagnostic returns are unverified."
+        }
+      },
+      {
+        "id": 9,
+        "round": 3,
+        "operator": "inversion",
+        "idea": {
+          "title": "Scramble the Error Log",
+          "pitch": "An opt-in decoder could unpack two 16-line bitmaps into “line 3, missing ]” and add “before comment” when both bits light up."
+        },
+        "check": {
+          "id": 9,
+          "novelty": 4,
+          "usefulness": 3,
+          "feasibility": 4,
+          "crossing": null,
+          "grounded": true,
+          "file": "ini.c",
+          "grounding": "Header scanning distinguishes closing brackets, inline comments and line endings. Bitmap encoding is proposed and unverified.",
+          "feedback": "Define window rollover and preserve absolute line numbers."
+        },
+        "critique": {
+          "id": 9,
+          "failure": "Window rollover reuses line 1's comment bit for line 17, inventing a comment hint.",
+          "check": "Trace a commented broken header on line 1 and a plain broken header on line 17. Inspect both bitmap resets and the line offset."
+        },
+        "decision": {
+          "id": 9,
+          "novelty": 4,
+          "usefulness": 2,
+          "feasibility": 3,
+          "verdict": "kill",
+          "reason": "Bitmap rollover adds stale-bit risk and bookkeeping for two simple fault flags.",
+          "file": "ini.c",
+          "grounding": "The header scanner distinguishes comments from line endings. Bitmap storage and rollover are unverified."
+        }
+      },
+      {
+        "id": 10,
+        "round": 3,
+        "operator": "inversion",
+        "idea": {
+          "title": "Blame the Next Line",
+          "pitch": "An optional checker could delay “line 3, missing ]” by one line and add “stray ] on line 4” if the closer landed alone."
+        },
+        "check": {
+          "id": 10,
+          "novelty": 4,
+          "usefulness": 4,
+          "feasibility": 4,
+          "crossing": null,
+          "grounded": true,
+          "file": "ini.c",
+          "grounding": "The stream loop counts lines and can continue after malformed headers. A lone bracket's intended meaning is unverified.",
+          "feedback": "Flush pending errors at EOF and describe misplaced brackets tentatively."
+        },
+        "critique": {
+          "id": 10,
+          "failure": "A pending missing-bracket error disappears when the stream ends without another line.",
+          "check": "Trace a broken line 3 ending at EOF without a newline. Inspect the pending-error flush."
+        },
+        "decision": {
+          "id": 10,
+          "novelty": 4,
+          "usefulness": 3,
+          "feasibility": 4,
+          "verdict": "kill",
+          "reason": "Delaying a confirmed error for a speculative match creates an avoidable EOF failure.",
+          "file": "ini.c",
+          "grounding": "The stream loop can continue after malformed headers. Bracket ownership and pending-error flushing are unverified."
+        }
+      },
+      {
+        "id": 12,
+        "round": 3,
+        "operator": "cross-domain analogy",
+        "idea": {
+          "title": "Dry-Fit the Fragments",
+          "pitch": "After recognizing a broken section header, save its opening column and check the next line for a lone ] to exhibit “line 3, column 2: missing ] found on line 4”."
+        },
+        "check": {
+          "id": 12,
+          "novelty": 2,
+          "usefulness": 4,
+          "feasibility": 4,
+          "crossing": null,
+          "grounded": true,
+          "file": "ini.c",
+          "grounding": "The line buffer and trimmed start pointer support opening-column calculation. Cross-line bracket ownership is unverified.",
+          "feedback": "Separate the confirmed missing bracket from the possible next-line match."
+        },
+        "critique": {
+          "id": 12,
+          "failure": "The diagnostic claims an unrelated lone ] belongs to the preceding header.",
+          "check": "Inspect the wording for `[net` followed by `]`. Check that it marks the connection as uncertain."
+        },
+        "decision": {
+          "id": 12,
+          "novelty": 2,
+          "usefulness": 3,
+          "feasibility": 4,
+          "verdict": "kill",
+          "reason": "duplicate of #10",
+          "file": "ini.c",
+          "grounding": "The trimmed start pointer supports a byte offset. Cross-line bracket ownership is unverified."
+        }
+      }
+    ],
+    "integration": {
+      "experiment": "Stream \"[ok]\\nbad\\n[broken\\n\" with error recovery enabled. Fail unless the hook emits exactly (2, BAD_ASSIGNMENT) then (3, MISSING_BRACKET), legacy parsing returns 2, and diagnostic storage stays constant as valid lines are appended.",
+      "first_step": "Add ini_parse_stream_ex with an optional line-and-code callback. Emit before both first-error guards. Keep ini_parse_stream as a null-hook wrapper. Add the three-line regression case."
+    }
+  },
+  "ideas": [
+    {
+      "title": "Redact Everything",
+      "pitch": "Add an optional error hook that emits “line 3, missing ]” directly from the failing branch, without copying a single input byte."
+    },
+    {
+      "title": "The Type Cabinet",
+      "pitch": "An opt-in parser could catalog the first specimen of each fault in a fixed array, so an earlier typo can't bury “line 3: missing ]”."
+    },
+    {
+      "title": "Smuggle the Bracket",
+      "pitch": "An opt-in scan could flag “line 3: ] hidden in comment” and place any virtual ] before the parser-recognized comment."
+    }
+  ],
+  "verdicts": [
+    "keeper",
+    "keeper",
+    "keeper"
+  ],
+  "status": "complete"
+}

@@ -1,0 +1,669 @@
+{
+  "test": "coding",
+  "project": "mercenary",
+  "block": 4,
+  "arm": "dose-1",
+  "model": "gpt-6.3-astra",
+  "effort": "high",
+  "calls": [
+    {
+      "stage": "brief",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8193,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 210,
+        "reasoning_output_tokens": 51
+      },
+      "output": "{\"goal\":\"Help infrequent Mercenary users recover from mistyped nested subcommands. Suggest close matches and show help for the last valid command.\",\"constraints\":\"Keep proposals small and concrete. Use Ruby and existing dependencies. Assume dispatch lives in lib and tests in spec.\",\"success\":\"Given a valid `remote add` command, `remote ad` exits nonzero, suggests `remote add`, shows how to get `remote` help, and runs no command actions.\",\"boundaries\":[\"No files or APIs are explicitly off-limits.\",\"No new dependencies.\",\"Limit scope to subcommand error recovery.\",\"Never auto-correct and execute, retry, or run a parent action on an invalid command path.\"],\"starting_doses\":{\"inversion\":1,\"cross-domain analogy\":1}}"
+    },
+    {
+      "stage": "psychonaut",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8299,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 256,
+        "reasoning_output_tokens": 164
+      },
+      "output": "[{\"title\":\"Stop at the typo\",\"pitch\":\"On `remote ad`, block all actions, suggest prefix matches like `remote add`, print `remote --help`, and exit 1.\"},{\"title\":\"Spotlight the near miss\",\"pitch\":\"Before dispatch, reject `remote ad` with exit 1 and show `remote` help with one-edit matches like `remote add` highlighted alongside `remote --help`.\"}]"
+    },
+    {
+      "stage": "psychonaut",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8307,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 164,
+        "reasoning_output_tokens": 69
+      },
+      "output": "[{\"title\":\"Restoration Overlay\",\"pitch\":\"On a miss, compare sibling names one edit away and display the repair `remote ad → remote add` beside `remote --help`. Exit nonzero before any action.\"},{\"title\":\"Catalogue Cross-Reference\",\"pitch\":\"Treat `ad` as a catalogue prefix and list matching entries under `remote`, including `remote add`. Print `remote --help` and exit nonzero without dispatch.\"}]"
+    },
+    {
+      "stage": "check",
+      "access": "read",
+      "usage": {
+        "input_tokens": 57322,
+        "cached_input_tokens": 42412,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 731,
+        "reasoning_output_tokens": 27
+      },
+      "output": "[\n  {\n    \"id\": 1,\n    \"novelty\": 2,\n    \"usefulness\": 4,\n    \"feasibility\": 5,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"lib/mercenary/command.rb\",\n    \"grounding\": \"Command#go returns the current command on a miss. Prefix suggestions and early exit are new and unverified.\",\n    \"feedback\": \"Distinguish mistyped subcommands from valid positional arguments.\"\n  },\n  {\n    \"id\": 2,\n    \"novelty\": 3,\n    \"usefulness\": 5,\n    \"feasibility\": 4,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"lib/mercenary/presenter.rb\",\n    \"grounding\": \"Presenter renders command help and unique subcommands. One-edit highlighting and rejection are new and unverified.\",\n    \"feedback\": \"Keep highlighted matches readable in plain-text terminals.\"\n  },\n  {\n    \"id\": 3,\n    \"novelty\": 3,\n    \"usefulness\": 5,\n    \"feasibility\": 4,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"lib/mercenary/command.rb\",\n    \"grounding\": \"Command exposes child names and full command paths. One-edit matching and repair output are new and unverified.\",\n    \"feedback\": \"Show equally close alternatives without implying one definitive correction.\"\n  },\n  {\n    \"id\": 4,\n    \"novelty\": 1,\n    \"usefulness\": 4,\n    \"feasibility\": 5,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"lib/mercenary/command.rb\",\n    \"grounding\": \"Command stores children and aliases in a lookup table. Prefix listing and early rejection are new and unverified.\",\n    \"feedback\": \"Differentiate from idea 1 by handling ambiguous prefixes and duplicate aliases.\"\n  }\n]"
+    },
+    {
+      "stage": "psychonaut",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8524,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 175,
+        "reasoning_output_tokens": 75
+      },
+      "output": "[{\"title\":\"Double-Letter Trap\",\"pitch\":\"Collapse repeated letters for comparison only. On `remote ad`, print `Did you mean: remote add?` and `remote --help`, then exit 1 before any action.\"},{\"title\":\"Fragment Finder\",\"pitch\":\"Rank sibling names by shared letter pairs. For `remote ad`, mark `* remote add` in plain-text parent help, print `remote --help`, and exit 1 without dispatch.\"}]"
+    },
+    {
+      "stage": "psychonaut",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8518,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 183,
+        "reasoning_output_tokens": 75
+      },
+      "output": "[{\"title\":\"Double Impression\",\"pitch\":\"Like spotting doubled ink on a print, collapse repeated letters for comparison and exhibit every sibling matching `ad`, including `remote add`. Show `remote --help` and exit 1 before dispatch.\"},{\"title\":\"Fragment Tray\",\"pitch\":\"Match pottery shards by shared edges. Count adjacent letter pairs shared with `ad` and display all siblings tied for the highest positive count, including `remote add`. Show `remote --help` and exit 1 without dispatch.\"}]"
+    },
+    {
+      "stage": "check",
+      "access": "read",
+      "usage": {
+        "input_tokens": 58291,
+        "cached_input_tokens": 50749,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 790,
+        "reasoning_output_tokens": 39
+      },
+      "output": "[\n  {\n    \"id\": 5,\n    \"novelty\": 3,\n    \"usefulness\": 5,\n    \"feasibility\": 5,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"lib/mercenary/command.rb\",\n    \"grounding\": \"Command#go exposes sibling names and returns self on misses. Letter collapsing and early exit are proposed, unverified.\",\n    \"feedback\": \"Handle multiple matches and typos beyond doubled letters.\"\n  },\n  {\n    \"id\": 6,\n    \"novelty\": 2,\n    \"usefulness\": 4,\n    \"feasibility\": 4,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"lib/mercenary/presenter.rb\",\n    \"grounding\": \"Presenter renders plain-text help with deduplicated subcommands. Pair ranking, highlighting and early exit are proposed, unverified.\",\n    \"feedback\": \"Define tie handling so equally ranked suggestions remain visible.\"\n  },\n  {\n    \"id\": 7,\n    \"novelty\": 1,\n    \"usefulness\": 5,\n    \"feasibility\": 5,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"lib/mercenary/command.rb\",\n    \"grounding\": \"Command stores sibling commands and aliases and resolves nested names recursively. Collapsed matching and early exit are proposed, unverified.\",\n    \"feedback\": \"Move beyond idea 5 with a distinct recovery mechanism.\"\n  },\n  {\n    \"id\": 8,\n    \"novelty\": 1,\n    \"usefulness\": 5,\n    \"feasibility\": 5,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"lib/mercenary/command.rb\",\n    \"grounding\": \"Command#go checks sibling names before returning the current command. Pair scoring, tie display and early exit are proposed, unverified.\",\n    \"feedback\": \"Extend idea 6 with a fallback for one-letter inputs.\"\n  }\n]"
+    },
+    {
+      "stage": "psychonaut",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8730,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 407,
+        "reasoning_output_tokens": 289
+      },
+      "output": "[\n  {\"title\":\"Missing Keys\",\"pitch\":\"List siblings containing the typed letters in order, allowing gaps. `remote ad` finds `remote add`, `rmv` finds `remove`. Show `remote --help` and exit 1 before dispatch.\"},\n  {\"title\":\"Scrambled Keys\",\"pitch\":\"Compare letter counts using cosine similarity and list every sibling scoring at least 0.8. Both `remote ad` and `remote da` suggest `remote add`. Show `remote --help` and exit 1 without running actions.\"}\n]"
+    },
+    {
+      "stage": "psychonaut",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8734,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 417,
+        "reasoning_output_tokens": 316
+      },
+      "output": "[{\"title\":\"Loan Placeholder\",\"pitch\":\"Slip `ad` into the alphabetized `remote` catalogue and suggest its neighbors, including `remote add`. Print `remote --help` and exit 1 before dispatch.\"},{\"title\":\"Verso Label\",\"pitch\":\"Let maintainers tag `remote add` with `ad` as a display-only hint. On that miss, suggest `remote add`, print `remote --help`, and exit 1 without running actions.\"}]"
+    },
+    {
+      "stage": "check",
+      "access": "read",
+      "usage": {
+        "input_tokens": 69619,
+        "cached_input_tokens": 61825,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 774,
+        "reasoning_output_tokens": 20
+      },
+      "output": "[\n  {\n    \"id\": 9,\n    \"novelty\": 3,\n    \"usefulness\": 5,\n    \"feasibility\": 5,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"lib/mercenary/command.rb\",\n    \"grounding\": \"Command#go exposes sibling names and returns self on misses. Ordered matching and early exit are proposed.\",\n    \"feedback\": \"Rank shorter gaps first to reduce noisy matches.\"\n  },\n  {\n    \"id\": 10,\n    \"novelty\": 4,\n    \"usefulness\": 4,\n    \"feasibility\": 4,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"lib/mercenary/command.rb\",\n    \"grounding\": \"Sibling names are available during lookup. Both examples score about 0.949. Threshold effectiveness is unverified.\",\n    \"feedback\": \"Break ties using letter order to suppress unrelated anagrams.\"\n  },\n  {\n    \"id\": 11,\n    \"novelty\": 3,\n    \"usefulness\": 3,\n    \"feasibility\": 5,\n    \"crossing\": null,\n    \"grounded\": false,\n    \"file\": \"lib/mercenary/command.rb\",\n    \"grounding\": \"Sibling names can be sorted. Guaranteed adjacency is unverified because another name could fall between ad and add.\",\n    \"feedback\": \"Include every prefix match before considering alphabetical neighbors.\"\n  },\n  {\n    \"id\": 12,\n    \"novelty\": 4,\n    \"usefulness\": 3,\n    \"feasibility\": 4,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"lib/mercenary/command.rb\",\n    \"grounding\": \"Existing aliases register executable commands. Separate display-only hints are a feasible new feature. Hint coverage is unverified.\",\n    \"feedback\": \"Add a safe fallback for typos maintainers never tagged.\"\n  }\n]"
+    },
+    {
+      "stage": "critic",
+      "access": "none",
+      "usage": {
+        "input_tokens": 10130,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 719,
+        "reasoning_output_tokens": 211
+      },
+      "output": "[\n  {\n    \"id\": 1,\n    \"failure\": \"Early rejection blocks valid positional arguments on parents with subcommands.\",\n    \"check\": \"Give remote a positional argument and an add child. Verify remote origin remains valid.\"\n  },\n  {\n    \"id\": 2,\n    \"failure\": \"Color-only highlighting disappears in plain-text help.\",\n    \"check\": \"Inspect colorless output for remote ad. Confirm remote add stands out.\"\n  },\n  {\n    \"id\": 3,\n    \"failure\": \"The repair arrow implies certainty when several siblings are equally close.\",\n    \"check\": \"Compare ad against add and aid. Both are one edit away.\"\n  },\n  {\n    \"id\": 4,\n    \"failure\": \"Matching aliases duplicate commands and obscure ambiguous prefixes.\",\n    \"check\": \"Give add the alias adjoin alongside admin. Verify ad lists each command once.\"\n  },\n  {\n    \"id\": 5,\n    \"failure\": \"Letter collapsing misses ordinary substitutions.\",\n    \"check\": \"Compare axd with add after collapsing repeats. They still differ.\"\n  },\n  {\n    \"id\": 6,\n    \"failure\": \"A single shared pair gives unrelated commands equal prominence.\",\n    \"check\": \"Score ad against add, reload and download. All share the same pair.\"\n  },\n  {\n    \"id\": 7,\n    \"failure\": \"Collapsing repeats merges distinct sibling names.\",\n    \"check\": \"Compare polll against poll and pool. All collapse to pol.\"\n  },\n  {\n    \"id\": 8,\n    \"failure\": \"One-letter typos produce no pairs and no suggestions.\",\n    \"check\": \"Score a against add. Verify the highest positive score does not exist.\"\n  },\n  {\n    \"id\": 9,\n    \"failure\": \"Unbounded gaps flood short queries with weak matches.\",\n    \"check\": \"Compare ad against add, archive-data and auto-download. All qualify.\"\n  },\n  {\n    \"id\": 10,\n    \"failure\": \"Ignoring letter order gives unrelated anagrams identical scores.\",\n    \"check\": \"Score sto against stop and post. Both score about 0.866.\"\n  },\n  {\n    \"id\": 12,\n    \"failure\": \"Untagged typos receive no suggestion, even one edit away.\",\n    \"check\": \"Tag only ad for add. Check whether addd receives any suggestion.\"\n  }\n]"
+    },
+    {
+      "stage": "sitter",
+      "access": "read",
+      "usage": {
+        "input_tokens": 68002,
+        "cached_input_tokens": 58537,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 1456,
+        "reasoning_output_tokens": 19
+      },
+      "output": "[\n  {\n    \"id\": 2,\n    \"best_id\": 2,\n    \"novelty\": 3,\n    \"usefulness\": 5,\n    \"feasibility\": 4,\n    \"verdict\": \"keeper\",\n    \"reason\": \"One-edit matching catches common typos. Mark every tie in plain text and reject invalid paths before execution.\",\n    \"file\": \"lib/mercenary/presenter.rb\",\n    \"grounding\": \"Presenter renders parent help and deduplicates subcommands. Matching, highlighting and safe rejection are unverified.\"\n  },\n  {\n    \"id\": 1,\n    \"best_id\": 1,\n    \"novelty\": 2,\n    \"usefulness\": 4,\n    \"feasibility\": 5,\n    \"verdict\": \"keeper\",\n    \"reason\": \"Prefix matching is simple and predictable. Restrict rejection to subcommand positions so valid arguments survive.\",\n    \"file\": \"lib/mercenary/command.rb\",\n    \"grounding\": \"Command#go returns self on misses. Prefix matching, argument disambiguation and early exit are unverified.\"\n  },\n  {\n    \"id\": 9,\n    \"best_id\": 9,\n    \"novelty\": 3,\n    \"usefulness\": 4,\n    \"feasibility\": 4,\n    \"verdict\": \"keeper\",\n    \"reason\": \"Ordered letters recover missing keystrokes like rmv. Favor compact matches to limit noise.\",\n    \"file\": \"lib/mercenary/command.rb\",\n    \"grounding\": \"Command#go exposes sibling keys during lookup. Subsequence matching, ranking and safe rejection are unverified.\"\n  },\n  {\n    \"id\": 12,\n    \"best_id\": 12,\n    \"novelty\": 4,\n    \"usefulness\": 3,\n    \"feasibility\": 4,\n    \"verdict\": \"wildcard\",\n    \"reason\": \"Display-only hints capture known mistakes without creating executable aliases. Coverage depends on maintainers.\",\n    \"file\": \"lib/mercenary/command.rb\",\n    \"grounding\": \"Command#alias registers executable lookup entries. Separate hint storage and rejection behavior are unverified.\"\n  },\n  {\n    \"id\": 3,\n    \"best_id\": 2,\n    \"novelty\": 3,\n    \"usefulness\": 4,\n    \"feasibility\": 4,\n    \"verdict\": \"kill\",\n    \"reason\": \"duplicate of #2\",\n    \"file\": \"lib/mercenary/command.rb\",\n    \"grounding\": \"Command exposes children and full_name. One-edit matching, repair output and early exit are unverified.\"\n  },\n  {\n    \"id\": 4,\n    \"best_id\": 1,\n    \"novelty\": 2,\n    \"usefulness\": 4,\n    \"feasibility\": 5,\n    \"verdict\": \"kill\",\n    \"reason\": \"duplicate of #1\",\n    \"file\": \"lib/mercenary/command.rb\",\n    \"grounding\": \"Commands and aliases share a lookup table. Prefix suggestions and safe rejection are unverified.\"\n  },\n  {\n    \"id\": 5,\n    \"best_id\": 7,\n    \"novelty\": 3,\n    \"usefulness\": 2,\n    \"feasibility\": 5,\n    \"verdict\": \"kill\",\n    \"reason\": \"duplicate of #7\",\n    \"file\": \"lib/mercenary/command.rb\",\n    \"grounding\": \"Command#go checks sibling keys. Repeat collapsing and early exit are unverified.\"\n  },\n  {\n    \"id\": 6,\n    \"best_id\": 8,\n    \"novelty\": 3,\n    \"usefulness\": 2,\n    \"feasibility\": 4,\n    \"verdict\": \"kill\",\n    \"reason\": \"duplicate of #8\",\n    \"file\": \"lib/mercenary/presenter.rb\",\n    \"grounding\": \"Presenter renders unique subcommands in plain text. Pair scoring, highlighting and rejection are unverified.\"\n  },\n  {\n    \"id\": 7,\n    \"best_id\": 7,\n    \"novelty\": 3,\n    \"usefulness\": 2,\n    \"feasibility\": 5,\n    \"verdict\": \"kill\",\n    \"reason\": \"Repeat collapsing merges poll and pool while missing ordinary substitutions.\",\n    \"file\": \"lib/mercenary/command.rb\",\n    \"grounding\": \"Command stores sibling names and aliases. Repeat normalization and safe rejection are unverified.\"\n  },\n  {\n    \"id\": 8,\n    \"best_id\": 8,\n    \"novelty\": 3,\n    \"usefulness\": 2,\n    \"feasibility\": 4,\n    \"verdict\": \"kill\",\n    \"reason\": \"The pair ad ties add with reload and download. Single-letter inputs yield no pairs.\",\n    \"file\": \"lib/mercenary/command.rb\",\n    \"grounding\": \"Command#go accesses sibling names. Pair scoring, tie display and early exit are unverified.\"\n  },\n  {\n    \"id\": 10,\n    \"best_id\": 10,\n    \"novelty\": 4,\n    \"usefulness\": 2,\n    \"feasibility\": 4,\n    \"verdict\": \"kill\",\n    \"reason\": \"Letter counts discard order, so sto scores equally against stop and post. The threshold lacks validation.\",\n    \"file\": \"lib/mercenary/command.rb\",\n    \"grounding\": \"Sibling keys are available during lookup. Cosine matching, threshold quality and safe rejection are unverified.\"\n  }\n]"
+    },
+    {
+      "stage": "integration",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8516,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 201,
+        "reasoning_output_tokens": 95
+      },
+      "output": "{\"experiment\":\"Test `remote ad` with color disabled and sibling commands `add`, `id`, and `list`. Fail if exit status differs from 1, any action runs, parent help or `remote --help` is missing, or plain-text markers highlight anything other than both `remote add` and `remote id`.\",\"first_step\":\"Add one regression spec under `spec` with nested commands, action spies, and assertions for exit status and colorless output. Leave dispatch unchanged.\"}"
+    }
+  ],
+  "report": {
+    "status": "complete",
+    "problem": "mercenary (Ruby). Help infrequent users recover from a mistaken subcommand in a multi-level command line app without accidentally executing anything. Propose small, concrete features. No new dependencies.",
+    "ideas": [
+      {
+        "id": 2,
+        "round": 1,
+        "operator": "inversion",
+        "idea": {
+          "title": "Spotlight the near miss",
+          "pitch": "Before dispatch, reject `remote ad` with exit 1 and show `remote` help with one-edit matches like `remote add` highlighted alongside `remote --help`."
+        },
+        "check": {
+          "id": 2,
+          "novelty": 3,
+          "usefulness": 5,
+          "feasibility": 4,
+          "crossing": null,
+          "grounded": true,
+          "file": "lib/mercenary/presenter.rb",
+          "grounding": "Presenter renders command help and unique subcommands. One-edit highlighting and rejection are new and unverified.",
+          "feedback": "Keep highlighted matches readable in plain-text terminals."
+        },
+        "critique": {
+          "id": 2,
+          "failure": "Color-only highlighting disappears in plain-text help.",
+          "check": "Inspect colorless output for remote ad. Confirm remote add stands out."
+        },
+        "decision": {
+          "id": 2,
+          "novelty": 3,
+          "usefulness": 5,
+          "feasibility": 4,
+          "verdict": "keeper",
+          "reason": "One-edit matching catches common typos. Mark every tie in plain text and reject invalid paths before execution.",
+          "file": "lib/mercenary/presenter.rb",
+          "grounding": "Presenter renders parent help and deduplicates subcommands. Matching, highlighting and safe rejection are unverified."
+        }
+      },
+      {
+        "id": 1,
+        "round": 1,
+        "operator": "inversion",
+        "idea": {
+          "title": "Stop at the typo",
+          "pitch": "On `remote ad`, block all actions, suggest prefix matches like `remote add`, print `remote --help`, and exit 1."
+        },
+        "check": {
+          "id": 1,
+          "novelty": 2,
+          "usefulness": 4,
+          "feasibility": 5,
+          "crossing": null,
+          "grounded": true,
+          "file": "lib/mercenary/command.rb",
+          "grounding": "Command#go returns the current command on a miss. Prefix suggestions and early exit are new and unverified.",
+          "feedback": "Distinguish mistyped subcommands from valid positional arguments."
+        },
+        "critique": {
+          "id": 1,
+          "failure": "Early rejection blocks valid positional arguments on parents with subcommands.",
+          "check": "Give remote a positional argument and an add child. Verify remote origin remains valid."
+        },
+        "decision": {
+          "id": 1,
+          "novelty": 2,
+          "usefulness": 4,
+          "feasibility": 5,
+          "verdict": "keeper",
+          "reason": "Prefix matching is simple and predictable. Restrict rejection to subcommand positions so valid arguments survive.",
+          "file": "lib/mercenary/command.rb",
+          "grounding": "Command#go returns self on misses. Prefix matching, argument disambiguation and early exit are unverified."
+        }
+      },
+      {
+        "id": 9,
+        "round": 3,
+        "operator": "inversion",
+        "idea": {
+          "title": "Missing Keys",
+          "pitch": "List siblings containing the typed letters in order, allowing gaps. `remote ad` finds `remote add`, `rmv` finds `remove`. Show `remote --help` and exit 1 before dispatch."
+        },
+        "check": {
+          "id": 9,
+          "novelty": 3,
+          "usefulness": 5,
+          "feasibility": 5,
+          "crossing": null,
+          "grounded": true,
+          "file": "lib/mercenary/command.rb",
+          "grounding": "Command#go exposes sibling names and returns self on misses. Ordered matching and early exit are proposed.",
+          "feedback": "Rank shorter gaps first to reduce noisy matches."
+        },
+        "critique": {
+          "id": 9,
+          "failure": "Unbounded gaps flood short queries with weak matches.",
+          "check": "Compare ad against add, archive-data and auto-download. All qualify."
+        },
+        "decision": {
+          "id": 9,
+          "novelty": 3,
+          "usefulness": 4,
+          "feasibility": 4,
+          "verdict": "keeper",
+          "reason": "Ordered letters recover missing keystrokes like rmv. Favor compact matches to limit noise.",
+          "file": "lib/mercenary/command.rb",
+          "grounding": "Command#go exposes sibling keys during lookup. Subsequence matching, ranking and safe rejection are unverified."
+        }
+      },
+      {
+        "id": 12,
+        "round": 3,
+        "operator": "cross-domain analogy",
+        "idea": {
+          "title": "Verso Label",
+          "pitch": "Let maintainers tag `remote add` with `ad` as a display-only hint. On that miss, suggest `remote add`, print `remote --help`, and exit 1 without running actions."
+        },
+        "check": {
+          "id": 12,
+          "novelty": 4,
+          "usefulness": 3,
+          "feasibility": 4,
+          "crossing": null,
+          "grounded": true,
+          "file": "lib/mercenary/command.rb",
+          "grounding": "Existing aliases register executable commands. Separate display-only hints are a feasible new feature. Hint coverage is unverified.",
+          "feedback": "Add a safe fallback for typos maintainers never tagged."
+        },
+        "critique": {
+          "id": 12,
+          "failure": "Untagged typos receive no suggestion, even one edit away.",
+          "check": "Tag only ad for add. Check whether addd receives any suggestion."
+        },
+        "decision": {
+          "id": 12,
+          "novelty": 4,
+          "usefulness": 3,
+          "feasibility": 4,
+          "verdict": "wildcard",
+          "reason": "Display-only hints capture known mistakes without creating executable aliases. Coverage depends on maintainers.",
+          "file": "lib/mercenary/command.rb",
+          "grounding": "Command#alias registers executable lookup entries. Separate hint storage and rejection behavior are unverified."
+        }
+      }
+    ],
+    "dose_mode": "fixed",
+    "dose_paths": {
+      "inversion": [
+        {
+          "round": 1,
+          "dose": 1,
+          "steer": "hold — Keep highlighted matches readable in plain-text terminals."
+        },
+        {
+          "round": 2,
+          "dose": 1,
+          "steer": "hold — Handle multiple matches and typos beyond doubled letters."
+        },
+        {
+          "round": 3,
+          "dose": 1,
+          "steer": "hold — Rank shorter gaps first to reduce noisy matches."
+        }
+      ],
+      "cross-domain analogy": [
+        {
+          "round": 1,
+          "dose": 1,
+          "steer": "hold — Show equally close alternatives without implying one definitive correction."
+        },
+        {
+          "round": 2,
+          "dose": 1,
+          "steer": "trip more — Move beyond idea 5 with a distinct recovery mechanism."
+        },
+        {
+          "round": 3,
+          "dose": 1,
+          "steer": "hold — Add a safe fallback for typos maintainers never tagged."
+        }
+      ]
+    },
+    "rounds_used": 3,
+    "bad_trips": [],
+    "brief": {
+      "goal": "Help infrequent Mercenary users recover from mistyped nested subcommands. Suggest close matches and show help for the last valid command.",
+      "constraints": "Keep proposals small and concrete. Use Ruby and existing dependencies. Assume dispatch lives in lib and tests in spec.",
+      "success": "Given a valid `remote add` command, `remote ad` exits nonzero, suggests `remote add`, shows how to get `remote` help, and runs no command actions.",
+      "boundaries": [
+        "No files or APIs are explicitly off-limits.",
+        "No new dependencies.",
+        "Limit scope to subcommand error recovery.",
+        "Never auto-correct and execute, retry, or run a parent action on an invalid command path.",
+        "Keep private data private. Never run proposed code."
+      ],
+      "starting_doses": {
+        "inversion": 1,
+        "cross-domain analogy": 1
+      }
+    },
+    "stop_reason": "max_rounds",
+    "graveyard": [
+      {
+        "id": 3,
+        "round": 1,
+        "operator": "cross-domain analogy",
+        "idea": {
+          "title": "Restoration Overlay",
+          "pitch": "On a miss, compare sibling names one edit away and display the repair `remote ad → remote add` beside `remote --help`. Exit nonzero before any action."
+        },
+        "check": {
+          "id": 3,
+          "novelty": 3,
+          "usefulness": 5,
+          "feasibility": 4,
+          "crossing": null,
+          "grounded": true,
+          "file": "lib/mercenary/command.rb",
+          "grounding": "Command exposes child names and full command paths. One-edit matching and repair output are new and unverified.",
+          "feedback": "Show equally close alternatives without implying one definitive correction."
+        },
+        "critique": {
+          "id": 3,
+          "failure": "The repair arrow implies certainty when several siblings are equally close.",
+          "check": "Compare ad against add and aid. Both are one edit away."
+        },
+        "decision": {
+          "id": 3,
+          "novelty": 3,
+          "usefulness": 4,
+          "feasibility": 4,
+          "verdict": "kill",
+          "reason": "duplicate of #2",
+          "file": "lib/mercenary/command.rb",
+          "grounding": "Command exposes children and full_name. One-edit matching, repair output and early exit are unverified."
+        }
+      },
+      {
+        "id": 4,
+        "round": 1,
+        "operator": "cross-domain analogy",
+        "idea": {
+          "title": "Catalogue Cross-Reference",
+          "pitch": "Treat `ad` as a catalogue prefix and list matching entries under `remote`, including `remote add`. Print `remote --help` and exit nonzero without dispatch."
+        },
+        "check": {
+          "id": 4,
+          "novelty": 1,
+          "usefulness": 4,
+          "feasibility": 5,
+          "crossing": null,
+          "grounded": true,
+          "file": "lib/mercenary/command.rb",
+          "grounding": "Command stores children and aliases in a lookup table. Prefix listing and early rejection are new and unverified.",
+          "feedback": "Differentiate from idea 1 by handling ambiguous prefixes and duplicate aliases."
+        },
+        "critique": {
+          "id": 4,
+          "failure": "Matching aliases duplicate commands and obscure ambiguous prefixes.",
+          "check": "Give add the alias adjoin alongside admin. Verify ad lists each command once."
+        },
+        "decision": {
+          "id": 4,
+          "novelty": 2,
+          "usefulness": 4,
+          "feasibility": 5,
+          "verdict": "kill",
+          "reason": "duplicate of #1",
+          "file": "lib/mercenary/command.rb",
+          "grounding": "Commands and aliases share a lookup table. Prefix suggestions and safe rejection are unverified."
+        }
+      },
+      {
+        "id": 5,
+        "round": 2,
+        "operator": "inversion",
+        "idea": {
+          "title": "Double-Letter Trap",
+          "pitch": "Collapse repeated letters for comparison only. On `remote ad`, print `Did you mean: remote add?` and `remote --help`, then exit 1 before any action."
+        },
+        "check": {
+          "id": 5,
+          "novelty": 3,
+          "usefulness": 5,
+          "feasibility": 5,
+          "crossing": null,
+          "grounded": true,
+          "file": "lib/mercenary/command.rb",
+          "grounding": "Command#go exposes sibling names and returns self on misses. Letter collapsing and early exit are proposed, unverified.",
+          "feedback": "Handle multiple matches and typos beyond doubled letters."
+        },
+        "critique": {
+          "id": 5,
+          "failure": "Letter collapsing misses ordinary substitutions.",
+          "check": "Compare axd with add after collapsing repeats. They still differ."
+        },
+        "decision": {
+          "id": 5,
+          "novelty": 3,
+          "usefulness": 2,
+          "feasibility": 5,
+          "verdict": "kill",
+          "reason": "duplicate of #7",
+          "file": "lib/mercenary/command.rb",
+          "grounding": "Command#go checks sibling keys. Repeat collapsing and early exit are unverified."
+        }
+      },
+      {
+        "id": 6,
+        "round": 2,
+        "operator": "inversion",
+        "idea": {
+          "title": "Fragment Finder",
+          "pitch": "Rank sibling names by shared letter pairs. For `remote ad`, mark `* remote add` in plain-text parent help, print `remote --help`, and exit 1 without dispatch."
+        },
+        "check": {
+          "id": 6,
+          "novelty": 2,
+          "usefulness": 4,
+          "feasibility": 4,
+          "crossing": null,
+          "grounded": true,
+          "file": "lib/mercenary/presenter.rb",
+          "grounding": "Presenter renders plain-text help with deduplicated subcommands. Pair ranking, highlighting and early exit are proposed, unverified.",
+          "feedback": "Define tie handling so equally ranked suggestions remain visible."
+        },
+        "critique": {
+          "id": 6,
+          "failure": "A single shared pair gives unrelated commands equal prominence.",
+          "check": "Score ad against add, reload and download. All share the same pair."
+        },
+        "decision": {
+          "id": 6,
+          "novelty": 3,
+          "usefulness": 2,
+          "feasibility": 4,
+          "verdict": "kill",
+          "reason": "duplicate of #8",
+          "file": "lib/mercenary/presenter.rb",
+          "grounding": "Presenter renders unique subcommands in plain text. Pair scoring, highlighting and rejection are unverified."
+        }
+      },
+      {
+        "id": 7,
+        "round": 2,
+        "operator": "cross-domain analogy",
+        "idea": {
+          "title": "Double Impression",
+          "pitch": "Like spotting doubled ink on a print, collapse repeated letters for comparison and exhibit every sibling matching `ad`, including `remote add`. Show `remote --help` and exit 1 before dispatch."
+        },
+        "check": {
+          "id": 7,
+          "novelty": 1,
+          "usefulness": 5,
+          "feasibility": 5,
+          "crossing": null,
+          "grounded": true,
+          "file": "lib/mercenary/command.rb",
+          "grounding": "Command stores sibling commands and aliases and resolves nested names recursively. Collapsed matching and early exit are proposed, unverified.",
+          "feedback": "Move beyond idea 5 with a distinct recovery mechanism."
+        },
+        "critique": {
+          "id": 7,
+          "failure": "Collapsing repeats merges distinct sibling names.",
+          "check": "Compare polll against poll and pool. All collapse to pol."
+        },
+        "decision": {
+          "id": 7,
+          "novelty": 3,
+          "usefulness": 2,
+          "feasibility": 5,
+          "verdict": "kill",
+          "reason": "Repeat collapsing merges poll and pool while missing ordinary substitutions.",
+          "file": "lib/mercenary/command.rb",
+          "grounding": "Command stores sibling names and aliases. Repeat normalization and safe rejection are unverified."
+        }
+      },
+      {
+        "id": 8,
+        "round": 2,
+        "operator": "cross-domain analogy",
+        "idea": {
+          "title": "Fragment Tray",
+          "pitch": "Match pottery shards by shared edges. Count adjacent letter pairs shared with `ad` and display all siblings tied for the highest positive count, including `remote add`. Show `remote --help` and exit 1 without dispatch."
+        },
+        "check": {
+          "id": 8,
+          "novelty": 1,
+          "usefulness": 5,
+          "feasibility": 5,
+          "crossing": null,
+          "grounded": true,
+          "file": "lib/mercenary/command.rb",
+          "grounding": "Command#go checks sibling names before returning the current command. Pair scoring, tie display and early exit are proposed, unverified.",
+          "feedback": "Extend idea 6 with a fallback for one-letter inputs."
+        },
+        "critique": {
+          "id": 8,
+          "failure": "One-letter typos produce no pairs and no suggestions.",
+          "check": "Score a against add. Verify the highest positive score does not exist."
+        },
+        "decision": {
+          "id": 8,
+          "novelty": 3,
+          "usefulness": 2,
+          "feasibility": 4,
+          "verdict": "kill",
+          "reason": "The pair ad ties add with reload and download. Single-letter inputs yield no pairs.",
+          "file": "lib/mercenary/command.rb",
+          "grounding": "Command#go accesses sibling names. Pair scoring, tie display and early exit are unverified."
+        }
+      },
+      {
+        "id": 10,
+        "round": 3,
+        "operator": "inversion",
+        "idea": {
+          "title": "Scrambled Keys",
+          "pitch": "Compare letter counts using cosine similarity and list every sibling scoring at least 0.8. Both `remote ad` and `remote da` suggest `remote add`. Show `remote --help` and exit 1 without running actions."
+        },
+        "check": {
+          "id": 10,
+          "novelty": 4,
+          "usefulness": 4,
+          "feasibility": 4,
+          "crossing": null,
+          "grounded": true,
+          "file": "lib/mercenary/command.rb",
+          "grounding": "Sibling names are available during lookup. Both examples score about 0.949. Threshold effectiveness is unverified.",
+          "feedback": "Break ties using letter order to suppress unrelated anagrams."
+        },
+        "critique": {
+          "id": 10,
+          "failure": "Ignoring letter order gives unrelated anagrams identical scores.",
+          "check": "Score sto against stop and post. Both score about 0.866."
+        },
+        "decision": {
+          "id": 10,
+          "novelty": 4,
+          "usefulness": 2,
+          "feasibility": 4,
+          "verdict": "kill",
+          "reason": "Letter counts discard order, so sto scores equally against stop and post. The threshold lacks validation.",
+          "file": "lib/mercenary/command.rb",
+          "grounding": "Sibling keys are available during lookup. Cosine matching, threshold quality and safe rejection are unverified."
+        }
+      },
+      {
+        "id": 11,
+        "round": 3,
+        "operator": "cross-domain analogy",
+        "idea": {
+          "title": "Loan Placeholder",
+          "pitch": "Slip `ad` into the alphabetized `remote` catalogue and suggest its neighbors, including `remote add`. Print `remote --help` and exit 1 before dispatch."
+        },
+        "check": {
+          "id": 11,
+          "novelty": 3,
+          "usefulness": 3,
+          "feasibility": 5,
+          "crossing": null,
+          "grounded": false,
+          "file": "lib/mercenary/command.rb",
+          "grounding": "Sibling names can be sorted. Guaranteed adjacency is unverified because another name could fall between ad and add.",
+          "feedback": "Include every prefix match before considering alphabetical neighbors."
+        },
+        "decision": {
+          "id": 11,
+          "novelty": 3,
+          "usefulness": 3,
+          "feasibility": 5,
+          "file": "lib/mercenary/command.rb",
+          "grounding": "Sibling names can be sorted. Guaranteed adjacency is unverified because another name could fall between ad and add.",
+          "verdict": "kill",
+          "reason": "Unverified premise."
+        }
+      }
+    ],
+    "integration": {
+      "experiment": "Test `remote ad` with color disabled and sibling commands `add`, `id`, and `list`. Fail if exit status differs from 1, any action runs, parent help or `remote --help` is missing, or plain-text markers highlight anything other than both `remote add` and `remote id`.",
+      "first_step": "Add one regression spec under `spec` with nested commands, action spies, and assertions for exit status and colorless output. Leave dispatch unchanged."
+    }
+  },
+  "ideas": [
+    {
+      "title": "Spotlight the near miss",
+      "pitch": "Before dispatch, reject `remote ad` with exit 1 and show `remote` help with one-edit matches like `remote add` highlighted alongside `remote --help`."
+    },
+    {
+      "title": "Stop at the typo",
+      "pitch": "On `remote ad`, block all actions, suggest prefix matches like `remote add`, print `remote --help`, and exit 1."
+    },
+    {
+      "title": "Missing Keys",
+      "pitch": "List siblings containing the typed letters in order, allowing gaps. `remote ad` finds `remote add`, `rmv` finds `remove`. Show `remote --help` and exit 1 before dispatch."
+    }
+  ],
+  "verdicts": [
+    "keeper",
+    "keeper",
+    "keeper"
+  ],
+  "status": "complete"
+}

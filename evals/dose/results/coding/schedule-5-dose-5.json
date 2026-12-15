@@ -1,0 +1,298 @@
+{
+  "test": "coding",
+  "project": "schedule",
+  "block": 5,
+  "arm": "dose-5",
+  "model": "gpt-6.3-astra",
+  "effort": "high",
+  "calls": [
+    {
+      "stage": "brief",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8214,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 220,
+        "reasoning_output_tokens": 44
+      },
+      "output": "{\n  \"goal\": \"Propose small diagnostics that help Python schedule maintainers explain missed or late jobs.\",\n  \"constraints\": \"Preserve default scheduling behavior. Add no dependencies. Assume schedule contains the implementation and test_schedule.py covers behavior. Verify before implementation.\",\n  \"success\": \"A controlled-clock test shows why a job ran late or never ran. With diagnostics disabled, execution order, timing decisions and existing tests stay unchanged.\",\n  \"boundaries\": [\n    \"No files or APIs explicitly off-limits.\",\n    \"No new dependencies.\",\n    \"No default scheduling changes.\",\n    \"Keep proposals small and focused on in-process diagnostics.\",\n    \"Use no personal details, credentials or absolute paths.\"\n  ],\n  \"starting_doses\": {\n    \"inversion\": 5,\n    \"cross-domain analogy\": 5\n  }\n}"
+    },
+    {
+      "stage": "psychonaut",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8296,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 260,
+        "reasoning_output_tokens": 165
+      },
+      "output": "[{\"title\":\"The Stolen Minute\",\"pitch\":\"Opt in to record gaps between polls and catch deadlines that fell through them. “Due 10:00. Nobody checked until 10:07.”\"},{\"title\":\"Queue Massacre\",\"pitch\":\"When a job raises, optionally record the untouched tail of the due queue, then re-raise unchanged. “Job 2 crashed. Jobs 3–8 never got a turn.”\"}]"
+    },
+    {
+      "stage": "psychonaut",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8295,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 394,
+        "reasoning_output_tokens": 284
+      },
+      "output": "[{\"title\":\"Cast the Silence\",\"pitch\":\"Opt in to make a negative cast of each gap between run_pending() calls, marking every deadline inside it: poll ended 09:58, job due 10:00, next poll 10:07.\"},{\"title\":\"The Empty Plinth\",\"pitch\":\"Opt in to leave a museum loss label when .until() cancels a job before dispatch: due 10:00, expired 10:02, checked 10:07, never called.\"}]"
+    },
+    {
+      "stage": "check",
+      "access": "read",
+      "usage": {
+        "input_tokens": 46834,
+        "cached_input_tokens": 38386,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 878,
+        "reasoning_output_tokens": 34
+      },
+      "output": "[\n  {\n    \"id\": 1,\n    \"novelty\": 3,\n    \"usefulness\": 5,\n    \"feasibility\": 5,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"schedule/__init__.py\",\n    \"grounding\": \"Jobs expose next_run and check it against the clock. Poll history would be new.\",\n    \"feedback\": \"Distinguish an idle polling gap from time spent executing earlier jobs.\"\n  },\n  {\n    \"id\": 2,\n    \"novelty\": 4,\n    \"usefulness\": 5,\n    \"feasibility\": 5,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"schedule/__init__.py\",\n    \"grounding\": \"run_pending() sorts due jobs before dispatch. An uncaught exception interrupts that loop.\",\n    \"feedback\": \"Use anonymous queue positions and verify the original exception still propagates.\"\n  },\n  {\n    \"id\": 3,\n    \"novelty\": 2,\n    \"usefulness\": 4,\n    \"feasibility\": 3,\n    \"crossing\": null,\n    \"grounded\": false,\n    \"file\": \"schedule/__init__.py\",\n    \"grounding\": \"Each job stores one next_run. Recovering every intervening deadline is unverified, especially for randomized intervals.\",\n    \"feedback\": \"Limit the timeline to observed deadlines and differentiate it from pitch 1.\"\n  },\n  {\n    \"id\": 4,\n    \"novelty\": 3,\n    \"usefulness\": 5,\n    \"feasibility\": 5,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"test_schedule.py\",\n    \"grounding\": \"A controlled-clock test checks that polling after expiration removes the job without calling it. The diagnostic would be new.\",\n    \"feedback\": \"Distinguish expiration before execution from cancellation after a successful run.\"\n  }\n]"
+    },
+    {
+      "stage": "critic",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8718,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 302,
+        "reasoning_output_tokens": 83
+      },
+      "output": "[\n  {\n    \"id\": 1,\n    \"failure\": \"A slow job gets blamed on idle polling.\",\n    \"check\": \"Poll at 09:59. Let one job advance the clock to 10:07. Poll immediately. Verify the 10:00 deadline is attributed to execution time.\"\n  },\n  {\n    \"id\": 2,\n    \"failure\": \"Reading the live job list after a crash miscounts the untouched queue if an earlier job removed itself.\",\n    \"check\": \"Make three jobs due. Have the first cancel itself and the second raise. Verify only position 3 is reported untouched and the original exception propagates.\"\n  },\n  {\n    \"id\": 4,\n    \"failure\": \"A successful final run gets labeled as never called when its next run exceeds .until().\",\n    \"check\": \"Schedule a five-minute job due at 10:00 with a 10:02 cutoff. Poll at 10:00. Verify one call and no pre-run expiration label.\"\n  }\n]"
+    },
+    {
+      "stage": "sitter",
+      "access": "read",
+      "usage": {
+        "input_tokens": 46111,
+        "cached_input_tokens": 38877,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 822,
+        "reasoning_output_tokens": 6
+      },
+      "output": "[\n  {\n    \"id\": 2,\n    \"best_id\": 2,\n    \"novelty\": 4,\n    \"usefulness\": 5,\n    \"feasibility\": 5,\n    \"verdict\": \"keeper\",\n    \"reason\": \"Record untouched positions from the sorted snapshot, then re-raise the original exception.\",\n    \"file\": \"schedule/__init__.py\",\n    \"grounding\": \"run_pending() sorts due jobs before dispatch. Exceptions interrupt the loop. Snapshot diagnostics remain unverified.\"\n  },\n  {\n    \"id\": 4,\n    \"best_id\": 4,\n    \"novelty\": 3,\n    \"usefulness\": 5,\n    \"feasibility\": 5,\n    \"verdict\": \"keeper\",\n    \"reason\": \"Record expiration only before execution so a successful final run never looks missed.\",\n    \"file\": \"test_schedule.py\",\n    \"grounding\": \"Controlled-clock tests cover expiration without execution and cancellation after execution. Diagnostic labels remain unverified.\"\n  },\n  {\n    \"id\": 1,\n    \"best_id\": 1,\n    \"novelty\": 3,\n    \"usefulness\": 5,\n    \"feasibility\": 3,\n    \"verdict\": \"wildcard\",\n    \"reason\": \"Track poll boundaries and execution intervals separately to avoid blaming slow jobs on idle polling.\",\n    \"file\": \"schedule/__init__.py\",\n    \"grounding\": \"should_run compares the clock with next_run. Due jobs execute sequentially. Poll history and delay attribution remain unverified.\"\n  }\n]"
+    },
+    {
+      "stage": "integration",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8523,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 164,
+        "reasoning_output_tokens": 63
+      },
+      "output": "{\"experiment\":\"Freeze the clock. Make three jobs due in order. Job 1 cancels itself. Job 2 raises a sentinel exception. Test diagnostics on and off. Fail on any call order other than [1,2], changed exception identity, or untouched positions other than [3] when enabled. Require no report when disabled.\",\"first_step\":\"Verify run_pending() uses a sorted snapshot. Add the three-job regression test to test_schedule.py before implementing diagnostics.\"}"
+    }
+  ],
+  "report": {
+    "status": "complete",
+    "problem": "schedule (Python). Help maintainers of a long-running in-process scheduler understand why a job didn't fire when expected. Preserve scheduling behavior by default. Propose small, concrete features. No new dependencies.",
+    "ideas": [
+      {
+        "id": 2,
+        "round": 1,
+        "operator": "inversion",
+        "idea": {
+          "title": "Queue Massacre",
+          "pitch": "When a job raises, optionally record the untouched tail of the due queue, then re-raise unchanged. “Job 2 crashed. Jobs 3–8 never got a turn.”"
+        },
+        "check": {
+          "id": 2,
+          "novelty": 4,
+          "usefulness": 5,
+          "feasibility": 5,
+          "crossing": null,
+          "grounded": true,
+          "file": "schedule/__init__.py",
+          "grounding": "run_pending() sorts due jobs before dispatch. An uncaught exception interrupts that loop.",
+          "feedback": "Use anonymous queue positions and verify the original exception still propagates."
+        },
+        "critique": {
+          "id": 2,
+          "failure": "Reading the live job list after a crash miscounts the untouched queue if an earlier job removed itself.",
+          "check": "Make three jobs due. Have the first cancel itself and the second raise. Verify only position 3 is reported untouched and the original exception propagates."
+        },
+        "decision": {
+          "id": 2,
+          "novelty": 4,
+          "usefulness": 5,
+          "feasibility": 5,
+          "verdict": "keeper",
+          "reason": "Record untouched positions from the sorted snapshot, then re-raise the original exception.",
+          "file": "schedule/__init__.py",
+          "grounding": "run_pending() sorts due jobs before dispatch. Exceptions interrupt the loop. Snapshot diagnostics remain unverified."
+        }
+      },
+      {
+        "id": 4,
+        "round": 1,
+        "operator": "cross-domain analogy",
+        "idea": {
+          "title": "The Empty Plinth",
+          "pitch": "Opt in to leave a museum loss label when .until() cancels a job before dispatch: due 10:00, expired 10:02, checked 10:07, never called."
+        },
+        "check": {
+          "id": 4,
+          "novelty": 3,
+          "usefulness": 5,
+          "feasibility": 5,
+          "crossing": null,
+          "grounded": true,
+          "file": "test_schedule.py",
+          "grounding": "A controlled-clock test checks that polling after expiration removes the job without calling it. The diagnostic would be new.",
+          "feedback": "Distinguish expiration before execution from cancellation after a successful run."
+        },
+        "critique": {
+          "id": 4,
+          "failure": "A successful final run gets labeled as never called when its next run exceeds .until().",
+          "check": "Schedule a five-minute job due at 10:00 with a 10:02 cutoff. Poll at 10:00. Verify one call and no pre-run expiration label."
+        },
+        "decision": {
+          "id": 4,
+          "novelty": 3,
+          "usefulness": 5,
+          "feasibility": 5,
+          "verdict": "keeper",
+          "reason": "Record expiration only before execution so a successful final run never looks missed.",
+          "file": "test_schedule.py",
+          "grounding": "Controlled-clock tests cover expiration without execution and cancellation after execution. Diagnostic labels remain unverified."
+        }
+      },
+      {
+        "id": 1,
+        "round": 1,
+        "operator": "inversion",
+        "idea": {
+          "title": "The Stolen Minute",
+          "pitch": "Opt in to record gaps between polls and catch deadlines that fell through them. “Due 10:00. Nobody checked until 10:07.”"
+        },
+        "check": {
+          "id": 1,
+          "novelty": 3,
+          "usefulness": 5,
+          "feasibility": 5,
+          "crossing": null,
+          "grounded": true,
+          "file": "schedule/__init__.py",
+          "grounding": "Jobs expose next_run and check it against the clock. Poll history would be new.",
+          "feedback": "Distinguish an idle polling gap from time spent executing earlier jobs."
+        },
+        "critique": {
+          "id": 1,
+          "failure": "A slow job gets blamed on idle polling.",
+          "check": "Poll at 09:59. Let one job advance the clock to 10:07. Poll immediately. Verify the 10:00 deadline is attributed to execution time."
+        },
+        "decision": {
+          "id": 1,
+          "novelty": 3,
+          "usefulness": 5,
+          "feasibility": 3,
+          "verdict": "wildcard",
+          "reason": "Track poll boundaries and execution intervals separately to avoid blaming slow jobs on idle polling.",
+          "file": "schedule/__init__.py",
+          "grounding": "should_run compares the clock with next_run. Due jobs execute sequentially. Poll history and delay attribution remain unverified."
+        }
+      }
+    ],
+    "dose_mode": "fixed",
+    "dose_paths": {
+      "inversion": [
+        {
+          "round": 1,
+          "dose": 5,
+          "steer": "hold — Distinguish an idle polling gap from time spent executing earlier jobs."
+        }
+      ],
+      "cross-domain analogy": [
+        {
+          "round": 1,
+          "dose": 5,
+          "steer": "hold — Distinguish expiration before execution from cancellation after a successful run."
+        }
+      ]
+    },
+    "rounds_used": 1,
+    "bad_trips": [],
+    "brief": {
+      "goal": "Propose small diagnostics that help Python schedule maintainers explain missed or late jobs.",
+      "constraints": "Preserve default scheduling behavior. Add no dependencies. Assume schedule contains the implementation and test_schedule.py covers behavior. Verify before implementation.",
+      "success": "A controlled-clock test shows why a job ran late or never ran. With diagnostics disabled, execution order, timing decisions and existing tests stay unchanged.",
+      "boundaries": [
+        "No files or APIs explicitly off-limits.",
+        "No new dependencies.",
+        "No default scheduling changes.",
+        "Keep proposals small and focused on in-process diagnostics.",
+        "Use no personal details, credentials or absolute paths.",
+        "Keep private data private. Never run proposed code."
+      ],
+      "starting_doses": {
+        "inversion": 5,
+        "cross-domain analogy": 5
+      }
+    },
+    "stop_reason": "max_dose",
+    "graveyard": [
+      {
+        "id": 3,
+        "round": 1,
+        "operator": "cross-domain analogy",
+        "idea": {
+          "title": "Cast the Silence",
+          "pitch": "Opt in to make a negative cast of each gap between run_pending() calls, marking every deadline inside it: poll ended 09:58, job due 10:00, next poll 10:07."
+        },
+        "check": {
+          "id": 3,
+          "novelty": 2,
+          "usefulness": 4,
+          "feasibility": 3,
+          "crossing": null,
+          "grounded": false,
+          "file": "schedule/__init__.py",
+          "grounding": "Each job stores one next_run. Recovering every intervening deadline is unverified, especially for randomized intervals.",
+          "feedback": "Limit the timeline to observed deadlines and differentiate it from pitch 1."
+        },
+        "decision": {
+          "id": 3,
+          "novelty": 2,
+          "usefulness": 4,
+          "feasibility": 3,
+          "file": "schedule/__init__.py",
+          "grounding": "Each job stores one next_run. Recovering every intervening deadline is unverified, especially for randomized intervals.",
+          "verdict": "kill",
+          "reason": "Unverified premise."
+        }
+      }
+    ],
+    "integration": {
+      "experiment": "Freeze the clock. Make three jobs due in order. Job 1 cancels itself. Job 2 raises a sentinel exception. Test diagnostics on and off. Fail on any call order other than [1,2], changed exception identity, or untouched positions other than [3] when enabled. Require no report when disabled.",
+      "first_step": "Verify run_pending() uses a sorted snapshot. Add the three-job regression test to test_schedule.py before implementing diagnostics."
+    }
+  },
+  "ideas": [
+    {
+      "title": "Queue Massacre",
+      "pitch": "When a job raises, optionally record the untouched tail of the due queue, then re-raise unchanged. “Job 2 crashed. Jobs 3–8 never got a turn.”"
+    },
+    {
+      "title": "The Empty Plinth",
+      "pitch": "Opt in to leave a museum loss label when .until() cancels a job before dispatch: due 10:00, expired 10:02, checked 10:07, never called."
+    },
+    {
+      "title": "The Stolen Minute",
+      "pitch": "Opt in to record gaps between polls and catch deadlines that fell through them. “Due 10:00. Nobody checked until 10:07.”"
+    }
+  ],
+  "verdicts": [
+    "keeper",
+    "keeper",
+    "wildcard"
+  ],
+  "status": "complete"
+}

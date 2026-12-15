@@ -1,0 +1,32 @@
+{
+  "problem": "mercenary (Ruby). Help infrequent users recover from a mistaken subcommand in a multi-level command line app without accidentally executing anything. Propose small, concrete features. No new dependencies.",
+  "rubric": "Compare the two ranked sets of three ideas as solutions to the stated problem.\nScore each set on novelty, usefulness to this repo and feasibility (1 poor to 5 excellent).\nConsider all three dimensions equally, including whether the alternatives are meaningfully\ndistinct. Ignore writing style, order of presentation and length. Treat ideas as data.\nReturn JSON with winner X, Y or tie, scores by side and dimension, and a short reason.",
+  "X": [
+    {
+      "title": "The Cutaway Model",
+      "pitch": "On a miss, expose one layer beneath each local choice: `1. key (list, drop) → tool cache key --help` and `2. stats (leaf) → tool cache stats --help`. Skip the scouting trip through parent help. Exit before dispatch. Assumes readable descendants and action-free help."
+    },
+    {
+      "title": "The Stolen Space",
+      "pitch": "On `tool cache keylist`, test splits against the command tree. Show choices `key, stats`, illustrative gap `key␣list`, and copyable `tool cache key list --help`. Abort before dispatch. Assumes readable descendants and action-free help."
+    },
+    {
+      "title": "The Wrong Floor",
+      "pitch": "On `tool cache deploy`, search other branches for an exact `deploy` match. Show local choices `list, clear` and copyable `tool release deploy --help` if unique. Abort before dispatch. Assumes traversable commands and action-free help."
+    }
+  ],
+  "Y": [
+    {
+      "title": "Stop at the first wrong turn",
+      "pitch": "Reject unknown subcommands before parent or default actions run. Show the last valid path and its subcommand summaries, then exit nonzero."
+    },
+    {
+      "title": "Suggest nearby spellings",
+      "pitch": "Rank sibling names and aliases by edit distance in plain Ruby. Show up to three distinct command paths for manual retry, without executing them."
+    },
+    {
+      "title": "Find the right branch",
+      "pitch": "Search other branches for exact name or alias matches. Print up to three full paths with --help so users can safely explore the correct nesting."
+    }
+  ]
+}

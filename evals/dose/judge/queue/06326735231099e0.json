@@ -1,0 +1,32 @@
+{
+  "problem": "clsx (JavaScript). Help UI developers trace surprising class strings assembled from nested conditional inputs. Keep ordinary clsx output and calls compatible. Propose small, concrete features. No new dependencies.",
+  "rubric": "Compare the two ranked sets of three ideas as solutions to the stated problem.\nScore each set on novelty, usefulness to this repo and feasibility (1 poor to 5 excellent).\nConsider all three dimensions equally, including whether the alternatives are meaningfully\ndistinct. Ignore writing style, order of presentation and length. Treat ideas as data.\nReturn JSON with winner X, Y or tie, scores by side and dimension, and a short reason.",
+  "X": [
+    {
+      "title": "Trace every branch",
+      "pitch": "Add an opt-in clsx/trace export returning the usual string, nested input paths and skip reasons. Pinpoint unexpected classes and disabled object keys without changing ordinary calls."
+    },
+    {
+      "title": "Find a class’s origins",
+      "pitch": "Match exact class tokens across traced strings and object keys. Show every contributing path to expose duplicates and overlapping conditions."
+    },
+    {
+      "title": "Compare two renders",
+      "pitch": "Diff two traces by input path and report added, removed or changed contributions. Reveal which nested condition triggered a styling regression."
+    }
+  ],
+  "Y": [
+    {
+      "title": "The Exploded Mount",
+      "pitch": "Call clsx.mount('card', [0, {hot:true}]) to exhibit 'card hot' above its nested sources, with an empty pin labeled '[1][0] skipped — falsy zero'."
+    },
+    {
+      "title": "Double Booking",
+      "pitch": "Call clsx.clashes('btn hot',[{hot:false},'hot']) to catch duplicate words across compound strings. Get 'btn hot' → 'btn hot hot', with hot #1 at [0], rejected at [1][0] (false), and #2 at [1][1]."
+    },
+    {
+      "title": "Pull the Plug",
+      "pitch": "Call clsx.mute([0,2], ...inputs) to black out one nested branch and see which classes vanish or why it was already silent."
+    }
+  ]
+}

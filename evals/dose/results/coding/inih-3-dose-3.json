@@ -1,0 +1,665 @@
+{
+  "test": "coding",
+  "project": "inih",
+  "block": 3,
+  "arm": "dose-3",
+  "model": "gpt-6.3-astra",
+  "effort": "high",
+  "calls": [
+    {
+      "stage": "brief",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8197,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 197,
+        "reasoning_output_tokens": 64
+      },
+      "output": "{\"goal\":\"Propose small C features that help embedded developers diagnose mistakes in streamed INI input.\",\"constraints\":\"Keep memory use bounded and preserve the existing parser API. Assume ini.c and ini.h contain the core parser. The memory budget is unspecified.\",\"success\":\"Each proposal shows a malformed INI stream, the expected diagnostic and its memory cost. Existing callers compile unchanged and retain default behavior.\",\"boundaries\":[\"No files explicitly off-limits.\",\"No breaking parser API changes.\",\"No new dependencies.\",\"No whole-stream buffering.\",\"Limit scope to streamed INI diagnostics.\"],\"starting_doses\":{\"inversion\":3,\"cross-domain analogy\":3}}"
+    },
+    {
+      "stage": "psychonaut",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8281,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 544,
+        "reasoning_output_tokens": 409
+      },
+      "output": "[{\"title\":\"Shred the Evidence\",\"pitch\":\"Enable a compile-time stencil hook. Feed `port 443\\\\n` and watch it print `L1 .... ... | missing = or :` byte by byte. No raw values, no replay, zero extra buffer bytes. Off by default.\"},{\"title\":\"Haunt the Next Key\",\"pitch\":\"Enable a stale-section warning. Feed `[ok]\\\\n[bad\\\\nx=1\\\\n` and get `L3 key still under previous section after broken header L2`. Remember the failed header until the next key or valid header. One extra int, off by default.\"}]"
+    },
+    {
+      "stage": "psychonaut",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8289,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 473,
+        "reasoning_output_tokens": 346
+      },
+      "output": "[{\"title\":\"Raking Light\",\"pitch\":\"Opt into a raking-light scan and stream \\\"x＝1\\\\n\\\". The error hook highlights \\\"L1 byte 2 — fullwidth equals, use ASCII =\\\" without printing the line. One scan pointer, no retained RAM.\"},{\"title\":\"The Failed Handoff\",\"pitch\":\"Enable a museum loan register and stream \\\"[a]\\\\n[b\\\\nx=1\\\\n\\\". Inspect the automatic receipt \\\"L3 assigned to section L1 — damaged header L2 never took custody\\\". Two line counters, no stored names.\"}]"
+    },
+    {
+      "stage": "check",
+      "access": "read",
+      "usage": {
+        "input_tokens": 33859,
+        "cached_input_tokens": 26691,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 630,
+        "reasoning_output_tokens": 56
+      },
+      "output": "[\n  {\n    \"id\": 1,\n    \"novelty\": 4,\n    \"usefulness\": 4,\n    \"feasibility\": 5,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"ini.c\",\n    \"grounding\": \"The missing-separator branch retains the line buffer and line number. A masked hook needs no second buffer. Output costs remain unverified.\",\n    \"feedback\": \"Define how masking handles tabs, multibyte characters and sensitive length patterns.\"\n  },\n  {\n    \"id\": 2,\n    \"novelty\": 4,\n    \"usefulness\": 5,\n    \"feasibility\": 5,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"ini.c\",\n    \"grounding\": \"A broken header leaves the previous section intact. One additional int can track its failure line. Warning output remains unverified.\",\n    \"feedback\": \"Specify warning behavior after consecutive broken headers and early termination.\"\n  },\n  {\n    \"id\": 3,\n    \"novelty\": 3,\n    \"usefulness\": 5,\n    \"feasibility\": 5,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"ini.c\",\n    \"grounding\": \"Separator detection searches for ASCII equals or colon. The buffered line supports a bounded UTF-8 scan. Hook costs remain unverified.\",\n    \"feedback\": \"Specify UTF-8 matching and guard against incomplete byte sequences.\"\n  },\n  {\n    \"id\": 4,\n    \"novelty\": 2,\n    \"usefulness\": 4,\n    \"feasibility\": 5,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"ini.c\",\n    \"grounding\": \"Valid headers replace the section and broken headers preserve it. Two counters can record both lines. Actual assignment by the caller remains unverified.\",\n    \"feedback\": \"Distinguish dispatch from successful assignment and make receipts explicitly opt-in.\"\n  }\n]"
+    },
+    {
+      "stage": "psychonaut",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8583,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 886,
+        "reasoning_output_tokens": 715
+      },
+      "output": "[\n  {\n    \"title\": \"Blackout Bingo\",\n    \"pitch\": \"Kill the console. Opt into an EOF fault bitmap. Feed `[a]oops\\\\n=1\\\\n`, then read `0x03: stray header suffix, empty key`. One byte of RAM. Tabs, UTF-8, lengths and repetition leave no trace. Default API unchanged.\"\n  },\n  {\n    \"title\": \"The Vanishing Assignment\",\n    \"pitch\": \"Opt into a continuation alarm. Feed `a=1\\\\n\\\\tb=2\\\\n` with multiline enabled. Get `L2: possible assignment swallowed as continuation`. Unindent and retry. Reuse one scan pointer. Tabs count as indentation, UTF-8 stays opaque, no text or widths escape. Off by default.\"\n  }\n]"
+    },
+    {
+      "stage": "psychonaut",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8579,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 552,
+        "reasoning_output_tokens": 402
+      },
+      "output": "[{\"title\":\"The Tear Report\",\"pitch\":\"Enable condition tags and stream hex `78 3D E2 82` to EOF. Read `L1 truncated UTF-8: 1 byte missing`. Carry strict UTF-8 continuation counts and bounds across chunks in 3 bytes. No lookahead. Off by default.\"},{\"title\":\"The Transparent Overlay\",\"pitch\":\"Enable tracing overlays and stream `café=1\\\\ncafé=2\\\\n`. Read `L2 duplicate of preceding key`. Compare complete, valid UTF-8 keys byte for byte within one section. Skip incomplete or oversized keys. 16 key bytes, 1 length byte, 1 validation byte. Off by default.\"}]"
+    },
+    {
+      "stage": "check",
+      "access": "read",
+      "usage": {
+        "input_tokens": 34710,
+        "cached_input_tokens": 27262,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 610,
+        "reasoning_output_tokens": 49
+      },
+      "output": "[\n  {\n    \"id\": 5,\n    \"novelty\": 3,\n    \"usefulness\": 4,\n    \"feasibility\": 5,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"ini.c\",\n    \"grounding\": \"The parser ignores header suffixes and accepts empty keys. The bitmap and one-byte cost are proposed, unverified.\",\n    \"feedback\": \"Specify how callers retrieve the bitmap and how early termination affects it.\"\n  },\n  {\n    \"id\": 6,\n    \"novelty\": 4,\n    \"usefulness\": 5,\n    \"feasibility\": 5,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"ini.c\",\n    \"grounding\": \"Indented lines become continuations before assignment detection. Tabs qualify. The alarm and pointer reuse are unverified.\",\n    \"feedback\": \"Show how the alarm handles legitimate continuations containing equals signs.\"\n  },\n  {\n    \"id\": 7,\n    \"novelty\": 3,\n    \"usefulness\": 4,\n    \"feasibility\": 4,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"ini.c\",\n    \"grounding\": \"The parser reads bounded chunks and drains oversized lines. Strict UTF-8 validation and three-byte state are proposed, unverified.\",\n    \"feedback\": \"Distinguish incomplete input from read failure and cover discarded chunks.\"\n  },\n  {\n    \"id\": 8,\n    \"novelty\": 2,\n    \"usefulness\": 4,\n    \"feasibility\": 4,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"ini.c\",\n    \"grounding\": \"The parser exposes names before bounded copying and clears previous names at section headers. Duplicate detection and 18-byte state are unverified.\",\n    \"feedback\": \"Clear comparison history after skipped keys to prevent false adjacency warnings.\"\n  }\n]"
+    },
+    {
+      "stage": "psychonaut",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8888,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 573,
+        "reasoning_output_tokens": 406
+      },
+      "output": "[{\"title\":\"Pull the Plug\",\"pitch\":\"Propose ini_parse_stream_required() with a caller-owned bitmap. Require port and mode, feed `port=3\\\\nmod=on\\\\n`, read `0x82` on return. Bit 7 marks EOF, bit 1 means mode missing. Abort clears bit 7, leaving unchecked keys unresolved. One output byte, one index byte, borrowed key table. Old API untouched.\"},{\"title\":\"Shrink the Nameplate\",\"pitch\":\"Propose an optional hook that checks header width before copying. With a four-byte section slot, feed `[abcd]\\\\nx=1\\\\n` and immediately get `L1 section truncated to 3 bytes`. Skip the debugger. Reuse existing pointers, zero extra buffer bytes. Off by default.\"}]"
+    },
+    {
+      "stage": "psychonaut",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8893,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 525,
+        "reasoning_output_tokens": 357
+      },
+      "output": "[\n  {\"title\":\"The Underweight Crate\",\"pitch\":\"Opt into a loan weigh-in. Declare 8 bytes, stream `x=1\\\\n[b`, then inspect `EOF: 2 bytes missing` or `read failed: 6 received` via a reader status hook. Count discarded chunks too. One 32-bit counter, one status byte. No replay. Defaults unchanged.\"},\n  {\"title\":\"Dry-Fit the Shards\",\"pitch\":\"Opt into a restoration tray. Keep `[abcdef`, discard `g]\\\\n`, and exhibit `L1 closing bracket lost to line limit`. Scan discarded chunks for `]` without joining them. If none arrives, report `unfinished header` at EOF or `read failed` on reader fault. Two state bytes. Defaults unchanged.\"}\n]"
+    },
+    {
+      "stage": "check",
+      "access": "read",
+      "usage": {
+        "input_tokens": 35214,
+        "cached_input_tokens": 20529,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 638,
+        "reasoning_output_tokens": 60
+      },
+      "output": "[\n  {\n    \"id\": 9,\n    \"novelty\": 2,\n    \"usefulness\": 4,\n    \"feasibility\": 4,\n    \"crossing\": null,\n    \"grounded\": false,\n    \"file\": \"ini.h\",\n    \"grounding\": \"Handlers receive key names. The reader lacks a separate fault signal, so reliable EOF detection is unverified.\",\n    \"feedback\": \"Specify how to distinguish EOF from failure and cap the required-key count.\"\n  },\n  {\n    \"id\": 10,\n    \"novelty\": 2,\n    \"usefulness\": 5,\n    \"feasibility\": 5,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"ini.c\",\n    \"grounding\": \"Both header pointers and the line number exist before copying. A four-byte slot retains three name bytes. The hook is proposed.\",\n    \"feedback\": \"Show how an exact-fit header avoids a false warning.\"\n  },\n  {\n    \"id\": 11,\n    \"novelty\": 3,\n    \"usefulness\": 4,\n    \"feasibility\": 4,\n    \"crossing\": null,\n    \"grounded\": true,\n    \"file\": \"ini.c\",\n    \"grounding\": \"The same reader consumes normal and discarded chunks. The sample contains six bytes. The status hook and exact RAM cost remain unverified.\",\n    \"feedback\": \"Define counter overflow behavior and account for storage of the declared length.\"\n  },\n  {\n    \"id\": 12,\n    \"novelty\": 4,\n    \"usefulness\": 5,\n    \"feasibility\": 3,\n    \"crossing\": null,\n    \"grounded\": false,\n    \"file\": \"ini.c\",\n    \"grounding\": \"Discarded chunks are available for scanning. Generic stream reads lack fault discrimination. The two-byte state budget is unverified.\",\n    \"feedback\": \"Add a reader fault signal and exclude brackets inside comments.\"\n  }\n]"
+    },
+    {
+      "stage": "critic",
+      "access": "none",
+      "usage": {
+        "input_tokens": 10145,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 659,
+        "reasoning_output_tokens": 95
+      },
+      "output": "[\n  {\n    \"id\": 1,\n    \"failure\": \"The stencil leaks token lengths and whitespace patterns.\",\n    \"check\": \"Compare predicted masks for `a 1` and `abcd 1234`. Distinct masks expose lengths.\"\n  },\n  {\n    \"id\": 2,\n    \"failure\": \"A later valid header leaves a stale warning pending.\",\n    \"check\": \"Trace `[a]\\\\n[b\\\\n[c]\\\\nx=1\\\\n`. Expect no stale-section warning.\"\n  },\n  {\n    \"id\": 3,\n    \"failure\": \"A partial UTF-8 sequence triggers an out-of-bounds read.\",\n    \"check\": \"Trace a buffer ending in `EF BD 00`. Verify every byte access stays within bounds.\"\n  },\n  {\n    \"id\": 4,\n    \"failure\": \"The receipt claims assignment even when the handler rejects the key.\",\n    \"check\": \"Trace the sample with a handler returning zero. Expect dispatch only.\"\n  },\n  {\n    \"id\": 5,\n    \"failure\": \"Early termination bypasses bitmap delivery and hides recorded faults.\",\n    \"check\": \"Trace `[a]oops\\\\nx=1\\\\n` with handler rejection and stop-on-error enabled. Check whether the suffix bit survives.\"\n  },\n  {\n    \"id\": 6,\n    \"failure\": \"Legitimate multiline values containing equals signs trigger false alarms.\",\n    \"check\": \"Trace `note=example\\\\n\\\\tprice = quantity * rate\\\\n` as intentional multiline text. Check whether it warns.\"\n  },\n  {\n    \"id\": 7,\n    \"failure\": \"A reader failure masquerades as truncated UTF-8 at EOF.\",\n    \"check\": \"Compare reader traces ending after `E2 82` with EOF versus read failure. Check whether the parser can distinguish them.\"\n  },\n  {\n    \"id\": 8,\n    \"failure\": \"Skipping an oversized key leaves stale comparison history and creates false adjacency.\",\n    \"check\": \"Trace `a=1\\\\nabcdefghijklmnopq=2\\\\na=3\\\\n`. Expect no duplicate warning.\"\n  },\n  {\n    \"id\": 10,\n    \"failure\": \"An off-by-one width check flags an exact-fit section name.\",\n    \"check\": \"With a four-byte slot, compare `[abc]` and `[abcd]`. Only the latter should warn.\"\n  },\n  {\n    \"id\": 11,\n    \"failure\": \"Counting bytes with strlen underreports chunks containing embedded NULs.\",\n    \"check\": \"Declare five bytes and trace `78 3D 00 31 0A`. Expect five received and zero missing.\"\n  }\n]"
+    },
+    {
+      "stage": "sitter",
+      "access": "read",
+      "usage": {
+        "input_tokens": 57821,
+        "cached_input_tokens": 47821,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 1518,
+        "reasoning_output_tokens": 93
+      },
+      "output": "[\n  {\n    \"id\": 10,\n    \"best_id\": 10,\n    \"novelty\": 2,\n    \"usefulness\": 5,\n    \"feasibility\": 5,\n    \"verdict\": \"keeper\",\n    \"reason\": \"Catch silent truncation before copying. With four bytes, [abcd] warns and [abc] fits.\",\n    \"file\": \"ini.c\",\n    \"grounding\": \"Header pointers expose the original width. ini_strncpy0 reserves one byte for NUL. The hook needs no extra buffer. Runtime cost unverified.\"\n  },\n  {\n    \"id\": 2,\n    \"best_id\": 2,\n    \"novelty\": 4,\n    \"usefulness\": 5,\n    \"feasibility\": 5,\n    \"verdict\": \"keeper\",\n    \"reason\": \"Explain misrouted keys with one pending error line. Replace it on each broken header and clear it on a valid header.\",\n    \"file\": \"ini.c\",\n    \"grounding\": \"Broken headers preserve the active section. Valid headers replace it. Early termination can prevent subsequent dispatch. The proposed one-int warning is unverified.\"\n  },\n  {\n    \"id\": 6,\n    \"best_id\": 6,\n    \"novelty\": 4,\n    \"usefulness\": 5,\n    \"feasibility\": 5,\n    \"verdict\": \"keeper\",\n    \"reason\": \"Flag indented assignments swallowed by multiline parsing. Keep warnings advisory because legitimate prose can contain equals signs.\",\n    \"file\": \"ini.c\",\n    \"grounding\": \"Whitespace skipping includes tabs. Continuation dispatch precedes separator detection. An existing scan pointer is available. Alarm behavior and cost are unverified.\"\n  },\n  {\n    \"id\": 3,\n    \"best_id\": 3,\n    \"novelty\": 4,\n    \"usefulness\": 4,\n    \"feasibility\": 5,\n    \"verdict\": \"wildcard\",\n    \"reason\": \"Pinpoint an invisible separator mistake without exposing values. Require three available bytes before matching fullwidth equals.\",\n    \"file\": \"ini.c\",\n    \"grounding\": \"Separator detection searches for ASCII equals and colon. The missing-separator branch retains the buffered text. UTF-8 matching and pointer cost are unverified.\"\n  },\n  {\n    \"id\": 4,\n    \"best_id\": 2,\n    \"novelty\": 2,\n    \"usefulness\": 4,\n    \"feasibility\": 5,\n    \"verdict\": \"kill\",\n    \"reason\": \"duplicate of #2\",\n    \"file\": \"ini.c\",\n    \"grounding\": \"Broken headers preserve section state. Handler dispatch can fail, so successful assignment is unverified. The proposed two-counter receipt is unverified.\"\n  },\n  {\n    \"id\": 5,\n    \"best_id\": 5,\n    \"novelty\": 3,\n    \"usefulness\": 4,\n    \"feasibility\": 4,\n    \"verdict\": \"kill\",\n    \"reason\": \"A compact fault summary loses locations and leaves retrieval after early termination undefined.\",\n    \"file\": \"ini.c\",\n    \"grounding\": \"Header suffixes are ignored and empty names reach the handler. Early errors can break the read loop. Bitmap delivery and total RAM cost are unverified.\"\n  },\n  {\n    \"id\": 8,\n    \"best_id\": 8,\n    \"novelty\": 2,\n    \"usefulness\": 3,\n    \"feasibility\": 4,\n    \"verdict\": \"kill\",\n    \"reason\": \"Adjacent-only detection misses separated duplicates and requires clearing history after every skipped key.\",\n    \"file\": \"ini.c\",\n    \"grounding\": \"Names are available before bounded copying. Valid headers clear multiline name history. UTF-8 validation, duplicate detection and the 18-byte budget are unverified.\"\n  },\n  {\n    \"id\": 7,\n    \"best_id\": 7,\n    \"novelty\": 3,\n    \"usefulness\": 3,\n    \"feasibility\": 3,\n    \"verdict\": \"kill\",\n    \"reason\": \"A failed read can masquerade as truncated UTF-8, making the promised EOF diagnosis unreliable.\",\n    \"file\": \"ini.h\",\n    \"grounding\": \"The stream reader returns a pointer without a separate EOF or failure status. Strict validation and three-byte state are unverified.\"\n  },\n  {\n    \"id\": 11,\n    \"best_id\": 11,\n    \"novelty\": 3,\n    \"usefulness\": 3,\n    \"feasibility\": 2,\n    \"verdict\": \"kill\",\n    \"reason\": \"Exact byte accounting needs reader-supplied lengths and status. Embedded NULs defeat strlen-based counting.\",\n    \"file\": \"ini.c\",\n    \"grounding\": \"Normal and discarded chunks use the same reader and strlen. Exact byte counts, declared-length storage, overflow handling and the five-byte budget are unverified.\"\n  },\n  {\n    \"id\": 1,\n    \"best_id\": 1,\n    \"novelty\": 3,\n    \"usefulness\": 2,\n    \"feasibility\": 5,\n    \"verdict\": \"kill\",\n    \"reason\": \"The mask exposes token lengths and whitespace patterns while adding little beyond the missing-separator warning.\",\n    \"file\": \"ini.c\",\n    \"grounding\": \"The missing-separator branch retains the line and its number. Incremental masking could reuse that buffer. Output cost and privacy guarantees are unverified.\"\n  }\n]"
+    },
+    {
+      "stage": "integration",
+      "access": "none",
+      "usage": {
+        "input_tokens": 8534,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 216,
+        "reasoning_output_tokens": 113
+      },
+      "output": "{\"experiment\":\"On paper, trace `[abc]\\\\nx=1\\\\n` and `[abcd]\\\\nx=1\\\\n` with a four-byte section slot. Fail if the first warns or the second emits anything other than exactly one `L1 section truncated to 3 bytes`.\",\"first_step\":\"In ini.c, add a default-off diagnostic hook before copying. Warn when name length >= section capacity. Reuse existing pointers. Zero extra buffer bytes. Preserve the API.\"}"
+    }
+  ],
+  "report": {
+    "status": "complete",
+    "problem": "inih (C). Help embedded developers diagnose configuration mistakes in streamed INI input under tight memory limits. Keep the existing parser API working. Propose small, concrete features. No new dependencies.",
+    "ideas": [
+      {
+        "id": 10,
+        "round": 3,
+        "operator": "inversion",
+        "idea": {
+          "title": "Shrink the Nameplate",
+          "pitch": "Propose an optional hook that checks header width before copying. With a four-byte section slot, feed `[abcd]\\nx=1\\n` and immediately get `L1 section truncated to 3 bytes`. Skip the debugger. Reuse existing pointers, zero extra buffer bytes. Off by default."
+        },
+        "check": {
+          "id": 10,
+          "novelty": 2,
+          "usefulness": 5,
+          "feasibility": 5,
+          "crossing": null,
+          "grounded": true,
+          "file": "ini.c",
+          "grounding": "Both header pointers and the line number exist before copying. A four-byte slot retains three name bytes. The hook is proposed.",
+          "feedback": "Show how an exact-fit header avoids a false warning."
+        },
+        "critique": {
+          "id": 10,
+          "failure": "An off-by-one width check flags an exact-fit section name.",
+          "check": "With a four-byte slot, compare `[abc]` and `[abcd]`. Only the latter should warn."
+        },
+        "decision": {
+          "id": 10,
+          "novelty": 2,
+          "usefulness": 5,
+          "feasibility": 5,
+          "verdict": "keeper",
+          "reason": "Catch silent truncation before copying. With four bytes, [abcd] warns and [abc] fits.",
+          "file": "ini.c",
+          "grounding": "Header pointers expose the original width. ini_strncpy0 reserves one byte for NUL. The hook needs no extra buffer. Runtime cost unverified."
+        }
+      },
+      {
+        "id": 2,
+        "round": 1,
+        "operator": "inversion",
+        "idea": {
+          "title": "Haunt the Next Key",
+          "pitch": "Enable a stale-section warning. Feed `[ok]\\n[bad\\nx=1\\n` and get `L3 key still under previous section after broken header L2`. Remember the failed header until the next key or valid header. One extra int, off by default."
+        },
+        "check": {
+          "id": 2,
+          "novelty": 4,
+          "usefulness": 5,
+          "feasibility": 5,
+          "crossing": null,
+          "grounded": true,
+          "file": "ini.c",
+          "grounding": "A broken header leaves the previous section intact. One additional int can track its failure line. Warning output remains unverified.",
+          "feedback": "Specify warning behavior after consecutive broken headers and early termination."
+        },
+        "critique": {
+          "id": 2,
+          "failure": "A later valid header leaves a stale warning pending.",
+          "check": "Trace `[a]\\n[b\\n[c]\\nx=1\\n`. Expect no stale-section warning."
+        },
+        "decision": {
+          "id": 2,
+          "novelty": 4,
+          "usefulness": 5,
+          "feasibility": 5,
+          "verdict": "keeper",
+          "reason": "Explain misrouted keys with one pending error line. Replace it on each broken header and clear it on a valid header.",
+          "file": "ini.c",
+          "grounding": "Broken headers preserve the active section. Valid headers replace it. Early termination can prevent subsequent dispatch. The proposed one-int warning is unverified."
+        }
+      },
+      {
+        "id": 6,
+        "round": 2,
+        "operator": "inversion",
+        "idea": {
+          "title": "The Vanishing Assignment",
+          "pitch": "Opt into a continuation alarm. Feed `a=1\\n\\tb=2\\n` with multiline enabled. Get `L2: possible assignment swallowed as continuation`. Unindent and retry. Reuse one scan pointer. Tabs count as indentation, UTF-8 stays opaque, no text or widths escape. Off by default."
+        },
+        "check": {
+          "id": 6,
+          "novelty": 4,
+          "usefulness": 5,
+          "feasibility": 5,
+          "crossing": null,
+          "grounded": true,
+          "file": "ini.c",
+          "grounding": "Indented lines become continuations before assignment detection. Tabs qualify. The alarm and pointer reuse are unverified.",
+          "feedback": "Show how the alarm handles legitimate continuations containing equals signs."
+        },
+        "critique": {
+          "id": 6,
+          "failure": "Legitimate multiline values containing equals signs trigger false alarms.",
+          "check": "Trace `note=example\\n\\tprice = quantity * rate\\n` as intentional multiline text. Check whether it warns."
+        },
+        "decision": {
+          "id": 6,
+          "novelty": 4,
+          "usefulness": 5,
+          "feasibility": 5,
+          "verdict": "keeper",
+          "reason": "Flag indented assignments swallowed by multiline parsing. Keep warnings advisory because legitimate prose can contain equals signs.",
+          "file": "ini.c",
+          "grounding": "Whitespace skipping includes tabs. Continuation dispatch precedes separator detection. An existing scan pointer is available. Alarm behavior and cost are unverified."
+        }
+      },
+      {
+        "id": 3,
+        "round": 1,
+        "operator": "cross-domain analogy",
+        "idea": {
+          "title": "Raking Light",
+          "pitch": "Opt into a raking-light scan and stream \"x＝1\\n\". The error hook highlights \"L1 byte 2 — fullwidth equals, use ASCII =\" without printing the line. One scan pointer, no retained RAM."
+        },
+        "check": {
+          "id": 3,
+          "novelty": 3,
+          "usefulness": 5,
+          "feasibility": 5,
+          "crossing": null,
+          "grounded": true,
+          "file": "ini.c",
+          "grounding": "Separator detection searches for ASCII equals or colon. The buffered line supports a bounded UTF-8 scan. Hook costs remain unverified.",
+          "feedback": "Specify UTF-8 matching and guard against incomplete byte sequences."
+        },
+        "critique": {
+          "id": 3,
+          "failure": "A partial UTF-8 sequence triggers an out-of-bounds read.",
+          "check": "Trace a buffer ending in `EF BD 00`. Verify every byte access stays within bounds."
+        },
+        "decision": {
+          "id": 3,
+          "novelty": 4,
+          "usefulness": 4,
+          "feasibility": 5,
+          "verdict": "wildcard",
+          "reason": "Pinpoint an invisible separator mistake without exposing values. Require three available bytes before matching fullwidth equals.",
+          "file": "ini.c",
+          "grounding": "Separator detection searches for ASCII equals and colon. The missing-separator branch retains the buffered text. UTF-8 matching and pointer cost are unverified."
+        }
+      }
+    ],
+    "dose_mode": "fixed",
+    "dose_paths": {
+      "inversion": [
+        {
+          "round": 1,
+          "dose": 3,
+          "steer": "hold — Define how masking handles tabs, multibyte characters and sensitive length patterns."
+        },
+        {
+          "round": 2,
+          "dose": 3,
+          "steer": "hold — Specify how callers retrieve the bitmap and how early termination affects it."
+        },
+        {
+          "round": 3,
+          "dose": 3,
+          "steer": "trip more — Specify how to distinguish EOF from failure and cap the required-key count."
+        }
+      ],
+      "cross-domain analogy": [
+        {
+          "round": 1,
+          "dose": 3,
+          "steer": "hold — Specify UTF-8 matching and guard against incomplete byte sequences."
+        },
+        {
+          "round": 2,
+          "dose": 3,
+          "steer": "hold — Distinguish incomplete input from read failure and cover discarded chunks."
+        },
+        {
+          "round": 3,
+          "dose": 3,
+          "steer": "hold — Define counter overflow behavior and account for storage of the declared length."
+        }
+      ]
+    },
+    "rounds_used": 3,
+    "bad_trips": [],
+    "brief": {
+      "goal": "Propose small C features that help embedded developers diagnose mistakes in streamed INI input.",
+      "constraints": "Keep memory use bounded and preserve the existing parser API. Assume ini.c and ini.h contain the core parser. The memory budget is unspecified.",
+      "success": "Each proposal shows a malformed INI stream, the expected diagnostic and its memory cost. Existing callers compile unchanged and retain default behavior.",
+      "boundaries": [
+        "No files explicitly off-limits.",
+        "No breaking parser API changes.",
+        "No new dependencies.",
+        "No whole-stream buffering.",
+        "Limit scope to streamed INI diagnostics.",
+        "Keep private data private. Never run proposed code."
+      ],
+      "starting_doses": {
+        "inversion": 3,
+        "cross-domain analogy": 3
+      }
+    },
+    "stop_reason": "max_rounds",
+    "graveyard": [
+      {
+        "id": 4,
+        "round": 1,
+        "operator": "cross-domain analogy",
+        "idea": {
+          "title": "The Failed Handoff",
+          "pitch": "Enable a museum loan register and stream \"[a]\\n[b\\nx=1\\n\". Inspect the automatic receipt \"L3 assigned to section L1 — damaged header L2 never took custody\". Two line counters, no stored names."
+        },
+        "check": {
+          "id": 4,
+          "novelty": 2,
+          "usefulness": 4,
+          "feasibility": 5,
+          "crossing": null,
+          "grounded": true,
+          "file": "ini.c",
+          "grounding": "Valid headers replace the section and broken headers preserve it. Two counters can record both lines. Actual assignment by the caller remains unverified.",
+          "feedback": "Distinguish dispatch from successful assignment and make receipts explicitly opt-in."
+        },
+        "critique": {
+          "id": 4,
+          "failure": "The receipt claims assignment even when the handler rejects the key.",
+          "check": "Trace the sample with a handler returning zero. Expect dispatch only."
+        },
+        "decision": {
+          "id": 4,
+          "novelty": 2,
+          "usefulness": 4,
+          "feasibility": 5,
+          "verdict": "kill",
+          "reason": "duplicate of #2",
+          "file": "ini.c",
+          "grounding": "Broken headers preserve section state. Handler dispatch can fail, so successful assignment is unverified. The proposed two-counter receipt is unverified."
+        }
+      },
+      {
+        "id": 5,
+        "round": 2,
+        "operator": "inversion",
+        "idea": {
+          "title": "Blackout Bingo",
+          "pitch": "Kill the console. Opt into an EOF fault bitmap. Feed `[a]oops\\n=1\\n`, then read `0x03: stray header suffix, empty key`. One byte of RAM. Tabs, UTF-8, lengths and repetition leave no trace. Default API unchanged."
+        },
+        "check": {
+          "id": 5,
+          "novelty": 3,
+          "usefulness": 4,
+          "feasibility": 5,
+          "crossing": null,
+          "grounded": true,
+          "file": "ini.c",
+          "grounding": "The parser ignores header suffixes and accepts empty keys. The bitmap and one-byte cost are proposed, unverified.",
+          "feedback": "Specify how callers retrieve the bitmap and how early termination affects it."
+        },
+        "critique": {
+          "id": 5,
+          "failure": "Early termination bypasses bitmap delivery and hides recorded faults.",
+          "check": "Trace `[a]oops\\nx=1\\n` with handler rejection and stop-on-error enabled. Check whether the suffix bit survives."
+        },
+        "decision": {
+          "id": 5,
+          "novelty": 3,
+          "usefulness": 4,
+          "feasibility": 4,
+          "verdict": "kill",
+          "reason": "A compact fault summary loses locations and leaves retrieval after early termination undefined.",
+          "file": "ini.c",
+          "grounding": "Header suffixes are ignored and empty names reach the handler. Early errors can break the read loop. Bitmap delivery and total RAM cost are unverified."
+        }
+      },
+      {
+        "id": 8,
+        "round": 2,
+        "operator": "cross-domain analogy",
+        "idea": {
+          "title": "The Transparent Overlay",
+          "pitch": "Enable tracing overlays and stream `café=1\\ncafé=2\\n`. Read `L2 duplicate of preceding key`. Compare complete, valid UTF-8 keys byte for byte within one section. Skip incomplete or oversized keys. 16 key bytes, 1 length byte, 1 validation byte. Off by default."
+        },
+        "check": {
+          "id": 8,
+          "novelty": 2,
+          "usefulness": 4,
+          "feasibility": 4,
+          "crossing": null,
+          "grounded": true,
+          "file": "ini.c",
+          "grounding": "The parser exposes names before bounded copying and clears previous names at section headers. Duplicate detection and 18-byte state are unverified.",
+          "feedback": "Clear comparison history after skipped keys to prevent false adjacency warnings."
+        },
+        "critique": {
+          "id": 8,
+          "failure": "Skipping an oversized key leaves stale comparison history and creates false adjacency.",
+          "check": "Trace `a=1\\nabcdefghijklmnopq=2\\na=3\\n`. Expect no duplicate warning."
+        },
+        "decision": {
+          "id": 8,
+          "novelty": 2,
+          "usefulness": 3,
+          "feasibility": 4,
+          "verdict": "kill",
+          "reason": "Adjacent-only detection misses separated duplicates and requires clearing history after every skipped key.",
+          "file": "ini.c",
+          "grounding": "Names are available before bounded copying. Valid headers clear multiline name history. UTF-8 validation, duplicate detection and the 18-byte budget are unverified."
+        }
+      },
+      {
+        "id": 7,
+        "round": 2,
+        "operator": "cross-domain analogy",
+        "idea": {
+          "title": "The Tear Report",
+          "pitch": "Enable condition tags and stream hex `78 3D E2 82` to EOF. Read `L1 truncated UTF-8: 1 byte missing`. Carry strict UTF-8 continuation counts and bounds across chunks in 3 bytes. No lookahead. Off by default."
+        },
+        "check": {
+          "id": 7,
+          "novelty": 3,
+          "usefulness": 4,
+          "feasibility": 4,
+          "crossing": null,
+          "grounded": true,
+          "file": "ini.c",
+          "grounding": "The parser reads bounded chunks and drains oversized lines. Strict UTF-8 validation and three-byte state are proposed, unverified.",
+          "feedback": "Distinguish incomplete input from read failure and cover discarded chunks."
+        },
+        "critique": {
+          "id": 7,
+          "failure": "A reader failure masquerades as truncated UTF-8 at EOF.",
+          "check": "Compare reader traces ending after `E2 82` with EOF versus read failure. Check whether the parser can distinguish them."
+        },
+        "decision": {
+          "id": 7,
+          "novelty": 3,
+          "usefulness": 3,
+          "feasibility": 3,
+          "verdict": "kill",
+          "reason": "A failed read can masquerade as truncated UTF-8, making the promised EOF diagnosis unreliable.",
+          "file": "ini.h",
+          "grounding": "The stream reader returns a pointer without a separate EOF or failure status. Strict validation and three-byte state are unverified."
+        }
+      },
+      {
+        "id": 11,
+        "round": 3,
+        "operator": "cross-domain analogy",
+        "idea": {
+          "title": "The Underweight Crate",
+          "pitch": "Opt into a loan weigh-in. Declare 8 bytes, stream `x=1\\n[b`, then inspect `EOF: 2 bytes missing` or `read failed: 6 received` via a reader status hook. Count discarded chunks too. One 32-bit counter, one status byte. No replay. Defaults unchanged."
+        },
+        "check": {
+          "id": 11,
+          "novelty": 3,
+          "usefulness": 4,
+          "feasibility": 4,
+          "crossing": null,
+          "grounded": true,
+          "file": "ini.c",
+          "grounding": "The same reader consumes normal and discarded chunks. The sample contains six bytes. The status hook and exact RAM cost remain unverified.",
+          "feedback": "Define counter overflow behavior and account for storage of the declared length."
+        },
+        "critique": {
+          "id": 11,
+          "failure": "Counting bytes with strlen underreports chunks containing embedded NULs.",
+          "check": "Declare five bytes and trace `78 3D 00 31 0A`. Expect five received and zero missing."
+        },
+        "decision": {
+          "id": 11,
+          "novelty": 3,
+          "usefulness": 3,
+          "feasibility": 2,
+          "verdict": "kill",
+          "reason": "Exact byte accounting needs reader-supplied lengths and status. Embedded NULs defeat strlen-based counting.",
+          "file": "ini.c",
+          "grounding": "Normal and discarded chunks use the same reader and strlen. Exact byte counts, declared-length storage, overflow handling and the five-byte budget are unverified."
+        }
+      },
+      {
+        "id": 1,
+        "round": 1,
+        "operator": "inversion",
+        "idea": {
+          "title": "Shred the Evidence",
+          "pitch": "Enable a compile-time stencil hook. Feed `port 443\\n` and watch it print `L1 .... ... | missing = or :` byte by byte. No raw values, no replay, zero extra buffer bytes. Off by default."
+        },
+        "check": {
+          "id": 1,
+          "novelty": 4,
+          "usefulness": 4,
+          "feasibility": 5,
+          "crossing": null,
+          "grounded": true,
+          "file": "ini.c",
+          "grounding": "The missing-separator branch retains the line buffer and line number. A masked hook needs no second buffer. Output costs remain unverified.",
+          "feedback": "Define how masking handles tabs, multibyte characters and sensitive length patterns."
+        },
+        "critique": {
+          "id": 1,
+          "failure": "The stencil leaks token lengths and whitespace patterns.",
+          "check": "Compare predicted masks for `a 1` and `abcd 1234`. Distinct masks expose lengths."
+        },
+        "decision": {
+          "id": 1,
+          "novelty": 3,
+          "usefulness": 2,
+          "feasibility": 5,
+          "verdict": "kill",
+          "reason": "The mask exposes token lengths and whitespace patterns while adding little beyond the missing-separator warning.",
+          "file": "ini.c",
+          "grounding": "The missing-separator branch retains the line and its number. Incremental masking could reuse that buffer. Output cost and privacy guarantees are unverified."
+        }
+      },
+      {
+        "id": 9,
+        "round": 3,
+        "operator": "inversion",
+        "idea": {
+          "title": "Pull the Plug",
+          "pitch": "Propose ini_parse_stream_required() with a caller-owned bitmap. Require port and mode, feed `port=3\\nmod=on\\n`, read `0x82` on return. Bit 7 marks EOF, bit 1 means mode missing. Abort clears bit 7, leaving unchecked keys unresolved. One output byte, one index byte, borrowed key table. Old API untouched."
+        },
+        "check": {
+          "id": 9,
+          "novelty": 2,
+          "usefulness": 4,
+          "feasibility": 4,
+          "crossing": null,
+          "grounded": false,
+          "file": "ini.h",
+          "grounding": "Handlers receive key names. The reader lacks a separate fault signal, so reliable EOF detection is unverified.",
+          "feedback": "Specify how to distinguish EOF from failure and cap the required-key count."
+        },
+        "decision": {
+          "id": 9,
+          "novelty": 2,
+          "usefulness": 4,
+          "feasibility": 4,
+          "file": "ini.h",
+          "grounding": "Handlers receive key names. The reader lacks a separate fault signal, so reliable EOF detection is unverified.",
+          "verdict": "kill",
+          "reason": "Unverified premise."
+        }
+      },
+      {
+        "id": 12,
+        "round": 3,
+        "operator": "cross-domain analogy",
+        "idea": {
+          "title": "Dry-Fit the Shards",
+          "pitch": "Opt into a restoration tray. Keep `[abcdef`, discard `g]\\n`, and exhibit `L1 closing bracket lost to line limit`. Scan discarded chunks for `]` without joining them. If none arrives, report `unfinished header` at EOF or `read failed` on reader fault. Two state bytes. Defaults unchanged."
+        },
+        "check": {
+          "id": 12,
+          "novelty": 4,
+          "usefulness": 5,
+          "feasibility": 3,
+          "crossing": null,
+          "grounded": false,
+          "file": "ini.c",
+          "grounding": "Discarded chunks are available for scanning. Generic stream reads lack fault discrimination. The two-byte state budget is unverified.",
+          "feedback": "Add a reader fault signal and exclude brackets inside comments."
+        },
+        "decision": {
+          "id": 12,
+          "novelty": 4,
+          "usefulness": 5,
+          "feasibility": 3,
+          "file": "ini.c",
+          "grounding": "Discarded chunks are available for scanning. Generic stream reads lack fault discrimination. The two-byte state budget is unverified.",
+          "verdict": "kill",
+          "reason": "Unverified premise."
+        }
+      }
+    ],
+    "integration": {
+      "experiment": "On paper, trace `[abc]\\nx=1\\n` and `[abcd]\\nx=1\\n` with a four-byte section slot. Fail if the first warns or the second emits anything other than exactly one `L1 section truncated to 3 bytes`.",
+      "first_step": "In ini.c, add a default-off diagnostic hook before copying. Warn when name length >= section capacity. Reuse existing pointers. Zero extra buffer bytes. Preserve the API."
+    }
+  },
+  "ideas": [
+    {
+      "title": "Shrink the Nameplate",
+      "pitch": "Propose an optional hook that checks header width before copying. With a four-byte section slot, feed `[abcd]\\nx=1\\n` and immediately get `L1 section truncated to 3 bytes`. Skip the debugger. Reuse existing pointers, zero extra buffer bytes. Off by default."
+    },
+    {
+      "title": "Haunt the Next Key",
+      "pitch": "Enable a stale-section warning. Feed `[ok]\\n[bad\\nx=1\\n` and get `L3 key still under previous section after broken header L2`. Remember the failed header until the next key or valid header. One extra int, off by default."
+    },
+    {
+      "title": "The Vanishing Assignment",
+      "pitch": "Opt into a continuation alarm. Feed `a=1\\n\\tb=2\\n` with multiline enabled. Get `L2: possible assignment swallowed as continuation`. Unindent and retry. Reuse one scan pointer. Tabs count as indentation, UTF-8 stays opaque, no text or widths escape. Off by default."
+    }
+  ],
+  "verdicts": [
+    "keeper",
+    "keeper",
+    "keeper"
+  ],
+  "status": "complete"
+}
