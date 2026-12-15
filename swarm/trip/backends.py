@@ -1,30 +1,71 @@
 import asyncio
 import json
 import os
+import shutil
 import signal
+from pathlib import Path
 from tempfile import TemporaryDirectory
 
 PIPE = asyncio.subprocess.PIPE
 
 
+def sitter_sandbox():
+    # --sandbox read-only overrides custom read limits and permits host-wide reads.
+    roots = [":minimal", ":workspace_roots"]
+    executable = shutil.which("codex")
+    if executable:
+        binary = Path(executable).resolve()
+        if binary.name == "codex.js":
+            # Linux re-execs the native Codex binary inside the sandbox.
+            package = binary.parents[1]
+            roots.extend(str(p) for p in package.glob("node_modules/@openai/codex-*/vendor/*/bin/codex"))
+        else:
+            roots.append(str(binary))
+    filesystem = ", ".join(f'{json.dumps(root, ensure_ascii=False)}="read"' for root in roots)
+    return ["-c", 'default_permissions="trip"', "-c", f"permissions.trip.filesystem={{{filesystem}}}"]
+
+
 def command(name, sitter):
     if name == "claude":
         return [
-            "claude", "-p", "--restricted", "--strict-mcp-config",
+            "claude", "-p", "--restricted", "--safe-mode", "--setting-sources", "",
+            "--strict-mcp-config",
             "--no-session-persistence", "--permission-mode", "dontAsk",
             "--tools", "Read,Glob,Grep" if sitter else "",
         ]
 
     disabled = ["apps", "plugins", "multi_agent", "image_generation", "view_image",
-                "computer_use", "browser_use"]
+                "computer_use", "browser_use", "hooks", "shell_snapshot"]
+    sandbox = sitter_sandbox() if sitter else ["--sandbox", "read-only"]
     if not sitter:
         disabled.extend(["shell_tool", "code_mode_host", "sleep_tool"])
     return [
-        "codex", "exec", "--sandbox", "read-only", "--json", "--ephemeral",
-        "--ignore-user-config", "--skip-git-repo-check",
+        "codex", "exec", *sandbox, "--json", "--ephemeral", "--strict-config",
+        "--ignore-user-config", "--ignore-rules", "--skip-git-repo-check",
+        "--enable", "skip_host_skill_discovery", "-c", "suppress_unstable_features_warning=true",
+        "-c", "project_doc_max_bytes=0", "-c", "project_root_markers=[]",
+        "-c", 'approval_policy="never"', "-c", "allow_login_shell=false",
+        "-c", 'shell_environment_policy.inherit="none"',
         "-c", 'web_search="disabled"', "-c", "agents.max_depth=0",
         *(flag for feature in disabled for flag in ("--disable", feature)), "-",
     ]
+
+
+def environment(name, root):
+    keep = {"PATH", "LANG", "TMPDIR", "TEMP", "TMP", "SYSTEMROOT", "SSL_CERT_FILE", "SSL_CERT_DIR"}
+    if name == "claude":
+        keep.update({"HOME", "USERPROFILE", "CLAUDE_CONFIG_DIR", "CLAUDE_CODE_OAUTH_TOKEN",
+                     "ANTHROPIC_API_KEY", "ANTHROPIC_AUTH_TOKEN"})
+    env = {key: os.environ[key] for key in keep if key in os.environ}
+    if name == "codex":
+        source = Path(os.environ.get("CODEX_HOME") or Path.home() / ".codex")
+        home = root / "codex"
+        home.mkdir(mode=0o700)
+        auth = home / "auth.json"
+        shutil.copyfile(source / "auth.json", auth)
+        auth.chmod(0o400)
+        env.update(HOME=str(root), CODEX_HOME=str(home))
+    return env
 
 
 def codex_reply(output, sitter):
@@ -48,9 +89,13 @@ def codex_reply(output, sitter):
 
 async def invoke(name, prompt, repo):
     sitter = repo is not None
-    with TemporaryDirectory() as empty:
+    with TemporaryDirectory() as directory:
+        root = Path(directory)
+        cwd = repo if sitter else root / "empty"
+        if not sitter:
+            cwd.mkdir()
         child = await asyncio.create_subprocess_exec(
-            *command(name, sitter), cwd=repo or empty,
+            *command(name, sitter), cwd=cwd, env=environment(name, root),
             stdin=PIPE, stdout=PIPE, stderr=PIPE, start_new_session=True,
         )
         try:

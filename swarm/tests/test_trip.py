@@ -1,16 +1,18 @@
 import asyncio
 import io
 import json
+import os
 import sys
 import tempfile
 import unittest
 from contextlib import redirect_stderr
+from functools import partial
 from pathlib import Path
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
 from jsonschema import Draft202012Validator
 
-from trip.backends import codex_reply, command, invoke
+from trip.backends import codex_reply, invoke
 from trip.cli import main, markdown
 from trip.pipeline import OPERATORS, PROMPTS, SCHEMA, run, validate
 
@@ -128,14 +130,105 @@ class PipelineTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(report["stopped_at"], "brief")
 
 
+class BackendTests(unittest.IsolatedAsyncioTestCase):
+    async def test_role_isolation(self):
+        with tempfile.TemporaryDirectory() as directory:
+            source = Path(directory)
+            auth = source / "auth.json"
+            auth.write_text("{}")
+            (source / "AGENTS.md").touch()
+            (source / "config.toml").touch()
+            with patch.dict(os.environ, CODEX_HOME=directory, UNRELATED_SECRET="private"):
+                for name in ("codex", "claude"):
+                    with self.subTest(name=name):
+                        await self.check_backend(name, auth)
+
+    async def check_backend(self, name, auth):
+        fake = Fake()
+        homes = set()
+        empty_dirs = set()
+
+        async def spawn(*args, cwd, env, **kwargs):
+            async def communicate(data):
+                prompt = data.decode()
+                sitter = PROMPTS["sitter"] in prompt
+                self.assertNotIn("UNRELATED_SECRET", env)
+                if sitter:
+                    self.assertEqual(cwd, REPO)
+                else:
+                    self.assertEqual(list(cwd.iterdir()), [])
+                    empty_dirs.add(cwd)
+                if name == "codex":
+                    home = Path(env["CODEX_HOME"])
+                    homes.add(home)
+                    copy = home / "auth.json"
+                    self.assertEqual(list(home.iterdir()), [copy])
+                    self.assertFalse(copy.samefile(auth))
+                    self.assertEqual(copy.read_text(), "{}")
+                    self.assertEqual(copy.stat().st_mode & 0o777, 0o400)
+                    self.assertFalse(home.is_relative_to(cwd))
+                    self.assert_codex(args, sitter)
+                else:
+                    self.assert_claude(args, env, sitter)
+                answer = await fake(prompt, cwd if sitter else None)
+                if name == "codex":
+                    answer = json.dumps({"item": {"type": "agent_message", "text": answer}})
+                return answer.encode(), b""
+
+            return Mock(returncode=0, communicate=communicate)
+
+        with patch("trip.backends.asyncio.create_subprocess_exec", spawn):
+            await run("test", REPO, 2, partial(invoke, name), 5)
+        self.assertEqual(len(homes), 6 if name == "codex" else 0)
+        self.assertEqual(len(empty_dirs), 5)
+        for directory in homes | empty_dirs:
+            self.assertFalse(directory.exists())
+
+    def assert_codex(self, args, sitter):
+        self.assertEqual(args[:2], ("codex", "exec"))
+        for flag in ("--ignore-user-config", "--ignore-rules", "--ephemeral",
+                     "--skip-git-repo-check", "project_doc_max_bytes=0"):
+            self.assertIn(flag, args)
+        disabled = {args[i + 1] for i, arg in enumerate(args) if arg == "--disable"}
+        self.assertEqual("shell_tool" in disabled, not sitter)
+        if sitter:
+            self.assertNotIn("--sandbox", args)
+            self.assertIn('default_permissions="trip"', args)
+            policy = next(a for a in args if a.startswith("permissions.trip.filesystem="))
+            self.assertIn('":workspace_roots"="read"', policy)
+            self.assertNotIn('":root"', policy)
+            self.assertNotIn('"write"', policy)
+        else:
+            self.assertEqual(args[args.index("--sandbox") + 1], "read-only")
+            self.assertIn("code_mode_host", disabled)
+
+    def assert_claude(self, args, env, sitter):
+        self.assertEqual(args[:2], ("claude", "-p"))
+        self.assertNotIn("CODEX_HOME", env)
+        for flag in ("--restricted", "--safe-mode", "--strict-mcp-config",
+                     "--no-session-persistence"):
+            self.assertIn(flag, args)
+        self.assertEqual(args[args.index("--setting-sources") + 1], "")
+        self.assertEqual(args[args.index("--permission-mode") + 1], "dontAsk")
+        self.assertEqual(args[args.index("--tools") + 1], "Read,Glob,Grep" if sitter else "")
+
+    async def test_codex_start_failure_cleans_up(self):
+        with tempfile.TemporaryDirectory() as directory:
+            source = Path(directory) / ".codex" / "auth.json"
+            source.parent.mkdir()
+            source.write_text("{}")
+            with patch.dict(os.environ, CODEX_HOME="", HOME=directory):
+                with patch("trip.backends.asyncio.create_subprocess_exec", side_effect=OSError) as spawn:
+                    with self.assertRaises(OSError):
+                        await invoke("codex", "test", None)
+            kwargs = spawn.call_args.kwargs
+            self.assertFalse(Path(kwargs["env"]["CODEX_HOME"]).exists())
+            self.assertFalse(kwargs["cwd"].exists())
+            self.assertTrue(source.exists())
+
+
 class CliTests(unittest.TestCase):
     def test_tool_limits(self):
-        for sitter in (False, True):
-            args = command("codex", sitter)
-            self.assertIn("read-only", args)
-            self.assertEqual("shell_tool" in args, not sitter)
-            args = command("claude", sitter)
-            self.assertEqual(args[args.index("--tools") + 1], "Read,Glob,Grep" if sitter else "")
         with self.assertRaisesRegex(ValueError, "tool activity"):
             codex_reply('{"item":{"type":"command_execution"}}', False)
         with self.assertRaisesRegex(ValueError, "no answer"):
