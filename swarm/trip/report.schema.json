@@ -1,0 +1,102 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Trip report",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["status", "problem", "ideas"],
+  "properties": {
+    "status": {"enum": ["complete", "partial"]},
+    "problem": {"$ref": "#/$defs/text"},
+    "brief": {"$ref": "#/$defs/brief"},
+    "ideas": {"type": "array", "items": {"$ref": "#/$defs/card"}},
+    "integration": {"$ref": "#/$defs/integration"},
+    "stopped_at": {"$ref": "#/$defs/text"}
+  },
+  "if": {"properties": {"status": {"const": "complete"}}},
+  "then": {
+    "required": ["brief", "integration"],
+    "not": {"required": ["stopped_at"]},
+    "properties": {
+      "ideas": {
+        "minItems": 2,
+        "items": {"required": ["critique", "decision"]},
+        "prefixItems": [{"required": ["critique", "decision"], "properties": {"decision": {"properties": {"verdict": {"const": "keeper"}}}}}],
+        "contains": {"properties": {"decision": {"properties": {"verdict": {"const": "wildcard"}}}}},
+        "minContains": 1,
+        "maxContains": 1
+      }
+    }
+  },
+  "else": {"required": ["stopped_at"]},
+  "$defs": {
+    "text": {"type": "string", "pattern": "\\S"},
+    "line": {"type": "string", "pattern": "^[^\\r\\n]*\\S[^\\r\\n]*$"},
+    "score": {"type": "integer", "minimum": 1, "maximum": 5},
+    "id": {"type": "integer", "minimum": 1},
+    "brief": {
+      "type": "object", "additionalProperties": false,
+      "required": ["goal", "constraints", "success"],
+      "properties": {
+        "goal": {"$ref": "#/$defs/text"},
+        "constraints": {"$ref": "#/$defs/text"},
+        "success": {"$ref": "#/$defs/text"}
+      }
+    },
+    "explorer": {
+      "type": "array", "minItems": 2, "maxItems": 2,
+      "items": {"$ref": "#/$defs/idea"}
+    },
+    "idea": {
+      "type": "object", "additionalProperties": false,
+      "required": ["title", "pitch"],
+      "properties": {
+        "title": {"$ref": "#/$defs/line"},
+        "pitch": {"$ref": "#/$defs/text"}
+      }
+    },
+    "critic": {"type": "array", "items": {"$ref": "#/$defs/critique"}},
+    "critique": {
+      "type": "object", "additionalProperties": false,
+      "required": ["id", "failure", "check"],
+      "properties": {
+        "id": {"$ref": "#/$defs/id"},
+        "failure": {"$ref": "#/$defs/text"},
+        "check": {"$ref": "#/$defs/text"}
+      }
+    },
+    "sitter": {"type": "array", "items": {"$ref": "#/$defs/decision"}},
+    "decision": {
+      "type": "object", "additionalProperties": false,
+      "required": ["id", "novelty", "usefulness", "feasibility", "verdict", "reason", "file", "grounding"],
+      "properties": {
+        "id": {"$ref": "#/$defs/id"},
+        "novelty": {"$ref": "#/$defs/score"},
+        "usefulness": {"$ref": "#/$defs/score"},
+        "feasibility": {"$ref": "#/$defs/score"},
+        "verdict": {"enum": ["keeper", "wildcard", "kill"]},
+        "reason": {"$ref": "#/$defs/line"},
+        "file": {"$ref": "#/$defs/line"},
+        "grounding": {"$ref": "#/$defs/text"}
+      }
+    },
+    "card": {
+      "type": "object", "additionalProperties": false,
+      "required": ["id", "operator", "idea"],
+      "properties": {
+        "id": {"$ref": "#/$defs/id"},
+        "operator": {"$ref": "#/$defs/line"},
+        "idea": {"$ref": "#/$defs/idea"},
+        "critique": {"$ref": "#/$defs/critique"},
+        "decision": {"$ref": "#/$defs/decision"}
+      }
+    },
+    "integration": {
+      "type": "object", "additionalProperties": false,
+      "required": ["experiment", "first_step"],
+      "properties": {
+        "experiment": {"$ref": "#/$defs/text"},
+        "first_step": {"$ref": "#/$defs/text"}
+      }
+    }
+  }
+}

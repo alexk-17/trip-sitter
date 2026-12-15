@@ -1,0 +1,199 @@
+{
+  "status": "complete",
+  "problem": "what should Trip Sitter do next?",
+  "ideas": [
+    {
+      "id": 3,
+      "operator": "cross-domain analogy",
+      "idea": {
+        "title": "The First Loan",
+        "pitch": "Assume swarm is something a newcomer can run. Draft a museum loan card in README.md for one swarm task. Exhibit the exact command beside its expected output. Pass when a newcomer reproduces the result using only the card."
+      },
+      "critique": {
+        "id": 3,
+        "failure": "Swarm may have no runnable entry point.",
+        "check": "Look for one documented invocation or executable before drafting the card."
+      },
+      "decision": {
+        "id": 3,
+        "novelty": 2,
+        "usefulness": 5,
+        "feasibility": 5,
+        "verdict": "keeper",
+        "reason": "Add a README quickstart for the toy repo. Pass when a newcomer with a configured backend produces a complete report.",
+        "file": "swarm/trip/cli.py",
+        "grounding": "The CLI accepts a problem and --repo, then writes Markdown and JSON reports. Newcomer reproducibility is unverified."
+      }
+    },
+    {
+      "id": 1,
+      "operator": "inversion",
+      "idea": {
+        "title": "The Mandatory Wrong Turn",
+        "pitch": "I'd spend 59 seconds teaching you the wrong first step. Steal the mistake. Assuming README.md is the front door, give one newcomer a minute with it. Pass when they can name one action and predict what success looks like. If they stumble, rewrite the opening and retest."
+      },
+      "critique": {
+        "id": 1,
+        "failure": "A newcomer can recite a broken first step and still pass.",
+        "check": "Have them try the step and compare the result with their prediction."
+      },
+      "decision": {
+        "id": 1,
+        "novelty": 3,
+        "usefulness": 4,
+        "feasibility": 5,
+        "verdict": "keeper",
+        "reason": "Give a newcomer one minute to find the first action, then require them to execute it and verify their prediction.",
+        "file": "README.md",
+        "grounding": "The README describes the purpose but gives no setup or invocation. Newcomer confusion is unverified."
+      }
+    },
+    {
+      "id": 4,
+      "operator": "cross-domain analogy",
+      "idea": {
+        "title": "Preserve the Bruise",
+        "pitch": "Assume swarm accepts input and can fail safely. Make its first harmless failure the exhibit. Borrow a conservator’s condition map and mark the exact spot in the output where things go wrong. Pass when a second run with the same input reveals the same bruise."
+      },
+      "critique": {
+        "id": 4,
+        "failure": "A missing prerequisite produces the same error for every input.",
+        "check": "Try a known-good input and see if the same error appears."
+      },
+      "decision": {
+        "id": 4,
+        "novelty": 4,
+        "usefulness": 3,
+        "feasibility": 5,
+        "verdict": "keeper",
+        "reason": "Document a deliberate timeout and verify its partial report against a successful control run.",
+        "file": "swarm/tests/test_trip.py",
+        "grounding": "A test expects a tiny time budget to produce exit code 1 and partial report files. Actual execution is unverified."
+      }
+    },
+    {
+      "id": 5,
+      "operator": "constraint removal",
+      "idea": {
+        "title": "The Vanishing Setup",
+        "pitch": "If swarm can run a sample task, build a one-command demo. Hide setup inside a disposable workspace that supplies its own defaults. The trick passes when a fresh checkout produces a visible result with zero prompts."
+      },
+      "critique": {
+        "id": 5,
+        "failure": "The disposable workspace silently relies on tools installed on the host.",
+        "check": "Try the sample in a clean environment with only declared prerequisites."
+      },
+      "decision": {
+        "id": 5,
+        "novelty": 3,
+        "usefulness": 5,
+        "feasibility": 2,
+        "verdict": "wildcard",
+        "reason": "Try a disposable demo with a fixture backend and prove it works from a clean checkout without prompts.",
+        "file": "swarm/trip/backends.py",
+        "grounding": "Both backend commands invoke external CLIs. A self-contained fixture backend and zero-prompt setup are unverified."
+      }
+    },
+    {
+      "id": 2,
+      "operator": "inversion",
+      "idea": {
+        "title": "The Swarm Eats the README",
+        "pitch": "I'd have a swarm chew through every sentence until one commandment survives. Prototype that as a paper game. Assume swarm contains clues to the project's purpose. Have two readers independently cross out everything but one next action across both sources. Pass if they pick the same action and name the same visible result."
+      },
+      "critique": {
+        "id": 2,
+        "failure": "Both readers pick the same prominent example and mistake it for a project priority.",
+        "check": "Ask each to cite evidence that the action addresses an unmet goal."
+      },
+      "decision": {
+        "id": 2,
+        "novelty": 3,
+        "usefulness": 2,
+        "feasibility": 5,
+        "verdict": "kill",
+        "reason": "Reader agreement cannot establish which unmet goal deserves priority.",
+        "file": "README.md",
+        "grounding": "The README states a broad creative purpose. A roadmap or ranked unmet need is unverified."
+      }
+    },
+    {
+      "id": 6,
+      "operator": "constraint removal",
+      "idea": {
+        "title": "Saw the Swarm in Half",
+        "pitch": "If swarm coordinates multiple workers, build a demo that kills one mid-task. Make manual rescue disappear by letting another worker claim the abandoned job when its lease expires. The trick passes when the audience sees two workers fall to one and exactly one result appear."
+      },
+      "critique": {
+        "id": 6,
+        "failure": "A worker dies after committing a change. Its replacement repeats the change, yet only one result appears.",
+        "check": "Simulate a crash between commit and acknowledgment. Count writes to a fake destination."
+      },
+      "decision": {
+        "id": 6,
+        "novelty": 4,
+        "usefulness": 2,
+        "feasibility": 1,
+        "verdict": "kill",
+        "reason": "Lease recovery solves a distributed job problem the current pipeline does not establish.",
+        "file": "swarm/trip/pipeline.py",
+        "grounding": "Explorers run as asyncio tasks with cancellation. Durable jobs, leases and committed external writes are unverified."
+      }
+    },
+    {
+      "id": 7,
+      "operator": "recombination",
+      "idea": {
+        "title": "Shuffle Check",
+        "pitch": "Mix reading a README with flipping a coin. Assuming swarm contains runnable tasks, build a button that picks one and shows how to start it. Done when one click produces a command that runs."
+      },
+      "critique": {
+        "id": 7,
+        "failure": "One lucky click hides tasks with missing or stale commands.",
+        "check": "List the candidate tasks and verify each has a usable start command."
+      },
+      "decision": {
+        "id": 7,
+        "novelty": 2,
+        "usefulness": 2,
+        "feasibility": 3,
+        "verdict": "kill",
+        "reason": "A random launcher adds friction before a reliable first command exists in the README.",
+        "file": "swarm/trip/cli.py",
+        "grounding": "The CLI accepts a problem or brief. A catalog of independently runnable tasks is unverified."
+      }
+    },
+    {
+      "id": 8,
+      "operator": "recombination",
+      "idea": {
+        "title": "Karaoke for Ghosts",
+        "pitch": "Mix crossing off a chore with recording a voicemail. Assuming swarm tracks completed tasks, prototype a playable chorus of their last words. Done when three finished tasks sing back their outcomes in sequence."
+      },
+      "critique": {
+        "id": 8,
+        "failure": "Completed tasks may store a status flag without any outcome to play back.",
+        "check": "Inspect three completed records for distinct, readable outcomes."
+      },
+      "decision": {
+        "id": 8,
+        "novelty": 5,
+        "usefulness": 1,
+        "feasibility": 2,
+        "verdict": "kill",
+        "reason": "Audio playback depends on a completed-task history the report format does not establish.",
+        "file": "swarm/trip/report.schema.json",
+        "grounding": "The schema describes trip status, ideas and integration. Three completed task records with playable outcomes are unverified."
+      }
+    }
+  ],
+  "brief": {
+    "goal": "Identify the next actionable priority for Trip Sitter.",
+    "constraints": "Only README.md and swarm are known. Their contents, project status and intended direction are unknown. Treat any proposed priority as provisional.",
+    "success": "One concrete next step is named, its assumptions are explicit, and completion has an observable test."
+  },
+  "integration": {
+    "experiment": "Assume a configured backend. Give one newcomer only the README quickstart. Fail if they cannot generate both Markdown and JSON reports within 10 minutes without help.",
+    "first_step": "Verify one CLI invocation against the toy repo. Commit a README quickstart with the exact command, prerequisites and expected report files. Stop if no runnable entry point exists."
+  }
+}
