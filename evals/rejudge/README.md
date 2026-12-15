@@ -1,6 +1,6 @@
 # Coding rejudge
 
-[PLAN.md](PLAN.md) fixes the decision rule. No fresh ideas or real verdicts are included.
+[PLAN.md](PLAN.md) fixes the decision rule. [RESULTS.md](RESULTS.md) reports the blinded verdicts on the original ideas.
 
 ## Judge handoff
 
