@@ -5,7 +5,7 @@ import os
 import sys
 import tempfile
 import unittest
-from contextlib import redirect_stderr
+from contextlib import redirect_stderr, redirect_stdout
 from functools import partial
 from pathlib import Path
 from unittest.mock import Mock, patch
@@ -14,7 +14,7 @@ from jsonschema import Draft202012Validator
 
 from trip.backends import codex_reply, invoke
 from trip.cli import main, markdown
-from trip.pipeline import OPERATORS, PROMPTS, SCHEMA, run, validate
+from trip.pipeline import DOSES, OPERATORS, PROMPTS, SCHEMA, run, validate
 
 REPO = Path(__file__).resolve().parents[1] / "examples/toy-repo"
 
@@ -33,14 +33,21 @@ class Fake:
         if phase == self.slow:
             await asyncio.sleep(10)
         if phase == "brief":
-            reply = dict(goal="ship", constraints="local", success="it works")
-        elif phase == "explorer":
+            reply = dict(goal="ship", constraints="local", success="it works",
+                         boundaries=["local only"], starting_doses=data["starting_doses"])
+        elif phase == "psychonaut":
+            assert DOSES[str(data["dose"])] in prompt
             self.active += 1
             self.peak = max(self.peak, self.active)
             await asyncio.sleep(0)
             self.active -= 1
             name = next(name for name, text in OPERATORS.items() if text in prompt)
             reply = [dict(title=f"{name} {n}", pitch="try it") for n in (1, 2)]
+        elif phase == "check":
+            reply = [dict(id=c["id"], novelty=5, usefulness=4, feasibility=3,
+                          grounded=True, crossing=None, file="todo.py",
+                          grounding="stores JSON", feedback=f"push idea {c['id']}")
+                     for c in reversed(data["ideas"])]
         elif phase == "critic":
             reply = [dict(id=c["id"], failure="oops", check="try twice") for c in data["ideas"]]
         elif phase == "sitter":
@@ -63,8 +70,8 @@ class PipelineTests(unittest.IsolatedAsyncioTestCase):
         report = await run("weird", REPO, 8, fake, 5)
         self.assertEqual(fake.peak, 8)
         self.assertEqual([stage for stage, *_ in fake.calls],
-                         ["brief"] + ["explorer"] * 8 + ["critic", "sitter", "integration"])
-        self.assertEqual([r for _, r, _ in fake.calls if r], [REPO])
+                         ["brief"] + ["psychonaut"] * 8 + ["check", "critic", "sitter", "integration"])
+        self.assertEqual([r for _, r, _ in fake.calls if r], [REPO, REPO])
         self.assertEqual(fake.calls[0][2]["top_level"], ["todo.py"])
         self.assertIn("critique", fake.calls[-2][2]["ideas"][0])
         self.assertEqual(fake.calls[-1][2]["winner"]["id"], 16)
@@ -77,15 +84,147 @@ class PipelineTests(unittest.IsolatedAsyncioTestCase):
             self.assertIn(f"**reason {14-i}**", graveyard)
         self.assertEqual(graveyard.count("### "), 14)
 
+    async def test_independent_steers(self):
+        def change(stage, rows):
+            if stage == "check":
+                for row in rows:
+                    if row["id"] == 1:
+                        row["crossing"] = "Respect no writes. This writes to disk."
+                    elif row["id"] <= 4:
+                        row["usefulness"] = 1
+                    elif row["id"] <= 6:
+                        row["novelty"] = 3
+
+        fake = Fake(change=change)
+        report = await run("weird", REPO, 3, fake, 5, boundaries=["no writes", "no network"])
+        validate(report)
+        self.assertEqual(report["rounds_used"], 2)
+        self.assertEqual(report["stop_reason"], "novel_keeper")
+        self.assertEqual(report["bad_trips"], [1])
+        self.assertEqual(report["brief"]["boundaries"][:2], ["no writes", "no network"])
+        paths = list(report["dose_paths"].values())
+        self.assertEqual([[s["dose"] for s in path] for path in paths], [[2, 1], [2, 3], [2, 2]])
+        pitches = [data for stage, _, data in fake.calls if stage == "psychonaut"]
+        for path, action, data in zip(paths, ["sober up", "trip more", "hold"], pitches[3:]):
+            self.assertTrue(path[0]["steer"].startswith(action))
+            self.assertEqual(data["steer"], path[0]["steer"])
+            self.assertEqual(data["dose"], path[1]["dose"])
+            self.assertEqual(len(data["previous"]), 2)
+            self.assertNotIn("stores JSON", json.dumps(data))
+        self.assertIn("no writes", paths[0][0]["steer"])
+        self.assertIn("writes to disk", markdown(report))
+        self.assertEqual(report["ideas"][-1]["decision"]["verdict"], "kill")
+        self.assertEqual(sorted(c["id"] for c in report["ideas"]), list(range(1, 13)))
+        for stage, _, data in fake.calls:
+            if stage in ("critic", "sitter"):
+                self.assertNotIn(1, [c["id"] for c in data["ideas"]])
+
+    async def test_dose_ceiling_and_fixed(self):
+        def boring(stage, rows):
+            if stage == "brief":
+                rows["starting_doses"]["inversion"] = 4
+            if stage == "check":
+                for row in rows:
+                    row["novelty"] = 1
+
+        for dose, expected, stop in [("adaptive", [4, 5], "max_dose"), (2, [2, 2, 2], "max_rounds")]:
+            report = await run("weird", REPO, 1, Fake(change=boring), 5, dose=dose)
+            path = report["dose_paths"]["inversion"]
+            self.assertEqual([s["dose"] for s in path], expected)
+            self.assertEqual(report["stop_reason"], stop)
+            self.assertTrue(all(s["steer"].startswith("trip more") for s in path))
+
+    async def test_bad_trips_hit_floor_and_stay_buried(self):
+        def cross(stage, rows):
+            if stage == "check":
+                for row in rows:
+                    row["crossing"] = "leaks data"
+
+        fake = Fake(change=cross)
+        report = await run("weird", REPO, 1, fake, 5)
+        self.assertEqual([s["dose"] for s in report["dose_paths"]["inversion"]], [2, 1, 1])
+        self.assertEqual(report["stop_reason"], "max_rounds")
+        self.assertEqual(len(report["bad_trips"]), 6)
+        self.assertTrue(all(c["decision"]["verdict"] == "kill" for c in report["ideas"]))
+        self.assertNotIn("critic", [stage for stage, *_ in fake.calls])
+        self.assertIn("No keeper survived", markdown(report))
+
+    async def test_one_survivor(self):
+        def change(stage, rows):
+            if stage == "check":
+                rows[0]["crossing"] = "needs network"
+
+        report = await run("weird", REPO, 1, Fake(change=change), 5)
+        self.assertEqual(report["stop_reason"], "novel_keeper")
+        self.assertEqual([c["decision"]["verdict"] for c in report["ideas"]], ["keeper", "kill"])
+        self.assertTrue(report["dose_paths"]["inversion"][0]["steer"].startswith("sober up"))
+        report["ideas"][0].pop("critique")
+        with self.assertRaises(ValueError):
+            validate(report)
+
+    async def test_novel_but_unsupported(self):
+        def unsupported(stage, rows):
+            if stage == "check":
+                rows[0]["grounded"] = False
+                rows[1]["file"] = "unverified"
+
+        report = await run("weird", REPO, 1, Fake(change=unsupported), 5, max_rounds=2)
+        self.assertEqual(report["rounds_used"], 2)
+        self.assertEqual(report["stop_reason"], "max_rounds")
+        self.assertFalse(report["bad_trips"])
+        self.assertNotIn("integration", report)
+
+    async def test_check_timeout(self):
+        report = await run("weird", REPO, 1, Fake(slow="check"), 0.1)
+        self.assertEqual(report["stop_reason"], "time_budget")
+        self.assertEqual(report["stopped_at"], "check")
+        self.assertEqual(len(report["ideas"]), 2)
+        self.assertIn("awaiting check", markdown(report))
+
+    async def test_loop_schema(self):
+        report = await run("weird", REPO, 1, Fake(), 5)
+        self.assertEqual(report["stop_reason"], "novel_keeper")
+        self.assertEqual(report["rounds_used"], 1)
+        for key in ("rounds_used", "stop_reason", "bad_trips", "dose_paths"):
+            with self.assertRaises(ValueError):
+                validate({k: v for k, v in report.items() if k != key})
+        for key, value in [("dose", 0), ("dose", 6), ("steer", "two\nlines")]:
+            with self.subTest(key=key), self.assertRaises(ValueError):
+                step = dict(round=1, dose=2, steer="hold")
+                step[key] = value
+                validate(step, "step")
+
     async def test_schema(self):
         Draft202012Validator.check_schema(SCHEMA)
         report = await run("weird", REPO, 2, Fake(), 5)
         report["ideas"][2]["decision"]["verdict"] = "wildcard"
         with self.assertRaises(ValueError):
             validate(report)
-        for stage, value in [("explorer", []), ("critic", [{}]), ("integration", None)]:
+        for stage, value in [("psychonaut", []), ("critic", [{}]), ("integration", None)]:
             with self.assertRaises(ValueError):
                 validate(value, stage)
+
+    async def test_bad_round_check(self):
+        for field, value, error in [
+            ("id", 1, "exactly once"), ("file", "fantasy.py", "real repo file"),
+            ("grounded", "yes", "grounded"), ("feedback", "two\nlines", "feedback"),
+            ("crossing", "", "crossing"), ("novelty", 6, "novelty"),
+        ]:
+            def change(stage, rows):
+                if stage == "check":
+                    rows[0][field] = value
+
+            with self.subTest(field=field), self.assertRaisesRegex(ValueError, error):
+                await run("weird", REPO, 1, Fake(change=change), 5)
+
+    async def test_bad_starting_dose(self):
+        for doses in [{}, {"inversion": 6}, {"absurd": 2}]:
+            def change(stage, data):
+                if stage == "brief":
+                    data["starting_doses"] = doses
+
+            with self.subTest(doses=doses), self.assertRaisesRegex(ValueError, "brief"):
+                await run("weird", REPO, 1, Fake(change=change), 5)
 
     async def test_bad_sitter(self):
         for field, value, error in [
@@ -151,7 +290,7 @@ class BackendTests(unittest.IsolatedAsyncioTestCase):
         async def spawn(*args, cwd, env, **kwargs):
             async def communicate(data):
                 prompt = data.decode()
-                sitter = PROMPTS["sitter"] in prompt
+                sitter = any(PROMPTS[k] in prompt for k in ("check", "sitter"))
                 self.assertNotIn("UNRELATED_SECRET", env)
                 if sitter:
                     self.assertEqual(cwd, REPO)
@@ -179,7 +318,7 @@ class BackendTests(unittest.IsolatedAsyncioTestCase):
 
         with patch("trip.backends.asyncio.create_subprocess_exec", spawn):
             await run("test", REPO, 2, partial(invoke, name), 5)
-        self.assertEqual(len(homes), 6 if name == "codex" else 0)
+        self.assertEqual(len(homes), 7 if name == "codex" else 0)
         self.assertEqual(len(empty_dirs), 5)
         for directory in homes | empty_dirs:
             self.assertFalse(directory.exists())
@@ -247,8 +386,22 @@ class CliTests(unittest.TestCase):
             self.assertEqual(report["problem"], "make it weird")
             validate(report)
 
+    def test_flags(self):
+        for flag in ("--psychonauts", "--explorers"):
+            fake = Fake()
+            with tempfile.TemporaryDirectory() as directory, redirect_stdout(io.StringIO()):
+                with patch("trip.cli.invoke", lambda backend, prompt, repo: fake(prompt, repo)):
+                    main(["problem", "--repo", str(REPO), flag, "1", "--dose", "3",
+                          "--boundary", "one", "--boundary", "two", "--max-rounds", "1",
+                          "--out", directory])
+                report = json.loads((Path(directory) / "trip-report.json").read_text())
+                self.assertEqual(report["brief"]["starting_doses"], {"inversion": 3})
+                self.assertEqual(report["brief"]["boundaries"][:2], ["one", "two"])
+
     def test_bad_args(self):
-        for args in [["--brief", "also"], ["--explorers", "9"], ["--budget-seconds", "nan"]]:
+        for args in [["--brief", "also"], ["--explorers", "9"], ["--budget-seconds", "nan"],
+                     ["--psychonauts", "0"], ["--dose", "6"], ["--dose", "0"],
+                     ["--max-rounds", "4"], ["--max-rounds", "0"], ["--boundary", " "]]:
             with redirect_stderr(io.StringIO()), self.assertRaises(SystemExit) as stop:
                 main(["problem", *args])
             self.assertEqual(stop.exception.code, 2)

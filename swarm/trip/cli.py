@@ -18,6 +18,25 @@ def markdown(report):
         lines += ["## Set & setting", "", brief["goal"], "", brief["constraints"],
                   "", f"**Success** — {brief['success']}", ""]
 
+    if "dose_paths" in report:
+        if "brief" in report:
+            lines += ["**Boundaries**", ""] + [f"- {b}" for b in brief["boundaries"]] + [""]
+        lines += ["## Sitter loop", "",
+                  f"Rounds used {report['rounds_used']} · {report['dose_mode']} dose · "
+                  f"stopped at {report['stop_reason'].replace('_', ' ')}", ""]
+        for name, steps in report["dose_paths"].items():
+            path = " → ".join(str(step["dose"]) for step in steps)
+            lines += [f"**{name}** · {path or 'waiting'}", ""]
+            for step in steps:
+                lines.append(f"- Round {step['round']} · {step.get('steer', 'awaiting check')}")
+            lines.append("")
+        lines += [f"**Bad trips caught** · {len(report['bad_trips'])}", ""]
+        for card in report["ideas"]:
+            if card["id"] in report["bad_trips"]:
+                lines += [f"- Round {card['round']} · {card['idea']['title']} — {card['check']['crossing']}"]
+        if report["bad_trips"]:
+            lines.append("")
+
     for verdict, heading in [("keeper", "Keepers"), ("wildcard", "Wildcard"),
                              ("kill", "Graveyard"), (None, "Still in orbit")]:
         cards = [c for c in report["ideas"] if c.get("decision", {}).get("verdict") == verdict]
@@ -28,6 +47,15 @@ def markdown(report):
             idea = card["idea"]
             label = f"{index}. " if verdict == "keeper" else ""
             lines += [f"### {label}{idea['title']} · {card['operator']}", "", idea["pitch"], ""]
+            if "round" in card:
+                label = f"Round {card['round']}"
+                if "check" in card:
+                    check = card["check"]
+                    if "decision" not in card or any(
+                        check[k] != card["decision"][k] for k in ("novelty", "usefulness")
+                    ):
+                        label += f" · Initial novelty {check['novelty']} · Initial usefulness {check['usefulness']}"
+                lines += [label, ""]
             if "decision" in card:
                 d = card["decision"]
                 lines += [f"**{d['reason']}**", "",
@@ -38,13 +66,16 @@ def markdown(report):
                 lines += [f"**Bad trip** — {risk['failure']}", "",
                           f"**Cheap check** — {risk['check']}", ""]
         if not cards:
-            lines += ["None yet." if "stopped_at" in report else "Everybody lived.", ""]
+            empty = "Everybody lived." if verdict == "kill" else "None survived."
+            lines += ["None yet." if "stopped_at" in report else empty, ""]
 
     lines += ["## Integration", ""]
     if "integration" in report:
         plan = report["integration"]
         lines += [f"**Try to disprove {report['ideas'][0]['idea']['title']}**", "",
                   plan["experiment"], "", f"**First step** — {plan['first_step']}", ""]
+    elif report["status"] == "complete":
+        lines += ["No keeper survived.", ""]
     else:
         lines += ["Time ran out before the experiment.", ""]
     return "\n".join(lines)
@@ -56,11 +87,20 @@ def main(argv=None):
     source.add_argument("problem", nargs="?")
     source.add_argument("--brief", type=Path, help="read the problem from a UTF-8 file")
     parser.add_argument("--repo", type=Path, default=Path.cwd())
-    parser.add_argument("--explorers", type=int, choices=range(1, 9), default=4)
+    count = parser.add_mutually_exclusive_group()
+    count.add_argument("--psychonauts", type=int, choices=range(1, 9), default=4)
+    count.add_argument("--explorers", dest="psychonauts", type=int, choices=range(1, 9),
+                       help=argparse.SUPPRESS)
+    parser.add_argument("--dose", choices=["adaptive", "1", "2", "3", "4", "5"],
+                        default="adaptive", help="adapt from 2 or hold a fixed instruction intensity")
+    parser.add_argument("--max-rounds", type=int, choices=range(1, 4), default=3)
+    parser.add_argument("--boundary", action="append", default=[], help="hard limit (repeatable)")
     parser.add_argument("--backend", choices=["claude", "codex"], default="codex")
     parser.add_argument("--budget-seconds", type=float, default=300)
     parser.add_argument("--out", type=Path, default=Path("trip-out"))
     args = parser.parse_args(argv)
+    if any(not b.strip() or b.splitlines() != [b] for b in args.boundary):
+        parser.error("--boundary needs one non-empty line")
     if not args.repo.is_dir():
         parser.error("--repo needs an existing directory")
     if not math.isfinite(args.budget_seconds) or args.budget_seconds <= 0:
@@ -70,8 +110,10 @@ def main(argv=None):
         problem = args.brief.read_text(encoding="utf-8") if args.brief else args.problem
         if not problem.strip():
             parser.error("give the swarm a non-empty problem")
-        report = asyncio.run(run(problem.strip(), args.repo, args.explorers,
-                                 partial(invoke, args.backend), args.budget_seconds))
+        report = asyncio.run(run(problem.strip(), args.repo, args.psychonauts,
+                                 partial(invoke, args.backend), args.budget_seconds,
+                                 dose=args.dose, max_rounds=args.max_rounds,
+                                 boundaries=args.boundary))
         args.out.mkdir(parents=True, exist_ok=True)
         (args.out / "trip-report.json").write_text(
             json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")

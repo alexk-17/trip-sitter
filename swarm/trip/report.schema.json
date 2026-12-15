@@ -4,45 +4,117 @@
   "type": "object",
   "additionalProperties": false,
   "required": ["status", "problem", "ideas"],
+  "anyOf": [
+    {"required": ["dose_mode", "dose_paths", "rounds_used", "bad_trips", "stop_reason"]},
+    {
+      "required": ["brief", "integration"],
+      "properties": {
+        "status": {"const": "complete"},
+        "brief": {"not": {"required": ["boundaries"]}},
+        "dose_mode": false, "dose_paths": false, "rounds_used": false, "bad_trips": false, "stop_reason": false
+      }
+    }
+  ],
   "properties": {
     "status": {"enum": ["complete", "partial"]},
     "problem": {"$ref": "#/$defs/text"},
-    "brief": {"$ref": "#/$defs/brief"},
+    "brief": {"$ref": "#/$defs/briefFields"},
+    "dose_mode": {"enum": ["adaptive", "fixed"]},
+    "dose_paths": {
+      "type": "object", "minProperties": 1, "maxProperties": 8,
+      "additionalProperties": {"type": "array", "maxItems": 3, "items": {"$ref": "#/$defs/step"}}
+    },
+    "rounds_used": {"type": "integer", "minimum": 0, "maximum": 3},
+    "bad_trips": {"type": "array", "uniqueItems": true, "items": {"$ref": "#/$defs/id"}},
+    "stop_reason": {"enum": ["novel_keeper", "max_dose", "max_rounds", "time_budget"]},
     "ideas": {"type": "array", "items": {"$ref": "#/$defs/card"}},
     "integration": {"$ref": "#/$defs/integration"},
     "stopped_at": {"$ref": "#/$defs/text"}
   },
-  "if": {"properties": {"status": {"const": "complete"}}},
-  "then": {
-    "required": ["brief", "integration"],
-    "not": {"required": ["stopped_at"]},
-    "properties": {
-      "ideas": {
-        "minItems": 2,
-        "items": {"required": ["critique", "decision"]},
-        "prefixItems": [{"required": ["critique", "decision"], "properties": {"decision": {"properties": {"verdict": {"const": "keeper"}}}}}],
-        "contains": {"properties": {"decision": {"properties": {"verdict": {"const": "wildcard"}}}}},
-        "minContains": 1,
-        "maxContains": 1
+  "dependentSchemas": {
+    "dose_paths": {
+      "properties": {
+        "brief": {"$ref": "#/$defs/brief"},
+        "ideas": {"items": {"required": ["round"]}}
       }
     }
   },
-  "else": {"required": ["stopped_at"]},
+  "if": {"properties": {"status": {"const": "complete"}}},
+  "then": {
+    "required": ["brief"],
+    "not": {"required": ["stopped_at"]},
+    "properties": {
+      "stop_reason": {"not": {"const": "time_budget"}},
+      "rounds_used": {"minimum": 1},
+      "dose_paths": {"additionalProperties": {"minItems": 1, "items": {"required": ["steer"]}}},
+      "ideas": {
+        "minItems": 2,
+        "items": {"required": ["decision"]},
+        "contains": {"$ref": "#/$defs/wildcard"},
+        "minContains": 0, "maxContains": 1
+      }
+    },
+    "if": {"required": ["dose_paths"]},
+    "then": {"properties": {"ideas": {"items": {"$ref": "#/$defs/checkedCard"}}}},
+    "else": {"properties": {"ideas": {"items": {"required": ["critique"]}}}},
+    "allOf": [
+      {
+        "if": {"properties": {"ideas": {"contains": {"$ref": "#/$defs/keeper"}}}},
+        "then": {
+          "required": ["integration"],
+          "properties": {"ideas": {"prefixItems": [{"$ref": "#/$defs/keeper"}]}}
+        },
+        "else": {"not": {"required": ["integration"]}}
+      },
+      {
+        "if": {"properties": {"ideas": {"contains": {"required": ["critique"]}, "minContains": 2}}},
+        "then": {
+          "required": ["integration"],
+          "properties": {"ideas": {"contains": {"$ref": "#/$defs/wildcard"}}}
+        }
+      }
+    ]
+  },
+  "else": {
+    "required": ["stopped_at"],
+    "properties": {"stop_reason": {"const": "time_budget"}}
+  },
   "$defs": {
     "text": {"type": "string", "pattern": "\\S"},
     "line": {"type": "string", "pattern": "^[^\\r\\n]*\\S[^\\r\\n]*$"},
     "score": {"type": "integer", "minimum": 1, "maximum": 5},
     "id": {"type": "integer", "minimum": 1},
+    "wildcard": {"properties": {"decision": {"properties": {"verdict": {"const": "wildcard"}}}}},
+    "keeper": {"properties": {"decision": {"properties": {"verdict": {"const": "keeper"}}}}},
+    "round": {"type": "integer", "minimum": 1, "maximum": 3},
+    "step": {
+      "type": "object", "additionalProperties": false,
+      "required": ["round", "dose"],
+      "properties": {
+        "round": {"$ref": "#/$defs/round"},
+        "dose": {"$ref": "#/$defs/score"},
+        "steer": {"$ref": "#/$defs/line"}
+      }
+    },
     "brief": {
+      "$ref": "#/$defs/briefFields",
+      "required": ["boundaries", "starting_doses"]
+    },
+    "briefFields": {
       "type": "object", "additionalProperties": false,
       "required": ["goal", "constraints", "success"],
       "properties": {
+        "boundaries": {"type": "array", "items": {"$ref": "#/$defs/line"}},
+        "starting_doses": {
+          "type": "object", "minProperties": 1, "maxProperties": 8,
+          "additionalProperties": {"$ref": "#/$defs/score"}
+        },
         "goal": {"$ref": "#/$defs/text"},
         "constraints": {"$ref": "#/$defs/text"},
         "success": {"$ref": "#/$defs/text"}
       }
     },
-    "explorer": {
+    "psychonaut": {
       "type": "array", "minItems": 2, "maxItems": 2,
       "items": {"$ref": "#/$defs/idea"}
     },
@@ -52,6 +124,22 @@
       "properties": {
         "title": {"$ref": "#/$defs/line"},
         "pitch": {"$ref": "#/$defs/text"}
+      }
+    },
+    "check": {"type": "array", "items": {"$ref": "#/$defs/assessment"}},
+    "assessment": {
+      "type": "object", "additionalProperties": false,
+      "required": ["id", "novelty", "usefulness", "feasibility", "crossing", "grounded", "file", "grounding", "feedback"],
+      "properties": {
+        "id": {"$ref": "#/$defs/id"},
+        "novelty": {"$ref": "#/$defs/score"},
+        "usefulness": {"$ref": "#/$defs/score"},
+        "feasibility": {"$ref": "#/$defs/score"},
+        "crossing": {"anyOf": [{"type": "null"}, {"$ref": "#/$defs/line"}]},
+        "grounded": {"type": "boolean"},
+        "file": {"$ref": "#/$defs/line"},
+        "grounding": {"$ref": "#/$defs/text"},
+        "feedback": {"$ref": "#/$defs/line"}
       }
     },
     "critic": {"type": "array", "items": {"$ref": "#/$defs/critique"}},
@@ -79,11 +167,32 @@
         "grounding": {"$ref": "#/$defs/text"}
       }
     },
+    "checkedCard": {
+      "required": ["check"],
+      "if": {
+        "properties": {
+          "check": {
+            "properties": {
+              "grounded": {"const": true},
+              "crossing": {"type": "null"},
+              "file": {"not": {"const": "unverified"}}
+            }
+          }
+        }
+      },
+      "then": {"required": ["critique"]},
+      "else": {
+        "not": {"required": ["critique"]},
+        "properties": {"decision": {"properties": {"verdict": {"const": "kill"}}}}
+      }
+    },
     "card": {
       "type": "object", "additionalProperties": false,
       "required": ["id", "operator", "idea"],
       "properties": {
         "id": {"$ref": "#/$defs/id"},
+        "round": {"$ref": "#/$defs/round"},
+        "check": {"$ref": "#/$defs/assessment"},
         "operator": {"$ref": "#/$defs/line"},
         "idea": {"$ref": "#/$defs/idea"},
         "critique": {"$ref": "#/$defs/critique"},
