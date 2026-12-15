@@ -1,0 +1,86 @@
+{
+  "project": "schedule",
+  "block": 4,
+  "arm": "plain-x2",
+  "model": "gpt-6.3-astra",
+  "effort": "high",
+  "calls": [
+    {
+      "access": "none",
+      "seconds": 10.18,
+      "usage": {
+        "input_tokens": 7996,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 205,
+        "reasoning_output_tokens": 74
+      }
+    },
+    {
+      "access": "none",
+      "seconds": 9.88,
+      "usage": {
+        "input_tokens": 7993,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 176,
+        "reasoning_output_tokens": 54
+      }
+    },
+    {
+      "access": "read",
+      "seconds": 18.06,
+      "usage": {
+        "input_tokens": 29259,
+        "cached_input_tokens": 18466,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 573,
+        "reasoning_output_tokens": 8
+      }
+    }
+  ],
+  "pool": [
+    [
+      {
+        "title": "Explain a job’s status",
+        "pitch": "Add Job.explain() to report the next run, time remaining or overdue, and any expired deadline. Reveal why a job is waiting without changing its schedule."
+      },
+      {
+        "title": "Spot polling gaps",
+        "pitch": "Add opt-in debug logs for time between run_pending() calls and how late each job starts. Expose missed polling windows without replaying skipped runs."
+      },
+      {
+        "title": "Trace blocking jobs",
+        "pitch": "Log job start, duration, and failure at debug level while preserving exception propagation. Show which earlier job delayed or interrupted the queue."
+      }
+    ],
+    [
+      {
+        "title": "Explain a job’s status",
+        "pitch": "Add a read-only job.explain() reporting last run, next run, current time and eligibility so maintainers can see why a job is waiting."
+      },
+      {
+        "title": "Expose polling gaps",
+        "pitch": "Track the previous run_pending() call and log overdue jobs at debug level so maintainers can spot delayed polling and missed intervals."
+      },
+      {
+        "title": "Trace interrupted runs",
+        "pitch": "Log the failing job and remaining due jobs before re-raising an exception so maintainers can identify which failure blocked execution."
+      }
+    ]
+  ],
+  "ideas": [
+    {
+      "title": "Spot polling gaps",
+      "pitch": "Log the gap between run_pending() calls and how late each job was at poll time. Debug logs reveal missed polling windows without replaying skipped runs."
+    },
+    {
+      "title": "Explain a job’s status",
+      "pitch": "Add a read-only Job.explain() showing last run, next run, time remaining or overdue, and any cancellation deadline. See whether the job is waiting, due, or expired."
+    },
+    {
+      "title": "Trace blocked jobs",
+      "pitch": "Log job duration at debug level. On failure, log the job and count of remaining due jobs before re-raising. Pinpoint what delayed or interrupted the queue."
+    }
+  ]
+}

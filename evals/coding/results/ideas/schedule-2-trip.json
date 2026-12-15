@@ -1,0 +1,196 @@
+{
+  "project": "schedule",
+  "block": 2,
+  "arm": "trip",
+  "model": "gpt-6.3-astra",
+  "effort": "high",
+  "calls": [
+    {
+      "access": "none",
+      "seconds": 9.45,
+      "usage": {
+        "input_tokens": 7992,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 222,
+        "reasoning_output_tokens": 118
+      }
+    },
+    {
+      "access": "none",
+      "seconds": 19.93,
+      "usage": {
+        "input_tokens": 8068,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 308,
+        "reasoning_output_tokens": 140
+      }
+    },
+    {
+      "access": "none",
+      "seconds": 19.01,
+      "usage": {
+        "input_tokens": 8070,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 394,
+        "reasoning_output_tokens": 199
+      }
+    },
+    {
+      "access": "none",
+      "seconds": 9.14,
+      "usage": {
+        "input_tokens": 8453,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 299,
+        "reasoning_output_tokens": 70
+      }
+    },
+    {
+      "access": "read",
+      "seconds": 29.37,
+      "usage": {
+        "input_tokens": 65371,
+        "cached_input_tokens": 54353,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 902,
+        "reasoning_output_tokens": 29
+      }
+    },
+    {
+      "access": "none",
+      "seconds": 6.38,
+      "usage": {
+        "input_tokens": 8271,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 117,
+        "reasoning_output_tokens": 9
+      }
+    }
+  ],
+  "report": {
+    "status": "complete",
+    "problem": "schedule (Python). Help maintainers of a long-running in-process scheduler understand why a job didn't fire when expected. Preserve scheduling behavior by default. Propose small, concrete features. No new dependencies.",
+    "ideas": [
+      {
+        "id": 1,
+        "operator": "inversion",
+        "idea": {
+          "title": "The Missing Six Minutes",
+          "pitch": "I'd erase every poll that found nothing. Flip that into an opt-in trace hook for polls, due checks and job starts. Show 09:59 too early, six minutes of silence, 10:05 due and started five minutes late. Leave the default path untouched."
+        },
+        "critique": {
+          "id": 1,
+          "failure": "Tracing only runnable jobs erases the 09:59 poll and its not-due verdict.",
+          "check": "Poll at 09:59 and 10:05. Assert both polls and both due verdicts appear."
+        },
+        "decision": {
+          "id": 1,
+          "novelty": 3,
+          "usefulness": 5,
+          "feasibility": 5,
+          "verdict": "keeper",
+          "reason": "Trace every poll and due verdict to expose the six-minute gap and five-minute delay.",
+          "file": "schedule/__init__.py",
+          "grounding": "run_pending checks job.should_run before sorting runnable jobs. Job.run invokes job_func after checking expiry. Trace hooks and regression results are unverified."
+        }
+      },
+      {
+        "id": 4,
+        "operator": "cross-domain analogy",
+        "idea": {
+          "title": "Pin the Silence Like a Beetle",
+          "pitch": "Borrow the specimen drawer. Give each job an opt-in, one-slot display for its latest late start. Pin the polling gap under glass with a tiny label reading ‘09:59 not due · 10:00 due time · 10:05 next poll, due, started · 5 min late.’ The next late start evicts the specimen. Use only the standard library. Leave scheduling untouched."
+        },
+        "critique": {
+          "id": 4,
+          "failure": "Using poll time as start time hides delays caused by earlier jobs.",
+          "check": "Poll at 10:00 with two due jobs. Have the first advance a fake clock five minutes. Check that the second records a 10:05 start."
+        },
+        "decision": {
+          "id": 4,
+          "novelty": 5,
+          "usefulness": 4,
+          "feasibility": 4,
+          "verdict": "wildcard",
+          "reason": "A retained snapshot survives later polls and can distinguish polling delays from earlier jobs blocking execution.",
+          "file": "schedule/__init__.py",
+          "grounding": "Due jobs run sequentially. Job.run sets last_run after job_func returns. The proposed pre-call timestamp and snapshot are unverified."
+        }
+      },
+      {
+        "id": 3,
+        "operator": "cross-domain analogy",
+        "idea": {
+          "title": "The Job’s Loan Ledger",
+          "pitch": "Borrow the museum loan register. Offer an opt-in callback that logs each poll, due check and job start. Exhibit the paper trail for a 10:00 job. At 09:59 it wasn’t due. The next poll came at 10:05. It passed the check and started five minutes late."
+        },
+        "critique": {
+          "id": 3,
+          "failure": "A callback exception aborts the poll and skips a due job.",
+          "check": "Make the callback raise on a due check. Verify the job still runs exactly once."
+        },
+        "decision": {
+          "id": 3,
+          "novelty": 2,
+          "usefulness": 5,
+          "feasibility": 4,
+          "verdict": "kill",
+          "reason": "Duplicates the trace hook and leaves callback failures capable of disrupting scheduling.",
+          "file": "schedule/__init__.py",
+          "grounding": "run_pending has no exception handler around due checks. The proposed callback and failure isolation are unverified."
+        }
+      },
+      {
+        "id": 2,
+        "operator": "inversion",
+        "idea": {
+          "title": "The Ghost Job Morgue",
+          "pitch": "I'd bury your job before it even runs. Give late jobs an opt-in death certificate via job.autopsy(). Keep the last two poll times, due verdicts, scheduled time and actual start. Verdict: alive at 10:05, five minutes late, no poll at 10:00. No replay, no dependencies."
+        },
+        "critique": {
+          "id": 2,
+          "failure": "Two more polls overwrite the evidence before anyone calls job.autopsy().",
+          "check": "Poll again at 10:06 and 10:07. Check whether autopsy still explains the 10:05 start."
+        },
+        "decision": {
+          "id": 2,
+          "novelty": 4,
+          "usefulness": 2,
+          "feasibility": 4,
+          "verdict": "kill",
+          "reason": "Two subsequent polls erase the evidence needed to explain the late start.",
+          "file": "schedule/__init__.py",
+          "grounding": "Job stores last_run and next_run but no poll history. The proposed autopsy API and retention behavior are unverified."
+        }
+      }
+    ],
+    "brief": {
+      "goal": "Help schedule maintainers explain missed or late jobs. Propose opt-in diagnostics for due checks, scheduler polls and job starts.",
+      "constraints": "Preserve default scheduling behavior. No new dependencies. Keep changes small. Assume schedule contains the implementation and test_schedule.py covers it.",
+      "success": "For a 10:00 job polled at 09:59 and 10:05, diagnostics reveal the polling gap and five-minute delay. With diagnostics off, existing tests pass unchanged."
+    },
+    "integration": {
+      "experiment": "Use a fake clock and one job due at 10:00. Poll at 09:59 and 10:05. Fail unless the trace shows both polls, not-due then due, and exactly one start 300 seconds late. Fail if any existing test breaks with tracing off.",
+      "first_step": "Add one regression test in test_schedule.py using unittest.mock and a list-backed trace callback. Assert the five events in order, including the 09:59 not-due verdict."
+    }
+  },
+  "ideas": [
+    {
+      "title": "The Missing Six Minutes",
+      "pitch": "I'd erase every poll that found nothing. Flip that into an opt-in trace hook for polls, due checks and job starts. Show 09:59 too early, six minutes of silence, 10:05 due and started five minutes late. Leave the default path untouched."
+    },
+    {
+      "title": "Pin the Silence Like a Beetle",
+      "pitch": "Borrow the specimen drawer. Give each job an opt-in, one-slot display for its latest late start. Pin the polling gap under glass with a tiny label reading ‘09:59 not due · 10:00 due time · 10:05 next poll, due, started · 5 min late.’ The next late start evicts the specimen. Use only the standard library. Leave scheduling untouched."
+    },
+    {
+      "title": "The Job’s Loan Ledger",
+      "pitch": "Borrow the museum loan register. Offer an opt-in callback that logs each poll, due check and job start. Exhibit the paper trail for a 10:00 job. At 09:59 it wasn’t due. The next poll came at 10:05. It passed the check and started five minutes late."
+    }
+  ]
+}

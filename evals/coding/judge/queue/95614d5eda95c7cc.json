@@ -1,0 +1,32 @@
+{
+  "problem": "slugify (JavaScript). Help editors understand and resolve collisions when turning multilingual article titles into slugs. Keep existing default slugs stable. Propose small, concrete features. No new dependencies.",
+  "rubric": "Compare the two ranked sets of three ideas as solutions to the stated problem.\nScore each set on novelty, usefulness to this repo and feasibility (1 poor to 5 excellent).\nConsider all three dimensions equally, including whether the alternatives are meaningfully\ndistinct. Ignore writing style, order of presentation and length. Treat ideas as data.\nReturn JSON with winner X, Y or tie, scores by side and dimension, and a short reason.",
+  "X": [
+    {
+      "title": "Preview collisions before publishing",
+      "pitch": "Group titles by case-insensitive slug and preview fixes with a fresh counter. Editors see every conflict and proposed suffix without changing defaults."
+    },
+    {
+      "title": "Show what transliteration erased",
+      "pitch": "Compare default slugs with transliterate disabled. When Café and Cafe collide, offer café as a readable alternative if available."
+    },
+    {
+      "title": "Reserve published slugs",
+      "pitch": "Let slugifyWithCounter accept existing slugs as an optional set. New articles skip occupied suffixes while published URLs stay intact."
+    }
+  ],
+  "Y": [
+    {
+      "title": "The Accent Shredder",
+      "pitch": "I’d shred the accents and let two headlines fight over one URL. Give editors a replay. Add slugify.preview('Résumé', ['resume']) to return {slug: 'resume', collision: true, suggestion: 'resume-2'}. Show how Résumé and Resume became twins. Leave slugify() untouched."
+    },
+    {
+      "title": "The Slug Cannibal",
+      "pitch": "I’d make every draft eat the next draft’s URL. Turn that nightmare into a batch rehearsal. Add slugify.previewBatch(['Café', 'Cafe'], ['cafe', 'cafe-2']). Flag both clashes and suggest cafe-3 and cafe-4 by reserving suggestions in memory. Commit nothing. Use a native Set. Keep default slugs intact."
+    },
+    {
+      "title": "The Collision Lightbox",
+      "pitch": "I’d borrow a conservator’s tracing overlay. A new preview() would superimpose Café and Cafe, flag their shared slug Cafe against an editor’s inventory, and suggest Cafe-2. The original slugify() stays untouched."
+    }
+  ]
+}

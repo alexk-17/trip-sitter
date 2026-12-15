@@ -1,0 +1,86 @@
+{
+  "project": "inih",
+  "block": 3,
+  "arm": "plain-x2",
+  "model": "gpt-6.3-astra",
+  "effort": "high",
+  "calls": [
+    {
+      "access": "none",
+      "seconds": 10.84,
+      "usage": {
+        "input_tokens": 7970,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 220,
+        "reasoning_output_tokens": 88
+      }
+    },
+    {
+      "access": "none",
+      "seconds": 11.8,
+      "usage": {
+        "input_tokens": 7973,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 237,
+        "reasoning_output_tokens": 113
+      }
+    },
+    {
+      "access": "read",
+      "seconds": 15.87,
+      "usage": {
+        "input_tokens": 46007,
+        "cached_input_tokens": 32025,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 391,
+        "reasoning_output_tokens": 0
+      }
+    }
+  ],
+  "pool": [
+    [
+      {
+        "title": "Explain parse errors",
+        "pitch": "Add an optional stream parser callback reporting line number and error code. Distinguish missing brackets, missing separators and handler rejection without storing messages or changing existing APIs."
+      },
+      {
+        "title": "Reject oversized lines safely",
+        "pitch": "Add an opt-in mode that drains oversized lines before invoking the value handler. Report one error per line and prevent truncated settings from taking effect."
+      },
+      {
+        "title": "Flag truncated section names",
+        "pitch": "Check section names against the internal buffer limit before copying. Report overflow through the optional callback so developers can spot names that collapse into the same section."
+      }
+    ],
+    [
+      {
+        "title": "Report the exact mistake",
+        "pitch": "Add ini_parse_stream_ex with an optional callback for line, column and error code. Pinpoint missing separators and unclosed sections without allocating messages."
+      },
+      {
+        "title": "Catch oversized lines",
+        "pitch": "Add an opt-in check that detects overlong lines, drains their remaining bytes and reports one error. Prevent fragments from becoming bogus settings."
+      },
+      {
+        "title": "Flag truncated names",
+        "pitch": "Add a strict mode that checks section and continuation-key lengths before copying into fixed buffers. Catch silent name collisions without growing RAM usage."
+      }
+    ]
+  ],
+  "ideas": [
+    {
+      "title": "Pinpoint parse errors",
+      "pitch": "Add ini_parse_stream_ex with an optional callback for line, column and error code. Distinguish missing brackets, missing separators and handler rejection without allocating messages or changing existing APIs."
+    },
+    {
+      "title": "Skip oversized lines safely",
+      "pitch": "Add an opt-in mode that reuses the existing drain buffer, reports one error per oversized line and skips the handler. Prevent truncated settings from taking effect while parsing continues."
+    },
+    {
+      "title": "Catch name truncation",
+      "pitch": "Add strict checks before copying section names and multiline keys into fixed buffers. Report overflow and reject affected entries to prevent silent name collisions without increasing buffer sizes."
+    }
+  ]
+}

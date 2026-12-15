@@ -1,0 +1,86 @@
+{
+  "project": "inih",
+  "block": 4,
+  "arm": "plain-x2",
+  "model": "gpt-6.3-astra",
+  "effort": "high",
+  "calls": [
+    {
+      "access": "none",
+      "seconds": 11.85,
+      "usage": {
+        "input_tokens": 7967,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 233,
+        "reasoning_output_tokens": 106
+      }
+    },
+    {
+      "access": "none",
+      "seconds": 9.35,
+      "usage": {
+        "input_tokens": 7973,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 208,
+        "reasoning_output_tokens": 72
+      }
+    },
+    {
+      "access": "read",
+      "seconds": 19.14,
+      "usage": {
+        "input_tokens": 47249,
+        "cached_input_tokens": 39567,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 383,
+        "reasoning_output_tokens": 0
+      }
+    }
+  ],
+  "pool": [
+    [
+      {
+        "title": "Pinpoint parse errors",
+        "pitch": "Add an optional stream parser variant that reports line, column and error code through a callback. Developers get precise diagnostics without storing input or changing existing calls."
+      },
+      {
+        "title": "Catch oversized lines",
+        "pitch": "Detect truncated lines, drain their remaining bytes and report one error per line. Prevent misleading follow-up errors using the existing read buffer."
+      },
+      {
+        "title": "Flag duplicate settings",
+        "pitch": "Provide an example handler that maps known keys to bits in a caller-owned bitmap. Catch duplicates and unknown keys in one pass with predictable memory use."
+      }
+    ],
+    [
+      {
+        "title": "Report the exact syntax fault",
+        "pitch": "Add an optional error callback with a reason code, line and column. Pinpoint missing delimiters or closing brackets without storing input or changing existing entry points."
+      },
+      {
+        "title": "Catch oversized lines",
+        "pitch": "Offer a strict mode that detects a full line buffer, drains the remaining bytes and reports one error. Prevent split lines from masquerading as valid settings."
+      },
+      {
+        "title": "Flag unknown and repeated keys",
+        "pitch": "Ship a handler example that checks keys against a static table and tracks repeats with one bit per key. Catch typos and accidental overrides without heap allocation."
+      }
+    ]
+  ],
+  "ideas": [
+    {
+      "title": "Pinpoint syntax errors",
+      "pitch": "Add an optional stream parser entry point with an error callback reporting line, byte column and reason code. Locate missing brackets or separators without retaining input or changing existing calls."
+    },
+    {
+      "title": "Skip oversized lines safely",
+      "pitch": "Add a strict mode that reuses the existing overflow drain, reports one error per oversized line and skips its truncated prefix. Prevent partial settings from reaching the handler."
+    },
+    {
+      "title": "Flag unknown and duplicate keys",
+      "pitch": "Provide a single-line handler example using a static section-key table and one bit per setting. Catch typos and accidental overrides with line numbers and no heap allocation."
+    }
+  ]
+}

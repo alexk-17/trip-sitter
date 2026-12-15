@@ -1,0 +1,86 @@
+{
+  "project": "inih",
+  "block": 1,
+  "arm": "plain-x2",
+  "model": "gpt-6.3-astra",
+  "effort": "high",
+  "calls": [
+    {
+      "access": "none",
+      "seconds": 12.85,
+      "usage": {
+        "input_tokens": 7973,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 255,
+        "reasoning_output_tokens": 123
+      }
+    },
+    {
+      "access": "none",
+      "seconds": 9.06,
+      "usage": {
+        "input_tokens": 7967,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 194,
+        "reasoning_output_tokens": 74
+      }
+    },
+    {
+      "access": "read",
+      "seconds": 12.04,
+      "usage": {
+        "input_tokens": 32038,
+        "cached_input_tokens": 25700,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 264,
+        "reasoning_output_tokens": 8
+      }
+    }
+  ],
+  "pool": [
+    [
+      {
+        "title": "Pinpoint syntax errors",
+        "pitch": "Add an optional stream parsing entry point with a diagnostic callback reporting line, column and error code. Developers can locate missing brackets or separators without storing input."
+      },
+      {
+        "title": "Flag truncated names",
+        "pitch": "Detect when section names or multiline key names exceed internal buffers. Emit an optional warning before copying so developers can catch silent name collisions."
+      },
+      {
+        "title": "Report oversized lines once",
+        "pitch": "When a line exceeds the parser buffer, count discarded bytes while draining it. Report its line number and required capacity so developers can right-size buffers without allocating more memory."
+      }
+    ],
+    [
+      {
+        "title": "Stream error details",
+        "pitch": "Add an optional parser entry point that reports line, column and error code through a callback. Pinpoint syntax mistakes without storing input or changing existing calls."
+      },
+      {
+        "title": "Flag oversized lines",
+        "pitch": "Detect lines that exceed the configured buffer, drain their remaining bytes and report one error. Prevent stray fragments from becoming bogus settings."
+      },
+      {
+        "title": "Catch truncated section names",
+        "pitch": "Check section name length before copying into fixed storage and report overflow. Stop distinct sections from silently sharing a truncated name."
+      }
+    ]
+  ],
+  "ideas": [
+    {
+      "title": "Pinpoint syntax errors",
+      "pitch": "Add an optional stream API with a diagnostic callback reporting line, byte column and error code. Locate missing brackets or separators without buffering input or changing existing calls."
+    },
+    {
+      "title": "Expose silent name truncation",
+      "pitch": "Check section and key lengths before copying into fixed buffers. Warn when names exceed capacity so developers can catch collisions without increasing RAM use."
+    },
+    {
+      "title": "Measure oversized lines",
+      "pitch": "Count discarded bytes in the existing line-draining loop. Report each overflow once with its line number and required buffer size so developers can tune memory limits precisely."
+    }
+  ]
+}

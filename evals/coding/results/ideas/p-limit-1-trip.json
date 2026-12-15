@@ -1,0 +1,196 @@
+{
+  "project": "p-limit",
+  "block": 1,
+  "arm": "trip",
+  "model": "gpt-6.3-astra",
+  "effort": "high",
+  "calls": [
+    {
+      "access": "none",
+      "seconds": 10.77,
+      "usage": {
+        "input_tokens": 7968,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 232,
+        "reasoning_output_tokens": 123
+      }
+    },
+    {
+      "access": "none",
+      "seconds": 16.01,
+      "usage": {
+        "input_tokens": 8073,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 296,
+        "reasoning_output_tokens": 141
+      }
+    },
+    {
+      "access": "none",
+      "seconds": 21.51,
+      "usage": {
+        "input_tokens": 8078,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 444,
+        "reasoning_output_tokens": 267
+      }
+    },
+    {
+      "access": "none",
+      "seconds": 16.3,
+      "usage": {
+        "input_tokens": 8425,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 289,
+        "reasoning_output_tokens": 105
+      }
+    },
+    {
+      "access": "read",
+      "seconds": 29.48,
+      "usage": {
+        "input_tokens": 57711,
+        "cached_input_tokens": 46638,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 739,
+        "reasoning_output_tokens": 15
+      }
+    },
+    {
+      "access": "none",
+      "seconds": 7.49,
+      "usage": {
+        "input_tokens": 8276,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 139,
+        "reasoning_output_tokens": 32
+      }
+    }
+  ],
+  "report": {
+    "status": "complete",
+    "problem": "p-limit (JavaScript). Help a service owner notice and manage a backlog of promise-based work as load varies. Respect the configured concurrency bound. Propose small, concrete features. No new dependencies.",
+    "ideas": [
+      {
+        "id": 2,
+        "operator": "inversion",
+        "idea": {
+          "title": "The Phantom Passenger",
+          "pitch": "I’d sneak a fake job into your clogged queue. Give it zero weight instead. Propose limit.queueBelow(2), a promise that watches queue depth without taking a slot. Await it before resuming intake. Type it as Promise<void> and document the pattern. Test two held tasks, three queued, one alert, release at one queued and a peak of two running. No dependencies."
+        },
+        "critique": {
+          "id": 2,
+          "failure": "The waiter resolves at two queued, resuming intake too early.",
+          "check": "Drain from three queued to two. Assert the promise stays pending until one remains."
+        },
+        "decision": {
+          "id": 2,
+          "novelty": 3,
+          "usefulness": 5,
+          "feasibility": 5,
+          "verdict": "keeper",
+          "reason": "Resume intake at one queued without consuming a concurrency slot.",
+          "file": "index.js",
+          "grounding": "pendingCount reads queue.size. resumeNext guards concurrency. queueBelow and its proposed results are unverified."
+        }
+      },
+      {
+        "id": 1,
+        "operator": "inversion",
+        "idea": {
+          "title": "The Panic Bell",
+          "pitch": "I’d bury you in alerts during your first traffic spike. Flip it into limit.onQueueHigh(3, pause). Ring once when pendingCount hits three. Rearm below three. Add a typed unsubscribe function, crossing tests and a producer example."
+        },
+        "critique": {
+          "id": 1,
+          "failure": "The bell rings again at four queued because the handler checks depth instead of crossings.",
+          "check": "Hold two tasks open. Queue four more and assert exactly one alert."
+        },
+        "decision": {
+          "id": 1,
+          "novelty": 3,
+          "usefulness": 5,
+          "feasibility": 4,
+          "verdict": "keeper",
+          "reason": "One alert per crossing prevents alert floods, and unsubscribe gives producers control.",
+          "file": "index.js",
+          "grounding": "enqueue immediately dispatches work when capacity exists. Check depth afterward. Alerts and rearming are unverified."
+        }
+      },
+      {
+        "id": 4,
+        "operator": "cross-domain analogy",
+        "idea": {
+          "title": "The Museum Eats Its Loan Cards",
+          "pitch": "I'd exhibit a brass jaw full of the placeholder cards registrars leave behind when objects travel. Each task that starts costs it a card. Propose `await limit.whenPendingBelow(2)` to reopen intake at one card. Add types and docs. Test with two tasks held open and three queued. Verify the jaw never lets more than two run. No dependencies."
+        },
+        "critique": {
+          "id": 4,
+          "failure": "Clearing the queue strands waiters because no task starts to trigger a depth check.",
+          "check": "Hold two tasks open, queue three, register the waiter and call clearQueue(). Assert it resolves before either held task finishes."
+        },
+        "decision": {
+          "id": 4,
+          "novelty": 2,
+          "usefulness": 4,
+          "feasibility": 4,
+          "verdict": "wildcard",
+          "reason": "Fold its clearQueue regression test into the waiter to catch stranded producers.",
+          "file": "index.js",
+          "grounding": "Both clearQueue branches empty pending work without starting tasks. Waiter resolution on clear is unverified."
+        }
+      },
+      {
+        "id": 3,
+        "operator": "cross-domain analogy",
+        "idea": {
+          "title": "The Shock Label",
+          "pitch": "I'd exhibit a shipping crate with a shock indicator that turns red at three queued promises. Propose `onPendingAtLeast(3, alert)` to fire once per upward crossing. Let the owner pause intake. Add types, a reset test and a short usage example. No dependencies."
+        },
+        "critique": {
+          "id": 3,
+          "failure": "The alert never rearms after the first spike.",
+          "check": "Drive pendingCount through 2, 3, 2, 3 and assert exactly two alerts."
+        },
+        "decision": {
+          "id": 3,
+          "novelty": 2,
+          "usefulness": 4,
+          "feasibility": 4,
+          "verdict": "kill",
+          "reason": "Duplicates the crossing alert and leaves listener cleanup unspecified.",
+          "file": "index.d.ts",
+          "grounding": "LimitFunction declares readonly pendingCount but no alert subscription. The proposed reset behavior is unverified."
+        }
+      }
+    ],
+    "brief": {
+      "goal": "Help p-limit users spot a growing backlog and slow intake. Explore a queue-depth alert and a promise that resolves when the queue drops below a threshold.",
+      "constraints": "Keep changes small. Respect configured concurrency. Add no dependencies. Assume producers can pause submissions. Cover runtime, types, tests and docs.",
+      "success": "With concurrency 2, hold two tasks open and queue three more. Alert once at three queued. Resume intake when fewer than two remain queued. Verify at most two tasks run at once."
+    },
+    "integration": {
+      "experiment": "Set concurrency to 2. Hold two tasks open, queue three, and await queueBelow(2) before resuming intake. Release tasks one at a time. Fail if the waiter resolves at two queued, stays pending at one, changes queue depth, triggers more or fewer than one alert at three, or peak concurrency exceeds two.",
+      "first_step": "Add a failing regression test with five manually released promises. Assert queueBelow(2) stays pending at two queued and resolves at one."
+    }
+  },
+  "ideas": [
+    {
+      "title": "The Phantom Passenger",
+      "pitch": "I’d sneak a fake job into your clogged queue. Give it zero weight instead. Propose limit.queueBelow(2), a promise that watches queue depth without taking a slot. Await it before resuming intake. Type it as Promise<void> and document the pattern. Test two held tasks, three queued, one alert, release at one queued and a peak of two running. No dependencies."
+    },
+    {
+      "title": "The Panic Bell",
+      "pitch": "I’d bury you in alerts during your first traffic spike. Flip it into limit.onQueueHigh(3, pause). Ring once when pendingCount hits three. Rearm below three. Add a typed unsubscribe function, crossing tests and a producer example."
+    },
+    {
+      "title": "The Museum Eats Its Loan Cards",
+      "pitch": "I'd exhibit a brass jaw full of the placeholder cards registrars leave behind when objects travel. Each task that starts costs it a card. Propose `await limit.whenPendingBelow(2)` to reopen intake at one card. Add types and docs. Test with two tasks held open and three queued. Verify the jaw never lets more than two run. No dependencies."
+    }
+  ]
+}

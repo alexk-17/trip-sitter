@@ -1,0 +1,161 @@
+{
+  "project": "uthash",
+  "block": 3,
+  "arm": "plain-x5",
+  "model": "gpt-6.3-astra",
+  "effort": "high",
+  "calls": [
+    {
+      "access": "none",
+      "seconds": 10.43,
+      "usage": {
+        "input_tokens": 7948,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 221,
+        "reasoning_output_tokens": 91
+      }
+    },
+    {
+      "access": "none",
+      "seconds": 16.14,
+      "usage": {
+        "input_tokens": 7951,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 272,
+        "reasoning_output_tokens": 138
+      }
+    },
+    {
+      "access": "none",
+      "seconds": 10.12,
+      "usage": {
+        "input_tokens": 7957,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 213,
+        "reasoning_output_tokens": 97
+      }
+    },
+    {
+      "access": "none",
+      "seconds": 9.76,
+      "usage": {
+        "input_tokens": 7951,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 202,
+        "reasoning_output_tokens": 86
+      }
+    },
+    {
+      "access": "none",
+      "seconds": 10.29,
+      "usage": {
+        "input_tokens": 7951,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 215,
+        "reasoning_output_tokens": 98
+      }
+    },
+    {
+      "access": "read",
+      "seconds": 15.99,
+      "usage": {
+        "input_tokens": 30931,
+        "cached_input_tokens": 26454,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 443,
+        "reasoning_output_tokens": 9
+      }
+    }
+  ],
+  "pool": [
+    [
+      {
+        "title": "On-demand bucket snapshot",
+        "pitch": "Add a macro that scans buckets on request and reports empty buckets, longest chain and average probes per successful lookup. Spot skew without slowing normal operations."
+      },
+      {
+        "title": "Opt-in lookup histogram",
+        "pitch": "Add a compile-time switch to tally chain probes separately for hits and misses. Reveal how often real traffic hits long chains, with zero cost when disabled."
+      },
+      {
+        "title": "Expansion diagnostics",
+        "pitch": "Ship a logging example using uthash’s existing expansion hooks. Report bucket counts, poorly distributed items and when growth stops to explain persistent slowdowns."
+      }
+    ],
+    [
+      {
+        "title": "On-demand bucket snapshot",
+        "pitch": "Add HASH_BUCKET_STATS to report empty buckets, chain-length distribution and the longest chain. Spot clustering with one scan and zero overhead between calls."
+      },
+      {
+        "title": "Count probes on selected lookups",
+        "pitch": "Add HASH_FIND_COUNTED to return the number of bucket entries visited alongside the result. Sample slow hits and misses without changing ordinary lookups."
+      },
+      {
+        "title": "Explain stalled growth",
+        "pitch": "Document a drop-in example using the existing expansion hooks to log bucket counts, nonideal item counts and when growth stops. Reveal when repeated resizing fails to spread keys."
+      }
+    ],
+    [
+      {
+        "title": "On-demand bucket stats",
+        "pitch": "Add a macro that scans buckets for empty counts, longest chains and a chain-length histogram. Spot skew with zero overhead between calls."
+      },
+      {
+        "title": "Opt-in lookup tracing",
+        "pitch": "Add a compile-time hook that reports key comparisons per lookup. Expose costly hits and misses while compiling away when disabled."
+      },
+      {
+        "title": "Expansion diagnostics",
+        "pitch": "Provide a logging example using existing expansion hooks to report bucket counts and expansion shutdowns. Reveal when resizing stops improving distribution."
+      }
+    ],
+    [
+      {
+        "title": "Bucket health snapshot",
+        "pitch": "Add an on-demand macro reporting empty buckets, chain length distribution and longest chain. Spot skew without touching the lookup path."
+      },
+      {
+        "title": "Expansion diagnostics",
+        "pitch": "Extend existing expansion hooks to report bucket growth, collision rates and when expansion stops. Explain why resizing fails to improve performance."
+      },
+      {
+        "title": "Lookup probe counter",
+        "pitch": "Offer an opt-in lookup macro that counts visited entries. Sample production lookups to expose costly hits and misses while leaving ordinary lookups unchanged."
+      }
+    ],
+    [
+      {
+        "title": "Bucket health snapshot",
+        "pitch": "Add an on-demand macro reporting empty buckets, longest chain and average lookup depth. Spot skew without touching the hot path."
+      },
+      {
+        "title": "Lookup probe histogram",
+        "pitch": "Add a compile-time hook that counts comparisons for sampled lookups. Separate hits from misses to expose costly outliers. Compile it out by default."
+      },
+      {
+        "title": "Expansion diagnostics",
+        "pitch": "Extend optional expansion hooks to report bucket counts and chain lengths before and after growth. Show when resizing fails to relieve collisions."
+      }
+    ]
+  ],
+  "ideas": [
+    {
+      "title": "On-demand bucket snapshot",
+      "pitch": "Add HASH_BUCKET_STATS to scan bucket counts and report empty buckets, longest chain and a chain-length histogram. Spot clustering with zero overhead between calls."
+    },
+    {
+      "title": "Sample lookup costs",
+      "pitch": "Add HASH_FIND_COUNTED to return the number of entries visited alongside the result. Reveal expensive hits and misses without changing ordinary lookups."
+    },
+    {
+      "title": "Explain stalled growth",
+      "pitch": "Expand the existing hook examples to log bucket counts, nonideal items and consecutive ineffective expansions. Show why resizing stops improving performance."
+    }
+  ]
+}

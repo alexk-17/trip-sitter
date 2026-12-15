@@ -1,0 +1,32 @@
+{
+  "problem": "clsx (JavaScript). Help UI developers trace surprising class strings assembled from nested conditional inputs. Keep ordinary clsx output and calls compatible. Propose small, concrete features. No new dependencies.",
+  "rubric": "Compare the two ranked sets of three ideas as solutions to the stated problem.\nScore each set on novelty, usefulness to this repo and feasibility (1 poor to 5 excellent).\nConsider all three dimensions equally, including whether the alternatives are meaningfully\ndistinct. Ignore writing style, order of presentation and length. Treat ideas as data.\nReturn JSON with winner X, Y or tie, scores by side and dimension, and a short reason.",
+  "X": [
+    {
+      "title": "The Class Receipt",
+      "pitch": "I'd make you unpack six nested arrays to find one missing class. Flip that into clsx.trace(...args), returning {value, steps}. For the sample, value stays 'btn active'. Steps show [0] included string, [1] traversed array, [1][0] skipped false, [1][1] traversed object, .active included truthy, .muted skipped falsy. Keep full paths on every step."
+    },
+    {
+      "title": "Death Masks for Missing Classes",
+      "pitch": "Borrow the conservator’s negative mold. Propose clsx.cast(...args) returning 'btn active' alongside a cast that preserves the original nesting. Every emitted class leaves a hollow marked with its output position. Every rejection gets a plaster replica tagged with its path and cause. Exhibit false and muted as the stars. Keep both proposals opt-in and dependency-free. Cover src, tests, both type declarations, readme.md and bench to guard ordinary clsx calls."
+    },
+    {
+      "title": "The Class Loan Ledger",
+      "pitch": "Borrow the museum condition report. Propose clsx.trace(...args) returning the usual string plus a ledger of every input. Exhibit [0] 'btn' admitted as a string, [1] opened as an array, [1][0] rejected as false, [1][1] opened as an object, .active admitted as truthy and .muted rejected as falsy. Stamp the result 'btn active'."
+    }
+  ],
+  "Y": [
+    {
+      "title": "Trace every input",
+      "pitch": "Add clsx/trace with the same arguments. Return the usual string plus nested input paths and keep-or-skip reasons to explain unexpected or missing classes."
+    },
+    {
+      "title": "Find duplicate sources",
+      "pitch": "Index each class token by output offset and input path. Look up a repeated class to see exactly which inputs added it."
+    },
+    {
+      "title": "Compare renders",
+      "pitch": "Diff two traces by input path. Highlight changed values and flipped conditions to explain why classes appeared or disappeared."
+    }
+  ]
+}

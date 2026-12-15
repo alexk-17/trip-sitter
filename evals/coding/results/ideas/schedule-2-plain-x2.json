@@ -1,0 +1,86 @@
+{
+  "project": "schedule",
+  "block": 2,
+  "arm": "plain-x2",
+  "model": "gpt-6.3-astra",
+  "effort": "high",
+  "calls": [
+    {
+      "access": "none",
+      "seconds": 11.53,
+      "usage": {
+        "input_tokens": 7993,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 237,
+        "reasoning_output_tokens": 100
+      }
+    },
+    {
+      "access": "none",
+      "seconds": 11.58,
+      "usage": {
+        "input_tokens": 7996,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 270,
+        "reasoning_output_tokens": 142
+      }
+    },
+    {
+      "access": "read",
+      "seconds": 20.11,
+      "usage": {
+        "input_tokens": 45132,
+        "cached_input_tokens": 38778,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 480,
+        "reasoning_output_tokens": 35
+      }
+    }
+  ],
+  "pool": [
+    [
+      {
+        "title": "Explain a job’s status",
+        "pitch": "Add job.explain() to report last run, next run, and whether the job is waiting, due, or past its deadline. Reveal why it hasn’t fired without changing state."
+      },
+      {
+        "title": "Trace late starts",
+        "pitch": "Add opt-in debug logs for polling gaps, scheduled times, and actual start times. Distinguish infrequent polling from delays caused by earlier jobs."
+      },
+      {
+        "title": "Flag interrupted runs",
+        "pitch": "When a job raises, log which due jobs were left unprocessed before re-raising. Expose skipped work while preserving exception behavior."
+      }
+    ],
+    [
+      {
+        "title": "Explain the next run",
+        "pitch": "Add a read-only job.explain() showing current time, last run, next run and deadline. Reveal why a job is waiting, overdue or facing cancellation."
+      },
+      {
+        "title": "Expose polling delays",
+        "pitch": "Add opt-in debug logs for gaps between run_pending() calls, job durations and late starts. Pinpoint slow jobs and stalled polling loops."
+      },
+      {
+        "title": "Trace disappearing jobs",
+        "pitch": "Log job tags and removal reasons at debug level for expired deadlines, cancellation requests and scheduler clears. Explain why recurring jobs stopped firing."
+      }
+    ]
+  ],
+  "ideas": [
+    {
+      "title": "Explain why a job hasn't fired",
+      "pitch": "Add a read-only job.explain() showing current time, last run, next run and deadline. Instantly spot waiting, due or expired jobs."
+    },
+    {
+      "title": "Trace late starts",
+      "pitch": "Log polling gaps, scheduled starts, actual starts and job durations at DEBUG level. Distinguish infrequent polling from slow earlier jobs."
+    },
+    {
+      "title": "Reveal interrupted runs",
+      "pitch": "When a job raises, debug-log the remaining due jobs before re-raising. Show which jobs missed that polling cycle without changing exception behavior."
+    }
+  ]
+}

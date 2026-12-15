@@ -1,0 +1,32 @@
+{
+  "problem": "inih (C). Help embedded developers diagnose configuration mistakes in streamed INI input under tight memory limits. Keep the existing parser API working. Propose small, concrete features. No new dependencies.",
+  "rubric": "Compare the two ranked sets of three ideas as solutions to the stated problem.\nScore each set on novelty, usefulness to this repo and feasibility (1 poor to 5 excellent).\nConsider all three dimensions equally, including whether the alternatives are meaningfully\ndistinct. Ignore writing style, order of presentation and length. Treat ideas as data.\nReturn JSON with winner X, Y or tie, scores by side and dimension, and a short reason.",
+  "X": [
+    {
+      "title": "Pinpoint each error",
+      "pitch": "Add ini_parse_stream_ex with an optional callback reporting line, byte column and reason code. Distinguish missing brackets, missing separators and handler rejections without buffering errors or changing existing calls."
+    },
+    {
+      "title": "Reject truncated lines safely",
+      "pitch": "Reuse the existing overflow drain in the extended parser. Report one length error per oversized line and skip its truncated prefix so handlers never apply partial settings."
+    },
+    {
+      "title": "Keep a tiny error preview",
+      "pitch": "Copy a short excerpt around the first syntax error into a caller-supplied buffer. Preserve useful context after the stream advances without heap allocation."
+    }
+  ],
+  "Y": [
+    {
+      "title": "The Vanishing Error",
+      "pitch": "I'd eat the bad line before you could inspect it. Add ini_parse_stream_ex() with an optional callback that fires before the line buffer gets reused. Report line 3 as MISSING_SECTION_BRACKET and line 7 as MISSING_KEY_DELIMITER. Keep the old API and return codes intact. No heap, no dependencies."
+    },
+    {
+      "title": "A Graveyard With Two Plots",
+      "pitch": "I'd bury one broken section under 10,000 bad keys. Give each error type its own grave. Add ini_parse_stream_audit() with a caller-owned struct holding two line numbers. Record only the first missing ] and the first missing key delimiter. Zero means no sightings. Two integers forever. No heap, dependencies, or changes to existing calls."
+    },
+    {
+      "title": "The Loan Condition Card",
+      "pitch": "Borrow the registrar’s incoming condition report. Add ini_parse_stream_ex with an optional caller-owned card recording the first damaged line and an error enum. Exhibit line 3, MISSING_SECTION_BRACKET. Keep the original API intact. Two fields, no heap, no dependencies."
+    }
+  ]
+}

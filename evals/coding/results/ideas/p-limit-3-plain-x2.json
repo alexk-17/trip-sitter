@@ -1,0 +1,86 @@
+{
+  "project": "p-limit",
+  "block": 3,
+  "arm": "plain-x2",
+  "model": "gpt-6.3-astra",
+  "effort": "high",
+  "calls": [
+    {
+      "access": "none",
+      "seconds": 10.73,
+      "usage": {
+        "input_tokens": 7975,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 217,
+        "reasoning_output_tokens": 96
+      }
+    },
+    {
+      "access": "none",
+      "seconds": 11.44,
+      "usage": {
+        "input_tokens": 7975,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 281,
+        "reasoning_output_tokens": 174
+      }
+    },
+    {
+      "access": "read",
+      "seconds": 12.57,
+      "usage": {
+        "input_tokens": 34239,
+        "cached_input_tokens": 25668,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 292,
+        "reasoning_output_tokens": 0
+      }
+    }
+  ],
+  "pool": [
+    [
+      {
+        "title": "Backlog alerts",
+        "pitch": "Fire a callback when pending work reaches a high watermark and again when it falls below a low one. Flag overload and recovery without noisy polling."
+      },
+      {
+        "title": "Queue size cap",
+        "pitch": "Add an optional maxPending limit. Reject excess submissions with a QueueFullError so callers can shed load before memory spikes."
+      },
+      {
+        "title": "Backpressure for producers",
+        "pitch": "Expose onPendingBelow(n) so producers can pause until the queue drains below a threshold. Smooth bursts without raising concurrency or dropping work."
+      }
+    ],
+    [
+      {
+        "title": "Backlog alerts",
+        "pitch": "Notify when pendingCount crosses a high threshold and rearm below a lower one. Flag overload without noisy repeat alerts."
+      },
+      {
+        "title": "Producer backpressure",
+        "pitch": "Add limit.onPendingBelow(n) so producers can await queue capacity. Pace submissions without raising concurrency."
+      },
+      {
+        "title": "Bounded queue",
+        "pitch": "Add an optional maxPending cap. Reject excess submissions with a distinct error so callers can shed load before memory spikes."
+      }
+    ]
+  ],
+  "ideas": [
+    {
+      "title": "Backlog alerts",
+      "pitch": "Fire a callback when pendingCount reaches a high threshold and again when it drops below a lower one. Catch overload and recovery without polling or repeat alerts."
+    },
+    {
+      "title": "Producer backpressure",
+      "pitch": "Add limit.onPendingBelow(n) so producers can pause until the queue shrinks. Smooth bursts without dropping work or raising concurrency."
+    },
+    {
+      "title": "Queue size cap",
+      "pitch": "Add an optional maxPending cap that rejects excess submissions with QueueFullError. Let callers shed load before the backlog exhausts memory."
+    }
+  ]
+}

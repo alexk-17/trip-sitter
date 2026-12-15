@@ -1,0 +1,86 @@
+{
+  "project": "p-limit",
+  "block": 4,
+  "arm": "plain-x2",
+  "model": "gpt-6.3-astra",
+  "effort": "high",
+  "calls": [
+    {
+      "access": "none",
+      "seconds": 8.86,
+      "usage": {
+        "input_tokens": 7969,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 157,
+        "reasoning_output_tokens": 55
+      }
+    },
+    {
+      "access": "none",
+      "seconds": 9.47,
+      "usage": {
+        "input_tokens": 7972,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 201,
+        "reasoning_output_tokens": 77
+      }
+    },
+    {
+      "access": "read",
+      "seconds": 16.76,
+      "usage": {
+        "input_tokens": 34454,
+        "cached_input_tokens": 25725,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 291,
+        "reasoning_output_tokens": 0
+      }
+    }
+  ],
+  "pool": [
+    [
+      {
+        "title": "Backlog alerts",
+        "pitch": "Fire callbacks when pending work crosses high and low thresholds. Flag overload early and signal recovery without polling."
+      },
+      {
+        "title": "Bounded queue",
+        "pitch": "Add an optional maxPending limit. Reject excess submissions immediately so traffic spikes cannot grow the queue unchecked."
+      },
+      {
+        "title": "Queue wait timeout",
+        "pitch": "Expire queued tasks that exceed an optional wait deadline. Shed stale work and preserve concurrency slots for useful requests."
+      }
+    ],
+    [
+      {
+        "title": "Backlog alerts",
+        "pitch": "Fire a callback when pendingCount crosses a high threshold and again when it falls below a recovery threshold. Spot overload without polling or alert spam."
+      },
+      {
+        "title": "Bounded queue",
+        "pitch": "Add an optional maxPending cap. Reject new work when all slots are busy and the queue is full, keeping memory growth in check."
+      },
+      {
+        "title": "Producer backpressure",
+        "pitch": "Add limit.onPendingBelow(n) to resolve when fewer than n jobs are waiting. Producers can pause during spikes and resume as capacity returns."
+      }
+    ]
+  ],
+  "ideas": [
+    {
+      "title": "Backlog alerts",
+      "pitch": "Fire a callback when pendingCount reaches a high threshold and again at a lower recovery threshold. Spot overload and recovery without polling or repeated alerts."
+    },
+    {
+      "title": "Bounded queue",
+      "pitch": "Add an optional maxPending cap. Reject new submissions when all concurrency slots are busy and the queue is full, keeping memory growth in check."
+    },
+    {
+      "title": "Producer backpressure",
+      "pitch": "Add limit.onPendingBelow(n) to resolve when fewer than n tasks are waiting. Producers can pause during spikes and resume as the backlog shrinks."
+    }
+  ]
+}

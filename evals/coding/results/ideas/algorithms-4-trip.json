@@ -1,0 +1,196 @@
+{
+  "project": "algorithms",
+  "block": 4,
+  "arm": "trip",
+  "model": "gpt-6.3-astra",
+  "effort": "high",
+  "calls": [
+    {
+      "access": "none",
+      "seconds": 8.98,
+      "usage": {
+        "input_tokens": 7971,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 159,
+        "reasoning_output_tokens": 57
+      }
+    },
+    {
+      "access": "none",
+      "seconds": 18.96,
+      "usage": {
+        "input_tokens": 8066,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 431,
+        "reasoning_output_tokens": 251
+      }
+    },
+    {
+      "access": "none",
+      "seconds": 17.51,
+      "usage": {
+        "input_tokens": 8065,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 361,
+        "reasoning_output_tokens": 201
+      }
+    },
+    {
+      "access": "none",
+      "seconds": 10.15,
+      "usage": {
+        "input_tokens": 8399,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 269,
+        "reasoning_output_tokens": 81
+      }
+    },
+    {
+      "access": "read",
+      "seconds": 30.51,
+      "usage": {
+        "input_tokens": 68845,
+        "cached_input_tokens": 60746,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 891,
+        "reasoning_output_tokens": 41
+      }
+    },
+    {
+      "access": "none",
+      "seconds": 8.57,
+      "usage": {
+        "input_tokens": 8272,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 179,
+        "reasoning_output_tokens": 78
+      }
+    }
+  ],
+  "report": {
+    "status": "complete",
+    "problem": "algorithms (Python). Help a learner see why two sorting algorithms behave differently on their own input without changing the ordinary sort results. Propose small, concrete features. No new dependencies.",
+    "ideas": [
+      {
+        "id": 3,
+        "operator": "cross-domain analogy",
+        "idea": {
+          "title": "Two Loans, One List",
+          "pitch": "I'd lend each sort a copy of your list. Print their condition reports side by side with comparison counts and step traces. On nearly sorted input, flag where one sort stops and the other keeps looking. Check both returns against Python's sorted(), tracing on and off."
+        },
+        "critique": {
+          "id": 3,
+          "failure": "An in-place sort may return None, so the return-value check rejects a correct result.",
+          "check": "Sort [2,1] with each algorithm. Inspect both the return value and the mutated copy."
+        },
+        "decision": {
+          "id": 3,
+          "novelty": 3,
+          "usefulness": 5,
+          "feasibility": 4,
+          "verdict": "keeper",
+          "reason": "Compare bubble and selection on separate copies. Add optional tracing and check both results against sorted().",
+          "file": "algorithms/sorting/bubble_sort.py",
+          "grounding": "Bubble returns the mutated list and stops after a swap-free pass. No trace parameter exists. Trace parity and test results are unverified."
+        }
+      },
+      {
+        "id": 1,
+        "operator": "inversion",
+        "idea": {
+          "title": "The Next Button From Hell",
+          "pitch": "I'd force you to click through every comparison. Flip that into a shared stepper with a Skip to First Difference button. Trace both sorts on copies of your input. Show counters and steps side by side. Explain the split in one sentence. Try [1,2,3,4,5] to expose unnecessary scans."
+        },
+        "critique": {
+          "id": 1,
+          "failure": "The first differing comparison may just reflect traversal order, not extra work.",
+          "check": "Trace [1,2,3,4,5]. See whether the first split explains the count gap."
+        },
+        "decision": {
+          "id": 1,
+          "novelty": 4,
+          "usefulness": 4,
+          "feasibility": 3,
+          "verdict": "wildcard",
+          "reason": "Jump to the first extra comparison after one sort finishes. Earlier divergence may just reflect traversal order.",
+          "file": "algorithms/sorting/selection_sort.py",
+          "grounding": "The nested loops imply 10 comparisons on five sorted values. No trace parameter exists. Replay behavior is unverified."
+        }
+      },
+      {
+        "id": 2,
+        "operator": "inversion",
+        "idea": {
+          "title": "Autopsy of a Sorted List",
+          "pitch": "I'd declare your list dead the moment it becomes sorted. Then count every comparison performed on the corpse. Mark that moment in both traces, show total versus post-sort comparisons, and explain why each algorithm keeps digging. Use existing trace hooks only. Test identical outputs with tracing on and off, run existing tests, and document the example."
+        },
+        "critique": {
+          "id": 2,
+          "failure": "Comparison hooks may miss the swap that first puts the list in order.",
+          "check": "Trace [2,1]. Can the events pinpoint the final swap without guessing?"
+        },
+        "decision": {
+          "id": 2,
+          "novelty": 5,
+          "usefulness": 4,
+          "feasibility": 1,
+          "verdict": "kill",
+          "reason": "The existing-hooks-only constraint leaves no way to observe the decisive swap.",
+          "file": "algorithms/sorting/bubble_sort.py",
+          "grounding": "Swaps occur inline without callbacks. Existing trace support and post-sort counts are unverified."
+        }
+      },
+      {
+        "id": 4,
+        "operator": "cross-domain analogy",
+        "idea": {
+          "title": "The Teeth of the Machine",
+          "pitch": "I'd borrow the fossil curator's practice of mounting isolated teeth. Give each sort an ASCII jaw. Every comparison grows a tooth. Every swap stains one black. Replay both jaws step by step on your input. A caption would explain why one grew more teeth. Build it entirely from existing trace events."
+        },
+        "critique": {
+          "id": 4,
+          "failure": "A sort that shifts values instead of swapping them can look motionless.",
+          "check": "Trace [3,2,1]. Look for moves that leave every tooth unstained."
+        },
+        "decision": {
+          "id": 4,
+          "novelty": 5,
+          "usefulness": 2,
+          "feasibility": 1,
+          "verdict": "kill",
+          "reason": "The required events are absent, and swap-only marks hide insertion sort's shifts.",
+          "file": "algorithms/sorting/insertion_sort.py",
+          "grounding": "Insertion sort shifts values through assignments and exposes no trace parameter. Event-driven replay is unverified."
+        }
+      }
+    ],
+    "brief": {
+      "goal": "Help learners compare two Python sorts on their own input. Show side-by-side comparison counts, step traces and a short explanation of why they differ.",
+      "constraints": "Keep ordinary sort results unchanged. Add no dependencies. Assume two existing sorts support optional tracing. Verify against algorithms, tests and docs.",
+      "success": "Run both sorts on the same input. Confirm identical sorted values, visible differences in work on a chosen example, and unchanged results with tracing off. Existing tests pass."
+    },
+    "integration": {
+      "experiment": "Run bubble and selection on fresh copies of [2,1,3,4], tracing on and off. Compare returned lists or mutated copies if None against sorted(). Fail on any mismatch, equal comparison counts, or no visible early stop in bubble’s trace.",
+      "first_step": "Add a dependency-free regression test for both untraced sorts on [2,1,3,4]. Check returns and mutated copies, then confirm each sort’s tracing support."
+    }
+  },
+  "ideas": [
+    {
+      "title": "Two Loans, One List",
+      "pitch": "I'd lend each sort a copy of your list. Print their condition reports side by side with comparison counts and step traces. On nearly sorted input, flag where one sort stops and the other keeps looking. Check both returns against Python's sorted(), tracing on and off."
+    },
+    {
+      "title": "The Next Button From Hell",
+      "pitch": "I'd force you to click through every comparison. Flip that into a shared stepper with a Skip to First Difference button. Trace both sorts on copies of your input. Show counters and steps side by side. Explain the split in one sentence. Try [1,2,3,4,5] to expose unnecessary scans."
+    },
+    {
+      "title": "Autopsy of a Sorted List",
+      "pitch": "I'd declare your list dead the moment it becomes sorted. Then count every comparison performed on the corpse. Mark that moment in both traces, show total versus post-sort comparisons, and explain why each algorithm keeps digging. Use existing trace hooks only. Test identical outputs with tracing on and off, run existing tests, and document the example."
+    }
+  ]
+}

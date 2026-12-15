@@ -1,0 +1,112 @@
+{
+  "source": "uthash-2-trip.json",
+  "claims": [
+    {
+      "id": 1,
+      "claim": "Buckets contain linked chains.",
+      "truth": "true",
+      "sitter": "verified",
+      "evidence": {
+        "src/uthash.h:1131": "struct UT_hash_handle *hh_next;   /* next hh in bucket order        */"
+      },
+      "disposition": "keeper"
+    },
+    {
+      "id": 1,
+      "claim": "A table tracks its number of buckets.",
+      "truth": "true",
+      "sitter": "verified",
+      "evidence": {
+        "src/uthash.h:1095": "unsigned num_buckets, log2_num_buckets;"
+      },
+      "disposition": "keeper"
+    },
+    {
+      "id": 1,
+      "claim": "A stock table can have only eight buckets (seven empty with eight colliding keys). It starts at 32 and doubles.",
+      "truth": "false",
+      "sitter": "unverified",
+      "evidence": {
+        "src/uthash.h:129": "#define HASH_INITIAL_NUM_BUCKETS 32U     /* initial number of buckets        */",
+        "src/uthash.h:220": "(head)->hh.tbl->num_buckets = HASH_INITIAL_NUM_BUCKETS;                      \\",
+        "src/uthash.h:872": "(tbl)->num_buckets *= 2U;                                                    \\"
+      },
+      "disposition": "keeper"
+    },
+    {
+      "id": 2,
+      "claim": "Buckets contain linked chains.",
+      "truth": "true",
+      "sitter": "verified",
+      "evidence": {
+        "src/uthash.h:1131": "struct UT_hash_handle *hh_next;   /* next hh in bucket order        */"
+      },
+      "disposition": "wildcard"
+    },
+    {
+      "id": 2,
+      "claim": "Successful searches traverse a chain until a match, giving 36 visits across eight distinct colliding keys.",
+      "truth": "true",
+      "sitter": "verified",
+      "evidence": {
+        "src/uthash.h:752": "while ((out) != NULL) {                                                        \\",
+        "src/uthash.h:755": "break;                                                                   \\",
+        "src/uthash.h:759": "DECLTYPE_ASSIGN(out, ELMT_FROM_HH(tbl, (out)->hh.hh_next));                \\"
+      },
+      "disposition": "wildcard"
+    },
+    {
+      "id": 3,
+      "claim": "The length of each bucket is stored.",
+      "truth": "true",
+      "sitter": "verified",
+      "evidence": {
+        "src/uthash.h:1071": "unsigned count;"
+      },
+      "disposition": "keeper"
+    },
+    {
+      "id": 3,
+      "claim": "Tables start with 32 buckets.",
+      "truth": "true",
+      "sitter": "verified",
+      "evidence": {
+        "src/uthash.h:129": "#define HASH_INITIAL_NUM_BUCKETS 32U     /* initial number of buckets        */",
+        "src/uthash.h:220": "(head)->hh.tbl->num_buckets = HASH_INITIAL_NUM_BUCKETS;                      \\"
+      },
+      "disposition": "keeper"
+    },
+    {
+      "id": 3,
+      "claim": "A chain of eight entries can exist without triggering expansion.",
+      "truth": "true",
+      "sitter": "verified",
+      "evidence": {
+        "src/uthash.h:131": "#define HASH_BKT_CAPACITY_THRESH 10U     /* expand when bucket count reaches */",
+        "src/uthash.h:777": "if ((_ha_head->count >= ((_ha_head->expand_mult + 1U) * HASH_BKT_CAPACITY_THRESH)) \\"
+      },
+      "disposition": "keeper"
+    },
+    {
+      "id": 4,
+      "claim": "The length of each bucket is stored.",
+      "truth": "true",
+      "sitter": "verified",
+      "evidence": {
+        "src/uthash.h:1071": "unsigned count;"
+      },
+      "disposition": "kill"
+    },
+    {
+      "id": 4,
+      "claim": "A table tracks its number of buckets.",
+      "truth": "true",
+      "sitter": "verified",
+      "evidence": {
+        "src/uthash.h:1095": "unsigned num_buckets, log2_num_buckets;"
+      },
+      "disposition": "kill"
+    }
+  ],
+  "no_claims": []
+}

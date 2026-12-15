@@ -1,0 +1,196 @@
+{
+  "project": "uthash",
+  "block": 4,
+  "arm": "trip",
+  "model": "gpt-6.3-astra",
+  "effort": "high",
+  "calls": [
+    {
+      "access": "none",
+      "seconds": 10.67,
+      "usage": {
+        "input_tokens": 7944,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 203,
+        "reasoning_output_tokens": 109
+      }
+    },
+    {
+      "access": "none",
+      "seconds": 20.35,
+      "usage": {
+        "input_tokens": 8056,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 423,
+        "reasoning_output_tokens": 227
+      }
+    },
+    {
+      "access": "none",
+      "seconds": 22.87,
+      "usage": {
+        "input_tokens": 8055,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 454,
+        "reasoning_output_tokens": 286
+      }
+    },
+    {
+      "access": "none",
+      "seconds": 15.66,
+      "usage": {
+        "input_tokens": 8413,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 345,
+        "reasoning_output_tokens": 95
+      }
+    },
+    {
+      "access": "read",
+      "seconds": 31.96,
+      "usage": {
+        "input_tokens": 70966,
+        "cached_input_tokens": 58168,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 999,
+        "reasoning_output_tokens": 28
+      }
+    },
+    {
+      "access": "none",
+      "seconds": 9.07,
+      "usage": {
+        "input_tokens": 8246,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 217,
+        "reasoning_output_tokens": 123
+      }
+    }
+  ],
+  "report": {
+    "status": "complete",
+    "problem": "uthash (C). Help maintainers of C programs understand uneven hash table performance in production. Avoid mandatory runtime overhead. Propose small, concrete features. No new dependencies.",
+    "ideas": [
+      {
+        "id": 3,
+        "operator": "cross-domain analogy",
+        "idea": {
+          "title": "The Loan Ledger",
+          "pitch": "I'd borrow the museum loan condition report. An on-demand HASH_CONDITION macro would print bucket counts by chain length and flag the longest chain. Exhibit two tables with eight keys each. Test for peaks of one and eight. Document how to compare reports before and after a traffic spike."
+        },
+        "critique": {
+          "id": 3,
+          "failure": "A read-heavy traffic spike leaves the histogram unchanged even when one long chain takes every lookup.",
+          "check": "Switch from uniform reads to repeated lookups at the longest chain's tail. Compare reports and lookup times."
+        },
+        "decision": {
+          "id": 3,
+          "novelty": 2,
+          "usefulness": 5,
+          "feasibility": 5,
+          "verdict": "keeper",
+          "reason": "Eight controlled hashes expose skew below the expansion threshold. Document that snapshots miss lookup frequency.",
+          "file": "include/uthash.h",
+          "grounding": "Buckets already track counts. Expansion starts at 10 entries. Proposed macro and test results unverified."
+        }
+      },
+      {
+        "id": 1,
+        "operator": "inversion",
+        "idea": {
+          "title": "The Average Is an Accomplice",
+          "pitch": "I'd waste your first minute showing a beautiful average while one bucket burns. Add an on-demand HASH_BUCKET_REPORT macro that prints a chain-length histogram, longest chain and worst bucket index. Test 32 keys across 32 buckets against 32 keys in one bucket. Expect peaks of 1 and 32. Document the scan cost. Add zero default overhead."
+        },
+        "critique": {
+          "id": 1,
+          "failure": "Automatic expansion splits the clustered keys before the chain reaches 32.",
+          "check": "Insert 32 keys with hashes spaced 32 apart. Inspect bucket count and longest chain after each insert."
+        },
+        "decision": {
+          "id": 1,
+          "novelty": 3,
+          "usefulness": 5,
+          "feasibility": 4,
+          "verdict": "keeper",
+          "reason": "The worst bucket index makes skew actionable. Use identical hash values to preserve the 32-entry chain through expansion.",
+          "file": "include/uthash.h",
+          "grounding": "HASH_ADD_BYHASHVALUE accepts supplied hashes. Doubling splits hashes spaced 32 apart. Proposed report and results unverified."
+        }
+      },
+      {
+        "id": 2,
+        "operator": "inversion",
+        "idea": {
+          "title": "The Table Autopsy",
+          "pitch": "I'd double your production table just to watch it suffer. Instead, propose a dry-run autopsy. Walk each chain and inspect the next stored hash bit to predict how doubling would split it. Print current and predicted longest chains. Test an eight-key pileup that splits 4/4 against one that stays 8/0. No mutation, allocation, dependencies or permanent instrumentation."
+        },
+        "critique": {
+          "id": 2,
+          "failure": "Two maxima hide whether one bucket or half the table suffers.",
+          "check": "Compare two eight-key chains against one eight-key chain plus eight singletons. Keep collisions intact after doubling. Both reports say 8 and 8."
+        },
+        "decision": {
+          "id": 2,
+          "novelty": 5,
+          "usefulness": 3,
+          "feasibility": 4,
+          "verdict": "wildcard",
+          "reason": "Predicting whether growth relieves collisions is useful, but two maxima hide the distribution.",
+          "file": "include/uthash.h",
+          "grounding": "HASH_EXPAND_BUCKETS masks stored hashv against twice the bucket count. Dry-run API and split tests unverified."
+        }
+      },
+      {
+        "id": 4,
+        "operator": "cross-domain analogy",
+        "idea": {
+          "title": "Death Mask of a Living Table",
+          "pitch": "I'd borrow plaster casting. A HASH_CAST macro would press bucket depths into a caller-owned array under the existing lock. A tiny C example would draw the cast upside down as ASCII teeth, with a histogram and longest fang labeled. Test the eight-key monster against its evenly spaced twin. No dependencies or changes to the hot path."
+        },
+        "critique": {
+          "id": 4,
+          "failure": "The table can grow between sizing the caller's array and acquiring the lock, causing an out-of-bounds write.",
+          "check": "Size the array, force one expansion, then capture. Check a sentinel just past the original capacity."
+        },
+        "decision": {
+          "id": 4,
+          "novelty": 3,
+          "usefulness": 2,
+          "feasibility": 3,
+          "verdict": "kill",
+          "reason": "The caller-sized snapshot adds capacity and synchronization hazards for little diagnostic gain.",
+          "file": "doc/userguide.txt",
+          "grounding": "Callers must provide locking. A built-in lock, HASH_CAST API and sentinel test results are unverified."
+        }
+      }
+    ],
+    "brief": {
+      "goal": "Help uthash maintainers diagnose uneven production performance with an on-demand bucket histogram and longest-chain report.",
+      "constraints": "Keep changes small. No mandatory runtime overhead or new dependencies. Assume bucket skew is a possible cause and include, tests and doc are the relevant areas.",
+      "success": "Equal-size tables with uniform and clustered keys produce visibly different reports. Tests confirm expected chain lengths. Default builds add no counters, branches or table fields."
+    },
+    "integration": {
+      "experiment": "Force eight keys into eight buckets, then one. Fail if longest chains differ from 1 and 8 or histogram counts are wrong. On the clustered table, switch uniform reads to tail-only reads. If median lookup time rises 50% with identical reports, snapshots miss the slowdown.",
+      "first_step": "Add a deterministic C test with controlled hashes and a test-only helper that reads existing bucket counts. Leave production code untouched."
+    }
+  },
+  "ideas": [
+    {
+      "title": "The Loan Ledger",
+      "pitch": "I'd borrow the museum loan condition report. An on-demand HASH_CONDITION macro would print bucket counts by chain length and flag the longest chain. Exhibit two tables with eight keys each. Test for peaks of one and eight. Document how to compare reports before and after a traffic spike."
+    },
+    {
+      "title": "The Average Is an Accomplice",
+      "pitch": "I'd waste your first minute showing a beautiful average while one bucket burns. Add an on-demand HASH_BUCKET_REPORT macro that prints a chain-length histogram, longest chain and worst bucket index. Test 32 keys across 32 buckets against 32 keys in one bucket. Expect peaks of 1 and 32. Document the scan cost. Add zero default overhead."
+    },
+    {
+      "title": "The Table Autopsy",
+      "pitch": "I'd double your production table just to watch it suffer. Instead, propose a dry-run autopsy. Walk each chain and inspect the next stored hash bit to predict how doubling would split it. Print current and predicted longest chains. Test an eight-key pileup that splits 4/4 against one that stays 8/0. No mutation, allocation, dependencies or permanent instrumentation."
+    }
+  ]
+}

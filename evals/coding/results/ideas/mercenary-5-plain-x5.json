@@ -1,0 +1,161 @@
+{
+  "project": "mercenary",
+  "block": 5,
+  "arm": "plain-x5",
+  "model": "gpt-6.3-astra",
+  "effort": "high",
+  "calls": [
+    {
+      "access": "none",
+      "seconds": 9.82,
+      "usage": {
+        "input_tokens": 7969,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 170,
+        "reasoning_output_tokens": 51
+      }
+    },
+    {
+      "access": "none",
+      "seconds": 8.49,
+      "usage": {
+        "input_tokens": 7969,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 148,
+        "reasoning_output_tokens": 34
+      }
+    },
+    {
+      "access": "none",
+      "seconds": 8.03,
+      "usage": {
+        "input_tokens": 7969,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 152,
+        "reasoning_output_tokens": 33
+      }
+    },
+    {
+      "access": "none",
+      "seconds": 11.57,
+      "usage": {
+        "input_tokens": 7969,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 157,
+        "reasoning_output_tokens": 39
+      }
+    },
+    {
+      "access": "none",
+      "seconds": 9.64,
+      "usage": {
+        "input_tokens": 7972,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 189,
+        "reasoning_output_tokens": 63
+      }
+    },
+    {
+      "access": "read",
+      "seconds": 17.94,
+      "usage": {
+        "input_tokens": 41870,
+        "cached_input_tokens": 36183,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 317,
+        "reasoning_output_tokens": 6
+      }
+    }
+  ],
+  "pool": [
+    [
+      {
+        "title": "Suggest the nearest subcommand",
+        "pitch": "Compare unknown names with sibling commands using a small Ruby edit-distance helper. Show close matches and exit without executing anything."
+      },
+      {
+        "title": "Show help at the last valid level",
+        "pitch": "Keep the matched command path and print its available subcommands with short descriptions. Users can pick up where they went wrong."
+      },
+      {
+        "title": "Point to the right branch",
+        "pitch": "Search the command tree for an exact match under another parent. Print the full command path so users can retry explicitly."
+      }
+    ],
+    [
+      {
+        "title": "Suggest the closest match",
+        "pitch": "Rank sibling commands by edit distance and print up to three likely corrections. Exit without dispatch so users stay in control."
+      },
+      {
+        "title": "Show where the command belongs",
+        "pitch": "Search the registered command tree for an exact match elsewhere. Print matching command paths so users can recover from a wrong turn."
+      },
+      {
+        "title": "Show help at the last valid level",
+        "pitch": "Stop at the first unknown subcommand and list valid choices with short descriptions. Skip parent actions so mistakes have no side effects."
+      }
+    ],
+    [
+      {
+        "title": "Suggest the closest subcommand",
+        "pitch": "Rank sibling names by edit distance in plain Ruby. Print close matches and exit with an error so users can correct typos safely."
+      },
+      {
+        "title": "Show where parsing stopped",
+        "pitch": "Print the accepted command path, highlight the unknown word, and list valid next steps. Exit before any action runs."
+      },
+      {
+        "title": "Find misplaced subcommands",
+        "pitch": "Look up the unknown word in other branches and print matching command paths. Users can find the right route without triggering a command."
+      }
+    ],
+    [
+      {
+        "title": "Suggest the closest match",
+        "pitch": "Rank sibling commands with a small Ruby edit-distance helper. Show the closest match and exit before any action runs."
+      },
+      {
+        "title": "Show the way forward",
+        "pitch": "On an unknown subcommand, print the valid command path and its immediate children with one-line descriptions. Exit so users can choose the next step."
+      },
+      {
+        "title": "Spot a wrong turn",
+        "pitch": "Check whether the rejected name belongs one level up. Print the corrected path as a hint and stop without running it."
+      }
+    ],
+    [
+      {
+        "title": "Stop at the first unknown subcommand",
+        "pitch": "Validate the full command path before running any action. On a mismatch, exit with an error so a parent action never runs by accident."
+      },
+      {
+        "title": "Suggest nearby spellings",
+        "pitch": "Use a small Ruby edit-distance helper to suggest up to three close matches at the current level. Leave the retry to the user."
+      },
+      {
+        "title": "Point to the right branch",
+        "pitch": "If the misplaced name exists elsewhere in the command tree, print its matching help paths so users can check the correct nesting safely."
+      }
+    ]
+  ],
+  "ideas": [
+    {
+      "title": "Stop at the last valid command",
+      "pitch": "Reject unknown subcommands before parent or default actions run. Show the valid path and reuse existing subcommand summaries so users can retry safely."
+    },
+    {
+      "title": "Suggest nearby spellings",
+      "pitch": "Rank sibling names and aliases by edit distance in plain Ruby. Show up to three close matches and exit without running them."
+    },
+    {
+      "title": "Find the right branch",
+      "pitch": "Search other branches for the rejected name. Print matching full command paths with --help so users can check the correct nesting safely."
+    }
+  ]
+}

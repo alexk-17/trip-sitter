@@ -1,0 +1,196 @@
+{
+  "project": "algorithms",
+  "block": 2,
+  "arm": "trip",
+  "model": "gpt-6.3-astra",
+  "effort": "high",
+  "calls": [
+    {
+      "access": "none",
+      "seconds": 10.56,
+      "usage": {
+        "input_tokens": 7971,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 148,
+        "reasoning_output_tokens": 43
+      }
+    },
+    {
+      "access": "none",
+      "seconds": 18.52,
+      "usage": {
+        "input_tokens": 8066,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 377,
+        "reasoning_output_tokens": 170
+      }
+    },
+    {
+      "access": "none",
+      "seconds": 16.93,
+      "usage": {
+        "input_tokens": 8068,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 362,
+        "reasoning_output_tokens": 183
+      }
+    },
+    {
+      "access": "none",
+      "seconds": 10.03,
+      "usage": {
+        "input_tokens": 8463,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 327,
+        "reasoning_output_tokens": 115
+      }
+    },
+    {
+      "access": "read",
+      "seconds": 28.78,
+      "usage": {
+        "input_tokens": 56695,
+        "cached_input_tokens": 42904,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 898,
+        "reasoning_output_tokens": 26
+      }
+    },
+    {
+      "access": "none",
+      "seconds": 7.11,
+      "usage": {
+        "input_tokens": 8283,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 126,
+        "reasoning_output_tokens": 37
+      }
+    }
+  ],
+  "report": {
+    "status": "complete",
+    "problem": "algorithms (Python). Help a learner see why two sorting algorithms behave differently on their own input without changing the ordinary sort results. Propose small, concrete features. No new dependencies.",
+    "ideas": [
+      {
+        "id": 1,
+        "operator": "inversion",
+        "idea": {
+          "title": "The Trace Avalanche",
+          "pitch": "I'd drown beginners in a thousand lines of output. Flip that into compare(values, trace=False). Run both sorts on copies and show comparison counts side by side. Let learners reveal each comparison and its outcome. Document and test [1, 2, 3, 4] returning unchanged with counts of 3 and 6. Leave ordinary calls untouched. Use plain Python."
+        },
+        "critique": {
+          "id": 1,
+          "failure": "Counting shifts misses the failed comparisons that stop insertion sort.",
+          "check": "Run [1,2,3,4] with tracing on and off. Expect 3 insertion comparisons and 6 selection comparisons both times."
+        },
+        "decision": {
+          "id": 1,
+          "novelty": 3,
+          "usefulness": 5,
+          "feasibility": 5,
+          "verdict": "keeper",
+          "reason": "A single opt-in helper makes counts immediately useful and traces available on demand.",
+          "file": "algorithms/sorting/insertion_sort.py",
+          "grounding": "The loop makes three failed value comparisons on sorted four-item input. The proposed helper and passing tests are unverified."
+        }
+      },
+      {
+        "id": 4,
+        "operator": "cross-domain analogy",
+        "idea": {
+          "title": "The Comparison Insectarium",
+          "pitch": "Pin every comparison like a beetle in a plain-text specimen drawer. Give it two values for wings and a pass number for a label. Optional traces reveal insertion’s three solitary specimens beside selection’s rows of 3, 2, 1. Use dependency-free recording hooks, preserve ordinary returns, and add a documented specimen with snapshot tests."
+        },
+        "critique": {
+          "id": 4,
+          "failure": "Selection’s trace labels every comparison with the pass’s starting value, even after the minimum changes.",
+          "check": "Trace [3,1,2]. The second comparison must pair 2 with 1, not 3."
+        },
+        "decision": {
+          "id": 4,
+          "novelty": 5,
+          "usefulness": 5,
+          "feasibility": 4,
+          "verdict": "keeper",
+          "reason": "Grouping actual operands by pass reveals why selection keeps scanning.",
+          "file": "algorithms/sorting/selection_sort.py",
+          "grounding": "Four items produce passes of 3, 2 and 1 comparisons. On [3,1,2], the second compares 2 with 1. Recording hooks and snapshots are unverified."
+        }
+      },
+      {
+        "id": 2,
+        "operator": "inversion",
+        "idea": {
+          "title": "Premature Funeral",
+          "pitch": "I'd bury both sorts the instant their lists look sorted. Make that an optional ASCII funeral replay on the learner's input. Give each sort a headstone with a live comparison counter. On [1, 2, 3, 4], insertion rests after 3. Selection claws through 6. Reveal each remaining scan on demand. Replay recorded events only. Document the haunting and test that both results stay unchanged. No dependencies."
+        },
+        "critique": {
+          "id": 2,
+          "failure": "The replay stops when the list looks sorted, hiding selection’s remaining scans.",
+          "check": "Step through [1,2,3,4]. Verify selection still reveals comparisons 4 through 6 after insertion finishes."
+        },
+        "decision": {
+          "id": 2,
+          "novelty": 5,
+          "usefulness": 3,
+          "feasibility": 3,
+          "verdict": "wildcard",
+          "reason": "Replay could make selection's extra work memorable, though the theatrics risk distracting beginners.",
+          "file": "algorithms/sorting/selection_sort.py",
+          "grounding": "The nested loops complete all six comparisons on sorted four-item input. Event recording and replay are unverified."
+        }
+      },
+      {
+        "id": 3,
+        "operator": "cross-domain analogy",
+        "idea": {
+          "title": "The Double Loan",
+          "pitch": "Lend identical copies of the learner’s list to both sorts. Display side-by-side condition reports with comparison counts and optional step logs. On [1, 2, 3, 4], insertion stops after 3 comparisons while selection scans through 6. Document the loan and test that both lists return unchanged."
+        },
+        "critique": {
+          "id": 3,
+          "failure": "Both sorts share a working copy, so the second sees sorted input.",
+          "check": "Run selection first on [4,3,2,1]. Expect 6 insertion comparisons and an untouched caller list."
+        },
+        "decision": {
+          "id": 3,
+          "novelty": 2,
+          "usefulness": 4,
+          "feasibility": 5,
+          "verdict": "kill",
+          "reason": "Separate copies are essential, but the loan metaphor adds little beyond the stronger comparison helper.",
+          "file": "algorithms/sorting/insertion_sort.py",
+          "grounding": "Insertion mutates and returns its input. Reverse-ordered four-item input requires six value comparisons. Caller isolation is unverified."
+        }
+      }
+    ],
+    "brief": {
+      "goal": "Help learners compare two Python sorts on their own input with side-by-side comparison counts and optional step traces.",
+      "constraints": "Keep ordinary sort results unchanged. Add no dependencies. Assume insertion and selection sort exist in algorithms. Add examples in docs and checks in tests.",
+      "success": "On [1, 2, 3, 4], both sorts return the original order. Traces show insertion sort stopping after 3 comparisons and selection sort scanning through 6. Existing tests pass."
+    },
+    "integration": {
+      "experiment": "Run compare([1, 2, 3, 4]) with tracing off and on. Expect unchanged input and outputs, 3 insertion comparisons and 6 selection comparisons in both modes. Fail on any mismatch, missing trace event, or existing test regression.",
+      "first_step": "Add a failing test for both modes. Assert that insertion counts all 3 failed value comparisons despite making zero shifts."
+    }
+  },
+  "ideas": [
+    {
+      "title": "The Trace Avalanche",
+      "pitch": "I'd drown beginners in a thousand lines of output. Flip that into compare(values, trace=False). Run both sorts on copies and show comparison counts side by side. Let learners reveal each comparison and its outcome. Document and test [1, 2, 3, 4] returning unchanged with counts of 3 and 6. Leave ordinary calls untouched. Use plain Python."
+    },
+    {
+      "title": "The Comparison Insectarium",
+      "pitch": "Pin every comparison like a beetle in a plain-text specimen drawer. Give it two values for wings and a pass number for a label. Optional traces reveal insertion’s three solitary specimens beside selection’s rows of 3, 2, 1. Use dependency-free recording hooks, preserve ordinary returns, and add a documented specimen with snapshot tests."
+    },
+    {
+      "title": "Premature Funeral",
+      "pitch": "I'd bury both sorts the instant their lists look sorted. Make that an optional ASCII funeral replay on the learner's input. Give each sort a headstone with a live comparison counter. On [1, 2, 3, 4], insertion rests after 3. Selection claws through 6. Reveal each remaining scan on demand. Replay recorded events only. Document the haunting and test that both results stay unchanged. No dependencies."
+    }
+  ]
+}

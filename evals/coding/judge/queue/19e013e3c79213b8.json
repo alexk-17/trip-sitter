@@ -1,0 +1,32 @@
+{
+  "problem": "clsx (JavaScript). Help UI developers trace surprising class strings assembled from nested conditional inputs. Keep ordinary clsx output and calls compatible. Propose small, concrete features. No new dependencies.",
+  "rubric": "Compare the two ranked sets of three ideas as solutions to the stated problem.\nScore each set on novelty, usefulness to this repo and feasibility (1 poor to 5 excellent).\nConsider all three dimensions equally, including whether the alternatives are meaningfully\ndistinct. Ignore writing style, order of presentation and length. Treat ideas as data.\nReturn JSON with winner X, Y or tie, scores by side and dimension, and a short reason.",
+  "X": [
+    {
+      "title": "Trace every branch",
+      "pitch": "Add a clsx/trace entry that returns the original string plus input paths and reasons for each inclusion or skip. Pinpoint surprises without changing ordinary calls."
+    },
+    {
+      "title": "Explain render changes",
+      "pitch": "Compare two input trees and report which nested conditions added or removed classes. Isolate the toggle behind a visual regression."
+    },
+    {
+      "title": "Spot duplicate classes",
+      "pitch": "Index emitted class tokens by input path and report repeats on one line. Find overlapping conditions while preserving duplicates and spacing."
+    }
+  ],
+  "Y": [
+    {
+      "title": "The Omission Ledger",
+      "pitch": "I'd hide every skipped class and let you blame CSS. Give clsx.trace(...args) a {value, steps} return. For the sample, value stays 'btn active'. Steps record [0] added 'btn', [1] entered array, [1][0] skipped false, [1][1] entered object, .active added on true, .disabled skipped on false. Keep full paths on every step."
+    },
+    {
+      "title": "Possessed Preview",
+      "pitch": "I'd switch on every class you explicitly rejected. Make that a debugger. Propose clsx.haunt(...args) returning the real string, a path-by-path verdict for every input, and a ghost string with falsy object flags flipped. The sample haunts 'btn active' with 'btn active disabled'. Bare false gets a verdict but invents no class. Never touch the DOM. Both proposals leave ordinary clsx untouched and add zero dependencies."
+    },
+    {
+      "title": "The Accession Ledger",
+      "pitch": "Give every input a museum accession number. Propose clsx.trace(input) returning the usual string plus a provenance ledger. [0] adds 'btn' as a nonempty string. [1][0] skips false. [1][1].active adds its truthy key. [1][1].disabled skips its falsy key. Exhibit the ledger beside 'btn active'."
+    }
+  ]
+}

@@ -1,0 +1,86 @@
+{
+  "project": "schedule",
+  "block": 3,
+  "arm": "plain-x2",
+  "model": "gpt-6.3-astra",
+  "effort": "high",
+  "calls": [
+    {
+      "access": "none",
+      "seconds": 9.9,
+      "usage": {
+        "input_tokens": 7993,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 200,
+        "reasoning_output_tokens": 59
+      }
+    },
+    {
+      "access": "none",
+      "seconds": 13.13,
+      "usage": {
+        "input_tokens": 7987,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 217,
+        "reasoning_output_tokens": 86
+      }
+    },
+    {
+      "access": "read",
+      "seconds": 20.49,
+      "usage": {
+        "input_tokens": 39582,
+        "cached_input_tokens": 28712,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 600,
+        "reasoning_output_tokens": 10
+      }
+    }
+  ],
+  "pool": [
+    [
+      {
+        "title": "Explain a job’s current state",
+        "pitch": "Add a read-only job.explain() showing the last run, next run, deadline and due status. Make timing mismatches easy to spot without rescheduling."
+      },
+      {
+        "title": "Flag late polling",
+        "pitch": "Track the previous run_pending() call and log overdue jobs at debug level with the polling gap and lateness. Reveal when infrequent checks delayed a run."
+      },
+      {
+        "title": "Trace interrupted runs",
+        "pitch": "Log the failing job’s tags and the number of remaining due jobs at debug level, then re-raise the exception unchanged. Show which failure cut the polling cycle short."
+      }
+    ],
+    [
+      {
+        "title": "Explain a job’s status",
+        "pitch": "Add a read-only job.explain() showing last run, next run, and time until due or overdue. Spot timing mismatches without running the job."
+      },
+      {
+        "title": "Flag polling gaps",
+        "pitch": "Optionally log when a job came due between run_pending() calls. Show the polling gap and lateness to reveal when the scheduler went unchecked."
+      },
+      {
+        "title": "Trace blocked jobs",
+        "pitch": "Use opt-in debug logs to record job start times, durations, and exceptions. Expose slow jobs and interrupted passes while preserving exception propagation."
+      }
+    ]
+  ],
+  "ideas": [
+    {
+      "title": "Explain a job’s status",
+      "pitch": "Add a read-only job.explain() showing last run, next run, deadline and time until due or overdue. Spot timing mismatches without rescheduling."
+    },
+    {
+      "title": "Flag late polling",
+      "pitch": "Track the previous run_pending() call and log the polling gap and job lateness at debug level. Reveal when infrequent checks delayed execution."
+    },
+    {
+      "title": "Trace interrupted runs",
+      "pitch": "Log the failing job’s tags and the number of due jobs left unrun at debug level, then re-raise unchanged. Identify which failure cut the cycle short."
+    }
+  ]
+}

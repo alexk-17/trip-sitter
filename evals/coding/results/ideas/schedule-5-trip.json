@@ -1,0 +1,196 @@
+{
+  "project": "schedule",
+  "block": 5,
+  "arm": "trip",
+  "model": "gpt-6.3-astra",
+  "effort": "high",
+  "calls": [
+    {
+      "access": "none",
+      "seconds": 9.94,
+      "usage": {
+        "input_tokens": 7989,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 259,
+        "reasoning_output_tokens": 130
+      }
+    },
+    {
+      "access": "none",
+      "seconds": 14.82,
+      "usage": {
+        "input_tokens": 8096,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 329,
+        "reasoning_output_tokens": 134
+      }
+    },
+    {
+      "access": "none",
+      "seconds": 16.55,
+      "usage": {
+        "input_tokens": 8098,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 392,
+        "reasoning_output_tokens": 204
+      }
+    },
+    {
+      "access": "none",
+      "seconds": 10.6,
+      "usage": {
+        "input_tokens": 8487,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 310,
+        "reasoning_output_tokens": 130
+      }
+    },
+    {
+      "access": "read",
+      "seconds": 29.22,
+      "usage": {
+        "input_tokens": 67146,
+        "cached_input_tokens": 54497,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 938,
+        "reasoning_output_tokens": 7
+      }
+    },
+    {
+      "access": "none",
+      "seconds": 6.04,
+      "usage": {
+        "input_tokens": 8329,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 125,
+        "reasoning_output_tokens": 7
+      }
+    }
+  ],
+  "report": {
+    "status": "complete",
+    "problem": "schedule (Python). Help maintainers of a long-running in-process scheduler understand why a job didn't fire when expected. Preserve scheduling behavior by default. Propose small, concrete features. No new dependencies.",
+    "ideas": [
+      {
+        "id": 2,
+        "operator": "inversion",
+        "idea": {
+          "title": "Put the Clock on Trial",
+          "pitch": "I'd spend your first minute piping fake ticking noises through a dead scheduler. Give run_pending() an optional court stenographer via a trace callback. Record each poll and verdict. 09:59 — due 10:00, skip, too early. 10:05 — due 10:00, run, five minutes late. In test_schedule.py, verify one run at 10:05 with tracing on or off. No dependencies."
+        },
+        "critique": {
+          "id": 2,
+          "failure": "A trace callback exception could prevent a due job from running.",
+          "check": "Make the callback raise at 10:05 and verify the job still runs once."
+        },
+        "decision": {
+          "id": 2,
+          "novelty": 4,
+          "usefulness": 5,
+          "feasibility": 4,
+          "verdict": "keeper",
+          "reason": "Explains both polls and the late run. Isolate callback failures so tracing cannot block execution.",
+          "file": "schedule/__init__.py",
+          "grounding": "run_pending() filters jobs through should_run, which compares now against next_run. Trace callbacks and execution parity are unverified."
+        }
+      },
+      {
+        "id": 1,
+        "operator": "inversion",
+        "idea": {
+          "title": "The Vanishing Deadline",
+          "pitch": "I'd erase the 10:00 deadline the instant the job runs late. Add Scheduler.snapshot() to freeze job tags, last_run and next_run in read-only tuples. Grab one at 09:59 and the original deadline survives the 10:05 run. No polling or rescheduling."
+        },
+        "critique": {
+          "id": 1,
+          "failure": "A read-only tuple can still hold the job’s mutable tag set.",
+          "check": "Take a snapshot, add a job tag, and verify the snapshot stays unchanged."
+        },
+        "decision": {
+          "id": 1,
+          "novelty": 3,
+          "usefulness": 4,
+          "feasibility": 5,
+          "verdict": "keeper",
+          "reason": "Preserves the original deadline cheaply. Copy tags into a frozenset to prevent later mutations.",
+          "file": "schedule/__init__.py",
+          "grounding": "Job stores mutable tags, last_run and next_run. Successful execution reschedules the job. Snapshot immutability is unverified."
+        }
+      },
+      {
+        "id": 4,
+        "operator": "cross-domain analogy",
+        "idea": {
+          "title": "Death Mask of a Missing Minute",
+          "pitch": "I’d borrow the plaster-casting trick used to preserve voids in volcanic ash. An opt-in trace callback would cast the gap between polls. Exhibit two impressions. 09:59 skipped, due at 10:00. 10:05 ran, five minutes late. Leave 10:00 hollow. No poll recorded. Trace on or off, the job runs once."
+        },
+        "critique": {
+          "id": 4,
+          "failure": "A trace emitted only for job decisions makes an empty poll look like a missed poll.",
+          "check": "Poll an empty scheduler at 10:00 and verify the trace records the poll."
+        },
+        "decision": {
+          "id": 4,
+          "novelty": 4,
+          "usefulness": 4,
+          "feasibility": 4,
+          "verdict": "wildcard",
+          "reason": "Record every poll independently of job decisions to distinguish empty polls from gaps in polling.",
+          "file": "schedule/__init__.py",
+          "grounding": "run_pending() accepts an empty job list and emits no poll event. Complete trace coverage is unverified."
+        }
+      },
+      {
+        "id": 3,
+        "operator": "cross-domain analogy",
+        "idea": {
+          "title": "The Next-Run Loan Slip",
+          "pitch": "I’d borrow the museum condition report. Add a read-only next_runs() snapshot of job tags, last run and next due time. Take it at 09:59 and exhibit the original 10:00 deadline even after the job runs at 10:05. No rescheduling, no dependencies."
+        },
+        "critique": {
+          "id": 3,
+          "failure": "A snapshot cannot distinguish an early poll from no poll at all.",
+          "check": "Compare snapshots with and without the 09:59 poll. Both show the same 10:00 deadline."
+        },
+        "decision": {
+          "id": 3,
+          "novelty": 2,
+          "usefulness": 3,
+          "feasibility": 5,
+          "verdict": "kill",
+          "reason": "Duplicates the snapshot feature and cannot establish whether an early poll occurred.",
+          "file": "schedule/__init__.py",
+          "grounding": "get_jobs() copies the list but retains live jobs. Early polls leave their run timestamps unchanged. A next_runs() API is unverified."
+        }
+      }
+    ],
+    "brief": {
+      "goal": "Help schedule maintainers explain missed or late jobs. Propose a read-only next-run snapshot and an opt-in trace of poll times and run decisions.",
+      "constraints": "Preserve default scheduling behavior. Add no dependencies. Keep changes small. Assumption: the host polls for due jobs.",
+      "success": "In test_schedule.py, set a job due at 10:00 and poll at 09:59 and 10:05. With tracing on or off, it runs once at 10:05. The enabled trace shows the due time, both polls and why the first poll skipped the job."
+    },
+    "integration": {
+      "experiment": "Schedule one job for 10:00. Poll at 09:59 and 10:05 with tracing off, on, and raising at 10:05. Fail if any mode runs the job other than exactly once at 10:05, a callback error escapes, or the working trace omits either poll, the due time, the early skip or the late run.",
+      "first_step": "Add a fake-clock regression test in test_schedule.py covering all three modes. Make the failing callback raise RuntimeError before the due job runs."
+    }
+  },
+  "ideas": [
+    {
+      "title": "Put the Clock on Trial",
+      "pitch": "I'd spend your first minute piping fake ticking noises through a dead scheduler. Give run_pending() an optional court stenographer via a trace callback. Record each poll and verdict. 09:59 — due 10:00, skip, too early. 10:05 — due 10:00, run, five minutes late. In test_schedule.py, verify one run at 10:05 with tracing on or off. No dependencies."
+    },
+    {
+      "title": "The Vanishing Deadline",
+      "pitch": "I'd erase the 10:00 deadline the instant the job runs late. Add Scheduler.snapshot() to freeze job tags, last_run and next_run in read-only tuples. Grab one at 09:59 and the original deadline survives the 10:05 run. No polling or rescheduling."
+    },
+    {
+      "title": "Death Mask of a Missing Minute",
+      "pitch": "I’d borrow the plaster-casting trick used to preserve voids in volcanic ash. An opt-in trace callback would cast the gap between polls. Exhibit two impressions. 09:59 skipped, due at 10:00. 10:05 ran, five minutes late. Leave 10:00 hollow. No poll recorded. Trace on or off, the job runs once."
+    }
+  ]
+}

@@ -1,0 +1,86 @@
+{
+  "project": "uthash",
+  "block": 2,
+  "arm": "plain-x2",
+  "model": "gpt-6.3-astra",
+  "effort": "high",
+  "calls": [
+    {
+      "access": "none",
+      "seconds": 12.9,
+      "usage": {
+        "input_tokens": 7954,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 234,
+        "reasoning_output_tokens": 120
+      }
+    },
+    {
+      "access": "none",
+      "seconds": 11.7,
+      "usage": {
+        "input_tokens": 7948,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 215,
+        "reasoning_output_tokens": 80
+      }
+    },
+    {
+      "access": "read",
+      "seconds": 21.52,
+      "usage": {
+        "input_tokens": 42857,
+        "cached_input_tokens": 37595,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 577,
+        "reasoning_output_tokens": 0
+      }
+    }
+  ],
+  "pool": [
+    [
+      {
+        "title": "Bucket health snapshot",
+        "pitch": "Add an on-demand macro reporting empty buckets, chain lengths and worst-case depth. Spot collision hotspots with zero overhead between snapshots."
+      },
+      {
+        "title": "Resize event diagnostics",
+        "pitch": "Provide example handlers for existing expansion hooks that report bucket counts and uneven splits. Explain resize spikes and why growth stopped."
+      },
+      {
+        "title": "Sampled lookup probes",
+        "pitch": "Add a compile-time option to count key comparisons on sampled lookups. Reveal costly hot buckets that table-wide averages hide."
+      }
+    ],
+    [
+      {
+        "title": "On-demand bucket stats",
+        "pitch": "Add a HASH_BUCKET_STATS macro that scans buckets for occupancy, longest chain and chain-length distribution. Spot skew with zero cost between snapshots."
+      },
+      {
+        "title": "Expansion event logging",
+        "pitch": "Provide an opt-in example using uthash’s existing expansion hooks to log bucket counts and when growth stops. Explain sudden performance drops without instrumenting every lookup."
+      },
+      {
+        "title": "Sampled lookup probes",
+        "pitch": "Add a compile-time option to count key comparisons on every Nth lookup, separating hits from misses. Reveal which searches drive production latency and compile out all sampling by default."
+      }
+    ]
+  ],
+  "ideas": [
+    {
+      "title": "Bucket health snapshot",
+      "pitch": "Add HASH_BUCKET_STATS to scan existing bucket counts for empty buckets, longest chains and a depth histogram. Spot collision hotspots with zero cost between snapshots."
+    },
+    {
+      "title": "Resize diagnostics",
+      "pitch": "Extend existing hook examples to log bucket counts, nonideal items and consecutive ineffective expansions. Explain resize spikes and why growth stopped without touching lookups."
+    },
+    {
+      "title": "Sampled lookup probes",
+      "pitch": "Count chain nodes visited on every Nth lookup, separating hits from misses. Expose costly searches hidden by table averages. Compile out sampling by default."
+    }
+  ]
+}

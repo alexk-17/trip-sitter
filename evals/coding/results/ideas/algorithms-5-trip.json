@@ -1,0 +1,196 @@
+{
+  "project": "algorithms",
+  "block": 5,
+  "arm": "trip",
+  "model": "gpt-6.3-astra",
+  "effort": "high",
+  "calls": [
+    {
+      "access": "none",
+      "seconds": 12.21,
+      "usage": {
+        "input_tokens": 7968,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 257,
+        "reasoning_output_tokens": 148
+      }
+    },
+    {
+      "access": "none",
+      "seconds": 17.54,
+      "usage": {
+        "input_tokens": 8070,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 428,
+        "reasoning_output_tokens": 177
+      }
+    },
+    {
+      "access": "none",
+      "seconds": 22.46,
+      "usage": {
+        "input_tokens": 8075,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 455,
+        "reasoning_output_tokens": 232
+      }
+    },
+    {
+      "access": "none",
+      "seconds": 14.42,
+      "usage": {
+        "input_tokens": 8573,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 463,
+        "reasoning_output_tokens": 208
+      }
+    },
+    {
+      "access": "read",
+      "seconds": 35.88,
+      "usage": {
+        "input_tokens": 52715,
+        "cached_input_tokens": 47974,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 1079,
+        "reasoning_output_tokens": 129
+      }
+    },
+    {
+      "access": "none",
+      "seconds": 7.45,
+      "usage": {
+        "input_tokens": 8332,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 197,
+        "reasoning_output_tokens": 110
+      }
+    }
+  ],
+  "report": {
+    "status": "complete",
+    "problem": "algorithms (Python). Help a learner see why two sorting algorithms behave differently on their own input without changing the ordinary sort results. Propose small, concrete features. No new dependencies.",
+    "ideas": [
+      {
+        "id": 1,
+        "operator": "inversion",
+        "idea": {
+          "title": "The Broken Next Button",
+          "pitch": "I’d make you click Next six times and watch nothing move. Turn that frustration into an opt-in Python trace that highlights each compared pair, even when nothing swaps. On [1,2,3,4], insertion stops at the first ordered neighbor each pass (3 comparisons). Selection scans every remaining suffix (6). Show both counters beside the steps. Add a docs example and regression tests for counts, identical sorted values and unchanged mutation behavior. No dependencies."
+        },
+        "critique": {
+          "id": 1,
+          "failure": "After a shift, highlighting two list slots can show the wrong pair because insertion holds the key outside the list.",
+          "check": "Trace [3,2,1]. The last comparison must show 2 and 1, even though the list reads [2,3,3]."
+        },
+        "decision": {
+          "id": 1,
+          "novelty": 3,
+          "usefulness": 5,
+          "feasibility": 5,
+          "verdict": "keeper",
+          "reason": "Makes invisible comparisons visible. Capture the held key so shifts never misrepresent a comparison.",
+          "file": "algorithms/sorting/insertion_sort.py",
+          "grounding": "Insertion holds cursor separately, makes 3 value comparisons on sorted four-item input and returns the same list. Trace output and regression results are unverified."
+        }
+      },
+      {
+        "id": 4,
+        "operator": "cross-domain analogy",
+        "idea": {
+          "title": "The Dermestid Cabinet",
+          "pitch": "I’d borrow the beetles museums use to clean skeletons. In an opt-in Python text replay, each comparison takes a bite out of a paper replica of your input. Press Enter to see which values met and why the sort kept chewing or stopped. On [1,2,3,4], insertion leaves 3 bite marks. Selection leaves 6 in rows of 3, 2 and 1. Both originals emerge sorted. Document the feeding and test that tracing preserves returns and mutation. No dependencies."
+        },
+        "critique": {
+          "id": 4,
+          "failure": "An unconditional Enter prompt can crash replay when standard input is closed.",
+          "check": "Run the opt-in replay on [2,1] with empty standard input. Check for an uncaught EOFError."
+        },
+        "decision": {
+          "id": 4,
+          "novelty": 4,
+          "usefulness": 4,
+          "feasibility": 4,
+          "verdict": "keeper",
+          "reason": "Explaining each decision makes replay useful. Handle closed input gracefully and keep prompts outside the sorts.",
+          "file": "algorithms/sorting/selection_sort.py",
+          "grounding": "Selection scans suffixes of lengths 3, 2 and 1 on four items, then returns the original list. Replay and EOF handling are unverified."
+        }
+      },
+      {
+        "id": 2,
+        "operator": "inversion",
+        "idea": {
+          "title": "The Comparison Morgue",
+          "pitch": "I’d open with a body bag for every comparison insertion skipped. Make each bag an opt-in reveal. Run both sorts on copies of the learner’s input, then pair up their step-by-step traces by original element IDs. On [1,2,3,4], selection makes 6 comparisons. Insertion makes 3. Unzip the (1,4) bag to learn why checking 3 against 4 was enough. Add a docs example and regression tests for the three missing pairs, equal sorted values and unchanged ordinary mutation behavior. No dependencies."
+        },
+        "critique": {
+          "id": 2,
+          "failure": "Pairing by element IDs alone can collapse repeated comparisons and mislabel skipped pairs.",
+          "check": "Trace [3,2,1]. Selection compares 3 and 2 twice. Verify both events survive pairing."
+        },
+        "decision": {
+          "id": 2,
+          "novelty": 5,
+          "usefulness": 4,
+          "feasibility": 3,
+          "verdict": "wildcard",
+          "reason": "Skipped comparisons could teach early stopping brilliantly, but matching repeated pairs requires occurrence tracking.",
+          "file": "algorithms/sorting/selection_sort.py",
+          "grounding": "On [3,2,1], selection compares 3 and 2 twice in opposite orders. Identity tracking and skipped-pair explanations are unverified."
+        }
+      },
+      {
+        "id": 3,
+        "operator": "cross-domain analogy",
+        "idea": {
+          "title": "The Traveling List",
+          "pitch": "I’d issue a museum loan condition report for each sort. Opt in to see your list before and after every pass, with comparisons tallied and changes circled in ASCII. On [1,2,3,4], insertion stops at the first ordered neighbor 3 times. Selection scans every remaining suffix for 6 comparisons. Exhibit the identical results side by side. Add a docs example and regression tests for counts, returns and mutation. No dependencies."
+        },
+        "critique": {
+          "id": 3,
+          "failure": "Pass snapshots hide which pairs selection checked when nothing moved.",
+          "check": "Trace [1,2,3,4]. Can you identify all three first-pass comparisons from the report?"
+        },
+        "decision": {
+          "id": 3,
+          "novelty": 3,
+          "usefulness": 2,
+          "feasibility": 5,
+          "verdict": "kill",
+          "reason": "Unchanged snapshots hide exactly which comparisons learners need to see on sorted input.",
+          "file": "algorithms/sorting/selection_sort.py",
+          "grounding": "On [1,2,3,4], the first pass makes three comparisons and swaps the minimum with itself. Snapshot rendering is unverified."
+        }
+      }
+    ],
+    "brief": {
+      "goal": "Let learners compare two Python sorts on their own input with step-by-step traces, comparison counts and short explanations.",
+      "constraints": "Keep ordinary sort results and mutation behavior unchanged. Make tracing opt-in. Add no dependencies. Assume standard insertion and selection sorts are available.",
+      "success": "On [1,2,3,4], traces show insertion sort stopping early with 3 comparisons and selection sort scanning each remaining suffix with 6. Both return the same sorted values. Add a docs example and regression tests."
+    },
+    "integration": {
+      "experiment": "Trace insertion sort on [3,2,1]. Expect [(3,2),(3,1),(2,1)]. Fail on one wrong, missing or extra pair, or any change to sorted values or list identity.",
+      "first_step": "Add an opt-in trace callback that captures the neighbor and held key before each comparison. Add one regression test for [3,2,1]."
+    }
+  },
+  "ideas": [
+    {
+      "title": "The Broken Next Button",
+      "pitch": "I’d make you click Next six times and watch nothing move. Turn that frustration into an opt-in Python trace that highlights each compared pair, even when nothing swaps. On [1,2,3,4], insertion stops at the first ordered neighbor each pass (3 comparisons). Selection scans every remaining suffix (6). Show both counters beside the steps. Add a docs example and regression tests for counts, identical sorted values and unchanged mutation behavior. No dependencies."
+    },
+    {
+      "title": "The Dermestid Cabinet",
+      "pitch": "I’d borrow the beetles museums use to clean skeletons. In an opt-in Python text replay, each comparison takes a bite out of a paper replica of your input. Press Enter to see which values met and why the sort kept chewing or stopped. On [1,2,3,4], insertion leaves 3 bite marks. Selection leaves 6 in rows of 3, 2 and 1. Both originals emerge sorted. Document the feeding and test that tracing preserves returns and mutation. No dependencies."
+    },
+    {
+      "title": "The Comparison Morgue",
+      "pitch": "I’d open with a body bag for every comparison insertion skipped. Make each bag an opt-in reveal. Run both sorts on copies of the learner’s input, then pair up their step-by-step traces by original element IDs. On [1,2,3,4], selection makes 6 comparisons. Insertion makes 3. Unzip the (1,4) bag to learn why checking 3 against 4 was enough. Add a docs example and regression tests for the three missing pairs, equal sorted values and unchanged ordinary mutation behavior. No dependencies."
+    }
+  ]
+}

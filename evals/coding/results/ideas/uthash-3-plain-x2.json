@@ -1,0 +1,86 @@
+{
+  "project": "uthash",
+  "block": 3,
+  "arm": "plain-x2",
+  "model": "gpt-6.3-astra",
+  "effort": "high",
+  "calls": [
+    {
+      "access": "none",
+      "seconds": 11.51,
+      "usage": {
+        "input_tokens": 7948,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 232,
+        "reasoning_output_tokens": 115
+      }
+    },
+    {
+      "access": "none",
+      "seconds": 10.59,
+      "usage": {
+        "input_tokens": 7954,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 216,
+        "reasoning_output_tokens": 102
+      }
+    },
+    {
+      "access": "read",
+      "seconds": 20.08,
+      "usage": {
+        "input_tokens": 41238,
+        "cached_input_tokens": 29235,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 552,
+        "reasoning_output_tokens": 0
+      }
+    }
+  ],
+  "pool": [
+    [
+      {
+        "title": "On-demand bucket histogram",
+        "pitch": "Add a macro that scans bucket counts on request and reports chain lengths, empty buckets and worst collisions. Spot skew with zero idle cost."
+      },
+      {
+        "title": "Sampled lookup probes",
+        "pitch": "Add an opt-in hook that counts comparisons on sampled lookups. Separate hits from misses to expose costly searches without tracing every request."
+      },
+      {
+        "title": "Resize diagnostics",
+        "pitch": "Provide a counter recipe using existing expansion hooks. Track growth and flag disabled expansion to explain why long chains persist."
+      }
+    ],
+    [
+      {
+        "title": "Bucket health snapshot",
+        "pitch": "Add an on-demand macro that reports empty buckets, longest chain and chain-length histogram. Spot skew without touching normal lookups."
+      },
+      {
+        "title": "Expansion diagnostics",
+        "pitch": "Provide sample callbacks for existing expansion hooks that log bucket growth and poorly distributed items. Reveal when resizing stops helping."
+      },
+      {
+        "title": "Lookup probe counts",
+        "pitch": "Add an opt-in lookup macro that returns the number of entries examined. Expose costly hits and misses while leaving ordinary lookups unchanged."
+      }
+    ]
+  ],
+  "ideas": [
+    {
+      "title": "On-demand bucket histogram",
+      "pitch": "Scan existing bucket counts for empty buckets, chain lengths and the longest chain. Expose skew with zero idle cost."
+    },
+    {
+      "title": "Sampled lookup probes",
+      "pitch": "Add an opt-in lookup macro that counts entries examined. Sample hits and misses separately to pinpoint costly searches without slowing ordinary lookups."
+    },
+    {
+      "title": "Resize effectiveness tracking",
+      "pitch": "Provide a recipe using existing expansion hooks to record bucket growth, excess chain entries and disabled resizing. Reveal when expansion stops helping."
+    }
+  ]
+}

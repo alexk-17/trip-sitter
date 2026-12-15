@@ -1,0 +1,161 @@
+{
+  "project": "inih",
+  "block": 5,
+  "arm": "plain-x5",
+  "model": "gpt-6.3-astra",
+  "effort": "high",
+  "calls": [
+    {
+      "access": "none",
+      "seconds": 12.5,
+      "usage": {
+        "input_tokens": 7970,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 269,
+        "reasoning_output_tokens": 137
+      }
+    },
+    {
+      "access": "none",
+      "seconds": 13.25,
+      "usage": {
+        "input_tokens": 7967,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 243,
+        "reasoning_output_tokens": 123
+      }
+    },
+    {
+      "access": "none",
+      "seconds": 11.44,
+      "usage": {
+        "input_tokens": 7976,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 256,
+        "reasoning_output_tokens": 123
+      }
+    },
+    {
+      "access": "none",
+      "seconds": 9.39,
+      "usage": {
+        "input_tokens": 7973,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 178,
+        "reasoning_output_tokens": 55
+      }
+    },
+    {
+      "access": "none",
+      "seconds": 9.94,
+      "usage": {
+        "input_tokens": 7970,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 199,
+        "reasoning_output_tokens": 74
+      }
+    },
+    {
+      "access": "read",
+      "seconds": 15.76,
+      "usage": {
+        "input_tokens": 33136,
+        "cached_input_tokens": 26437,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 272,
+        "reasoning_output_tokens": 7
+      }
+    }
+  ],
+  "pool": [
+    [
+      {
+        "title": "Report the exact fault",
+        "pitch": "Add ini_parse_stream_ex with an optional callback for line, byte column and error code. Pinpoint missing brackets or separators without storing input or changing existing APIs."
+      },
+      {
+        "title": "Skip oversized lines safely",
+        "pitch": "In opt-in strict mode, drain oversized lines through the next newline and report the buffer limit. Prevent partial settings and misleading follow-up errors with constant memory."
+      },
+      {
+        "title": "Flag truncated names",
+        "pitch": "Check section and continuation key lengths before copying into fixed buffers. Report overflow and skip affected entries so long names cannot silently redirect settings."
+      }
+    ],
+    [
+      {
+        "title": "Report why parsing failed",
+        "pitch": "Add an optional ini_parse_stream_ex callback with a line number and error code. Developers can pinpoint malformed sections or missing separators without storing input."
+      },
+      {
+        "title": "Flag oversized lines once",
+        "pitch": "Report the first excess byte, then drain the line using the existing buffer. One long line produces one clear diagnostic."
+      },
+      {
+        "title": "Warn before names get clipped",
+        "pitch": "Check section names and multiline keys against their fixed buffers before copying. A warning exposes potential name collisions without increasing RAM use."
+      }
+    ],
+    [
+      {
+        "title": "Explain the first error",
+        "pitch": "Add ini_parse_stream_ex with a caller-owned diagnostic struct. Return the line, column and error code so developers can pinpoint malformed input without storing it."
+      },
+      {
+        "title": "Catch oversized lines",
+        "pitch": "Add an opt-in strict mode that detects truncated lines, drains the remainder and reports one error. Prevent partial values from reaching the handler."
+      },
+      {
+        "title": "Spot duplicate settings",
+        "pitch": "Ship a sample handler that tracks known keys with a fixed bitset and uses INI_HANDLER_LINENO to flag repeats. Catch accidental overrides for one bit per setting."
+      }
+    ],
+    [
+      {
+        "title": "Pinpoint parse errors",
+        "pitch": "Add an optional stream entry point with an error callback reporting line, column and reason code. Diagnose malformed input without storing it or changing existing callers."
+      },
+      {
+        "title": "Flag oversized lines",
+        "pitch": "Detect line-buffer overflow, drain the remaining bytes and report one error per physical line. Prevent misleading follow-up errors with constant memory."
+      },
+      {
+        "title": "Catch unknown settings",
+        "pitch": "Provide an example handler that checks section and key names against a static table. Spot configuration typos without heap allocation or new dependencies."
+      }
+    ],
+    [
+      {
+        "title": "Pinpoint the first error",
+        "pitch": "Add an optional stream entry point that fills a caller-owned struct with line, column and error code. Diagnose malformed sections and missing separators without heap allocation."
+      },
+      {
+        "title": "Flag oversized lines",
+        "pitch": "Detect exhausted line buffers, drain the remaining line and report its number. Prevent truncated input from triggering misleading follow-up errors."
+      },
+      {
+        "title": "Stream diagnostics as they happen",
+        "pitch": "Offer an optional error callback with borrowed section and key names. Let devices log multiple mistakes in one pass without storing an error list."
+      }
+    ]
+  ],
+  "ideas": [
+    {
+      "title": "Pinpoint parse errors",
+      "pitch": "Add ini_parse_stream_ex with an optional callback reporting line, byte column and error code. Diagnose missing brackets or separators in one pass without storing errors or changing existing callers."
+    },
+    {
+      "title": "Reject oversized lines safely",
+      "pitch": "Add an opt-in mode that reuses the existing drain buffer, reports each oversized line once and skips its truncated contents. Prevent partial settings from reaching the handler."
+    },
+    {
+      "title": "Catch clipped names",
+      "pitch": "Check section and key lengths before copying into fixed buffers. Report overflow and skip affected entries in strict mode to prevent name collisions without larger buffers."
+    }
+  ]
+}

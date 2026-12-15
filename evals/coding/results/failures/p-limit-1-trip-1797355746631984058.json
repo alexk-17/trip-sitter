@@ -1,0 +1,72 @@
+{
+  "project": "p-limit",
+  "block": 1,
+  "arm": "trip",
+  "model": "gpt-6.3-astra",
+  "effort": "high",
+  "calls": [
+    {
+      "access": "none",
+      "seconds": 9.01,
+      "usage": {
+        "input_tokens": 7971,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 158,
+        "reasoning_output_tokens": 47
+      }
+    },
+    {
+      "access": "none",
+      "seconds": 17.32,
+      "usage": {
+        "input_tokens": 8078,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 398,
+        "reasoning_output_tokens": 149
+      }
+    }
+  ],
+  "explorers": [
+    [
+      {
+        "title": "One Siren Per Flood",
+        "pitch": "I'd spend your first minute firing an alert on every enqueue. Flip that into two configurable hooks. Fire onBacklog when pendingCount reaches queueThreshold and onRecovery when it dips below. In index.js, count only waiters. Add TypeScript declarations, docs and a five-blocked-task test. At concurrency 2 and threshold 3, expect two running, three waiting, one alert and one recovery. Never exceed two running. No dependencies."
+      },
+      {
+        "title": "The Phantom Shredder",
+        "pitch": "I'd shred incoming jobs and make you guess what vanished. Give the shredder imaginary teeth. At a configurable pending threshold, emit one warning and start counting arrivals that a hard queue cap would reject. Admit every job under normal scheduling. On recovery below threshold, report the hypothetical loss so owners can tune intake. Add the counter and hooks to index.js, types and docs. Test five blocked jobs at concurrency 2 and threshold 3, then add a sixth. Expect one warning, one phantom rejection, one recovery and at most two running. No dependencies."
+      }
+    ]
+  ],
+  "report": {
+    "status": "partial",
+    "problem": "p-limit (JavaScript). Help a service owner notice and manage a backlog of promise-based work as load varies. Respect the configured concurrency bound. Propose small, concrete features. No new dependencies.",
+    "ideas": [
+      {
+        "id": 1,
+        "operator": "inversion",
+        "idea": {
+          "title": "One Siren Per Flood",
+          "pitch": "I'd spend your first minute firing an alert on every enqueue. Flip that into two configurable hooks. Fire onBacklog when pendingCount reaches queueThreshold and onRecovery when it dips below. In index.js, count only waiters. Add TypeScript declarations, docs and a five-blocked-task test. At concurrency 2 and threshold 3, expect two running, three waiting, one alert and one recovery. Never exceed two running. No dependencies."
+        }
+      },
+      {
+        "id": 2,
+        "operator": "inversion",
+        "idea": {
+          "title": "The Phantom Shredder",
+          "pitch": "I'd shred incoming jobs and make you guess what vanished. Give the shredder imaginary teeth. At a configurable pending threshold, emit one warning and start counting arrivals that a hard queue cap would reject. Admit every job under normal scheduling. On recovery below threshold, report the hypothetical loss so owners can tune intake. Add the counter and hooks to index.js, types and docs. Test five blocked jobs at concurrency 2 and threshold 3, then add a sixth. Expect one warning, one phantom rejection, one recovery and at most two running. No dependencies."
+        }
+      }
+    ],
+    "brief": {
+      "goal": "Help p-limit users spot backlog growth and recovery. Propose configurable queue thresholds and notifications so service owners can adjust incoming work.",
+      "constraints": "Keep changes small. Respect configured concurrency. Add no dependencies. Assume pending work excludes running promises. Cover index.js, TypeScript declarations, tests and docs.",
+      "success": "With concurrency 2 and threshold 3, queue five blocked tasks. Observe two running, three pending and one backlog alert. Release tasks and observe one recovery notification below threshold. Never exceed two running tasks."
+    },
+    "stopped_at": "explorers"
+  },
+  "failure": "TimeoutError"
+}

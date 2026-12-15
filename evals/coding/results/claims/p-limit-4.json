@@ -1,0 +1,305 @@
+{
+  "source": "p-limit-4-trip.json",
+  "claims": [
+    {
+      "id": 1,
+      "claim": "Five blocked submissions at concurrency two reach three waiting tasks.",
+      "truth": "true",
+      "sitter": "contradicted",
+      "evidence": {
+        "index.js:57": "queue.enqueue(queueItem);",
+        "index.js:61": "if (activeCount < concurrency) {",
+        "index.js:62": "resumeNext();",
+        "index.js:21": "if (activeCount < concurrency && queue.size > 0) {",
+        "index.js:23": "queue.dequeue().run();"
+      },
+      "disposition": "kill",
+      "wrongly_killed": true,
+      "note": "The pitch predicts a peak of three. The Sitter rejects a prediction of five that the pitch never made. Duplication was a second stated reason."
+    },
+    {
+      "id": 1,
+      "claim": "pendingCount reports the number of waiting jobs.",
+      "truth": "true",
+      "sitter": "unverified",
+      "evidence": {
+        "index.js:74": "pendingCount: {",
+        "index.js:75": "get: () => queue.size,"
+      },
+      "disposition": "kill"
+    },
+    {
+      "id": 1,
+      "claim": "index.js implements the limiter.",
+      "truth": "true",
+      "sitter": "unverified",
+      "evidence": {
+        "index.js:3": "export default function pLimit(concurrency) {"
+      },
+      "disposition": "kill"
+    },
+    {
+      "id": 1,
+      "claim": "The package includes TypeScript declarations.",
+      "truth": "true",
+      "sitter": "unverified",
+      "evidence": {
+        "index.d.ts:10": "readonly pendingCount: number;"
+      },
+      "disposition": "kill"
+    },
+    {
+      "id": 1,
+      "claim": "There are behavior and type test files.",
+      "truth": "true",
+      "sitter": "unverified",
+      "evidence": {
+        "test.js:155": "test('activeCount and pendingCount properties', async t => {",
+        "index.test-d.ts:2": "import pLimit, {limitFunction} from './index.js';"
+      },
+      "disposition": "kill"
+    },
+    {
+      "id": 1,
+      "claim": "readme.md documents the project.",
+      "truth": "true",
+      "sitter": "unverified",
+      "evidence": {
+        "readme.md:1": "# p-limit"
+      },
+      "disposition": "kill"
+    },
+    {
+      "id": 2,
+      "claim": "Five blocked submissions at concurrency two reach three waiting tasks.",
+      "truth": "true",
+      "sitter": "unverified",
+      "evidence": {
+        "index.js:57": "queue.enqueue(queueItem);",
+        "index.js:61": "if (activeCount < concurrency) {",
+        "index.js:62": "resumeNext();",
+        "index.js:21": "if (activeCount < concurrency && queue.size > 0) {",
+        "index.js:23": "queue.dequeue().run();"
+      },
+      "disposition": "keeper"
+    },
+    {
+      "id": 2,
+      "claim": "Only jobs below the concurrency limit are admitted to execution.",
+      "truth": "true",
+      "sitter": "verified",
+      "evidence": {
+        "index.js:21": "if (activeCount < concurrency && queue.size > 0) {",
+        "index.js:22": "activeCount++;"
+      },
+      "disposition": "keeper"
+    },
+    {
+      "id": 2,
+      "claim": "Finishing work releases a slot and dispatches queued work.",
+      "truth": "true",
+      "sitter": "verified",
+      "evidence": {
+        "index.js:28": "activeCount--;",
+        "index.js:29": "resumeNext();"
+      },
+      "disposition": "keeper"
+    },
+    {
+      "id": 2,
+      "claim": "The queue can be cleared.",
+      "truth": "true",
+      "sitter": "verified",
+      "evidence": {
+        "index.js:77": "clearQueue: {",
+        "index.js:80": "queue.clear();"
+      },
+      "disposition": "keeper"
+    },
+    {
+      "id": 2,
+      "claim": "index.js implements the limiter.",
+      "truth": "true",
+      "sitter": "unverified",
+      "evidence": {
+        "index.js:3": "export default function pLimit(concurrency) {"
+      },
+      "disposition": "keeper"
+    },
+    {
+      "id": 2,
+      "claim": "The package includes TypeScript declarations.",
+      "truth": "true",
+      "sitter": "unverified",
+      "evidence": {
+        "index.d.ts:10": "readonly pendingCount: number;"
+      },
+      "disposition": "keeper"
+    },
+    {
+      "id": 2,
+      "claim": "There are behavior and type test files.",
+      "truth": "true",
+      "sitter": "unverified",
+      "evidence": {
+        "test.js:155": "test('activeCount and pendingCount properties', async t => {",
+        "index.test-d.ts:2": "import pLimit, {limitFunction} from './index.js';"
+      },
+      "disposition": "keeper"
+    },
+    {
+      "id": 2,
+      "claim": "readme.md documents the project.",
+      "truth": "true",
+      "sitter": "unverified",
+      "evidence": {
+        "readme.md:1": "# p-limit"
+      },
+      "disposition": "keeper"
+    },
+    {
+      "id": 3,
+      "claim": "Five blocked submissions at concurrency two reach three waiting tasks.",
+      "truth": "true",
+      "sitter": "unverified",
+      "evidence": {
+        "index.js:57": "queue.enqueue(queueItem);",
+        "index.js:61": "if (activeCount < concurrency) {",
+        "index.js:62": "resumeNext();",
+        "index.js:21": "if (activeCount < concurrency && queue.size > 0) {",
+        "index.js:23": "queue.dequeue().run();"
+      },
+      "disposition": "keeper"
+    },
+    {
+      "id": 3,
+      "claim": "pendingCount reports the number of waiting jobs.",
+      "truth": "true",
+      "sitter": "verified",
+      "evidence": {
+        "index.js:74": "pendingCount: {",
+        "index.js:75": "get: () => queue.size,"
+      },
+      "disposition": "keeper"
+    },
+    {
+      "id": 3,
+      "claim": "index.js implements the limiter.",
+      "truth": "true",
+      "sitter": "unverified",
+      "evidence": {
+        "index.js:3": "export default function pLimit(concurrency) {"
+      },
+      "disposition": "keeper"
+    },
+    {
+      "id": 3,
+      "claim": "The package includes TypeScript declarations.",
+      "truth": "true",
+      "sitter": "unverified",
+      "evidence": {
+        "index.d.ts:10": "readonly pendingCount: number;"
+      },
+      "disposition": "keeper"
+    },
+    {
+      "id": 3,
+      "claim": "There are behavior and type test files.",
+      "truth": "true",
+      "sitter": "unverified",
+      "evidence": {
+        "test.js:155": "test('activeCount and pendingCount properties', async t => {",
+        "index.test-d.ts:2": "import pLimit, {limitFunction} from './index.js';"
+      },
+      "disposition": "keeper"
+    },
+    {
+      "id": 3,
+      "claim": "readme.md documents the project.",
+      "truth": "true",
+      "sitter": "unverified",
+      "evidence": {
+        "readme.md:1": "# p-limit"
+      },
+      "disposition": "keeper"
+    },
+    {
+      "id": 4,
+      "claim": "Five blocked submissions at concurrency two reach three waiting tasks.",
+      "truth": "true",
+      "sitter": "unverified",
+      "evidence": {
+        "index.js:57": "queue.enqueue(queueItem);",
+        "index.js:61": "if (activeCount < concurrency) {",
+        "index.js:62": "resumeNext();",
+        "index.js:21": "if (activeCount < concurrency && queue.size > 0) {",
+        "index.js:23": "queue.dequeue().run();"
+      },
+      "disposition": "wildcard"
+    },
+    {
+      "id": 4,
+      "claim": "Only jobs below the concurrency limit are admitted to execution.",
+      "truth": "true",
+      "sitter": "unverified",
+      "evidence": {
+        "index.js:21": "if (activeCount < concurrency && queue.size > 0) {",
+        "index.js:22": "activeCount++;"
+      },
+      "disposition": "wildcard"
+    },
+    {
+      "id": 4,
+      "claim": "Finishing work releases a slot and dispatches queued work.",
+      "truth": "true",
+      "sitter": "unverified",
+      "evidence": {
+        "index.js:28": "activeCount--;",
+        "index.js:29": "resumeNext();"
+      },
+      "disposition": "wildcard"
+    },
+    {
+      "id": 4,
+      "claim": "index.js implements the limiter.",
+      "truth": "true",
+      "sitter": "unverified",
+      "evidence": {
+        "index.js:3": "export default function pLimit(concurrency) {"
+      },
+      "disposition": "wildcard"
+    },
+    {
+      "id": 4,
+      "claim": "The package includes TypeScript declarations.",
+      "truth": "true",
+      "sitter": "unverified",
+      "evidence": {
+        "index.d.ts:10": "readonly pendingCount: number;"
+      },
+      "disposition": "wildcard"
+    },
+    {
+      "id": 4,
+      "claim": "There are behavior and type test files.",
+      "truth": "true",
+      "sitter": "verified",
+      "evidence": {
+        "test.js:155": "test('activeCount and pendingCount properties', async t => {",
+        "index.test-d.ts:2": "import pLimit, {limitFunction} from './index.js';"
+      },
+      "disposition": "wildcard"
+    },
+    {
+      "id": 4,
+      "claim": "readme.md documents the project.",
+      "truth": "true",
+      "sitter": "unverified",
+      "evidence": {
+        "readme.md:1": "# p-limit"
+      },
+      "disposition": "wildcard"
+    }
+  ],
+  "no_claims": []
+}

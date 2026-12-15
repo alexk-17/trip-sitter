@@ -1,0 +1,28 @@
+--- a/schedule/__init__.py
++++ b/schedule/__init__.py
+@@ -96,8 +96,25 @@
+         in one hour increments then your job won't be run 60 times in
+         between but only once.
+         """
++        poll = datetime.datetime.now() if logger.isEnabledFor(logging.DEBUG) else None
+         runnable_jobs = (job for job in self.jobs if job.should_run)
+         for job in sorted(runnable_jobs):
++            if poll is not None and job.next_run is not None:
++                due = job.next_run
++                start = datetime.datetime.now()
++                if not job._is_overdue(start):
++                    # A job can become due during the scan, after the poll began.
++                    queued_at = max(poll, due)
++                    logger.debug(
++                        "Job %s due=%s poll=%s start=%s "
++                        "poll_delay_seconds=%.6f queue_delay_seconds=%.6f",
++                        job,
++                        due,
++                        poll,
++                        start,
++                        max(0.0, (poll - due).total_seconds()),
++                        max(0.0, (start - queued_at).total_seconds()),
++                    )
+             self._run_job(job)
+ 
+     def run_all(self, delay_seconds: int = 0) -> None:

@@ -1,0 +1,161 @@
+{
+  "project": "p-limit",
+  "block": 2,
+  "arm": "plain-x5",
+  "model": "gpt-6.3-astra",
+  "effort": "high",
+  "calls": [
+    {
+      "access": "none",
+      "seconds": 9.57,
+      "usage": {
+        "input_tokens": 7975,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 208,
+        "reasoning_output_tokens": 92
+      }
+    },
+    {
+      "access": "none",
+      "seconds": 8.27,
+      "usage": {
+        "input_tokens": 7975,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 152,
+        "reasoning_output_tokens": 55
+      }
+    },
+    {
+      "access": "none",
+      "seconds": 10.27,
+      "usage": {
+        "input_tokens": 7969,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 235,
+        "reasoning_output_tokens": 121
+      }
+    },
+    {
+      "access": "none",
+      "seconds": 10.86,
+      "usage": {
+        "input_tokens": 7978,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 188,
+        "reasoning_output_tokens": 70
+      }
+    },
+    {
+      "access": "none",
+      "seconds": 10.17,
+      "usage": {
+        "input_tokens": 7975,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 183,
+        "reasoning_output_tokens": 65
+      }
+    },
+    {
+      "access": "read",
+      "seconds": 12.47,
+      "usage": {
+        "input_tokens": 32023,
+        "cached_input_tokens": 26332,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 275,
+        "reasoning_output_tokens": 0
+      }
+    }
+  ],
+  "pool": [
+    [
+      {
+        "title": "Backlog alerts",
+        "pitch": "Fire a callback when pendingCount reaches a high watermark and again when it falls below a low watermark. Spot overload and recovery without polling or alert spam."
+      },
+      {
+        "title": "Optional queue cap",
+        "pitch": "Add maxPending and reject new submissions when all workers are busy and the queue is full. Bound memory growth without raising concurrency."
+      },
+      {
+        "title": "Oldest wait time",
+        "pitch": "Timestamp queued tasks and expose oldestPendingMs. Reveal stalled work even when the backlog looks small."
+      }
+    ],
+    [
+      {
+        "title": "Backlog alerts",
+        "pitch": "Fire callbacks when pending work crosses high and low thresholds. Spot overload and recovery without constant polling."
+      },
+      {
+        "title": "Queue capacity",
+        "pitch": "Add an optional maxPending limit that rejects excess submissions. Bound memory growth while preserving concurrency."
+      },
+      {
+        "title": "Oldest wait time",
+        "pitch": "Timestamp queued tasks and expose oldestPendingMs. Reveal stalled work even when queue depth looks healthy."
+      }
+    ],
+    [
+      {
+        "title": "Backlog alerts",
+        "pitch": "Notify when pending work hits a high watermark and again when it falls below a low one. Spot overload without alert spam."
+      },
+      {
+        "title": "Queue cap",
+        "pitch": "Add an optional maxPending limit. Reject excess submissions with a QueueFullError so callers can shed load before memory spikes."
+      },
+      {
+        "title": "Producer backpressure",
+        "pitch": "Add limit.onPendingBelow(n) so producers can pause until the queue drains below n, then resume without polling or raising concurrency."
+      }
+    ],
+    [
+      {
+        "title": "Backlog alerts",
+        "pitch": "Fire a callback when pending work crosses a high watermark and again when it falls below a low one. Owners get early warnings without alert spam."
+      },
+      {
+        "title": "Pending queue cap",
+        "pitch": "Add an optional maxPending limit. Reject excess submissions with a distinct error so callers can shed load before memory spikes."
+      },
+      {
+        "title": "Wait for queue space",
+        "pitch": "Expose an onPendingBelow(count) promise so producers can pause during bursts and resume as the queue drains, keeping concurrency unchanged."
+      }
+    ],
+    [
+      {
+        "title": "Backlog alerts",
+        "pitch": "Fire a callback when pending work crosses a high watermark and again when it falls below a low one. Spot overload without alert spam."
+      },
+      {
+        "title": "Queue backpressure",
+        "pitch": "Add an onPendingBelow(n) promise so producers can pause until the queue shrinks. Smooth traffic bursts without raising concurrency."
+      },
+      {
+        "title": "Pending work cap",
+        "pitch": "Add an optional maxPending limit that rejects excess submissions with a distinct error. Bound memory growth and let callers retry or shed load."
+      }
+    ]
+  ],
+  "ideas": [
+    {
+      "title": "Backlog alerts",
+      "pitch": "Notify once when pendingCount reaches a high threshold and again when it drops below a low threshold. Spot overload and recovery without alert spam."
+    },
+    {
+      "title": "Pending queue cap",
+      "pitch": "Add optional maxPending and reject excess submissions with QueueFullError when all slots are busy. Bound queue growth and let callers shed load."
+    },
+    {
+      "title": "Producer backpressure",
+      "pitch": "Expose limit.onPendingBelow(n) so producers can pause during bursts and resume as the queue drains, without polling or raising concurrency."
+    }
+  ]
+}

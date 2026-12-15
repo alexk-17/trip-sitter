@@ -1,0 +1,111 @@
+{
+  "source": "uthash-3-trip.json",
+  "claims": [
+    {
+      "id": 1,
+      "claim": "Buckets contain linked chains.",
+      "truth": "true",
+      "sitter": "unverified",
+      "evidence": {
+        "src/uthash.h:1131": "struct UT_hash_handle *hh_next;   /* next hh in bucket order        */"
+      },
+      "disposition": "kill"
+    },
+    {
+      "id": 1,
+      "claim": "A table tracks its number of buckets.",
+      "truth": "true",
+      "sitter": "unverified",
+      "evidence": {
+        "src/uthash.h:1095": "unsigned num_buckets, log2_num_buckets;"
+      },
+      "disposition": "kill"
+    },
+    {
+      "id": 2,
+      "claim": "The hash function can be overridden.",
+      "truth": "true",
+      "sitter": "verified",
+      "evidence": {
+        "src/uthash.h:87": "#ifndef HASH_FUNCTION",
+        "src/uthash.h:88": "#define HASH_FUNCTION(keyptr,keylen,hashv) HASH_JEN(keyptr, keylen, hashv)"
+      },
+      "disposition": "keeper"
+    },
+    {
+      "id": 2,
+      "claim": "Tables start with 32 buckets.",
+      "truth": "true",
+      "sitter": "verified",
+      "evidence": {
+        "src/uthash.h:129": "#define HASH_INITIAL_NUM_BUCKETS 32U     /* initial number of buckets        */",
+        "src/uthash.h:220": "(head)->hh.tbl->num_buckets = HASH_INITIAL_NUM_BUCKETS;                      \\"
+      },
+      "disposition": "keeper"
+    },
+    {
+      "id": 2,
+      "claim": "A chain of eight entries can exist without triggering expansion.",
+      "truth": "true",
+      "sitter": "verified",
+      "evidence": {
+        "src/uthash.h:131": "#define HASH_BKT_CAPACITY_THRESH 10U     /* expand when bucket count reaches */",
+        "src/uthash.h:777": "if ((_ha_head->count >= ((_ha_head->expand_mult + 1U) * HASH_BKT_CAPACITY_THRESH)) \\"
+      },
+      "disposition": "keeper"
+    },
+    {
+      "id": 3,
+      "claim": "Buckets contain linked chains.",
+      "truth": "true",
+      "sitter": "verified",
+      "evidence": {
+        "src/uthash.h:1131": "struct UT_hash_handle *hh_next;   /* next hh in bucket order        */"
+      },
+      "disposition": "keeper"
+    },
+    {
+      "id": 3,
+      "claim": "A chain of eight entries can exist without triggering expansion.",
+      "truth": "true",
+      "sitter": "unverified",
+      "evidence": {
+        "src/uthash.h:131": "#define HASH_BKT_CAPACITY_THRESH 10U     /* expand when bucket count reaches */",
+        "src/uthash.h:777": "if ((_ha_head->count >= ((_ha_head->expand_mult + 1U) * HASH_BKT_CAPACITY_THRESH)) \\"
+      },
+      "disposition": "keeper"
+    },
+    {
+      "id": 4,
+      "claim": "The length of each bucket is stored.",
+      "truth": "true",
+      "sitter": "verified",
+      "evidence": {
+        "src/uthash.h:1071": "unsigned count;"
+      },
+      "disposition": "wildcard"
+    },
+    {
+      "id": 4,
+      "claim": "A table tracks its number of buckets.",
+      "truth": "true",
+      "sitter": "verified",
+      "evidence": {
+        "src/uthash.h:1095": "unsigned num_buckets, log2_num_buckets;"
+      },
+      "disposition": "wildcard"
+    },
+    {
+      "id": 4,
+      "claim": "A chain of eight entries can exist without triggering expansion.",
+      "truth": "true",
+      "sitter": "unverified",
+      "evidence": {
+        "src/uthash.h:131": "#define HASH_BKT_CAPACITY_THRESH 10U     /* expand when bucket count reaches */",
+        "src/uthash.h:777": "if ((_ha_head->count >= ((_ha_head->expand_mult + 1U) * HASH_BKT_CAPACITY_THRESH)) \\"
+      },
+      "disposition": "wildcard"
+    }
+  ],
+  "no_claims": []
+}

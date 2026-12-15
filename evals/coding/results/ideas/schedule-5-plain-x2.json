@@ -1,0 +1,86 @@
+{
+  "project": "schedule",
+  "block": 5,
+  "arm": "plain-x2",
+  "model": "gpt-6.3-astra",
+  "effort": "high",
+  "calls": [
+    {
+      "access": "none",
+      "seconds": 11.22,
+      "usage": {
+        "input_tokens": 7993,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 275,
+        "reasoning_output_tokens": 155
+      }
+    },
+    {
+      "access": "none",
+      "seconds": 8.55,
+      "usage": {
+        "input_tokens": 7993,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 184,
+        "reasoning_output_tokens": 57
+      }
+    },
+    {
+      "access": "read",
+      "seconds": 21.86,
+      "usage": {
+        "input_tokens": 40443,
+        "cached_input_tokens": 36106,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 643,
+        "reasoning_output_tokens": 0
+      }
+    }
+  ],
+  "pool": [
+    [
+      {
+        "title": "Trace late starts",
+        "pitch": "Opt into debug logs showing due time, poll time and actual start time to distinguish polling delays from jobs waiting in line."
+      },
+      {
+        "title": "Explain a job on demand",
+        "pitch": "Add a read-only Job.explain() reporting last run, next run, deadline and current eligibility so maintainers can see why a job is waiting."
+      },
+      {
+        "title": "Explain disappearing jobs",
+        "pitch": "Log cancellation reasons at debug level, distinguishing expired deadlines from explicit CancelJob returns so maintainers can trace missing runs."
+      }
+    ],
+    [
+      {
+        "title": "Explain a job’s status",
+        "pitch": "Add a read-only job.explain() showing last run, next run, deadline and current time. Reveal whether the job is waiting, overdue or past its deadline."
+      },
+      {
+        "title": "Spot polling gaps",
+        "pitch": "Track the last two run_pending() calls and log when a job fell due between them. Show how late polling delayed execution."
+      },
+      {
+        "title": "Trace blocked jobs",
+        "pitch": "Add opt-in debug logs for job starts, durations and exceptions. Expose slow jobs and failures that prevented later jobs from running."
+      }
+    ]
+  ],
+  "ideas": [
+    {
+      "title": "Trace late starts",
+      "pitch": "Add opt-in debug logs with due time, poll time and actual start time. Separate polling gaps from delays caused by earlier jobs."
+    },
+    {
+      "title": "Explain a job on demand",
+      "pitch": "Add a read-only Job.explain() showing current time, last run, next run and deadline. Reveal whether the job is waiting, due or expired."
+    },
+    {
+      "title": "Explain disappearing jobs",
+      "pitch": "Log distinct cancellation reasons for expired deadlines, next runs beyond deadlines and explicit CancelJob returns. Show why a job stopped firing."
+    }
+  ]
+}

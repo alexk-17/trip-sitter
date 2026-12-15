@@ -1,0 +1,196 @@
+{
+  "project": "algorithms",
+  "block": 1,
+  "arm": "trip",
+  "model": "gpt-6.3-astra",
+  "effort": "high",
+  "calls": [
+    {
+      "access": "none",
+      "seconds": 10.33,
+      "usage": {
+        "input_tokens": 7968,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 268,
+        "reasoning_output_tokens": 175
+      }
+    },
+    {
+      "access": "none",
+      "seconds": 13.69,
+      "usage": {
+        "input_tokens": 8063,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 304,
+        "reasoning_output_tokens": 112
+      }
+    },
+    {
+      "access": "none",
+      "seconds": 18.28,
+      "usage": {
+        "input_tokens": 8062,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 365,
+        "reasoning_output_tokens": 167
+      }
+    },
+    {
+      "access": "none",
+      "seconds": 12.57,
+      "usage": {
+        "input_tokens": 8440,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 310,
+        "reasoning_output_tokens": 102
+      }
+    },
+    {
+      "access": "read",
+      "seconds": 25.58,
+      "usage": {
+        "input_tokens": 52068,
+        "cached_input_tokens": 46939,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 771,
+        "reasoning_output_tokens": 44
+      }
+    },
+    {
+      "access": "none",
+      "seconds": 7.53,
+      "usage": {
+        "input_tokens": 8267,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 191,
+        "reasoning_output_tokens": 110
+      }
+    }
+  ],
+  "report": {
+    "status": "complete",
+    "problem": "algorithms (Python). Help a learner see why two sorting algorithms behave differently on their own input without changing the ordinary sort results. Propose small, concrete features. No new dependencies.",
+    "ideas": [
+      {
+        "id": 1,
+        "operator": "inversion",
+        "idea": {
+          "title": "The Invisible Work Replay",
+          "pitch": "I'd bury every comparison behind an unchanged list. Flip that into an opt-in trace showing compared values, decisions and running counts for both sorts on your input. On [1, 2, 3, 4], insertion stops at 3 while selection scans through 6. Use plain Python callbacks. Test both results against ordinary runs."
+        },
+        "critique": {
+          "id": 1,
+          "failure": "A callback inside the shift loop misses comparisons that stop insertion sort.",
+          "check": "Trace [1,2,3,4]. Expect 3 insertion events and 6 selection events."
+        },
+        "decision": {
+          "id": 1,
+          "novelty": 3,
+          "usefulness": 5,
+          "feasibility": 5,
+          "verdict": "keeper",
+          "reason": "Count every value comparison, including failed checks that stop insertion.",
+          "file": "algorithms/sorting/insertion_sort.py",
+          "grounding": "The while condition yields 3 value comparisons on sorted input of length 4. Callback support and traced result parity are unverified."
+        }
+      },
+      {
+        "id": 4,
+        "operator": "cross-domain analogy",
+        "idea": {
+          "title": "The Comparison Ossuary",
+          "pitch": "I'd borrow the numbered mounts used to reconstruct skeletons. Opt in and each comparison would grow a labeled ASCII rib. One row per pass. On [1, 2, 3, 4], insertion grows 1+1+1 ribs. Selection grows 3+2+1. Inspect any rib to see which values met. No dependencies. Both skeletons would have to pass tests against ordinary sort results."
+        },
+        "critique": {
+          "id": 4,
+          "failure": "Ribs store indices, so inspection shows values from the sorted list.",
+          "check": "Sort [3,1,2] and inspect selection’s first rib. It should show 3 and 1, not 1 and 2."
+        },
+        "decision": {
+          "id": 4,
+          "novelty": 5,
+          "usefulness": 5,
+          "feasibility": 4,
+          "verdict": "keeper",
+          "reason": "Pass-by-pass rows make extra work visible. Capture values before swaps.",
+          "file": "algorithms/sorting/selection_sort.py",
+          "grounding": "The nested loops yield 3+2+1 comparisons for four elements. ASCII rendering and snapshot accuracy are unverified."
+        }
+      },
+      {
+        "id": 2,
+        "operator": "inversion",
+        "idea": {
+          "title": "The Counterfeit Finish Line",
+          "pitch": "I'd declare victory after three comparisons and dare you to catch the lie. Add an opt-in replay that freezes both traces at step 3. Guess which sort still owes work, then reveal the remaining comparisons. On [1, 2, 3, 4], insertion owes zero and selection owes three. Record steps in Python lists. Test that replay leaves both sort results unchanged."
+        },
+        "critique": {
+          "id": 2,
+          "failure": "The replay assumes insertion always finishes at step 3.",
+          "check": "Freeze [4,3,2,1] at step 3. Both sorts should reveal 3 more comparisons."
+        },
+        "decision": {
+          "id": 2,
+          "novelty": 5,
+          "usefulness": 4,
+          "feasibility": 4,
+          "verdict": "wildcard",
+          "reason": "The prediction game could teach early stopping. Reveal actual remaining events for any input.",
+          "file": "algorithms/sorting/insertion_sort.py",
+          "grounding": "Reverse-sorted input of length 4 requires 6 value comparisons, leaving 3 after the pause. Replay behavior is unverified."
+        }
+      },
+      {
+        "id": 3,
+        "operator": "cross-domain analogy",
+        "idea": {
+          "title": "The Traveling List",
+          "pitch": "I'd lend each sort a copy of your input. An optional trace would log every comparison on a museum condition report. On [1, 2, 3, 4], insertion stops at each ordered neighbor for 3 checks. Selection scans every remaining candidate for 6. Tests would compare both returns with ordinary runs. Pure Python."
+        },
+        "critique": {
+          "id": 3,
+          "failure": "Comparing returns alone can hide a broken in-place sort when both runs return None.",
+          "check": "Run each sort with and without tracing on fresh copies of [3,1,2]. Check both returns and final lists."
+        },
+        "decision": {
+          "id": 3,
+          "novelty": 2,
+          "usefulness": 3,
+          "feasibility": 5,
+          "verdict": "kill",
+          "reason": "Fresh copies are useful test hygiene, but the report adds little beyond the stronger trace.",
+          "file": "tests/test_sorting.py",
+          "grounding": "Existing tests check sorted returns from both sorts. Trace parity and explicit mutation checks are unverified."
+        }
+      }
+    ],
+    "brief": {
+      "goal": "Propose an opt-in comparison trace and step counter for two Python sorts on the learner’s own input.",
+      "constraints": "No new dependencies. Preserve ordinary sort results. Assume standard insertion and selection sorts exist in algorithms.",
+      "success": "On [1, 2, 3, 4], the trace shows insertion sort stopping after 3 comparisons and selection sort scanning through 6. Tests confirm both results match ordinary runs."
+    },
+    "integration": {
+      "experiment": "Run both sorts on fresh copies of [1,2,3,4] with tracing on and off. Fail if insertion records anything but 3 stop decisions, selection records anything but 6 comparisons, or either result changes.",
+      "first_step": "Add one failing unittest using trace=events.append. Assert compared values, decisions, running counts and result parity."
+    }
+  },
+  "ideas": [
+    {
+      "title": "The Invisible Work Replay",
+      "pitch": "I'd bury every comparison behind an unchanged list. Flip that into an opt-in trace showing compared values, decisions and running counts for both sorts on your input. On [1, 2, 3, 4], insertion stops at 3 while selection scans through 6. Use plain Python callbacks. Test both results against ordinary runs."
+    },
+    {
+      "title": "The Comparison Ossuary",
+      "pitch": "I'd borrow the numbered mounts used to reconstruct skeletons. Opt in and each comparison would grow a labeled ASCII rib. One row per pass. On [1, 2, 3, 4], insertion grows 1+1+1 ribs. Selection grows 3+2+1. Inspect any rib to see which values met. No dependencies. Both skeletons would have to pass tests against ordinary sort results."
+    },
+    {
+      "title": "The Counterfeit Finish Line",
+      "pitch": "I'd declare victory after three comparisons and dare you to catch the lie. Add an opt-in replay that freezes both traces at step 3. Guess which sort still owes work, then reveal the remaining comparisons. On [1, 2, 3, 4], insertion owes zero and selection owes three. Record steps in Python lists. Test that replay leaves both sort results unchanged."
+    }
+  ]
+}

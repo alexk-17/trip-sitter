@@ -1,0 +1,86 @@
+{
+  "project": "inih",
+  "block": 2,
+  "arm": "plain-x2",
+  "model": "gpt-6.3-astra",
+  "effort": "high",
+  "calls": [
+    {
+      "access": "none",
+      "seconds": 11.99,
+      "usage": {
+        "input_tokens": 7973,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 208,
+        "reasoning_output_tokens": 80
+      }
+    },
+    {
+      "access": "none",
+      "seconds": 14.06,
+      "usage": {
+        "input_tokens": 7970,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 271,
+        "reasoning_output_tokens": 129
+      }
+    },
+    {
+      "access": "read",
+      "seconds": 15.05,
+      "usage": {
+        "input_tokens": 51492,
+        "cached_input_tokens": 42231,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 358,
+        "reasoning_output_tokens": 0
+      }
+    }
+  ],
+  "pool": [
+    [
+      {
+        "title": "Explain parse failures",
+        "pitch": "Add an optional stream parser variant that reports line, column and a compact error code. Callers can pinpoint missing brackets or separators without storing input."
+      },
+      {
+        "title": "Flag overlong lines",
+        "pitch": "Detect when a line exceeds the fixed buffer, drain its remainder and report one error. Prevent fragments from becoming misleading configuration entries."
+      },
+      {
+        "title": "Catch unknown and repeated keys",
+        "pitch": "Provide a handler example using a static key table and one bit per known key. Flag typos and duplicate assignments without heap allocation or parser API changes."
+      }
+    ],
+    [
+      {
+        "title": "Pinpoint the first error",
+        "pitch": "Add an optional stream parsing entry point that fills a caller-owned struct with line, column and error code. Distinguish missing brackets, missing separators and handler rejection without allocating memory."
+      },
+      {
+        "title": "Catch overlong lines",
+        "pitch": "Offer a strict mode that detects truncated lines, drains the remaining input through the next newline and reports one error. Prevent stray fragments from becoming bogus settings."
+      },
+      {
+        "title": "Stream diagnostics as they happen",
+        "pitch": "Add an optional error callback that emits one diagnostic at a time while parsing continues. Developers can find multiple mistakes in one pass without storing an error list."
+      }
+    ]
+  ],
+  "ideas": [
+    {
+      "title": "Explain errors as they happen",
+      "pitch": "Add an optional stream API with a callback reporting line, byte column and error code. Pinpoint syntax failures and handler rejections without storing diagnostics."
+    },
+    {
+      "title": "Reject truncated lines",
+      "pitch": "Add a strict mode that skips the truncated prefix after draining an overlong line. Report one error and prevent partial settings from reaching the handler."
+    },
+    {
+      "title": "Catch unknown and duplicate keys",
+      "pitch": "Provide a handler example using a static section-key table and one bit per entry. With multiline parsing disabled, flag typos and duplicate assignments without heap allocation."
+    }
+  ]
+}

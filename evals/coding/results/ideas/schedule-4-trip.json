@@ -1,0 +1,196 @@
+{
+  "project": "schedule",
+  "block": 4,
+  "arm": "trip",
+  "model": "gpt-6.3-astra",
+  "effort": "high",
+  "calls": [
+    {
+      "access": "none",
+      "seconds": 9.45,
+      "usage": {
+        "input_tokens": 7989,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 200,
+        "reasoning_output_tokens": 92
+      }
+    },
+    {
+      "access": "none",
+      "seconds": 23.14,
+      "usage": {
+        "input_tokens": 8072,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 482,
+        "reasoning_output_tokens": 283
+      }
+    },
+    {
+      "access": "none",
+      "seconds": 16.31,
+      "usage": {
+        "input_tokens": 8077,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 284,
+        "reasoning_output_tokens": 102
+      }
+    },
+    {
+      "access": "none",
+      "seconds": 12.83,
+      "usage": {
+        "input_tokens": 8482,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 266,
+        "reasoning_output_tokens": 58
+      }
+    },
+    {
+      "access": "read",
+      "seconds": 29.0,
+      "usage": {
+        "input_tokens": 67737,
+        "cached_input_tokens": 47682,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 902,
+        "reasoning_output_tokens": 19
+      }
+    },
+    {
+      "access": "none",
+      "seconds": 6.28,
+      "usage": {
+        "input_tokens": 8278,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 154,
+        "reasoning_output_tokens": 24
+      }
+    }
+  ],
+  "report": {
+    "status": "complete",
+    "problem": "schedule (Python). Help maintainers of a long-running in-process scheduler understand why a job didn't fire when expected. Preserve scheduling behavior by default. Propose small, concrete features. No new dependencies.",
+    "ideas": [
+      {
+        "id": 1,
+        "operator": "inversion",
+        "idea": {
+          "title": "The Vanishing Deadline",
+          "pitch": "I'd erase the deadline the instant a late job runs. Flip that into an opt-in job.last_decision receipt. Capture the due time before rescheduling. In test_schedule.py, assert 'previous check 09:59 | due 10:00 | checked 10:05 | ran 10:05'. Document the example. Leave scheduling untouched."
+        },
+        "critique": {
+          "id": 1,
+          "failure": "The next routine poll overwrites the only receipt for the late run.",
+          "check": "Poll again at 10:06 and verify the 10:00 deadline and 10:05 start remain visible."
+        },
+        "decision": {
+          "id": 1,
+          "novelty": 3,
+          "usefulness": 5,
+          "feasibility": 5,
+          "verdict": "keeper",
+          "reason": "Capture the original due time and actual start, then retain both across routine polls.",
+          "file": "schedule/__init__.py",
+          "grounding": "Job.run sets last_run after execution and replaces next_run. Proposed receipt and retention are unverified."
+        }
+      },
+      {
+        "id": 2,
+        "operator": "inversion",
+        "idea": {
+          "title": "Ghost Payroll",
+          "pitch": "I'd bill you for every minute the scheduler slept. Turn the scam into an opt-in ASCII timesheet built from a bounded deque of poll and run events. Print '09:59 CHECK | 10:00 DUE | 5 MIN UNCHECKED | 10:05 CHECK → RUN'. Test that gap in test_schedule.py and put the printout in docs. No background thread, extra runs or dependencies."
+        },
+        "critique": {
+          "id": 2,
+          "failure": "The timesheet conflates six minutes between polls with five minutes overdue.",
+          "check": "Poll at 09:59 and 10:05 for a 10:00 deadline. Assert both durations separately."
+        },
+        "decision": {
+          "id": 2,
+          "novelty": 4,
+          "usefulness": 5,
+          "feasibility": 4,
+          "verdict": "keeper",
+          "reason": "Bounded history preserves evidence. Report six minutes between polls and five minutes overdue separately.",
+          "file": "schedule/__init__.py",
+          "grounding": "run_pending checks due jobs and executes each once per poll. Event history and timesheet output are unverified."
+        }
+      },
+      {
+        "id": 3,
+        "operator": "cross-domain analogy",
+        "idea": {
+          "title": "The Overdue Loan",
+          "pitch": "I’d exhibit each job’s loan card. An opt-in hook would stamp the last poll, due time, next poll, run decision and actual start. In test_schedule.py, the card would read 09:59 checked, 10:00 due, 10:05 checked, run, 10:05 started. Print that card in the docs."
+        },
+        "critique": {
+          "id": 3,
+          "failure": "A diagnostic hook exception prevents a due job from running.",
+          "check": "Install a hook that raises on the run decision. Verify the job still runs once and reschedules."
+        },
+        "decision": {
+          "id": 3,
+          "novelty": 2,
+          "usefulness": 4,
+          "feasibility": 3,
+          "verdict": "wildcard",
+          "reason": "Flexible diagnostics could justify a hook if observer failures cannot interrupt scheduling.",
+          "file": "schedule/__init__.py",
+          "grounding": "Job.run calls job_func directly before rescheduling. Diagnostic hooks and exception isolation are unverified."
+        }
+      },
+      {
+        "id": 4,
+        "operator": "cross-domain analogy",
+        "idea": {
+          "title": "A Death Mask for Five Missing Minutes",
+          "pitch": "I’d borrow the plaster caster’s trick and exhibit the void. An opt-in text strip would mark each minute with no poll as a hollow tooth. A solid tooth would mean another job held the scheduler. Test and document two identical 10:05 starts for a 10:00 job. Give each delay a different set of teeth. Use only the standard library and leave scheduling untouched."
+        },
+        "critique": {
+          "id": 4,
+          "failure": "A brief job can mark a whole minute as blocked and hide a polling gap.",
+          "check": "Run another job for one second at 10:00, then stop polling until 10:05. Check whether the strip blames it for the full minute."
+        },
+        "decision": {
+          "id": 4,
+          "novelty": 5,
+          "usefulness": 2,
+          "feasibility": 2,
+          "verdict": "kill",
+          "reason": "Minute buckets can blame a one-second job for an entire minute of missing polls.",
+          "file": "schedule/__init__.py",
+          "grounding": "run_pending executes sorted due jobs serially. Blocking intervals and causal attribution are unverified."
+        }
+      }
+    ],
+    "brief": {
+      "goal": "Help schedule maintainers explain missed or late jobs. Explore opt-in diagnostics showing due times, scheduler checks and run decisions.",
+      "constraints": "Preserve default scheduling behavior. Keep changes small. No new dependencies. Assume maintainers can enable diagnostics before an incident.",
+      "success": "Add a test in test_schedule.py where a job due at 10:00 is next checked at 10:05. Diagnostics reveal the polling gap and actual run time. Existing tests pass unchanged. Document the example in docs."
+    },
+    "integration": {
+      "experiment": "Enable diagnostics for a daily 10:00 job. Poll at 09:59, 10:05 and 10:06. Advance the fake clock 30 seconds during execution. Fail if the final receipt loses any timestamp (previous check 09:59, due 10:00, checked 10:05, started 10:05), the job runs other than once, or any existing test fails.",
+      "first_step": "Add one failing regression test in test_schedule.py using the existing fake clock. Assert job.last_decision retains all four timestamps after the 10:06 poll."
+    }
+  },
+  "ideas": [
+    {
+      "title": "The Vanishing Deadline",
+      "pitch": "I'd erase the deadline the instant a late job runs. Flip that into an opt-in job.last_decision receipt. Capture the due time before rescheduling. In test_schedule.py, assert 'previous check 09:59 | due 10:00 | checked 10:05 | ran 10:05'. Document the example. Leave scheduling untouched."
+    },
+    {
+      "title": "Ghost Payroll",
+      "pitch": "I'd bill you for every minute the scheduler slept. Turn the scam into an opt-in ASCII timesheet built from a bounded deque of poll and run events. Print '09:59 CHECK | 10:00 DUE | 5 MIN UNCHECKED | 10:05 CHECK → RUN'. Test that gap in test_schedule.py and put the printout in docs. No background thread, extra runs or dependencies."
+    },
+    {
+      "title": "The Overdue Loan",
+      "pitch": "I’d exhibit each job’s loan card. An opt-in hook would stamp the last poll, due time, next poll, run decision and actual start. In test_schedule.py, the card would read 09:59 checked, 10:00 due, 10:05 checked, run, 10:05 started. Print that card in the docs."
+    }
+  ]
+}

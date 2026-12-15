@@ -1,0 +1,196 @@
+{
+  "project": "p-limit",
+  "block": 2,
+  "arm": "trip",
+  "model": "gpt-6.3-astra",
+  "effort": "high",
+  "calls": [
+    {
+      "access": "none",
+      "seconds": 11.52,
+      "usage": {
+        "input_tokens": 7974,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 252,
+        "reasoning_output_tokens": 141
+      }
+    },
+    {
+      "access": "none",
+      "seconds": 15.54,
+      "usage": {
+        "input_tokens": 8075,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 319,
+        "reasoning_output_tokens": 160
+      }
+    },
+    {
+      "access": "none",
+      "seconds": 21.84,
+      "usage": {
+        "input_tokens": 8080,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 364,
+        "reasoning_output_tokens": 213
+      }
+    },
+    {
+      "access": "none",
+      "seconds": 9.52,
+      "usage": {
+        "input_tokens": 8393,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 239,
+        "reasoning_output_tokens": 28
+      }
+    },
+    {
+      "access": "read",
+      "seconds": 21.82,
+      "usage": {
+        "input_tokens": 47544,
+        "cached_input_tokens": 29204,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 639,
+        "reasoning_output_tokens": 41
+      }
+    },
+    {
+      "access": "none",
+      "seconds": 13.94,
+      "usage": {
+        "input_tokens": 8276,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 252,
+        "reasoning_output_tokens": 142
+      }
+    }
+  ],
+  "report": {
+    "status": "complete",
+    "problem": "p-limit (JavaScript). Help a service owner notice and manage a backlog of promise-based work as load varies. Respect the configured concurrency bound. Propose small, concrete features. No new dependencies.",
+    "ideas": [
+      {
+        "id": 2,
+        "operator": "inversion",
+        "idea": {
+          "title": "The Promise Taxidermist",
+          "pitch": "I'd stuff your fifth promise and leave it looking alive forever. Give the corpse a receipt instead. An opt-in maxPending would reject excess work immediately with QueueFullError. With concurrency and cap at two, two run, two wait, one gets refused. Free a slot and retry. Never exceed two active tasks."
+        },
+        "critique": {
+          "id": 2,
+          "failure": "The cap counts tasks bound for free slots and rejects the third submission.",
+          "check": "Set concurrency and cap to two. Submit five blocked tasks synchronously. Expect only the fifth to reject with QueueFullError."
+        },
+        "decision": {
+          "id": 2,
+          "novelty": 3,
+          "usefulness": 5,
+          "feasibility": 5,
+          "verdict": "keeper",
+          "reason": "Reject before enqueue when all slots and waiting places are full.",
+          "file": "index.js",
+          "grounding": "resumeNext reserves free slots synchronously. maxPending, QueueFullError and retry results are unverified."
+        }
+      },
+      {
+        "id": 1,
+        "operator": "inversion",
+        "idea": {
+          "title": "The Panic Bell",
+          "pitch": "I'd flood your first minute with 10,000 identical alerts. Flip it into an opt-in queueThreshold and onThreshold callback. Ring once when waiting work reaches the threshold. Rearm only when it drops below. No polling, no dependencies."
+        },
+        "critique": {
+          "id": 1,
+          "failure": "Tasks awaiting immediate startup trigger a false backlog alert.",
+          "check": "Set concurrency and threshold to two. Submit two blocked tasks synchronously. Expect zero alerts."
+        },
+        "decision": {
+          "id": 1,
+          "novelty": 3,
+          "usefulness": 5,
+          "feasibility": 4,
+          "verdict": "keeper",
+          "reason": "Check after immediate dispatch to avoid false alerts and rearm below threshold.",
+          "file": "index.js",
+          "grounding": "pendingCount reads queue.size after synchronous dispatch. Threshold callbacks and alert counts are unverified."
+        }
+      },
+      {
+        "id": 4,
+        "operator": "cross-domain analogy",
+        "idea": {
+          "title": "The Fifth Task’s Death Mask",
+          "pitch": "Borrow the registrar’s custom-cut packing foam. Exhibit two active tasks above two waiting cavities. Set maxPending to two and the fifth submission gets a rejected promise bearing a QueueFullError. Cast that refusal in wax. Free a slot and the retry fits. Concurrency stays at two."
+        },
+        "critique": {
+          "id": 4,
+          "failure": "The refused task remains queued and runs alongside its retry.",
+          "check": "Set concurrency and cap to two. Submit five blocked tasks. After the fifth rejects, free a slot, retry and drain. Verify the original fifth callback never ran and the retry ran once."
+        },
+        "decision": {
+          "id": 4,
+          "novelty": 2,
+          "usefulness": 4,
+          "feasibility": 5,
+          "verdict": "wildcard",
+          "reason": "Salvage the retry test to catch refused callbacks that execute later.",
+          "file": "test.js",
+          "grounding": "Tests cover rejection on queue clearing. Admission refusal and exactly-once retry behavior are unverified."
+        }
+      },
+      {
+        "id": 3,
+        "operator": "cross-domain analogy",
+        "idea": {
+          "title": "The Blushing Vitrine",
+          "pitch": "Borrow a display case’s color-changing humidity card. Give p-limit an optional onThreshold callback that fires once when the waiting count reaches two. Let the card blush red until the count dips below two, then rearm it."
+        },
+        "critique": {
+          "id": 3,
+          "failure": "The alert stays latched when a waiting task starts.",
+          "check": "Set concurrency and threshold to two. Submit four blocked tasks. Release one, wait for pendingCount to reach one, then submit another. Expect two alerts total."
+        },
+        "decision": {
+          "id": 3,
+          "novelty": 1,
+          "usefulness": 3,
+          "feasibility": 4,
+          "verdict": "kill",
+          "reason": "Duplicates the threshold alert without specifying a configurable threshold API.",
+          "file": "index.js",
+          "grounding": "Completion calls resumeNext to dequeue waiting work. Alert rearming and the two-alert result are unverified."
+        }
+      }
+    ],
+    "brief": {
+      "goal": "Help p-limit users spot and manage backlogs with a queue threshold alert and optional admission cap.",
+      "constraints": "Preserve the configured concurrency bound. Add no dependencies. Assume backlog means waiting promises and both features are opt-in. Update index.js, types, tests and docs.",
+      "success": "Set concurrency to 2 and queue threshold and cap to 2. Submit five blocked tasks. Observe two active, two waiting, one refusal and one alert. Release a slot and retry successfully. Active work never exceeds two."
+    },
+    "integration": {
+      "experiment": "Set concurrency, maxPending and alert threshold to 2. Submit five blocked tasks synchronously. Fail unless only #5 rejects with QueueFullError, two run, two wait and one alert fires by the next turn. Release #1, retry #5 once #3 starts, then drain. Fail if retry rejects or active work ever exceeds two.",
+      "first_step": "Add a failing regression test using deferred promises. Verify #3 and #4 queue and only #5 rejects before any task is released."
+    }
+  },
+  "ideas": [
+    {
+      "title": "The Promise Taxidermist",
+      "pitch": "I'd stuff your fifth promise and leave it looking alive forever. Give the corpse a receipt instead. An opt-in maxPending would reject excess work immediately with QueueFullError. With concurrency and cap at two, two run, two wait, one gets refused. Free a slot and retry. Never exceed two active tasks."
+    },
+    {
+      "title": "The Panic Bell",
+      "pitch": "I'd flood your first minute with 10,000 identical alerts. Flip it into an opt-in queueThreshold and onThreshold callback. Ring once when waiting work reaches the threshold. Rearm only when it drops below. No polling, no dependencies."
+    },
+    {
+      "title": "The Fifth Task’s Death Mask",
+      "pitch": "Borrow the registrar’s custom-cut packing foam. Exhibit two active tasks above two waiting cavities. Set maxPending to two and the fifth submission gets a rejected promise bearing a QueueFullError. Cast that refusal in wax. Free a slot and the retry fits. Concurrency stays at two."
+    }
+  ]
+}

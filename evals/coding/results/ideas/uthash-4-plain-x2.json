@@ -1,0 +1,86 @@
+{
+  "project": "uthash",
+  "block": 4,
+  "arm": "plain-x2",
+  "model": "gpt-6.3-astra",
+  "effort": "high",
+  "calls": [
+    {
+      "access": "none",
+      "seconds": 12.68,
+      "usage": {
+        "input_tokens": 7948,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 213,
+        "reasoning_output_tokens": 98
+      }
+    },
+    {
+      "access": "none",
+      "seconds": 11.42,
+      "usage": {
+        "input_tokens": 7945,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 243,
+        "reasoning_output_tokens": 124
+      }
+    },
+    {
+      "access": "read",
+      "seconds": 23.07,
+      "usage": {
+        "input_tokens": 52520,
+        "cached_input_tokens": 47200,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 599,
+        "reasoning_output_tokens": 0
+      }
+    }
+  ],
+  "pool": [
+    [
+      {
+        "title": "On-demand bucket stats",
+        "pitch": "Add HASH_BUCKET_STATS to report empty buckets, longest chain and average successful lookup cost. Spot skew with one scan and zero overhead between calls."
+      },
+      {
+        "title": "Opt-in lookup tracing",
+        "pitch": "Add a compile-time hook that reports chain nodes visited per hit or miss. Reveal hot buckets that dominate production latency."
+      },
+      {
+        "title": "Expansion diagnostics",
+        "pitch": "Provide a drop-in example using existing expansion hooks to log bucket growth, nonideal item counts and disabled expansion. Show when resizing stops helping."
+      }
+    ],
+    [
+      {
+        "title": "Bucket health snapshot",
+        "pitch": "Add an on-demand macro that reports empty buckets, longest chain and chain-length histogram. Spot skew without adding work to normal operations."
+      },
+      {
+        "title": "Expansion diagnostics",
+        "pitch": "Provide a ready-to-use example for the existing expansion hooks that logs bucket growth and ineffective expansions. Reveal when resizing stops helping."
+      },
+      {
+        "title": "Lookup probe counter",
+        "pitch": "Add an opt-in lookup macro that returns the number of entries examined. Let maintainers sample expensive lookups while leaving ordinary lookups untouched."
+      }
+    ]
+  ],
+  "ideas": [
+    {
+      "title": "Bucket health snapshot",
+      "pitch": "Add HASH_BUCKET_STATS to scan existing bucket counts for empty buckets, longest chain and a chain-length histogram. Expose skew with zero overhead between calls."
+    },
+    {
+      "title": "Sampled lookup costs",
+      "pitch": "Add HASH_FIND_COUNTED to report entries visited on each sampled hit or miss. Pinpoint costly lookups while leaving ordinary searches untouched."
+    },
+    {
+      "title": "Expansion diagnostics",
+      "pitch": "Extend the existing hook examples to log bucket growth, nonideal item counts and consecutive ineffective expansions. Show why resizing stops helping and when uthash disables it."
+    }
+  ]
+}

@@ -1,0 +1,101 @@
+{
+  "source": "p-limit-2-trip.json",
+  "claims": [
+    {
+      "id": 1,
+      "claim": "Submitted work can wait in a queue.",
+      "truth": "true",
+      "sitter": "verified",
+      "evidence": {
+        "index.js:57": "queue.enqueue(queueItem);"
+      },
+      "disposition": "keeper"
+    },
+    {
+      "id": 2,
+      "claim": "Submitted work can wait in a queue.",
+      "truth": "true",
+      "sitter": "verified",
+      "evidence": {
+        "index.js:57": "queue.enqueue(queueItem);"
+      },
+      "disposition": "keeper"
+    },
+    {
+      "id": 2,
+      "claim": "Only jobs below the concurrency limit are admitted to execution.",
+      "truth": "true",
+      "sitter": "verified",
+      "evidence": {
+        "index.js:21": "if (activeCount < concurrency && queue.size > 0) {",
+        "index.js:22": "activeCount++;"
+      },
+      "disposition": "keeper"
+    },
+    {
+      "id": 2,
+      "claim": "Finishing work releases a slot and dispatches queued work.",
+      "truth": "true",
+      "sitter": "unverified",
+      "evidence": {
+        "index.js:28": "activeCount--;",
+        "index.js:29": "resumeNext();"
+      },
+      "disposition": "keeper"
+    },
+    {
+      "id": 3,
+      "claim": "Submitted work can wait in a queue.",
+      "truth": "true",
+      "sitter": "verified",
+      "evidence": {
+        "index.js:57": "queue.enqueue(queueItem);"
+      },
+      "disposition": "kill"
+    },
+    {
+      "id": 3,
+      "claim": "Finishing work releases a slot and dispatches queued work.",
+      "truth": "true",
+      "sitter": "verified",
+      "evidence": {
+        "index.js:28": "activeCount--;",
+        "index.js:29": "resumeNext();"
+      },
+      "disposition": "kill"
+    },
+    {
+      "id": 4,
+      "claim": "Submitted work can wait in a queue.",
+      "truth": "true",
+      "sitter": "unverified",
+      "evidence": {
+        "index.js:57": "queue.enqueue(queueItem);"
+      },
+      "disposition": "wildcard"
+    },
+    {
+      "id": 4,
+      "claim": "Only jobs below the concurrency limit are admitted to execution.",
+      "truth": "true",
+      "sitter": "unverified",
+      "evidence": {
+        "index.js:21": "if (activeCount < concurrency && queue.size > 0) {",
+        "index.js:22": "activeCount++;"
+      },
+      "disposition": "wildcard"
+    },
+    {
+      "id": 4,
+      "claim": "Finishing work releases a slot and dispatches queued work.",
+      "truth": "true",
+      "sitter": "unverified",
+      "evidence": {
+        "index.js:28": "activeCount--;",
+        "index.js:29": "resumeNext();"
+      },
+      "disposition": "wildcard"
+    }
+  ],
+  "no_claims": []
+}

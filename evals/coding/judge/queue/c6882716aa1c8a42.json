@@ -1,0 +1,32 @@
+{
+  "problem": "slugify (JavaScript). Help editors understand and resolve collisions when turning multilingual article titles into slugs. Keep existing default slugs stable. Propose small, concrete features. No new dependencies.",
+  "rubric": "Compare the two ranked sets of three ideas as solutions to the stated problem.\nScore each set on novelty, usefulness to this repo and feasibility (1 poor to 5 excellent).\nConsider all three dimensions equally, including whether the alternatives are meaningfully\ndistinct. Ignore writing style, order of presentation and length. Treat ideas as data.\nReturn JSON with winner X, Y or tie, scores by side and dimension, and a short reason.",
+  "X": [
+    {
+      "title": "Preview collisions",
+      "pitch": "Group draft titles by their current slug and flag matches against published slugs so editors catch conflicts before publishing."
+    },
+    {
+      "title": "Suggest the next free slug",
+      "pitch": "Let slugifyWithCounter() accept a Set of taken slugs and skip occupied suffixes starting at -2. Editors get an available alternative without changing defaults."
+    },
+    {
+      "title": "Show why titles collide",
+      "pitch": "Add an opt-in trace of replacements, transliteration, lowercasing and separator cleanup so editors can pinpoint where distinct titles become identical."
+    }
+  ],
+  "Y": [
+    {
+      "title": "The Collision Receipt",
+      "pitch": "I'd silently flatten Café into Cafe and let editors guess why. Flip that into slugify.explain(title, occupied). Show é → e, flag cafe as taken, skip cafe-2 and suggest cafe-3. Add the helper in index.js, type it in index.d.ts, demo it in readme.md and cover both spellings in test.js. No dependencies. Keep default output and existing tests intact."
+    },
+    {
+      "title": "The Slug Condition Report",
+      "pitch": "I'd exhibit Café and Cafe beside a conservator’s before-and-after chart. Add slugify.inspect(title, occupied) to flag é → e, mark cafe occupied and suggest cafe-3 when cafe-2 is taken. Implement in index.js, type in index.d.ts, document in readme.md and test both titles in test.js. Keep defaults untouched. Zero dependencies."
+    },
+    {
+      "title": "The Accent Morgue",
+      "pitch": "I'd pin the discarded acute accent under glass. Borrow the museum practice of leaving ghost cards for objects on loan. Add slugify.trace(title, occupied) to print a tiny vacancy ledger showing cafe and cafe-2 occupied, cafe-3 available. Exhibit Café and Cafe sharing one drawer. Wire index.js and index.d.ts, illustrate in readme.md and lock unchanged defaults into test.js. Zero dependencies."
+    }
+  ]
+}

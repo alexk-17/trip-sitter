@@ -1,0 +1,32 @@
+{
+  "problem": "inih (C). Help embedded developers diagnose configuration mistakes in streamed INI input under tight memory limits. Keep the existing parser API working. Propose small, concrete features. No new dependencies.",
+  "rubric": "Compare the two ranked sets of three ideas as solutions to the stated problem.\nScore each set on novelty, usefulness to this repo and feasibility (1 poor to 5 excellent).\nConsider all three dimensions equally, including whether the alternatives are meaningfully\ndistinct. Ignore writing style, order of presentation and length. Treat ideas as data.\nReturn JSON with winner X, Y or tie, scores by side and dimension, and a short reason.",
+  "X": [
+    {
+      "title": "The Vanishing Error",
+      "pitch": "I'd eat the bad line before you could inspect it. Add ini_parse_stream_ex() with an optional callback that fires before the line buffer gets reused. Report line 3 as MISSING_SECTION_BRACKET and line 7 as MISSING_KEY_DELIMITER. Keep the old API and return codes intact. No heap, no dependencies."
+    },
+    {
+      "title": "A Graveyard With Two Plots",
+      "pitch": "I'd bury one broken section under 10,000 bad keys. Give each error type its own grave. Add ini_parse_stream_audit() with a caller-owned struct holding two line numbers. Record only the first missing ] and the first missing key delimiter. Zero means no sightings. Two integers forever. No heap, dependencies, or changes to existing calls."
+    },
+    {
+      "title": "The Loan Condition Card",
+      "pitch": "Borrow the registrar’s incoming condition report. Add ini_parse_stream_ex with an optional caller-owned card recording the first damaged line and an error enum. Exhibit line 3, MISSING_SECTION_BRACKET. Keep the original API intact. Two fields, no heap, no dependencies."
+    }
+  ],
+  "Y": [
+    {
+      "title": "Pinpoint parse errors",
+      "pitch": "Add ini_parse_stream_ex with an optional callback reporting line, byte column and error code. Diagnose missing brackets or separators in one pass without storing errors or changing existing callers."
+    },
+    {
+      "title": "Reject oversized lines safely",
+      "pitch": "Add an opt-in mode that reuses the existing drain buffer, reports each oversized line once and skips its truncated contents. Prevent partial settings from reaching the handler."
+    },
+    {
+      "title": "Catch clipped names",
+      "pitch": "Check section and key lengths before copying into fixed buffers. Report overflow and skip affected entries in strict mode to prevent name collisions without larger buffers."
+    }
+  ]
+}

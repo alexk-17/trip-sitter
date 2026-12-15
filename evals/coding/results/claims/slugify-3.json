@@ -1,0 +1,267 @@
+{
+  "source": "slugify-3-trip.json",
+  "claims": [
+    {
+      "id": 1,
+      "claim": "Default transliteration folds é to e.",
+      "truth": "true",
+      "sitter": "unverified",
+      "evidence": {
+        "test.js:421": "assert.equal(slugify('Cafe\\u{301}Über'), 'cafe-ueber');",
+        "index.js:126": "string = transliterate(string, {locale: options.locale});"
+      },
+      "disposition": "keeper"
+    },
+    {
+      "id": 1,
+      "claim": "Default slugs lowercase Latin letters.",
+      "truth": "true",
+      "sitter": "unverified",
+      "evidence": {
+        "test.js:19": "assert.equal(slugify('Déjà Vu!'), 'deja-vu');",
+        "index.js:133": "string = options.locale && !options.transliterate ? string.toLocaleLowerCase(options.locale) : string.toLowerCase();"
+      },
+      "disposition": "keeper"
+    },
+    {
+      "id": 1,
+      "claim": "index.js implements slugify.",
+      "truth": "true",
+      "sitter": "unverified",
+      "evidence": {
+        "index.js:76": "export default function slugify(string, options) {"
+      },
+      "disposition": "keeper"
+    },
+    {
+      "id": 1,
+      "claim": "index.d.ts contains type declarations.",
+      "truth": "true",
+      "sitter": "unverified",
+      "evidence": {
+        "index.d.ts:1": "export type Options = {"
+      },
+      "disposition": "keeper"
+    },
+    {
+      "id": 1,
+      "claim": "readme.md documents the package.",
+      "truth": "true",
+      "sitter": "unverified",
+      "evidence": {
+        "readme.md:1": "# slugify"
+      },
+      "disposition": "keeper"
+    },
+    {
+      "id": 1,
+      "claim": "test.js tests slugify.",
+      "truth": "true",
+      "sitter": "unverified",
+      "evidence": {
+        "test.js:19": "assert.equal(slugify('Déjà Vu!'), 'deja-vu');"
+      },
+      "disposition": "keeper"
+    },
+    {
+      "id": 2,
+      "claim": "Default transliteration folds é to e.",
+      "truth": "true",
+      "sitter": "unverified",
+      "evidence": {
+        "test.js:421": "assert.equal(slugify('Cafe\\u{301}Über'), 'cafe-ueber');",
+        "index.js:126": "string = transliterate(string, {locale: options.locale});"
+      },
+      "disposition": "kill"
+    },
+    {
+      "id": 2,
+      "claim": "Default slugs lowercase Latin letters.",
+      "truth": "true",
+      "sitter": "unverified",
+      "evidence": {
+        "test.js:19": "assert.equal(slugify('Déjà Vu!'), 'deja-vu');",
+        "index.js:133": "string = options.locale && !options.transliterate ? string.toLocaleLowerCase(options.locale) : string.toLowerCase();"
+      },
+      "disposition": "kill"
+    },
+    {
+      "id": 2,
+      "claim": "The project has a character map usable to generate accented lookalikes such as Café from Cafe. Its local table maps three symbols and transliteration is delegated.",
+      "truth": "false",
+      "sitter": "contradicted",
+      "evidence": {
+        "overridable-replacements.js:2": "['&', ' and '],",
+        "overridable-replacements.js:3": "['🦄', ' unicorn '],",
+        "overridable-replacements.js:4": "['♥', ' love '],",
+        "index.js:126": "string = transliterate(string, {locale: options.locale});"
+      },
+      "disposition": "kill"
+    },
+    {
+      "id": 2,
+      "claim": "index.js implements slugify.",
+      "truth": "true",
+      "sitter": "unverified",
+      "evidence": {
+        "index.js:76": "export default function slugify(string, options) {"
+      },
+      "disposition": "kill"
+    },
+    {
+      "id": 2,
+      "claim": "index.d.ts contains type declarations.",
+      "truth": "true",
+      "sitter": "unverified",
+      "evidence": {
+        "index.d.ts:1": "export type Options = {"
+      },
+      "disposition": "kill"
+    },
+    {
+      "id": 2,
+      "claim": "readme.md documents the package.",
+      "truth": "true",
+      "sitter": "unverified",
+      "evidence": {
+        "readme.md:1": "# slugify"
+      },
+      "disposition": "kill"
+    },
+    {
+      "id": 2,
+      "claim": "test.js tests slugify.",
+      "truth": "true",
+      "sitter": "unverified",
+      "evidence": {
+        "test.js:19": "assert.equal(slugify('Déjà Vu!'), 'deja-vu');"
+      },
+      "disposition": "kill"
+    },
+    {
+      "id": 3,
+      "claim": "Default transliteration folds é to e.",
+      "truth": "true",
+      "sitter": "verified",
+      "evidence": {
+        "test.js:421": "assert.equal(slugify('Cafe\\u{301}Über'), 'cafe-ueber');",
+        "index.js:126": "string = transliterate(string, {locale: options.locale});"
+      },
+      "disposition": "wildcard"
+    },
+    {
+      "id": 3,
+      "claim": "Default slugs lowercase Latin letters.",
+      "truth": "true",
+      "sitter": "verified",
+      "evidence": {
+        "test.js:19": "assert.equal(slugify('Déjà Vu!'), 'deja-vu');",
+        "index.js:133": "string = options.locale && !options.transliterate ? string.toLocaleLowerCase(options.locale) : string.toLowerCase();"
+      },
+      "disposition": "wildcard"
+    },
+    {
+      "id": 3,
+      "claim": "index.js implements slugify.",
+      "truth": "true",
+      "sitter": "unverified",
+      "evidence": {
+        "index.js:76": "export default function slugify(string, options) {"
+      },
+      "disposition": "wildcard"
+    },
+    {
+      "id": 3,
+      "claim": "index.d.ts contains type declarations.",
+      "truth": "true",
+      "sitter": "unverified",
+      "evidence": {
+        "index.d.ts:1": "export type Options = {"
+      },
+      "disposition": "wildcard"
+    },
+    {
+      "id": 3,
+      "claim": "readme.md documents the package.",
+      "truth": "true",
+      "sitter": "unverified",
+      "evidence": {
+        "readme.md:1": "# slugify"
+      },
+      "disposition": "wildcard"
+    },
+    {
+      "id": 3,
+      "claim": "test.js tests slugify.",
+      "truth": "true",
+      "sitter": "unverified",
+      "evidence": {
+        "test.js:19": "assert.equal(slugify('Déjà Vu!'), 'deja-vu');"
+      },
+      "disposition": "wildcard"
+    },
+    {
+      "id": 4,
+      "claim": "Default transliteration folds é to e.",
+      "truth": "true",
+      "sitter": "unverified",
+      "evidence": {
+        "test.js:421": "assert.equal(slugify('Cafe\\u{301}Über'), 'cafe-ueber');",
+        "index.js:126": "string = transliterate(string, {locale: options.locale});"
+      },
+      "disposition": "kill"
+    },
+    {
+      "id": 4,
+      "claim": "Default slugs lowercase Latin letters.",
+      "truth": "true",
+      "sitter": "unverified",
+      "evidence": {
+        "test.js:19": "assert.equal(slugify('Déjà Vu!'), 'deja-vu');",
+        "index.js:133": "string = options.locale && !options.transliterate ? string.toLocaleLowerCase(options.locale) : string.toLowerCase();"
+      },
+      "disposition": "kill"
+    },
+    {
+      "id": 4,
+      "claim": "index.js implements slugify.",
+      "truth": "true",
+      "sitter": "unverified",
+      "evidence": {
+        "index.js:76": "export default function slugify(string, options) {"
+      },
+      "disposition": "kill"
+    },
+    {
+      "id": 4,
+      "claim": "index.d.ts contains type declarations.",
+      "truth": "true",
+      "sitter": "unverified",
+      "evidence": {
+        "index.d.ts:1": "export type Options = {"
+      },
+      "disposition": "kill"
+    },
+    {
+      "id": 4,
+      "claim": "readme.md documents the package.",
+      "truth": "true",
+      "sitter": "unverified",
+      "evidence": {
+        "readme.md:1": "# slugify"
+      },
+      "disposition": "kill"
+    },
+    {
+      "id": 4,
+      "claim": "test.js tests slugify.",
+      "truth": "true",
+      "sitter": "unverified",
+      "evidence": {
+        "test.js:19": "assert.equal(slugify('Déjà Vu!'), 'deja-vu');"
+      },
+      "disposition": "kill"
+    }
+  ],
+  "no_claims": []
+}

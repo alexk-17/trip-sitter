@@ -1,0 +1,141 @@
+--- a/clsx.d.mts
++++ b/clsx.d.mts
+@@ -1,6 +1,11 @@
+ export type ClassValue = ClassArray | ClassDictionary | string | number | bigint | null | boolean | undefined;
+ export type ClassDictionary = Record<string, any>;
+ export type ClassArray = ClassValue[];
++export type TraceStep = import('./clsx.js').TraceStep;
++export type TraceResult = import('./clsx.js').TraceResult;
+ 
+ export function clsx(...inputs: ClassValue[]): string;
++export namespace clsx {
++	function trace(...inputs: ClassValue[]): TraceResult;
++}
+ export default clsx;
+--- a/clsx.d.ts
++++ b/clsx.d.ts
+@@ -2,7 +2,19 @@
+ 	type ClassValue = ClassArray | ClassDictionary | string | number | bigint | null | boolean | undefined;
+ 	type ClassDictionary = Record<string, any>;
+ 	type ClassArray = ClassValue[];
++	type TraceStep = {
++		path: string;
++		action: 'added' | 'skipped';
++		className: string | null;
++		value: unknown;
++		reason: 'string' | 'number' | 'truthy' | 'falsy' | 'unsupported';
++	};
++	type TraceResult = { value: string; steps: TraceStep[] };
++	function trace(...inputs: ClassValue[]): TraceResult;
+ 	function clsx(...inputs: ClassValue[]): string;
++	namespace clsx {
++		function trace(...inputs: ClassValue[]): TraceResult;
++	}
+ }
+ 
+ declare function clsx(...inputs: clsx.ClassValue[]): string;
+--- /dev/null
++++ b/lite.d.mts
+@@ -0,0 +1,5 @@
++import type { ClassValue } from './clsx.mjs';
++export type { ClassValue, ClassDictionary, ClassArray } from './clsx.mjs';
++
++export function clsx(...inputs: ClassValue[]): string;
++export default clsx;
+--- /dev/null
++++ b/lite.d.ts
+@@ -0,0 +1,10 @@
++declare namespace clsx {
++	type ClassValue = import('./clsx.js').ClassValue;
++	type ClassDictionary = import('./clsx.js').ClassDictionary;
++	type ClassArray = import('./clsx.js').ClassArray;
++	function clsx(...inputs: ClassValue[]): string;
++}
++
++declare function clsx(...inputs: clsx.ClassValue[]): string;
++
++export = clsx;
+--- a/package.json
++++ b/package.json
+@@ -21,11 +21,11 @@
+     },
+     "./lite": {
+       "import": {
+-        "types": "./clsx.d.mts",
++        "types": "./lite.d.mts",
+         "default": "./dist/lite.mjs"
+       },
+       "default": {
+-        "types": "./clsx.d.ts",
++        "types": "./lite.d.ts",
+         "default": "./dist/lite.js"
+       }
+     }
+--- a/src/index.js
++++ b/src/index.js
+@@ -1,14 +1,27 @@
+-function toVal(mix) {
+-	var k, y, str='';
++function record(steps, path, value, className, reason) {
++	steps.push({
++		path,
++		action: value && className !== null ? 'added' : 'skipped',
++		className,
++		value,
++		reason
++	});
++}
+ 
+-	if (typeof mix === 'string' || typeof mix === 'number') {
++function toVal(mix, steps, path) {
++	var k, y, value, str='', type=typeof mix;
++
++	if (steps && !mix) {
++		record(steps, path, mix, null, 'falsy');
++	} else if (type === 'string' || type === 'number') {
+ 		str += mix;
+-	} else if (typeof mix === 'object') {
++		if (steps) record(steps, path, mix, str, type);
++	} else if (type === 'object') {
+ 		if (Array.isArray(mix)) {
+ 			var len=mix.length;
+ 			for (k=0; k < len; k++) {
+-				if (mix[k]) {
+-					if (y = toVal(mix[k])) {
++				if (steps || mix[k]) {
++					if (y = toVal(mix[k], steps, steps && path + '[' + k + ']')) {
+ 						str && (str += ' ');
+ 						str += y;
+ 					}
+@@ -16,12 +29,19 @@
+ 			}
+ 		} else {
+ 			for (y in mix) {
+-				if (mix[y]) {
++				value = mix[y];
++				if (steps) {
++					var key = /^[a-zA-Z_$][\w$]*$/.test(y) ? '.' + y : '[' + JSON.stringify(y) + ']';
++					record(steps, path + key, value, y, value ? 'truthy' : 'falsy');
++				}
++				if (value) {
+ 					str && (str += ' ');
+ 					str += y;
+ 				}
+ 			}
+ 		}
++	} else if (steps) {
++		record(steps, path, mix, null, 'unsupported');
+ 	}
+ 
+ 	return str;
+@@ -40,4 +60,10 @@
+ 	return str;
+ }
+ 
++clsx.trace = function () {
++	var steps = [];
++	var value = toVal(Array.prototype.slice.call(arguments), steps, '');
++	return { value, steps };
++};
++
+ export default clsx;

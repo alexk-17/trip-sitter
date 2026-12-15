@@ -1,0 +1,76 @@
+{
+  "project": "mercenary",
+  "block": 1,
+  "arm": "trip",
+  "model": "gpt-6.3-astra",
+  "effort": "high",
+  "calls": [
+    {
+      "access": "none",
+      "seconds": 12.13,
+      "usage": {
+        "input_tokens": 7977,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 243,
+        "reasoning_output_tokens": 143
+      }
+    },
+    {
+      "access": "none",
+      "seconds": 13.78,
+      "usage": {
+        "input_tokens": 8059,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 325,
+        "reasoning_output_tokens": 150
+      }
+    },
+    {
+      "access": "none",
+      "seconds": 6.56
+    }
+  ],
+  "explorers": [
+    [
+      {
+        "title": "The Parent Trap",
+        "pitch": "I'd make a typo trigger the parent command. Flip it. Resolve the full command path before dispatch. On `app team lsit`, check sibling names for swapped letters. Print `Did you mean app team list?` and `Try app team --help`. Exit 1. Zero handlers."
+      },
+      {
+        "title": "The Command Séance",
+        "pitch": "I'd summon every sibling and see which one screams. Instead, let their names audition on stderr. Use a tiny Ruby edit-distance helper to show up to three close matches, with the changed letters marked underneath. For `app team lsit`, lead with `app team list`. End with `app team --help`. Exit 1 before any handler runs."
+      }
+    ]
+  ],
+  "report": {
+    "status": "partial",
+    "problem": "mercenary (Ruby). Help infrequent users recover from a mistaken subcommand in a multi-level command line app without accidentally executing anything. Propose small, concrete features. No new dependencies.",
+    "ideas": [
+      {
+        "id": 1,
+        "operator": "inversion",
+        "idea": {
+          "title": "The Parent Trap",
+          "pitch": "I'd make a typo trigger the parent command. Flip it. Resolve the full command path before dispatch. On `app team lsit`, check sibling names for swapped letters. Print `Did you mean app team list?` and `Try app team --help`. Exit 1. Zero handlers."
+        }
+      },
+      {
+        "id": 2,
+        "operator": "inversion",
+        "idea": {
+          "title": "The Command Séance",
+          "pitch": "I'd summon every sibling and see which one screams. Instead, let their names audition on stderr. Use a tiny Ruby edit-distance helper to show up to three close matches, with the changed letters marked underneath. For `app team lsit`, lead with `app team list`. End with `app team --help`. Exit 1 before any handler runs."
+        }
+      }
+    ],
+    "brief": {
+      "goal": "Help occasional Mercenary users recover from mistyped nested subcommands. Suggest nearby matches and show the correct help command.",
+      "constraints": "Keep changes small. Ruby only. No new dependencies. Never execute a guessed command. Assume dispatch lives in lib and tests in spec.",
+      "success": "Given `app team list`, typing `app team lsit` exits nonzero, suggests `app team list` and `app team --help`, and runs zero command handlers."
+    },
+    "stopped_at": "explorers"
+  },
+  "failure": "TimeoutError"
+}

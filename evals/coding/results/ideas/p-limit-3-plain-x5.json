@@ -1,0 +1,161 @@
+{
+  "project": "p-limit",
+  "block": 3,
+  "arm": "plain-x5",
+  "model": "gpt-6.3-astra",
+  "effort": "high",
+  "calls": [
+    {
+      "access": "none",
+      "seconds": 10.25,
+      "usage": {
+        "input_tokens": 7975,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 208,
+        "reasoning_output_tokens": 88
+      }
+    },
+    {
+      "access": "none",
+      "seconds": 8.29,
+      "usage": {
+        "input_tokens": 7981,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 167,
+        "reasoning_output_tokens": 58
+      }
+    },
+    {
+      "access": "none",
+      "seconds": 8.8,
+      "usage": {
+        "input_tokens": 7975,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 176,
+        "reasoning_output_tokens": 53
+      }
+    },
+    {
+      "access": "none",
+      "seconds": 14.23,
+      "usage": {
+        "input_tokens": 7972,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 198,
+        "reasoning_output_tokens": 87
+      }
+    },
+    {
+      "access": "none",
+      "seconds": 8.01,
+      "usage": {
+        "input_tokens": 7975,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 173,
+        "reasoning_output_tokens": 63
+      }
+    },
+    {
+      "access": "read",
+      "seconds": 13.07,
+      "usage": {
+        "input_tokens": 32021,
+        "cached_input_tokens": 26347,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 332,
+        "reasoning_output_tokens": 0
+      }
+    }
+  ],
+  "pool": [
+    [
+      {
+        "title": "Backlog alerts",
+        "pitch": "Fire a callback when pending work crosses a high threshold, then rearm below a low threshold. Spot sustained pressure without alert spam."
+      },
+      {
+        "title": "Optional queue cap",
+        "pitch": "Reject new submissions with a distinct error when all slots are busy and the queue is full. Bound memory use and let callers retry later."
+      },
+      {
+        "title": "Wait for queue space",
+        "pitch": "Add limit.onPendingBelow(n) so producers can pause until the backlog shrinks. Smooth bursts without polling or raising concurrency."
+      }
+    ],
+    [
+      {
+        "title": "Backlog alerts",
+        "pitch": "Fire callbacks when pendingCount crosses a high threshold and falls below a recovery threshold. Flag overload without repeated alerts."
+      },
+      {
+        "title": "Backpressure for producers",
+        "pitch": "Add limit.onPendingBelow(n) so producers can await queue space. Slow intake during spikes while keeping concurrency fixed."
+      },
+      {
+        "title": "Queue wait time",
+        "pitch": "Timestamp queued tasks and expose the oldest pending wait in milliseconds. Spot stalled work even when the queue is short."
+      }
+    ],
+    [
+      {
+        "title": "Backlog alerts",
+        "pitch": "Fire a callback when pending work crosses a high threshold and again when it falls below a low one. Spot overload and recovery without polling or alert spam."
+      },
+      {
+        "title": "Bounded queue",
+        "pitch": "Add an optional maxPending setting that rejects excess submissions when all concurrency slots are busy. Cap memory growth and let callers retry or shed load."
+      },
+      {
+        "title": "Oldest wait time",
+        "pitch": "Expose oldestPendingMs by timestamping queued tasks. Reveal stalled work and rising delays even when queue depth looks healthy."
+      }
+    ],
+    [
+      {
+        "title": "Backlog alerts",
+        "pitch": "Fire a callback when pendingCount crosses a high threshold. Rearm below a lower threshold to avoid alert storms."
+      },
+      {
+        "title": "Bounded queue",
+        "pitch": "Add an optional maxPending cap. Reject new work when all slots are busy and the queue is full, keeping memory use in check."
+      },
+      {
+        "title": "Oldest wait time",
+        "pitch": "Timestamp queued work and expose oldestPendingMs so owners can spot stalls even when the queue is short."
+      }
+    ],
+    [
+      {
+        "title": "Backlog alerts",
+        "pitch": "Fire a callback when pending work crosses a high threshold. Rearm below a low threshold to flag overload without alert spam."
+      },
+      {
+        "title": "Wait for queue space",
+        "pitch": "Add limit.onPendingBelow(n) so producers can pause submissions until the backlog shrinks, keeping concurrency unchanged."
+      },
+      {
+        "title": "Bound the waiting queue",
+        "pitch": "Add an optional maxPending setting that rejects excess submissions when all slots are busy, preventing runaway memory growth."
+      }
+    ]
+  ],
+  "ideas": [
+    {
+      "title": "Backlog alerts",
+      "pitch": "Fire a callback when pendingCount reaches a high threshold and again below a lower threshold. Flag overload and recovery without alert spam."
+    },
+    {
+      "title": "Bounded queue",
+      "pitch": "Add an optional maxPending cap. Reject excess submissions with a distinct error when all slots are busy, limiting memory growth and enabling retries."
+    },
+    {
+      "title": "Wait for queue space",
+      "pitch": "Add limit.onPendingBelow(n) so producers can pause until the backlog shrinks. Smooth bursts without polling or raising concurrency."
+    }
+  ]
+}

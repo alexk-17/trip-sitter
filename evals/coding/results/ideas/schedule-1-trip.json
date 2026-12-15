@@ -1,0 +1,196 @@
+{
+  "project": "schedule",
+  "block": 1,
+  "arm": "trip",
+  "model": "gpt-6.3-astra",
+  "effort": "high",
+  "calls": [
+    {
+      "access": "none",
+      "seconds": 8.51,
+      "usage": {
+        "input_tokens": 7989,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 154,
+        "reasoning_output_tokens": 43
+      }
+    },
+    {
+      "access": "none",
+      "seconds": 17.24,
+      "usage": {
+        "input_tokens": 8075,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 322,
+        "reasoning_output_tokens": 170
+      }
+    },
+    {
+      "access": "none",
+      "seconds": 13.73,
+      "usage": {
+        "input_tokens": 8077,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 265,
+        "reasoning_output_tokens": 93
+      }
+    },
+    {
+      "access": "none",
+      "seconds": 9.93,
+      "usage": {
+        "input_tokens": 8419,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 294,
+        "reasoning_output_tokens": 56
+      }
+    },
+    {
+      "access": "read",
+      "seconds": 26.58,
+      "usage": {
+        "input_tokens": 59187,
+        "cached_input_tokens": 51052,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 838,
+        "reasoning_output_tokens": 17
+      }
+    },
+    {
+      "access": "none",
+      "seconds": 6.35,
+      "usage": {
+        "input_tokens": 8294,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 147,
+        "reasoning_output_tokens": 33
+      }
+    }
+  ],
+  "report": {
+    "status": "complete",
+    "problem": "schedule (Python). Help maintainers of a long-running in-process scheduler understand why a job didn't fire when expected. Preserve scheduling behavior by default. Propose small, concrete features. No new dependencies.",
+    "ideas": [
+      {
+        "id": 3,
+        "operator": "cross-domain analogy",
+        "idea": {
+          "title": "The Overdue Loan",
+          "pitch": "I'd give each job a museum loan condition report. A read-only snapshot would list last run, next run and seconds overdue. Opt-in logs would stamp each polling gap and job start. In test_schedule.py, poll 60 seconds late and compare run times and counts with diagnostics on and off."
+        },
+        "critique": {
+          "id": 3,
+          "failure": "Every job gets the poll timestamp, hiding delays caused by earlier jobs.",
+          "check": "Make two jobs due at noon. Poll at 12:01 and advance the fake clock five seconds inside the first job. Check that the second start logs 12:01:05."
+        },
+        "decision": {
+          "id": 3,
+          "novelty": 3,
+          "usefulness": 5,
+          "feasibility": 5,
+          "verdict": "keeper",
+          "reason": "Covers the full brief and distinguishes polling delays from slow earlier jobs.",
+          "file": "schedule/__init__.py",
+          "grounding": "Jobs run sequentially and expose last_run and next_run. Snapshot, diagnostic logs and timing parity are unverified."
+        }
+      },
+      {
+        "id": 2,
+        "operator": "inversion",
+        "idea": {
+          "title": "Give the Dead Minute a Mouth",
+          "pitch": "I'd silence the host poller and make the job confess. Add opt-in standard-library logs that let the silence testify: 'poll gap 61s' then 'job due 12:00 started 12:01'. In test_schedule.py, fake the gap and verify identical start times and run counts with diagnostics on or off. No ghost reruns."
+        },
+        "critique": {
+          "id": 2,
+          "failure": "The log reports 60 seconds of job lateness as a 61-second polling gap, or vice versa.",
+          "check": "Poll at 11:59:59 and 12:01:00. Assert a 61-second gap and a noon job starting 60 seconds late."
+        },
+        "decision": {
+          "id": 2,
+          "novelty": 3,
+          "usefulness": 5,
+          "feasibility": 5,
+          "verdict": "keeper",
+          "reason": "Separates a 61-second polling gap from 60 seconds of job lateness.",
+          "file": "test_schedule.py",
+          "grounding": "mock_datetime and test_run_pending support simulated delays and call counts. Gap logs and diagnostics parity are unverified."
+        }
+      },
+      {
+        "id": 4,
+        "operator": "cross-domain analogy",
+        "idea": {
+          "title": "Death Mask of a Missing Minute",
+          "pitch": "I'd borrow the plaster-cast trick of filling a void. An opt-in log would frame the silence between polls, then stamp the actual job start. A frozen pre-run snapshot would preserve the 60-second overdue mark before rescheduling wipes it away. Exhibit the gap. Never replay it. Use only Python's standard library."
+        },
+        "critique": {
+          "id": 4,
+          "failure": "A frozen record still references the live job, so rescheduling rewrites the captured evidence.",
+          "check": "Keep the pre-run snapshot, run the late poll, then assert the saved record still shows noon and 60 seconds overdue."
+        },
+        "decision": {
+          "id": 4,
+          "novelty": 4,
+          "usefulness": 4,
+          "feasibility": 4,
+          "verdict": "wildcard",
+          "reason": "Capture immutable values before execution to preserve evidence across rescheduling.",
+          "file": "schedule/__init__.py",
+          "grounding": "Job.run updates last_run and recalculates next_run after execution. Frozen records and gap logs are unverified."
+        }
+      },
+      {
+        "id": 1,
+        "operator": "inversion",
+        "idea": {
+          "title": "Freeze the Crime Scene",
+          "pitch": "I'd let the next poll erase the evidence. Add scheduler.snapshot() returning immutable records of last_run, next_run and overdue_seconds. At 12:01, a noon job reads 60 seconds overdue. No polling, no mutation, no dependencies."
+        },
+        "critique": {
+          "id": 1,
+          "failure": "A snapshot taken after the late poll shows zero overdue seconds because the job already rescheduled.",
+          "check": "Fake 12:01 for a noon job. Compare snapshots immediately before and after run_pending()."
+        },
+        "decision": {
+          "id": 1,
+          "novelty": 2,
+          "usefulness": 3,
+          "feasibility": 5,
+          "verdict": "kill",
+          "reason": "A standalone snapshot loses the explanation once the late poll finishes.",
+          "file": "schedule/__init__.py",
+          "grounding": "get_jobs returns live job objects and execution replaces next_run. snapshot() and overdue_seconds are unverified."
+        }
+      }
+    ],
+    "brief": {
+      "goal": "Help schedule maintainers explain late or missed jobs with a read-only job snapshot and opt-in logs of polling gaps and job starts.",
+      "constraints": "Preserve default scheduling behavior. Add no dependencies. Assume the Python scheduler exposes last and next run times and the host controls polling.",
+      "success": "In test_schedule.py, simulate a poll 60 seconds late. Verify the snapshot shows an overdue job, logs reveal the gap and start time, and the job runs at the same time and frequency with diagnostics on or off."
+    },
+    "integration": {
+      "experiment": "Make two jobs due at noon. Poll at 11:59 and 12:01. Advance the fake clock five seconds inside the first job. Fail if the pre-poll snapshot misses 60 seconds overdue, logs miss the 120-second gap or starts at 12:01:00 and 12:01:05, or diagnostics change run times or counts.",
+      "first_step": "Add a failing two-job fake-clock test in test_schedule.py. Capture actual callback times and compare them with opt-in start logs."
+    }
+  },
+  "ideas": [
+    {
+      "title": "The Overdue Loan",
+      "pitch": "I'd give each job a museum loan condition report. A read-only snapshot would list last run, next run and seconds overdue. Opt-in logs would stamp each polling gap and job start. In test_schedule.py, poll 60 seconds late and compare run times and counts with diagnostics on and off."
+    },
+    {
+      "title": "Give the Dead Minute a Mouth",
+      "pitch": "I'd silence the host poller and make the job confess. Add opt-in standard-library logs that let the silence testify: 'poll gap 61s' then 'job due 12:00 started 12:01'. In test_schedule.py, fake the gap and verify identical start times and run counts with diagnostics on or off. No ghost reruns."
+    },
+    {
+      "title": "Death Mask of a Missing Minute",
+      "pitch": "I'd borrow the plaster-cast trick of filling a void. An opt-in log would frame the silence between polls, then stamp the actual job start. A frozen pre-run snapshot would preserve the 60-second overdue mark before rescheduling wipes it away. Exhibit the gap. Never replay it. Use only Python's standard library."
+    }
+  ]
+}

@@ -1,0 +1,109 @@
+--- a/bin/index.js
++++ b/bin/index.js
+@@ -38,7 +38,7 @@
+ 
+ /**
+  * @param {string} file
+- * @param {"." | "./lite"} entry
++ * @param {"." | "./lite" | "./trace"} entry
+  */
+ function bundle(file, entry) {
+ 	fs.existsSync('dist') || fs.mkdirSync('dist');
+@@ -69,3 +69,5 @@
+ bundle('src/index.js', '.');
+ console.log('---');
+ bundle('src/lite.js', './lite');
++console.log('---');
++bundle('src/trace.js', './trace');
+--- a/package.json
++++ b/package.json
+@@ -27,6 +27,16 @@
+       "default": {
+         "types": "./clsx.d.ts",
+         "default": "./dist/lite.js"
++      }
++    },
++    "./trace": {
++      "import": {
++        "types": "./trace.d.mts",
++        "default": "./dist/trace.mjs"
++      },
++      "default": {
++        "types": "./trace.d.ts",
++        "default": "./dist/trace.js"
+       }
+     }
+   },
+--- /dev/null
++++ b/src/trace.js
+@@ -0,0 +1,49 @@
++export function clsx(...inputs) {
++	var trace = [], path = [];
++
++	function record(value) {
++		var words = value.match(/\S+/g) || [];
++		for (var i=0; i < words.length; i++) {
++			trace.push({ value: words[i], path: path.slice() });
++		}
++		return value;
++	}
++
++	function toVal(mix) {
++		var k, y, str='';
++
++		if (typeof mix === 'string' || typeof mix === 'number') {
++			return record('' + mix);
++		}
++		if (typeof mix !== 'object') return str;
++
++		if (Array.isArray(mix)) {
++			var len=mix.length;
++			for (k=0; k < len; k++) {
++				if (mix[k]) {
++					path.push(k);
++					y = toVal(mix[k]);
++					path.pop();
++					if (y) {
++						str && (str += ' ');
++						str += y;
++					}
++				}
++			}
++		} else {
++			for (k in mix) {
++				if (mix[k]) {
++					path.push(k);
++					str && (str += ' ');
++					str += record(k);
++					path.pop();
++				}
++			}
++		}
++		return str;
++	}
++
++	return { className: toVal(inputs), trace: trace };
++}
++
++export default clsx;
+--- /dev/null
++++ b/trace.d.mts
+@@ -0,0 +1,5 @@
++import type { ClassValue } from './clsx.mjs';
++
++export type TraceEntry = { value: string; path: (number | string)[] };
++export function clsx(...inputs: ClassValue[]): { className: string; trace: TraceEntry[] };
++export default clsx;
+--- /dev/null
++++ b/trace.d.ts
+@@ -0,0 +1,10 @@
++import type { ClassValue } from './clsx';
++
++declare namespace clsx {
++	type TraceEntry = { value: string; path: (number | string)[] };
++	function clsx(...inputs: ClassValue[]): { className: string; trace: TraceEntry[] };
++}
++
++declare function clsx(...inputs: ClassValue[]): { className: string; trace: clsx.TraceEntry[] };
++
++export = clsx;

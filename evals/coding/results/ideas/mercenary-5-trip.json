@@ -1,0 +1,196 @@
+{
+  "project": "mercenary",
+  "block": 5,
+  "arm": "trip",
+  "model": "gpt-6.3-astra",
+  "effort": "high",
+  "calls": [
+    {
+      "access": "none",
+      "seconds": 11.95,
+      "usage": {
+        "input_tokens": 7971,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 221,
+        "reasoning_output_tokens": 109
+      }
+    },
+    {
+      "access": "none",
+      "seconds": 15.1,
+      "usage": {
+        "input_tokens": 8080,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 251,
+        "reasoning_output_tokens": 88
+      }
+    },
+    {
+      "access": "none",
+      "seconds": 18.98,
+      "usage": {
+        "input_tokens": 8079,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 408,
+        "reasoning_output_tokens": 221
+      }
+    },
+    {
+      "access": "none",
+      "seconds": 11.0,
+      "usage": {
+        "input_tokens": 8429,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 293,
+        "reasoning_output_tokens": 94
+      }
+    },
+    {
+      "access": "read",
+      "seconds": 27.23,
+      "usage": {
+        "input_tokens": 57455,
+        "cached_input_tokens": 50257,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 808,
+        "reasoning_output_tokens": 30
+      }
+    },
+    {
+      "access": "none",
+      "seconds": 8.76,
+      "usage": {
+        "input_tokens": 8291,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 203,
+        "reasoning_output_tokens": 116
+      }
+    }
+  ],
+  "report": {
+    "status": "complete",
+    "problem": "mercenary (Ruby). Help infrequent users recover from a mistaken subcommand in a multi-level command line app without accidentally executing anything. Propose small, concrete features. No new dependencies.",
+    "ideas": [
+      {
+        "id": 1,
+        "operator": "inversion",
+        "idea": {
+          "title": "The Breadcrumb Trap",
+          "pitch": "I'd dump you back at root help. Instead, keep the deepest matched parent. For `app remote ad`, print `Unknown subcommand: ad`, `Did you mean add?`, and `app remote --help`. Use Ruby prefix matching on siblings. Exit 1 before any action runs."
+        },
+        "critique": {
+          "id": 1,
+          "failure": "Prefix matching misses substitutions like `abd` for `add`.",
+          "check": "Run `app remote abd` with `add` as the only sibling. Check for an `add` suggestion."
+        },
+        "decision": {
+          "id": 1,
+          "novelty": 2,
+          "usefulness": 5,
+          "feasibility": 5,
+          "verdict": "keeper",
+          "reason": "Smallest fix for the target typo. Guard against mistaking valid positional arguments for subcommands.",
+          "file": "lib/mercenary/command.rb",
+          "grounding": "Command#go returns the deepest matched command on a miss. commands and full_name supply siblings and the help path. Prefix suggestions and safe exit are unverified."
+        }
+      },
+      {
+        "id": 2,
+        "operator": "inversion",
+        "idea": {
+          "title": "The Autocorrect Guillotine",
+          "pitch": "I'd silently run my favorite guess. Instead, execute the guess on a tiny ASCII scaffold. Print `ad → add [EXECUTION DENIED]` and `app remote --help`. Find a sibling one edit away with plain Ruby. Exit 1. No dispatch, no dependencies."
+        },
+        "critique": {
+          "id": 2,
+          "failure": "Both `add` and `aid` are one edit from `ad`. Registration order may decide the guess.",
+          "check": "Register both siblings, then reverse their order. Compare suggestions for `ad`."
+        },
+        "decision": {
+          "id": 2,
+          "novelty": 3,
+          "usefulness": 4,
+          "feasibility": 4,
+          "verdict": "keeper",
+          "reason": "One-edit matching catches substitutions too. Show tied candidates together and drop the theatrical warning.",
+          "file": "lib/mercenary/program.rb",
+          "grounding": "Program#go parses options before calling cmd.execute. A rejection can precede dispatch. One-edit matching, tie handling and exit behavior are unverified."
+        }
+      },
+      {
+        "id": 3,
+        "operator": "cross-domain analogy",
+        "idea": {
+          "title": "The Loan Condition Report",
+          "pitch": "I'd exhibit `app remote ad` like an incoming loan. Borrow the registrar's damage map and place carets under `ad` alone. Print `Unknown subcommand: ad`, `Did you mean add?` and `app remote --help`. Rank siblings with a tiny Ruby edit-distance helper. Exit 1 before any action."
+        },
+        "critique": {
+          "id": 3,
+          "failure": "Searching the echoed command for the bad token can put carets under an earlier match.",
+          "check": "Run `app remote remote`. Verify the carets mark only the second `remote`."
+        },
+        "decision": {
+          "id": 3,
+          "novelty": 4,
+          "usefulness": 4,
+          "feasibility": 3,
+          "verdict": "wildcard",
+          "reason": "Carets could clarify deep command paths, but repeated tokens demand precise position tracking.",
+          "file": "lib/mercenary/command.rb",
+          "grounding": "Command#go shifts matched tokens from argv and leaves the unmatched token first. Original display positions, caret alignment and edit-distance ranking are unverified."
+        }
+      },
+      {
+        "id": 4,
+        "operator": "cross-domain analogy",
+        "idea": {
+          "title": "Dentures for Dead Commands",
+          "pitch": "I'd mount `ad` as a fossil jaw. Borrow the contrasting plaster restorers use for missing bones. Display `Unknown: ad` beside `ad[d]`, the prosthetic tooth in brackets. Suggest `add` only when a single sibling completes the fragment. Print `app remote --help`. Ruby strings only. Exit 1. Never animate the specimen."
+        },
+        "critique": {
+          "id": 4,
+          "failure": "The bracketed repair `ad[d]` may leave users without a literal command to copy.",
+          "check": "Run `app remote ad`. Check that the suggestion contains `add` as a standalone word."
+        },
+        "decision": {
+          "id": 4,
+          "novelty": 4,
+          "usefulness": 2,
+          "feasibility": 5,
+          "verdict": "kill",
+          "reason": "The bracketed repair risks obscuring the exact command users need to type and misses substitutions.",
+          "file": "lib/mercenary/command.rb",
+          "grounding": "commands stores subcommand names and aliases. Unique-prefix filtering, bracketed output and safe exit are unverified."
+        }
+      }
+    ],
+    "brief": {
+      "goal": "Help occasional mercenary users recover from mistyped nested subcommands. Flag the bad token, suggest a close sibling, and show the parent’s help command.",
+      "constraints": "Keep changes small. Ruby only. No new dependencies. Never auto-correct or execute on error. Assume lib holds the implementation and spec holds tests.",
+      "success": "Given `app remote add`, entering `app remote ad` reports `ad`, suggests `add`, prints `app remote --help`, exits nonzero, and runs no command actions."
+    },
+    "integration": {
+      "experiment": "Test `app remote ad` and `app remote abd` with `add` as the only sibling. Reject prefix matching if either misses the bad token, `add` suggestion, or `app remote --help`, exits zero, or runs any action.",
+      "first_step": "Add two CLI regression cases under `spec/`. Capture error output and exit status. Spy on every command action."
+    }
+  },
+  "ideas": [
+    {
+      "title": "The Breadcrumb Trap",
+      "pitch": "I'd dump you back at root help. Instead, keep the deepest matched parent. For `app remote ad`, print `Unknown subcommand: ad`, `Did you mean add?`, and `app remote --help`. Use Ruby prefix matching on siblings. Exit 1 before any action runs."
+    },
+    {
+      "title": "The Autocorrect Guillotine",
+      "pitch": "I'd silently run my favorite guess. Instead, execute the guess on a tiny ASCII scaffold. Print `ad → add [EXECUTION DENIED]` and `app remote --help`. Find a sibling one edit away with plain Ruby. Exit 1. No dispatch, no dependencies."
+    },
+    {
+      "title": "The Loan Condition Report",
+      "pitch": "I'd exhibit `app remote ad` like an incoming loan. Borrow the registrar's damage map and place carets under `ad` alone. Print `Unknown subcommand: ad`, `Did you mean add?` and `app remote --help`. Rank siblings with a tiny Ruby edit-distance helper. Exit 1 before any action."
+    }
+  ]
+}

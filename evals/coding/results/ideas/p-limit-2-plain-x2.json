@@ -1,0 +1,86 @@
+{
+  "project": "p-limit",
+  "block": 2,
+  "arm": "plain-x2",
+  "model": "gpt-6.3-astra",
+  "effort": "high",
+  "calls": [
+    {
+      "access": "none",
+      "seconds": 9.32,
+      "usage": {
+        "input_tokens": 7972,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 191,
+        "reasoning_output_tokens": 79
+      }
+    },
+    {
+      "access": "none",
+      "seconds": 11.6,
+      "usage": {
+        "input_tokens": 7975,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 236,
+        "reasoning_output_tokens": 121
+      }
+    },
+    {
+      "access": "read",
+      "seconds": 13.3,
+      "usage": {
+        "input_tokens": 31993,
+        "cached_input_tokens": 25675,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 302,
+        "reasoning_output_tokens": 0
+      }
+    }
+  ],
+  "pool": [
+    [
+      {
+        "title": "Backlog alerts",
+        "pitch": "Fire a callback when pending work crosses a high threshold and again when it drops below a low threshold. Surface overload without noisy repeat alerts."
+      },
+      {
+        "title": "Bounded queue",
+        "pitch": "Add an optional maxPending limit. Reject excess submissions when all concurrency slots and queue spaces are full, keeping memory use predictable."
+      },
+      {
+        "title": "Oldest wait time",
+        "pitch": "Timestamp queued tasks and expose oldestPendingMs as a read-only getter. Spot stalled work even when the queue looks short."
+      }
+    ],
+    [
+      {
+        "title": "Backlog alerts",
+        "pitch": "Fire a callback when pendingCount crosses a high threshold and again when it drops below a low one. Spot overload and recovery without polling."
+      },
+      {
+        "title": "Pending queue cap",
+        "pitch": "Add an optional maxPending limit that rejects excess work with QueueFullError. Bound memory growth while preserving configured concurrency."
+      },
+      {
+        "title": "Queue wait timeout",
+        "pitch": "Add an optional queueTimeout that removes and rejects work still waiting past its deadline. Keep stale requests from consuming execution slots."
+      }
+    ]
+  ],
+  "ideas": [
+    {
+      "title": "Backlog alerts",
+      "pitch": "Fire a callback when pendingCount reaches a high threshold and again when it falls to a low threshold. Spot overload and recovery without polling or repeat alerts."
+    },
+    {
+      "title": "Bounded queue",
+      "pitch": "Add optional maxPending to reject new work with QueueFullError when execution slots and queue space are full. Bound memory growth without raising concurrency."
+    },
+    {
+      "title": "Oldest wait time",
+      "pitch": "Timestamp queued tasks and expose a read-only oldestPendingMs getter. Detect stalled work even when the queue is short."
+    }
+  ]
+}

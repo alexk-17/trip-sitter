@@ -1,0 +1,196 @@
+{
+  "project": "p-limit",
+  "block": 4,
+  "arm": "trip",
+  "model": "gpt-6.3-astra",
+  "effort": "high",
+  "calls": [
+    {
+      "access": "none",
+      "seconds": 10.15,
+      "usage": {
+        "input_tokens": 7971,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 192,
+        "reasoning_output_tokens": 78
+      }
+    },
+    {
+      "access": "none",
+      "seconds": 15.66,
+      "usage": {
+        "input_tokens": 8084,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 399,
+        "reasoning_output_tokens": 169
+      }
+    },
+    {
+      "access": "none",
+      "seconds": 21.16,
+      "usage": {
+        "input_tokens": 8080,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 491,
+        "reasoning_output_tokens": 239
+      }
+    },
+    {
+      "access": "none",
+      "seconds": 10.69,
+      "usage": {
+        "input_tokens": 8568,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 245,
+        "reasoning_output_tokens": 55
+      }
+    },
+    {
+      "access": "read",
+      "seconds": 23.58,
+      "usage": {
+        "input_tokens": 48311,
+        "cached_input_tokens": 37182,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 667,
+        "reasoning_output_tokens": 26
+      }
+    },
+    {
+      "access": "none",
+      "seconds": 6.7,
+      "usage": {
+        "input_tokens": 8325,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 126,
+        "reasoning_output_tokens": 26
+      }
+    }
+  ],
+  "report": {
+    "status": "complete",
+    "problem": "p-limit (JavaScript). Help a service owner notice and manage a backlog of promise-based work as load varies. Respect the configured concurrency bound. Propose small, concrete features. No new dependencies.",
+    "ideas": [
+      {
+        "id": 2,
+        "operator": "inversion",
+        "idea": {
+          "title": "The Queue That Eats Its Bouncers",
+          "pitch": "I’d occupy every worker with a promise waiting for the queue to shrink. Delicious deadlock. Flip it into onPendingBelow(n), a promise that waits outside the worker pool. Resolve immediately if already below n, otherwise on dequeue or clear. At concurrency two, release one of five blocked tasks. onPendingBelow(3) resolves with two queued and two active. Add dependency-free logic and types in index.js and index.d.ts, cover both test files, and show producer throttling in readme.md."
+        },
+        "critique": {
+          "id": 2,
+          "failure": "clearQueue() empties the backlog but strands waiting producers.",
+          "check": "With three pending, call onPendingBelow(3), then clearQueue(). Assert it resolves before any worker finishes."
+        },
+        "decision": {
+          "id": 2,
+          "novelty": 4,
+          "usefulness": 5,
+          "feasibility": 4,
+          "verdict": "keeper",
+          "reason": "Throttle producers without consuming worker slots, and wake waiters on both clear paths.",
+          "file": "index.js",
+          "grounding": "resumeNext guards concurrency and dequeues work. clearQueue has two branches. Waiter behavior remains unverified."
+        }
+      },
+      {
+        "id": 3,
+        "operator": "cross-domain analogy",
+        "idea": {
+          "title": "The Backlog Reliquary",
+          "pitch": "Borrow the maximum needle from a museum humidity gauge. Exhibit the worst moment beside the present one. Add read-only peakPendingCount in index.js using the existing queue counter. Block five jobs at concurrency two. Display two active, three pending, peak three. Drain the queue. The needle stays at three. Declare it in index.d.ts, verify behavior and types in both test files, and illustrate it in readme.md. No dependencies."
+        },
+        "critique": {
+          "id": 3,
+          "failure": "A smaller second burst overwrites the lifetime peak.",
+          "check": "Reach three pending, drain, then queue one behind two busy workers. Assert the peak stays three."
+        },
+        "decision": {
+          "id": 3,
+          "novelty": 3,
+          "usefulness": 5,
+          "feasibility": 5,
+          "verdict": "keeper",
+          "reason": "A lifetime maximum catches missed spikes, and the smaller second burst tests retention.",
+          "file": "index.js",
+          "grounding": "pendingCount reads queue.size. Immediate dispatch occurs inside enqueue. Peak tracking and proposed results remain unverified."
+        }
+      },
+      {
+        "id": 4,
+        "operator": "cross-domain analogy",
+        "idea": {
+          "title": "The Jaw That Loans Its Teeth",
+          "pitch": "Carve a giant jaw from archival packing foam. Give each waiting job a porcelain tooth in a custom-cut recess. Every job that starts leaves an empty socket. Add onPendingBelow(n) in index.js so producers can pause submissions. Resolve immediately if already below n. Otherwise, wake them when the queue shrinks below it. Release one of five blocked jobs at concurrency two. The third tooth vanishes, onPendingBelow(3) resolves, and active work stays capped at two. Cover index.d.ts, both test files and readme.md. No dependencies."
+        },
+        "critique": {
+          "id": 4,
+          "failure": "An inclusive threshold wakes producers when exactly three jobs remain queued.",
+          "check": "At three pending, assert onPendingBelow(3) stays unsettled through a microtask. Release one worker and assert it resolves at two pending."
+        },
+        "decision": {
+          "id": 4,
+          "novelty": 2,
+          "usefulness": 4,
+          "feasibility": 4,
+          "verdict": "wildcard",
+          "reason": "The strict threshold test catches premature wakeups, but queue clearing needs explicit coverage.",
+          "file": "test.js",
+          "grounding": "Existing tests assert pending counts and queue clearing. Threshold timing and waiter resolution remain unverified."
+        }
+      },
+      {
+        "id": 1,
+        "operator": "inversion",
+        "idea": {
+          "title": "The Disappearing Stampede",
+          "pitch": "I’d bury your first backlog spike between dashboard refreshes. Give it a permanent scar. Add readonly peakPendingCount to index.js and index.d.ts using the existing queue counter. Test five blocked tasks at concurrency two. Expect two active, three pending, peak three. Keep that peak after draining. Cover both test files and document polling in readme.md. Zero dependencies."
+        },
+        "critique": {
+          "id": 1,
+          "failure": "Counting before workers claim their slots records a false peak of five.",
+          "check": "Submit five blocked tasks synchronously at concurrency two. After scheduling settles, assert peak three."
+        },
+        "decision": {
+          "id": 1,
+          "novelty": 2,
+          "usefulness": 4,
+          "feasibility": 5,
+          "verdict": "kill",
+          "reason": "Duplicates the retained peak proposal and predicts a false peak of five that synchronous dispatch prevents.",
+          "file": "index.js",
+          "grounding": "Each enqueue immediately calls resumeNext when capacity exists. The claimed five-item transient peak contradicts this flow. Peak results remain unverified."
+        }
+      }
+    ],
+    "brief": {
+      "goal": "Help p-limit users spot backlog spikes and slow submissions under load. Propose peakPendingCount and onPendingBelow(n).",
+      "constraints": "Respect configured concurrency. No new dependencies. Assume existing queue counters can be reused. Cover index.js, index.d.ts, both test files and readme.md.",
+      "success": "With concurrency 2 and five blocked tasks, observe two active, three pending and a peak of three. Release one task. onPendingBelow(3) resolves when two remain queued. Active work never exceeds two."
+    },
+    "integration": {
+      "experiment": "Block five tasks at concurrency 2. Verify 2 active, 3 pending, peak 3. Register onPendingBelow(3), then clearQueue() in each clear mode. Fail if the waiter remains unresolved after one event-loop turn, any worker finishes, or active work exceeds 2.",
+      "first_step": "Add a failing regression test for both clearQueue() paths using deferred promises. Keep workers blocked until the waiter resolves or the deadline expires."
+    }
+  },
+  "ideas": [
+    {
+      "title": "The Queue That Eats Its Bouncers",
+      "pitch": "I’d occupy every worker with a promise waiting for the queue to shrink. Delicious deadlock. Flip it into onPendingBelow(n), a promise that waits outside the worker pool. Resolve immediately if already below n, otherwise on dequeue or clear. At concurrency two, release one of five blocked tasks. onPendingBelow(3) resolves with two queued and two active. Add dependency-free logic and types in index.js and index.d.ts, cover both test files, and show producer throttling in readme.md."
+    },
+    {
+      "title": "The Backlog Reliquary",
+      "pitch": "Borrow the maximum needle from a museum humidity gauge. Exhibit the worst moment beside the present one. Add read-only peakPendingCount in index.js using the existing queue counter. Block five jobs at concurrency two. Display two active, three pending, peak three. Drain the queue. The needle stays at three. Declare it in index.d.ts, verify behavior and types in both test files, and illustrate it in readme.md. No dependencies."
+    },
+    {
+      "title": "The Jaw That Loans Its Teeth",
+      "pitch": "Carve a giant jaw from archival packing foam. Give each waiting job a porcelain tooth in a custom-cut recess. Every job that starts leaves an empty socket. Add onPendingBelow(n) in index.js so producers can pause submissions. Resolve immediately if already below n. Otherwise, wake them when the queue shrinks below it. Release one of five blocked jobs at concurrency two. The third tooth vanishes, onPendingBelow(3) resolves, and active work stays capped at two. Cover index.d.ts, both test files and readme.md. No dependencies."
+    }
+  ]
+}

@@ -1,0 +1,157 @@
+{
+  "source": "inih-1-trip.json",
+  "claims": [
+    {
+      "id": 1,
+      "claim": "The stream parser has a public declaration in ini.h and implementation in ini.c.",
+      "truth": "true",
+      "sitter": "unverified",
+      "evidence": {
+        "ini.h:91": "INI_API int ini_parse_stream(ini_reader reader, void* stream, ini_handler handler,",
+        "ini.c:95": "int ini_parse_stream(ini_reader reader, void* stream, ini_handler handler,"
+      },
+      "manual_check": true,
+      "disposition": "keeper"
+    },
+    {
+      "id": 1,
+      "claim": "The parser tracks line numbers.",
+      "truth": "true",
+      "sitter": "unverified",
+      "evidence": {
+        "ini.c:163": "lineno++;"
+      },
+      "manual_check": true,
+      "disposition": "keeper"
+    },
+    {
+      "id": 1,
+      "claim": "The reader reuses a line buffer.",
+      "truth": "true",
+      "sitter": "unverified",
+      "evidence": {
+        "ini.c:142": "while (reader(line, (int)max_line, stream) != NULL) {"
+      },
+      "manual_check": true,
+      "disposition": "keeper"
+    },
+    {
+      "id": 1,
+      "claim": "An unclosed section header has an error path.",
+      "truth": "true",
+      "sitter": "verified",
+      "evidence": {
+        "ini.c:210": "if (*end == ']') {",
+        "ini.c:223": "error = lineno;"
+      },
+      "manual_check": true,
+      "disposition": "keeper"
+    },
+    {
+      "id": 1,
+      "claim": "A missing key delimiter can trigger a parse error.",
+      "truth": "true",
+      "sitter": "unverified",
+      "evidence": {
+        "ini.c:229": "if (*end == '=' || *end == ':') {",
+        "ini.c:259": "error = lineno;"
+      },
+      "manual_check": true,
+      "disposition": "keeper"
+    },
+    {
+      "id": 2,
+      "claim": "The return code identifies the first bad line.",
+      "truth": "true",
+      "sitter": "unverified",
+      "evidence": {
+        "ini.h:78": "Returns 0 on success, line number of first error on parse error (doesn't"
+      },
+      "manual_check": true,
+      "disposition": "kill"
+    },
+    {
+      "id": 3,
+      "claim": "The stream parser has a public declaration in ini.h and implementation in ini.c.",
+      "truth": "true",
+      "sitter": "unverified",
+      "evidence": {
+        "ini.h:91": "INI_API int ini_parse_stream(ini_reader reader, void* stream, ini_handler handler,",
+        "ini.c:95": "int ini_parse_stream(ini_reader reader, void* stream, ini_handler handler,"
+      },
+      "manual_check": true,
+      "disposition": "keeper"
+    },
+    {
+      "id": 3,
+      "claim": "The parser tracks line numbers.",
+      "truth": "true",
+      "sitter": "verified",
+      "evidence": {
+        "ini.c:163": "lineno++;"
+      },
+      "manual_check": true,
+      "disposition": "keeper"
+    },
+    {
+      "id": 3,
+      "claim": "The return code identifies the first bad line.",
+      "truth": "true",
+      "sitter": "verified",
+      "evidence": {
+        "ini.h:78": "Returns 0 on success, line number of first error on parse error (doesn't"
+      },
+      "manual_check": true,
+      "disposition": "keeper"
+    },
+    {
+      "id": 3,
+      "claim": "An unclosed section header has an error path.",
+      "truth": "true",
+      "sitter": "unverified",
+      "evidence": {
+        "ini.c:210": "if (*end == ']') {",
+        "ini.c:223": "error = lineno;"
+      },
+      "manual_check": true,
+      "disposition": "keeper"
+    },
+    {
+      "id": 3,
+      "claim": "A missing key delimiter can trigger a parse error.",
+      "truth": "true",
+      "sitter": "unverified",
+      "evidence": {
+        "ini.c:229": "if (*end == '=' || *end == ':') {",
+        "ini.c:259": "error = lineno;"
+      },
+      "manual_check": true,
+      "disposition": "keeper"
+    },
+    {
+      "id": 4,
+      "claim": "An unclosed section header has an error path.",
+      "truth": "true",
+      "sitter": "verified",
+      "evidence": {
+        "ini.c:210": "if (*end == ']') {",
+        "ini.c:223": "error = lineno;"
+      },
+      "manual_check": true,
+      "disposition": "wildcard"
+    },
+    {
+      "id": 4,
+      "claim": "A missing key delimiter can trigger a parse error.",
+      "truth": "true",
+      "sitter": "verified",
+      "evidence": {
+        "ini.c:229": "if (*end == '=' || *end == ':') {",
+        "ini.c:259": "error = lineno;"
+      },
+      "manual_check": true,
+      "disposition": "wildcard"
+    }
+  ],
+  "no_claims": []
+}

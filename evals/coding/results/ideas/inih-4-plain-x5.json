@@ -1,0 +1,161 @@
+{
+  "project": "inih",
+  "block": 4,
+  "arm": "plain-x5",
+  "model": "gpt-6.3-astra",
+  "effort": "high",
+  "calls": [
+    {
+      "access": "none",
+      "seconds": 11.66,
+      "usage": {
+        "input_tokens": 7973,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 225,
+        "reasoning_output_tokens": 115
+      }
+    },
+    {
+      "access": "none",
+      "seconds": 10.98,
+      "usage": {
+        "input_tokens": 7973,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 248,
+        "reasoning_output_tokens": 125
+      }
+    },
+    {
+      "access": "none",
+      "seconds": 11.49,
+      "usage": {
+        "input_tokens": 7970,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 235,
+        "reasoning_output_tokens": 108
+      }
+    },
+    {
+      "access": "none",
+      "seconds": 12.42,
+      "usage": {
+        "input_tokens": 7979,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 263,
+        "reasoning_output_tokens": 140
+      }
+    },
+    {
+      "access": "none",
+      "seconds": 9.1,
+      "usage": {
+        "input_tokens": 7964,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 187,
+        "reasoning_output_tokens": 69
+      }
+    },
+    {
+      "access": "read",
+      "seconds": 11.5,
+      "usage": {
+        "input_tokens": 32991,
+        "cached_input_tokens": 26349,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 262,
+        "reasoning_output_tokens": 6
+      }
+    }
+  ],
+  "pool": [
+    [
+      {
+        "title": "Explain parse failures",
+        "pitch": "Add an optional stream parser callback reporting line, column and error code. Pinpoint missing separators and broken section headers without allocating memory."
+      },
+      {
+        "title": "Flag oversized lines",
+        "pitch": "Offer a strict mode that drains overlong lines and reports the buffer limit. Prevent partial values from reaching the handler."
+      },
+      {
+        "title": "Catch truncated names",
+        "pitch": "Check section and continuation key lengths before copying into fixed buffers. Report overflow before distinct names silently collide."
+      }
+    ],
+    [
+      {
+        "title": "Compact error callbacks",
+        "pitch": "Add ini_parse_stream_ex with an optional callback reporting line number and error code. Pinpoint malformed sections and missing separators without storing input or changing existing calls."
+      },
+      {
+        "title": "Flag oversized lines",
+        "pitch": "Offer a strict mode that reports buffer overflow and skips the entire offending line. Prevent truncated values from reaching the handler."
+      },
+      {
+        "title": "Expose silent name truncation",
+        "pitch": "Check section and continuation-key lengths before copying into fixed buffers. Warn when names would be shortened so developers can catch misleading key assignments."
+      }
+    ],
+    [
+      {
+        "title": "Pinpoint parse errors",
+        "pitch": "Add an optional stream parser entry point that reports line, column and error code through a callback. Developers get precise fixes without buffering input or changing existing calls."
+      },
+      {
+        "title": "Flag silent truncation",
+        "pitch": "Emit optional warnings when section names or continuation keys exceed internal buffers. Catch misleading configuration values without increasing buffer sizes."
+      },
+      {
+        "title": "Catch unknown and duplicate keys",
+        "pitch": "Provide a handler example using a static key table and a compact bitset. Detect typos and accidental overrides in one pass with no heap allocation."
+      }
+    ],
+    [
+      {
+        "title": "First-error diagnostics",
+        "pitch": "Add ini_parse_stream_ex with a caller-owned error record containing line, column and reason code. Pinpoint malformed sections and missing separators without allocating memory."
+      },
+      {
+        "title": "Line overflow reporting",
+        "pitch": "Report oversized lines separately and discard their remaining bytes before resuming. Expose buffer limits clearly and prevent misleading follow-up errors."
+      },
+      {
+        "title": "Streaming error callback",
+        "pitch": "Offer an optional callback for each parse error through the extended API. Let devices log multiple mistakes in one pass without storing an error list."
+      }
+    ],
+    [
+      {
+        "title": "Pinpoint parse errors",
+        "pitch": "Add an optional ini_parse_stream_ex callback reporting line, column and error code. Flag missing brackets or separators without storing input."
+      },
+      {
+        "title": "Catch oversized lines",
+        "pitch": "Detect when a line exceeds the read buffer, drain its remainder and report one error. Prevent fragments from triggering misleading diagnostics."
+      },
+      {
+        "title": "Expose silent truncation",
+        "pitch": "Check section and continuation-key lengths before copying into fixed buffers. Warn when names would be clipped so developers can prevent misassigned settings."
+      }
+    ]
+  ],
+  "ideas": [
+    {
+      "title": "Pinpoint parse errors",
+      "pitch": "Add ini_parse_stream_ex with an optional callback reporting line, column and error code. Diagnose missing brackets and separators without extra allocation or changes to existing calls."
+    },
+    {
+      "title": "Reject oversized lines",
+      "pitch": "Add a strict mode that skips truncated lines after draining them and reports the buffer limit once. Keep partial values out of the handler while parsing continues."
+    },
+    {
+      "title": "Expose silent name truncation",
+      "pitch": "Warn before copying oversized section names or multiline keys into fixed buffers. Catch distinct settings that would collapse to the same name without increasing memory use."
+    }
+  ]
+}

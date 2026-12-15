@@ -1,0 +1,86 @@
+{
+  "project": "clsx",
+  "block": 2,
+  "arm": "plain-x2",
+  "model": "gpt-6.3-astra",
+  "effort": "high",
+  "calls": [
+    {
+      "access": "none",
+      "seconds": 11.34,
+      "usage": {
+        "input_tokens": 7966,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 244,
+        "reasoning_output_tokens": 132
+      }
+    },
+    {
+      "access": "none",
+      "seconds": 10.96,
+      "usage": {
+        "input_tokens": 7966,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 175,
+        "reasoning_output_tokens": 62
+      }
+    },
+    {
+      "access": "read",
+      "seconds": 22.11,
+      "usage": {
+        "input_tokens": 43156,
+        "cached_input_tokens": 29639,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 360,
+        "reasoning_output_tokens": 0
+      }
+    }
+  ],
+  "pool": [
+    [
+      {
+        "title": "Opt-in trace",
+        "pitch": "Add a clsx/trace entry that accepts the same arguments and returns the class string plus nested input paths and keep-or-skip reasons. Ordinary calls stay untouched."
+      },
+      {
+        "title": "Find a class",
+        "pitch": "Record output offsets for each emitted value. Look up any class occurrence to pinpoint its source, even among duplicates."
+      },
+      {
+        "title": "Compare renders",
+        "pitch": "Diff two traces by input path to reveal which conditions flipped or values changed between renders."
+      }
+    ],
+    [
+      {
+        "title": "Trace every class",
+        "pitch": "Add clsx.trace(...inputs) returning the usual string plus each emitted fragment’s input path. Pinpoint which nested value added a class."
+      },
+      {
+        "title": "Show skipped inputs",
+        "pitch": "Record skipped values and reasons in trace mode. Reveal when a falsy condition or empty array dropped an expected class."
+      },
+      {
+        "title": "Spot duplicate classes",
+        "pitch": "Split traced fragments on whitespace and group repeated tokens by source path. Find overlapping conditions without changing the output."
+      }
+    ]
+  ],
+  "ideas": [
+    {
+      "title": "Trace every input",
+      "pitch": "Add clsx/trace with the same arguments. Return the usual string plus nested input paths and keep-or-skip reasons to explain unexpected or missing classes."
+    },
+    {
+      "title": "Find duplicate sources",
+      "pitch": "Index each class token by output offset and input path. Look up a repeated class to see exactly which inputs added it."
+    },
+    {
+      "title": "Compare renders",
+      "pitch": "Diff two traces by input path. Highlight changed values and flipped conditions to explain why classes appeared or disappeared."
+    }
+  ]
+}

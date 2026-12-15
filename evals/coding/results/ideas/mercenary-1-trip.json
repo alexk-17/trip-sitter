@@ -1,0 +1,196 @@
+{
+  "project": "mercenary",
+  "block": 1,
+  "arm": "trip",
+  "model": "gpt-6.3-astra",
+  "effort": "high",
+  "calls": [
+    {
+      "access": "none",
+      "seconds": 12.78,
+      "usage": {
+        "input_tokens": 7968,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 251,
+        "reasoning_output_tokens": 136
+      }
+    },
+    {
+      "access": "none",
+      "seconds": 13.98,
+      "usage": {
+        "input_tokens": 8077,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 290,
+        "reasoning_output_tokens": 95
+      }
+    },
+    {
+      "access": "none",
+      "seconds": 16.62,
+      "usage": {
+        "input_tokens": 8076,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 336,
+        "reasoning_output_tokens": 155
+      }
+    },
+    {
+      "access": "none",
+      "seconds": 9.96,
+      "usage": {
+        "input_tokens": 8452,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 277,
+        "reasoning_output_tokens": 89
+      }
+    },
+    {
+      "access": "read",
+      "seconds": 33.09,
+      "usage": {
+        "input_tokens": 69446,
+        "cached_input_tokens": 60378,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 808,
+        "reasoning_output_tokens": 30
+      }
+    },
+    {
+      "access": "none",
+      "seconds": 6.38,
+      "usage": {
+        "input_tokens": 8297,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 144,
+        "reasoning_output_tokens": 37
+      }
+    }
+  ],
+  "report": {
+    "status": "complete",
+    "problem": "mercenary (Ruby). Help infrequent users recover from a mistaken subcommand in a multi-level command line app without accidentally executing anything. Propose small, concrete features. No new dependencies.",
+    "ideas": [
+      {
+        "id": 1,
+        "operator": "inversion",
+        "idea": {
+          "title": "The Parent Trap",
+          "pitch": "I'd let a typo trigger the parent command. Flip that into a dispatch lock. Resolve every subcommand before invoking any handler. On `app remote ad`, exit 1, show the failed path, rank sibling names by a tiny Ruby edit-distance helper, and suggest `app remote add` and `app remote --help`. An explicit retry runs once."
+        },
+        "critique": {
+          "id": 1,
+          "failure": "The dispatch lock mistakes valid positional arguments for unknown subcommands.",
+          "check": "Run `app remote add origin` with `add` accepting a name. Assert it runs once with `origin`."
+        },
+        "decision": {
+          "id": 1,
+          "novelty": 3,
+          "usefulness": 5,
+          "feasibility": 4,
+          "verdict": "keeper",
+          "reason": "Block parent fallback on unknown subcommands while preserving positional arguments at leaves.",
+          "file": "lib/mercenary/command.rb",
+          "grounding": "Command#go returns self on a miss. execute can invoke parent actions or a default command. Typo rejection, ranking and retry counts are unverified."
+        }
+      },
+      {
+        "id": 4,
+        "operator": "cross-domain analogy",
+        "idea": {
+          "title": "The Museum of Counterfeit Commands",
+          "pitch": "I'd accession every typo as an original. Borrow contrasting plaster infills from sculpture restoration to exhibit the missing letter in `app remote ad[d]`. Label the proposed reconstruction `app remote add` and offer `app remote --help`. Use Ruby string comparisons for single-letter repairs. Exit nonzero with zero handlers invoked. The visitor must type the reconstruction themselves."
+        },
+        "critique": {
+          "id": 4,
+          "failure": "Single-letter repairs miss adjacent letter swaps.",
+          "check": "Register `update` and run `app remote udpate`. Check stderr for `app remote update` and assert zero handler calls."
+        },
+        "decision": {
+          "id": 4,
+          "novelty": 5,
+          "usefulness": 3,
+          "feasibility": 4,
+          "verdict": "wildcard",
+          "reason": "Bracketed repairs make omissions obvious, though single-letter matching misses swaps.",
+          "file": "lib/mercenary/command.rb",
+          "grounding": "full_name builds nested paths and commands exposes sibling names. Repair highlighting and safe failure are unverified."
+        }
+      },
+      {
+        "id": 3,
+        "operator": "cross-domain analogy",
+        "idea": {
+          "title": "The Command Condition Report",
+          "pitch": "I'd borrow the museum loan condition report. On failure, print the damaged path `app remote ad`, the nearest sibling `app remote add`, and the local catalogue `app remote --help`. Rank siblings with a tiny Ruby edit-distance helper. Exit nonzero before dispatch. Only an explicit retry runs a handler."
+        },
+        "critique": {
+          "id": 3,
+          "failure": "The nearest sibling can be a wildly unrelated command.",
+          "check": "With only `add` registered under `remote`, run `app remote zzzzzz`. Expect scoped help and no `add` suggestion."
+        },
+        "decision": {
+          "id": 3,
+          "novelty": 2,
+          "usefulness": 3,
+          "feasibility": 4,
+          "verdict": "kill",
+          "reason": "Without a distance cutoff, even an unrelated command wins the nearest-match contest.",
+          "file": "lib/mercenary/command.rb",
+          "grounding": "Command#go performs exact lookup and registers scoped help. Distance ranking and nonzero typo exits are unverified."
+        }
+      },
+      {
+        "id": 2,
+        "operator": "inversion",
+        "idea": {
+          "title": "The Command Morgue",
+          "pitch": "I'd pronounce your command dead and make you identify the body. Print a tiny autopsy on stderr. `Dead at: app remote ad` / `Missing letter: ad[d]` / `Try: app remote add` / `Help: app remote --help`. Use Ruby prefix matching to reveal possible endings. Exit 1 with zero handlers invoked. Only a fresh, correct invocation runs."
+        },
+        "critique": {
+          "id": 2,
+          "failure": "Prefix matching misses typos in the middle of a name.",
+          "check": "Run `app remote axd`. Check stderr for `app remote add`."
+        },
+        "decision": {
+          "id": 2,
+          "novelty": 3,
+          "usefulness": 2,
+          "feasibility": 5,
+          "verdict": "kill",
+          "reason": "Prefix matching catches ad but misses axd, leaving common typing mistakes unresolved.",
+          "file": "lib/mercenary/command.rb",
+          "grounding": "The command registry exposes names and aliases. The logger targets STDOUT. Prefix diagnostics, stderr output and zero-handler exits are unverified."
+        }
+      }
+    ],
+    "brief": {
+      "goal": "Help occasional Mercenary (Ruby) users recover from mistyped nested subcommands. Show the failed command path, suggest nearby matches and point to scoped help.",
+      "constraints": "Keep features small. Add no dependencies. Never auto-correct or execute a mistaken command. Assume dispatch lives in lib and tests in spec.",
+      "success": "Given `app remote add`, entering `app remote ad` exits nonzero, suggests `app remote add` and `app remote --help`, and invokes zero command handlers. An explicit correct retry runs once."
+    },
+    "integration": {
+      "experiment": "Run `app remote ad`, then explicitly retry `app remote add origin`. Fail if the typo exits zero, invokes any handler, or omits the failed path, `app remote add`, or `app remote --help`. Fail if the retry does not invoke `add` exactly once with `origin`.",
+      "first_step": "Add a regression spec with a parent action, an `add` leaf accepting a name, and handler call counters. Capture output and exit status for both runs."
+    }
+  },
+  "ideas": [
+    {
+      "title": "The Parent Trap",
+      "pitch": "I'd let a typo trigger the parent command. Flip that into a dispatch lock. Resolve every subcommand before invoking any handler. On `app remote ad`, exit 1, show the failed path, rank sibling names by a tiny Ruby edit-distance helper, and suggest `app remote add` and `app remote --help`. An explicit retry runs once."
+    },
+    {
+      "title": "The Museum of Counterfeit Commands",
+      "pitch": "I'd accession every typo as an original. Borrow contrasting plaster infills from sculpture restoration to exhibit the missing letter in `app remote ad[d]`. Label the proposed reconstruction `app remote add` and offer `app remote --help`. Use Ruby string comparisons for single-letter repairs. Exit nonzero with zero handlers invoked. The visitor must type the reconstruction themselves."
+    },
+    {
+      "title": "The Command Condition Report",
+      "pitch": "I'd borrow the museum loan condition report. On failure, print the damaged path `app remote ad`, the nearest sibling `app remote add`, and the local catalogue `app remote --help`. Rank siblings with a tiny Ruby edit-distance helper. Exit nonzero before dispatch. Only an explicit retry runs a handler."
+    }
+  ]
+}

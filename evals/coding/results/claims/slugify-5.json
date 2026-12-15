@@ -1,0 +1,61 @@
+{
+  "source": "slugify-5-trip.json",
+  "claims": [
+    {
+      "id": 1,
+      "claim": "Default transliteration folds é to e.",
+      "truth": "true",
+      "sitter": "unverified",
+      "evidence": {
+        "test.js:421": "assert.equal(slugify('Cafe\\u{301}Über'), 'cafe-ueber');",
+        "index.js:126": "string = transliterate(string, {locale: options.locale});"
+      },
+      "disposition": "kill"
+    },
+    {
+      "id": 2,
+      "claim": "Default transliteration folds é to e.",
+      "truth": "true",
+      "sitter": "unverified",
+      "evidence": {
+        "test.js:421": "assert.equal(slugify('Cafe\\u{301}Über'), 'cafe-ueber');",
+        "index.js:126": "string = transliterate(string, {locale: options.locale});"
+      },
+      "disposition": "wildcard"
+    },
+    {
+      "id": 3,
+      "claim": "Default transliteration folds é to e.",
+      "truth": "true",
+      "sitter": "unverified",
+      "evidence": {
+        "test.js:421": "assert.equal(slugify('Cafe\\u{301}Über'), 'cafe-ueber');",
+        "index.js:126": "string = transliterate(string, {locale: options.locale});"
+      },
+      "disposition": "keeper"
+    },
+    {
+      "id": 3,
+      "claim": "Capitalized input retains its initial uppercase in the default slug. Default outputs are lowercase.",
+      "truth": "false",
+      "sitter": "contradicted",
+      "evidence": {
+        "index.js:83": "lowercase: true,",
+        "index.js:133": "string = options.locale && !options.transliterate ? string.toLocaleLowerCase(options.locale) : string.toLowerCase();"
+      },
+      "disposition": "keeper"
+    },
+    {
+      "id": 4,
+      "claim": "Default transliteration folds é to e.",
+      "truth": "true",
+      "sitter": "unverified",
+      "evidence": {
+        "test.js:421": "assert.equal(slugify('Cafe\\u{301}Über'), 'cafe-ueber');",
+        "index.js:126": "string = transliterate(string, {locale: options.locale});"
+      },
+      "disposition": "keeper"
+    }
+  ],
+  "no_claims": []
+}

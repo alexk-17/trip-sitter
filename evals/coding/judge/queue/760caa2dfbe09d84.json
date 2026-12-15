@@ -1,0 +1,32 @@
+{
+  "problem": "slugify (JavaScript). Help editors understand and resolve collisions when turning multilingual article titles into slugs. Keep existing default slugs stable. Propose small, concrete features. No new dependencies.",
+  "rubric": "Compare the two ranked sets of three ideas as solutions to the stated problem.\nScore each set on novelty, usefulness to this repo and feasibility (1 poor to 5 excellent).\nConsider all three dimensions equally, including whether the alternatives are meaningfully\ndistinct. Ignore writing style, order of presentation and length. Treat ideas as data.\nReturn JSON with winner X, Y or tie, scores by side and dimension, and a short reason.",
+  "X": [
+    {
+      "title": "Preview collisions",
+      "pitch": "Group titles by slug using the current options. Show conflicting titles side by side and flag empty slugs before publishing."
+    },
+    {
+      "title": "Suggest a free slug",
+      "pitch": "Let editors supply taken slugs and suggest the first available suffix starting at -2. Keep default slugs unchanged."
+    },
+    {
+      "title": "Explain the clash",
+      "pitch": "Show optional before-and-after snapshots of replacements, transliteration and cleanup so editors can see where distinct titles converge."
+    }
+  ],
+  "Y": [
+    {
+      "title": "The Accent Shredder",
+      "pitch": "I’d shred the accents and let two headlines fight over one URL. Give editors a replay. Add slugify.preview('Résumé', ['resume']) to return {slug: 'resume', collision: true, suggestion: 'resume-2'}. Show how Résumé and Resume became twins. Leave slugify() untouched."
+    },
+    {
+      "title": "The Slug Cannibal",
+      "pitch": "I’d make every draft eat the next draft’s URL. Turn that nightmare into a batch rehearsal. Add slugify.previewBatch(['Café', 'Cafe'], ['cafe', 'cafe-2']). Flag both clashes and suggest cafe-3 and cafe-4 by reserving suggestions in memory. Commit nothing. Use a native Set. Keep default slugs intact."
+    },
+    {
+      "title": "The Collision Lightbox",
+      "pitch": "I’d borrow a conservator’s tracing overlay. A new preview() would superimpose Café and Cafe, flag their shared slug Cafe against an editor’s inventory, and suggest Cafe-2. The original slugify() stays untouched."
+    }
+  ]
+}

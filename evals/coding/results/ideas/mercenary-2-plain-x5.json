@@ -1,0 +1,161 @@
+{
+  "project": "mercenary",
+  "block": 2,
+  "arm": "plain-x5",
+  "model": "gpt-6.3-astra",
+  "effort": "high",
+  "calls": [
+    {
+      "access": "none",
+      "seconds": 10.36,
+      "usage": {
+        "input_tokens": 7969,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 187,
+        "reasoning_output_tokens": 62
+      }
+    },
+    {
+      "access": "none",
+      "seconds": 9.29,
+      "usage": {
+        "input_tokens": 7975,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 180,
+        "reasoning_output_tokens": 58
+      }
+    },
+    {
+      "access": "none",
+      "seconds": 8.13,
+      "usage": {
+        "input_tokens": 7975,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 169,
+        "reasoning_output_tokens": 48
+      }
+    },
+    {
+      "access": "none",
+      "seconds": 14.38,
+      "usage": {
+        "input_tokens": 7969,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 144,
+        "reasoning_output_tokens": 27
+      }
+    },
+    {
+      "access": "none",
+      "seconds": 10.14,
+      "usage": {
+        "input_tokens": 7969,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 164,
+        "reasoning_output_tokens": 57
+      }
+    },
+    {
+      "access": "read",
+      "seconds": 20.67,
+      "usage": {
+        "input_tokens": 54134,
+        "cached_input_tokens": 48364,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 470,
+        "reasoning_output_tokens": 7
+      }
+    }
+  ],
+  "pool": [
+    [
+      {
+        "title": "Suggest the closest subcommand",
+        "pitch": "Check sibling names for a single insertion, deletion, substitution or swap. Print the closest match and exit without running it."
+      },
+      {
+        "title": "Show help where parsing failed",
+        "pitch": "Stop at the first unknown subcommand and list valid choices under the last matched command. Skip parent and default actions so users can retry safely."
+      },
+      {
+        "title": "Spot a command in the wrong branch",
+        "pitch": "Search the command tree for an exact name match. If only one exists, print its full command path and exit so users can correct the route themselves."
+      }
+    ],
+    [
+      {
+        "title": "Suggest the nearest subcommand",
+        "pitch": "Rank sibling names with a small Ruby edit-distance helper. Show up to three close matches so users can fix typos without running anything."
+      },
+      {
+        "title": "Stop at the last valid command",
+        "pitch": "On an unknown subcommand, print the recognized command path and its available children. Exit with an error before any parent action runs."
+      },
+      {
+        "title": "Spot a wrong turn",
+        "pitch": "If the rejected name exists elsewhere in the command tree, show its full command path. Users can recover a misplaced command without automatic rerouting."
+      }
+    ],
+    [
+      {
+        "title": "Suggest the nearest subcommand",
+        "pitch": "Use a small Ruby edit-distance helper to suggest one close match among sibling commands. Exit with an error and let the user retry."
+      },
+      {
+        "title": "Show help at the point of failure",
+        "pitch": "Print the last valid command path and its available subcommands. Stop before running any action so users can safely reorient."
+      },
+      {
+        "title": "Spot commands in the wrong branch",
+        "pitch": "Search the registered command tree for a unique exact match elsewhere. Print the correct command path without executing it."
+      }
+    ],
+    [
+      {
+        "title": "Suggest the closest sibling",
+        "pitch": "Rank sibling commands by edit distance in Ruby. Print the closest full command path and exit without running it."
+      },
+      {
+        "title": "Show where the command belongs",
+        "pitch": "Look for an exact match elsewhere in the command tree. Print matching paths and stop so users can retry at the right level."
+      },
+      {
+        "title": "Offer a safe help fallback",
+        "pitch": "When no match stands out, list subcommands and short descriptions at the last valid level. Exit before any command handler runs."
+      }
+    ],
+    [
+      {
+        "title": "Suggest nearby subcommands",
+        "pitch": "Rank sibling commands by edit distance, show up to three close matches, and exit without running anything."
+      },
+      {
+        "title": "Show help where parsing failed",
+        "pitch": "Keep the valid command prefix and list its immediate subcommands with descriptions so users can recover without starting over."
+      },
+      {
+        "title": "Spot commands in the wrong branch",
+        "pitch": "Search the command tree for exact matches elsewhere and print their full command paths without automatically rerouting."
+      }
+    ]
+  ],
+  "ideas": [
+    {
+      "title": "Stop at the last valid command",
+      "pitch": "When a required subcommand is unknown, show the matched path and existing subcommand summaries. Exit with an error before parent or default actions run."
+    },
+    {
+      "title": "Suggest a likely typo",
+      "pitch": "Check sibling names and aliases for one insertion, deletion, substitution or swap. Show a unique match with its full command path and exit without running it."
+    },
+    {
+      "title": "Find a misplaced subcommand",
+      "pitch": "Search other branches for an exact name or alias match. If only one command matches, print its full path so users can retry without automatic rerouting."
+    }
+  ]
+}

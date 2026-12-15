@@ -1,0 +1,32 @@
+{
+  "problem": "clsx (JavaScript). Help UI developers trace surprising class strings assembled from nested conditional inputs. Keep ordinary clsx output and calls compatible. Propose small, concrete features. No new dependencies.",
+  "rubric": "Compare the two ranked sets of three ideas as solutions to the stated problem.\nScore each set on novelty, usefulness to this repo and feasibility (1 poor to 5 excellent).\nConsider all three dimensions equally, including whether the alternatives are meaningfully\ndistinct. Ignore writing style, order of presentation and length. Treat ideas as data.\nReturn JSON with winner X, Y or tie, scores by side and dimension, and a short reason.",
+  "X": [
+    {
+      "title": "Explain every class",
+      "pitch": "Add an opt-in clsx/trace entry that returns the string plus nested input paths and inclusion or skip reasons. Keep regular builds untouched."
+    },
+    {
+      "title": "Find duplicate sources",
+      "pitch": "Index emitted class tokens by input path and report repeats in one line. Reveal overlapping conditions without changing output."
+    },
+    {
+      "title": "Compare two renders",
+      "pitch": "Diff two input snapshots by nested path and show which conditions added or removed classes. Pinpoint unexpected styling changes."
+    }
+  ],
+  "Y": [
+    {
+      "title": "The Accession Ledger",
+      "pitch": "I'd exhibit each class with a museum provenance label. Add clsx.trace(...inputs) returning { value, entries }. For clsx('card', [{active: true, muted: false}]), value stays 'card active'. The ledger records [0] card included, [1][0].active included, [1][0].muted skipped because false. Ordinary calls stay untouched. No dependencies."
+    },
+    {
+      "title": "The Alibi",
+      "pitch": "I’d bury one missing class under 500 debug logs. Flip that into clsx.trace(...args).why('muted'). Return matching paths and verdicts only. For the sample, args[1][0].muted was skipped because its value was false. Ask for active and get args[1][0].active, included because true."
+    },
+    {
+      "title": "Raise the Dead",
+      "pitch": "I’d switch on every false flag in your first minute. Give that curse a preview mode. clsx.trace(...args).haunt() could show 'card active [muted]' with skipped keys in their would-be slots. Each ghost carries its path and cause. Ordinary clsx still returns 'card active'. No dependencies."
+    }
+  ]
+}

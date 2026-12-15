@@ -1,0 +1,161 @@
+{
+  "project": "inih",
+  "block": 2,
+  "arm": "plain-x5",
+  "model": "gpt-6.3-astra",
+  "effort": "high",
+  "calls": [
+    {
+      "access": "none",
+      "seconds": 10.31,
+      "usage": {
+        "input_tokens": 7970,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 199,
+        "reasoning_output_tokens": 77
+      }
+    },
+    {
+      "access": "none",
+      "seconds": 18.2,
+      "usage": {
+        "input_tokens": 7973,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 280,
+        "reasoning_output_tokens": 165
+      }
+    },
+    {
+      "access": "none",
+      "seconds": 13.99,
+      "usage": {
+        "input_tokens": 7973,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 320,
+        "reasoning_output_tokens": 189
+      }
+    },
+    {
+      "access": "none",
+      "seconds": 13.78,
+      "usage": {
+        "input_tokens": 7970,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 283,
+        "reasoning_output_tokens": 162
+      }
+    },
+    {
+      "access": "none",
+      "seconds": 10.07,
+      "usage": {
+        "input_tokens": 7967,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 216,
+        "reasoning_output_tokens": 90
+      }
+    },
+    {
+      "access": "read",
+      "seconds": 16.33,
+      "usage": {
+        "input_tokens": 47706,
+        "cached_input_tokens": 40610,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 386,
+        "reasoning_output_tokens": 0
+      }
+    }
+  ],
+  "pool": [
+    [
+      {
+        "title": "Pinpoint parse errors",
+        "pitch": "Add ini_parse_stream_ex with a caller-owned error record holding line, column and reason code. Keep the existing API intact and pinpoint mistakes without heap allocation."
+      },
+      {
+        "title": "Catch oversized lines",
+        "pitch": "Flag lines that exceed the input buffer, drain their remaining bytes and skip the handler. Prevent truncated values from silently taking effect."
+      },
+      {
+        "title": "Detect clipped names",
+        "pitch": "Check section and multiline key lengths before copying into internal buffers. Report overflow so settings cannot silently land under the wrong name."
+      }
+    ],
+    [
+      {
+        "title": "Stream precise parse errors",
+        "pitch": "Add an opt-in callback that emits line numbers and compact error codes. Diagnose malformed entries without storing errors or changing existing calls."
+      },
+      {
+        "title": "Catch oversized lines",
+        "pitch": "Report an overlong line once, then drain it using the existing buffer. Prevent leftover fragments from triggering misleading errors."
+      },
+      {
+        "title": "Warn before names are clipped",
+        "pitch": "Check section and continuation-key lengths before copying. Report the line and buffer limit so developers can spot silent truncation."
+      }
+    ],
+    [
+      {
+        "title": "Pinpoint parse errors",
+        "pitch": "Add an optional stream parser variant that returns an error code, line and column in a caller-owned struct. Distinguish missing separators from unclosed sections without heap allocation."
+      },
+      {
+        "title": "Flag oversized lines",
+        "pitch": "Detect lines that exceed the input buffer, drain their remaining bytes and report the offending line. Prevent truncated settings from masquerading as valid input."
+      },
+      {
+        "title": "Catch misspelled keys",
+        "pitch": "Provide an example handler that checks section and key names against a static lookup table. Report unknown settings immediately without storing the configuration."
+      }
+    ],
+    [
+      {
+        "title": "Explain each parse failure",
+        "pitch": "Add an optional stream API with a callback reporting line number and error code. Developers can pinpoint malformed headers or missing separators without storing input."
+      },
+      {
+        "title": "Flag oversized lines safely",
+        "pitch": "Offer a strict mode that drains oversized lines, reports their line numbers and skips partial parsing. Prevent misleading errors and truncated settings using the existing buffer."
+      },
+      {
+        "title": "Catch duplicate settings",
+        "pitch": "Provide an example handler that tracks known keys with a bitset and reports repeats by line number. Detect accidental overrides with one bit per setting."
+      }
+    ],
+    [
+      {
+        "title": "Report why parsing failed",
+        "pitch": "Add an optional stream entry point with a callback for line number and error code. Diagnose missing delimiters or unclosed sections without storing messages or changing existing calls."
+      },
+      {
+        "title": "Skip oversized lines safely",
+        "pitch": "Offer a mode that drains an oversized line through its newline and reports one error. Prevent truncated values and stray fragments from reaching the handler."
+      },
+      {
+        "title": "Catch clipped names",
+        "pitch": "Flag section names and multiline keys that exceed internal buffers before copying them. Expose silent name collisions without increasing buffer sizes."
+      }
+    ]
+  ],
+  "ideas": [
+    {
+      "title": "Pinpoint parse errors",
+      "pitch": "Add ini_parse_stream_ex with an optional callback reporting line, column and reason code. Diagnose malformed entries without allocating memory or changing existing calls."
+    },
+    {
+      "title": "Skip oversized lines safely",
+      "pitch": "Add a strict mode that reports each oversized line once and skips its truncated prefix after draining. Keep parsing without applying partial settings."
+    },
+    {
+      "title": "Catch clipped names",
+      "pitch": "Check section and multiline key lengths before copying. Report the offending line and buffer limit to expose name collisions without growing buffers."
+    }
+  ]
+}

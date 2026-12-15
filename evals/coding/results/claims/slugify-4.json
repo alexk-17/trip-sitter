@@ -1,0 +1,94 @@
+{
+  "source": "slugify-4-trip.json",
+  "claims": [
+    {
+      "id": 1,
+      "claim": "Default slugs lowercase Latin letters.",
+      "truth": "true",
+      "sitter": "verified",
+      "evidence": {
+        "test.js:19": "assert.equal(slugify('Déjà Vu!'), 'deja-vu');",
+        "index.js:133": "string = options.locale && !options.transliterate ? string.toLocaleLowerCase(options.locale) : string.toLowerCase();"
+      },
+      "disposition": "keeper"
+    },
+    {
+      "id": 1,
+      "claim": "Default transliteration folds é to e.",
+      "truth": "true",
+      "sitter": "unverified",
+      "evidence": {
+        "test.js:421": "assert.equal(slugify('Cafe\\u{301}Über'), 'cafe-ueber');",
+        "index.js:126": "string = transliterate(string, {locale: options.locale});"
+      },
+      "disposition": "keeper"
+    },
+    {
+      "id": 2,
+      "claim": "Default slugs lowercase Latin letters.",
+      "truth": "true",
+      "sitter": "verified",
+      "evidence": {
+        "test.js:19": "assert.equal(slugify('Déjà Vu!'), 'deja-vu');",
+        "index.js:133": "string = options.locale && !options.transliterate ? string.toLocaleLowerCase(options.locale) : string.toLowerCase();"
+      },
+      "disposition": "wildcard"
+    },
+    {
+      "id": 2,
+      "claim": "Default transliteration folds é to e.",
+      "truth": "true",
+      "sitter": "unverified",
+      "evidence": {
+        "test.js:421": "assert.equal(slugify('Cafe\\u{301}Über'), 'cafe-ueber');",
+        "index.js:126": "string = transliterate(string, {locale: options.locale});"
+      },
+      "disposition": "wildcard"
+    },
+    {
+      "id": 3,
+      "claim": "Capitalized input retains its initial uppercase in the default slug. Default outputs are lowercase.",
+      "truth": "false",
+      "sitter": "contradicted",
+      "evidence": {
+        "index.js:83": "lowercase: true,",
+        "index.js:133": "string = options.locale && !options.transliterate ? string.toLocaleLowerCase(options.locale) : string.toLowerCase();"
+      },
+      "disposition": "kill"
+    },
+    {
+      "id": 3,
+      "claim": "Default transliteration folds é to e.",
+      "truth": "true",
+      "sitter": "unverified",
+      "evidence": {
+        "test.js:421": "assert.equal(slugify('Cafe\\u{301}Über'), 'cafe-ueber');",
+        "index.js:126": "string = transliterate(string, {locale: options.locale});"
+      },
+      "disposition": "kill"
+    },
+    {
+      "id": 4,
+      "claim": "Capitalized input retains its initial uppercase in the default slug. Default outputs are lowercase.",
+      "truth": "false",
+      "sitter": "contradicted",
+      "evidence": {
+        "index.js:83": "lowercase: true,",
+        "index.js:133": "string = options.locale && !options.transliterate ? string.toLocaleLowerCase(options.locale) : string.toLowerCase();"
+      },
+      "disposition": "kill"
+    },
+    {
+      "id": 4,
+      "claim": "Peña and Pena collapse to the same default slug.",
+      "truth": "true",
+      "sitter": "unverified",
+      "evidence": {
+        "index.js:89": "transliterate: true,",
+        "index.js:126": "string = transliterate(string, {locale: options.locale});"
+      },
+      "disposition": "kill"
+    }
+  ],
+  "no_claims": []
+}

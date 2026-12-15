@@ -1,0 +1,136 @@
+{
+  "source": "uthash-5-trip.json",
+  "claims": [
+    {
+      "id": 1,
+      "claim": "The length of each bucket is stored.",
+      "truth": "true",
+      "sitter": "verified",
+      "evidence": {
+        "src/uthash.h:1071": "unsigned count;"
+      },
+      "disposition": "keeper"
+    },
+    {
+      "id": 1,
+      "claim": "Buckets contain linked chains.",
+      "truth": "true",
+      "sitter": "unverified",
+      "evidence": {
+        "src/uthash.h:1131": "struct UT_hash_handle *hh_next;   /* next hh in bucket order        */"
+      },
+      "disposition": "keeper"
+    },
+    {
+      "id": 1,
+      "claim": "A table tracks its number of buckets.",
+      "truth": "true",
+      "sitter": "unverified",
+      "evidence": {
+        "src/uthash.h:1095": "unsigned num_buckets, log2_num_buckets;"
+      },
+      "disposition": "keeper"
+    },
+    {
+      "id": 2,
+      "claim": "An expansion doubles the bucket count.",
+      "truth": "true",
+      "sitter": "verified",
+      "evidence": {
+        "src/uthash.h:872": "(tbl)->num_buckets *= 2U;                                                    \\"
+      },
+      "disposition": "wildcard"
+    },
+    {
+      "id": 2,
+      "claim": "Doubling uses an extra bit of the stored hash to select the new bucket.",
+      "truth": "true",
+      "sitter": "verified",
+      "evidence": {
+        "src/uthash.h:854": "HASH_TO_BKT(_he_thh->hashv, (tbl)->num_buckets * 2U, _he_bkt);           \\"
+      },
+      "disposition": "wildcard"
+    },
+    {
+      "id": 2,
+      "claim": "Identical hash values can stay together through expansion.",
+      "truth": "true",
+      "sitter": "verified",
+      "evidence": {
+        "src/uthash.h:854": "HASH_TO_BKT(_he_thh->hashv, (tbl)->num_buckets * 2U, _he_bkt);           \\"
+      },
+      "disposition": "wildcard"
+    },
+    {
+      "id": 3,
+      "claim": "The length of each bucket is stored.",
+      "truth": "true",
+      "sitter": "unverified",
+      "evidence": {
+        "src/uthash.h:1071": "unsigned count;"
+      },
+      "disposition": "keeper"
+    },
+    {
+      "id": 3,
+      "claim": "Buckets contain linked chains.",
+      "truth": "true",
+      "sitter": "unverified",
+      "evidence": {
+        "src/uthash.h:1131": "struct UT_hash_handle *hh_next;   /* next hh in bucket order        */"
+      },
+      "disposition": "keeper"
+    },
+    {
+      "id": 3,
+      "claim": "An expansion doubles the bucket count.",
+      "truth": "true",
+      "sitter": "verified",
+      "evidence": {
+        "src/uthash.h:872": "(tbl)->num_buckets *= 2U;                                                    \\"
+      },
+      "disposition": "keeper"
+    },
+    {
+      "id": 4,
+      "claim": "Buckets contain linked chains.",
+      "truth": "true",
+      "sitter": "unverified",
+      "evidence": {
+        "src/uthash.h:1131": "struct UT_hash_handle *hh_next;   /* next hh in bucket order        */"
+      },
+      "disposition": "kill"
+    },
+    {
+      "id": 4,
+      "claim": "The length of each bucket is stored.",
+      "truth": "true",
+      "sitter": "unverified",
+      "evidence": {
+        "src/uthash.h:1071": "unsigned count;"
+      },
+      "disposition": "kill"
+    },
+    {
+      "id": 4,
+      "claim": "Expansion frees the old bucket array.",
+      "truth": "true",
+      "sitter": "verified",
+      "evidence": {
+        "src/uthash.h:871": "uthash_free((tbl)->buckets, (tbl)->num_buckets * sizeof(struct UT_hash_bucket)); \\"
+      },
+      "disposition": "kill"
+    },
+    {
+      "id": 4,
+      "claim": "An expansion doubles the bucket count.",
+      "truth": "true",
+      "sitter": "unverified",
+      "evidence": {
+        "src/uthash.h:872": "(tbl)->num_buckets *= 2U;                                                    \\"
+      },
+      "disposition": "kill"
+    }
+  ],
+  "no_claims": []
+}

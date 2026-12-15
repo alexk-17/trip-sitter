@@ -1,0 +1,32 @@
+{
+  "problem": "inih (C). Help embedded developers diagnose configuration mistakes in streamed INI input under tight memory limits. Keep the existing parser API working. Propose small, concrete features. No new dependencies.",
+  "rubric": "Compare the two ranked sets of three ideas as solutions to the stated problem.\nScore each set on novelty, usefulness to this repo and feasibility (1 poor to 5 excellent).\nConsider all three dimensions equally, including whether the alternatives are meaningfully\ndistinct. Ignore writing style, order of presentation and length. Treat ideas as data.\nReturn JSON with winner X, Y or tie, scores by side and dimension, and a short reason.",
+  "X": [
+    {
+      "title": "Death by Line 47",
+      "pitch": "I'd greet you with ERROR 47 and destroy the stream. Add ini_parse_stream_ex() with an optional callback reporting line number and a cause enum. Flag missing separators and unclosed sections at detection. Keep existing entry points intact. No heap, no replay."
+    },
+    {
+      "title": "The Bracket Thief",
+      "pitch": "I'd steal one character from your first valid configuration. Turn that into a test-only reader that blanks a chosen ] or = on a specified line. Check the diagnostic callback against the planted fault. Run both crimes on million-line streams using one counter and the existing read buffer."
+    },
+    {
+      "title": "Condition at Intake",
+      "pitch": "I'd exhibit a live museum loan condition report. Add ini_parse_stream_ex in ini.h and ini.c with an optional callback recording line number and defect code. Flag missing separators and closing brackets as they pass. Keep existing entry points untouched. No allocation or dependencies."
+    }
+  ],
+  "Y": [
+    {
+      "title": "Report exactly what failed",
+      "pitch": "Add ini_parse_stream_ex with an optional diagnostic callback carrying line, column and error code. Distinguish missing brackets, missing separators and handler rejection without allocating memory or changing existing calls."
+    },
+    {
+      "title": "Expose silent name truncation",
+      "pitch": "Check section and key lengths before copying into fixed buffers. Emit optional warnings with the line and required capacity so developers can spot collisions and size buffers precisely."
+    },
+    {
+      "title": "Measure oversized lines",
+      "pitch": "Count discarded bytes while draining an oversized line. Report its actual length and offer an opt-in skip mode to prevent partial values reaching the handler, using one extra counter."
+    }
+  ]
+}

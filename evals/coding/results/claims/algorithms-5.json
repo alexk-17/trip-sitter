@@ -1,0 +1,202 @@
+{
+  "source": "algorithms-5-trip.json",
+  "claims": [
+    {
+      "id": 1,
+      "claim": "Insertion uses three key comparisons on [1,2,3,4], one per noninitial pass.",
+      "truth": "true",
+      "sitter": "verified",
+      "evidence": {
+        "algorithms/sorting/insertion_sort.py:30": "for i in range(len(array)):",
+        "algorithms/sorting/insertion_sort.py:34": "while pos > 0 and array[pos - 1] > cursor:"
+      },
+      "disposition": "keeper"
+    },
+    {
+      "id": 1,
+      "claim": "Selection uses six key comparisons on [1,2,3,4] distributed as 3+2+1.",
+      "truth": "true",
+      "sitter": "unverified",
+      "evidence": {
+        "algorithms/sorting/selection_sort.py:32": "for j in range(i + 1, len(array)):",
+        "algorithms/sorting/selection_sort.py:33": "if array[j] < array[minimum]:"
+      },
+      "disposition": "keeper"
+    },
+    {
+      "id": 1,
+      "claim": "Both sorts return the sorted list.",
+      "truth": "true",
+      "sitter": "unverified",
+      "evidence": {
+        "algorithms/sorting/insertion_sort.py:39": "return array",
+        "algorithms/sorting/selection_sort.py:36": "return array",
+        "tests/test_sorting.py:64": "self.assertTrue(is_sorted(insertion_sort([1, 3, 2, 5, 65, 23, 57, 1232])))",
+        "tests/test_sorting.py:79": "self.assertTrue(is_sorted(selection_sort([1, 3, 2, 5, 65, 23, 57, 1232])))"
+      },
+      "disposition": "keeper"
+    },
+    {
+      "id": 1,
+      "claim": "Both sorts can modify the supplied list.",
+      "truth": "true",
+      "sitter": "unverified",
+      "evidence": {
+        "algorithms/sorting/insertion_sort.py:35": "array[pos] = array[pos - 1]",
+        "algorithms/sorting/selection_sort.py:35": "array[minimum], array[i] = array[i], array[minimum]"
+      },
+      "disposition": "keeper"
+    },
+    {
+      "id": 2,
+      "claim": "Insertion uses three key comparisons on [1,2,3,4], one per noninitial pass.",
+      "truth": "true",
+      "sitter": "unverified",
+      "evidence": {
+        "algorithms/sorting/insertion_sort.py:30": "for i in range(len(array)):",
+        "algorithms/sorting/insertion_sort.py:34": "while pos > 0 and array[pos - 1] > cursor:"
+      },
+      "disposition": "wildcard"
+    },
+    {
+      "id": 2,
+      "claim": "Selection uses six key comparisons on [1,2,3,4] distributed as 3+2+1.",
+      "truth": "true",
+      "sitter": "unverified",
+      "evidence": {
+        "algorithms/sorting/selection_sort.py:32": "for j in range(i + 1, len(array)):",
+        "algorithms/sorting/selection_sort.py:33": "if array[j] < array[minimum]:"
+      },
+      "disposition": "wildcard"
+    },
+    {
+      "id": 2,
+      "claim": "On [1,2,3,4] insertion skips three of selection’s pairs including (1,4).",
+      "truth": "true",
+      "sitter": "unverified",
+      "evidence": {
+        "algorithms/sorting/insertion_sort.py:34": "while pos > 0 and array[pos - 1] > cursor:",
+        "algorithms/sorting/selection_sort.py:32": "for j in range(i + 1, len(array)):",
+        "algorithms/sorting/selection_sort.py:33": "if array[j] < array[minimum]:"
+      },
+      "disposition": "wildcard"
+    },
+    {
+      "id": 2,
+      "claim": "Both sorts return the sorted list.",
+      "truth": "true",
+      "sitter": "unverified",
+      "evidence": {
+        "algorithms/sorting/insertion_sort.py:39": "return array",
+        "algorithms/sorting/selection_sort.py:36": "return array",
+        "tests/test_sorting.py:64": "self.assertTrue(is_sorted(insertion_sort([1, 3, 2, 5, 65, 23, 57, 1232])))",
+        "tests/test_sorting.py:79": "self.assertTrue(is_sorted(selection_sort([1, 3, 2, 5, 65, 23, 57, 1232])))"
+      },
+      "disposition": "wildcard"
+    },
+    {
+      "id": 2,
+      "claim": "Both sorts can modify the supplied list.",
+      "truth": "true",
+      "sitter": "unverified",
+      "evidence": {
+        "algorithms/sorting/insertion_sort.py:35": "array[pos] = array[pos - 1]",
+        "algorithms/sorting/selection_sort.py:35": "array[minimum], array[i] = array[i], array[minimum]"
+      },
+      "disposition": "wildcard"
+    },
+    {
+      "id": 3,
+      "claim": "Insertion uses three key comparisons on [1,2,3,4], one per noninitial pass.",
+      "truth": "true",
+      "sitter": "unverified",
+      "evidence": {
+        "algorithms/sorting/insertion_sort.py:30": "for i in range(len(array)):",
+        "algorithms/sorting/insertion_sort.py:34": "while pos > 0 and array[pos - 1] > cursor:"
+      },
+      "disposition": "kill"
+    },
+    {
+      "id": 3,
+      "claim": "Selection uses six key comparisons on [1,2,3,4] distributed as 3+2+1.",
+      "truth": "true",
+      "sitter": "unverified",
+      "evidence": {
+        "algorithms/sorting/selection_sort.py:32": "for j in range(i + 1, len(array)):",
+        "algorithms/sorting/selection_sort.py:33": "if array[j] < array[minimum]:"
+      },
+      "disposition": "kill"
+    },
+    {
+      "id": 3,
+      "claim": "Both sorts return the sorted list.",
+      "truth": "true",
+      "sitter": "unverified",
+      "evidence": {
+        "algorithms/sorting/insertion_sort.py:39": "return array",
+        "algorithms/sorting/selection_sort.py:36": "return array",
+        "tests/test_sorting.py:64": "self.assertTrue(is_sorted(insertion_sort([1, 3, 2, 5, 65, 23, 57, 1232])))",
+        "tests/test_sorting.py:79": "self.assertTrue(is_sorted(selection_sort([1, 3, 2, 5, 65, 23, 57, 1232])))"
+      },
+      "disposition": "kill"
+    },
+    {
+      "id": 3,
+      "claim": "Both sorts can modify the supplied list.",
+      "truth": "true",
+      "sitter": "unverified",
+      "evidence": {
+        "algorithms/sorting/insertion_sort.py:35": "array[pos] = array[pos - 1]",
+        "algorithms/sorting/selection_sort.py:35": "array[minimum], array[i] = array[i], array[minimum]"
+      },
+      "disposition": "kill"
+    },
+    {
+      "id": 4,
+      "claim": "Insertion uses three key comparisons on [1,2,3,4], one per noninitial pass.",
+      "truth": "true",
+      "sitter": "unverified",
+      "evidence": {
+        "algorithms/sorting/insertion_sort.py:30": "for i in range(len(array)):",
+        "algorithms/sorting/insertion_sort.py:34": "while pos > 0 and array[pos - 1] > cursor:"
+      },
+      "disposition": "keeper"
+    },
+    {
+      "id": 4,
+      "claim": "Selection uses six key comparisons on [1,2,3,4] distributed as 3+2+1.",
+      "truth": "true",
+      "sitter": "verified",
+      "evidence": {
+        "algorithms/sorting/selection_sort.py:32": "for j in range(i + 1, len(array)):",
+        "algorithms/sorting/selection_sort.py:33": "if array[j] < array[minimum]:"
+      },
+      "disposition": "keeper"
+    },
+    {
+      "id": 4,
+      "claim": "Both sorts return the sorted list.",
+      "truth": "true",
+      "sitter": "unverified",
+      "evidence": {
+        "algorithms/sorting/insertion_sort.py:39": "return array",
+        "algorithms/sorting/selection_sort.py:36": "return array",
+        "tests/test_sorting.py:64": "self.assertTrue(is_sorted(insertion_sort([1, 3, 2, 5, 65, 23, 57, 1232])))",
+        "tests/test_sorting.py:79": "self.assertTrue(is_sorted(selection_sort([1, 3, 2, 5, 65, 23, 57, 1232])))"
+      },
+      "disposition": "keeper"
+    },
+    {
+      "id": 4,
+      "claim": "Both sorts can modify the supplied list.",
+      "truth": "true",
+      "sitter": "unverified",
+      "evidence": {
+        "algorithms/sorting/insertion_sort.py:35": "array[pos] = array[pos - 1]",
+        "algorithms/sorting/selection_sort.py:35": "array[minimum], array[i] = array[i], array[minimum]"
+      },
+      "disposition": "keeper"
+    }
+  ],
+  "no_claims": []
+}

@@ -1,0 +1,34 @@
+{
+  "project": "schedule",
+  "block": 5,
+  "arm": "plain",
+  "model": "gpt-6.3-astra",
+  "effort": "high",
+  "calls": [
+    {
+      "access": "read",
+      "seconds": 22.61,
+      "usage": {
+        "input_tokens": 54647,
+        "cached_input_tokens": 47717,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 519,
+        "reasoning_output_tokens": 14
+      }
+    }
+  ],
+  "ideas": [
+    {
+      "title": "Show where the delay happened",
+      "pitch": "Log due time, poll time and actual start at DEBUG level. Separate late polling from delays caused by earlier jobs without replaying missed runs."
+    },
+    {
+      "title": "Explain why a job disappeared",
+      "pitch": "Add distinct DEBUG messages for expired deadlines, next runs beyond the deadline and jobs returning CancelJob. Make silent cancellations easy to trace."
+    },
+    {
+      "title": "Reveal interrupted polling cycles",
+      "pitch": "When a job raises, log its name and the number of due jobs left unattempted at DEBUG level, then re-raise. Expose blocked jobs while preserving exception behavior."
+    }
+  ]
+}

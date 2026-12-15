@@ -1,0 +1,161 @@
+{
+  "project": "inih",
+  "block": 1,
+  "arm": "plain-x5",
+  "model": "gpt-6.3-astra",
+  "effort": "high",
+  "calls": [
+    {
+      "access": "none",
+      "seconds": 13.48,
+      "usage": {
+        "input_tokens": 7973,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 272,
+        "reasoning_output_tokens": 136
+      }
+    },
+    {
+      "access": "none",
+      "seconds": 11.19,
+      "usage": {
+        "input_tokens": 7973,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 217,
+        "reasoning_output_tokens": 94
+      }
+    },
+    {
+      "access": "none",
+      "seconds": 14.47,
+      "usage": {
+        "input_tokens": 8086,
+        "cached_input_tokens": 7970,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 123,
+        "reasoning_output_tokens": 0
+      }
+    },
+    {
+      "access": "none",
+      "seconds": 10.5,
+      "usage": {
+        "input_tokens": 7976,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 214,
+        "reasoning_output_tokens": 89
+      }
+    },
+    {
+      "access": "none",
+      "seconds": 10.72,
+      "usage": {
+        "input_tokens": 7973,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 204,
+        "reasoning_output_tokens": 74
+      }
+    },
+    {
+      "access": "read",
+      "seconds": 22.43,
+      "usage": {
+        "input_tokens": 47997,
+        "cached_input_tokens": 40672,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 429,
+        "reasoning_output_tokens": 26
+      }
+    }
+  ],
+  "pool": [
+    [
+      {
+        "title": "Explain the first error",
+        "pitch": "Add an optional stream parsing entry point that fills a caller-owned struct with line, column and error code. Pinpoint malformed syntax without heap allocation or API changes."
+      },
+      {
+        "title": "Catch overlong lines",
+        "pitch": "Offer a strict mode that detects oversized lines, drains their remaining bytes and reports one error. Prevent truncated values and misleading follow-up errors using the existing buffer."
+      },
+      {
+        "title": "Flag truncated identifiers",
+        "pitch": "Add opt-in checks before copying section names and multiline keys into fixed buffers. Report overflow at the source line before settings silently attach to the wrong identifier."
+      }
+    ],
+    [
+      {
+        "title": "Pinpoint syntax errors",
+        "pitch": "Add an optional stream parser entry point that fills a caller-owned struct with line, column and error code. Find missing brackets or delimiters without heap allocation."
+      },
+      {
+        "title": "Flag oversized lines",
+        "pitch": "Report the configured line limit and drain oversized lines before resuming. Prevent truncated values from triggering misleading follow-up errors."
+      },
+      {
+        "title": "Collect errors in one pass",
+        "pitch": "Offer an optional diagnostic callback that emits compact error codes and line numbers as parsing continues. Catch multiple mistakes without buffering the stream."
+      }
+    ],
+    [
+      {
+        "title": "Pinpoint syntax errors",
+        "pitch": "Add ini_parse_stream_ex with an optional callback reporting line, byte column and error code. Keep existing entry points unchanged so developers can pinpoint mistakes without buffering input."
+      },
+      {
+        "title": "Catch oversized lines",
+        "pitch": "Report one overflow error per oversized line and discard its remaining fragments through the next newline. Prevent misleading follow-up errors with constant memory."
+      },
+      {
+        "title": "Expose silent truncation",
+        "pitch": "Emit an optional warning when section names or multiline keys exceed internal buffers. Reveal misrouted values without increasing buffer sizes."
+      }
+    ],
+    [
+      {
+        "title": "Pinpoint the first error",
+        "pitch": "Add an optional stream entry point that fills a caller-owned struct with line, column and error code. Locate malformed entries without heap allocation or API changes."
+      },
+      {
+        "title": "Flag oversized lines",
+        "pitch": "Detect buffer overflow, drain the remaining line and report its original line number. Prevent truncated input from producing misleading follow-up errors."
+      },
+      {
+        "title": "Stream diagnostics on demand",
+        "pitch": "Add an optional error callback that emits compact reason codes as parsing continues. Surface multiple mistakes in one pass without storing an error list."
+      }
+    ],
+    [
+      {
+        "title": "Explain the first error",
+        "pitch": "Add an optional ini_parse_stream_ex function that fills a caller-owned struct with line, column and error code. Pinpoint malformed input without heap allocation or API breakage."
+      },
+      {
+        "title": "Flag oversized lines",
+        "pitch": "Report a distinct error when a line exceeds the configured buffer and drain its remainder. Prevent misleading syntax errors while keeping memory bounded."
+      },
+      {
+        "title": "Capture a tiny error excerpt",
+        "pitch": "Copy the offending line into an optional caller-supplied buffer before reuse. Give developers useful context without retaining or replaying the stream."
+      }
+    ]
+  ],
+  "ideas": [
+    {
+      "title": "Pinpoint syntax errors",
+      "pitch": "Add ini_parse_stream_ex with an optional callback reporting line, byte column and error code. Diagnose multiple mistakes in one pass without storing errors or changing existing APIs."
+    },
+    {
+      "title": "Reject oversized lines",
+      "pitch": "Add an opt-in mode that skips truncated entries after draining the line and reports one overflow error. Keep partial values out of handlers without extra buffers."
+    },
+    {
+      "title": "Expose silent name truncation",
+      "pitch": "Warn before section names or multiline keys exceed their fixed buffers. Reveal settings that could land under the wrong name without increasing memory use."
+    }
+  ]
+}

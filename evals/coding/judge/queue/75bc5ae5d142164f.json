@@ -1,0 +1,32 @@
+{
+  "problem": "algorithms (Python). Help a learner see why two sorting algorithms behave differently on their own input without changing the ordinary sort results. Propose small, concrete features. No new dependencies.",
+  "rubric": "Compare the two ranked sets of three ideas as solutions to the stated problem.\nScore each set on novelty, usefulness to this repo and feasibility (1 poor to 5 excellent).\nConsider all three dimensions equally, including whether the alternatives are meaningfully\ndistinct. Ignore writing style, order of presentation and length. Treat ideas as data.\nReturn JSON with winner X, Y or tie, scores by side and dimension, and a short reason.",
+  "X": [
+    {
+      "title": "Replay two sorts side by side",
+      "pitch": "Trace bubble and insertion sort on separate copies of your list. Show each pass so you can watch large values drift right while insertion builds a sorted prefix."
+    },
+    {
+      "title": "Count the work",
+      "pitch": "Compare bubble and selection sort with optional comparison and swap counters. See when bubble sort stops early and how much scanning selection sort still does."
+    },
+    {
+      "title": "Follow the duplicates",
+      "pitch": "Track equal values by their original positions in a separate trace. See why insertion sort preserves their order and how selection sort can reverse it, with ordinary results unchanged."
+    }
+  ],
+  "Y": [
+    {
+      "title": "The Comparison Tax",
+      "pitch": "I’d bury the answer under a mile of debug output. Flip it into an opt-in receipt. Run both sorts on copies of the learner’s input. Show comparison counts side by side, then let them inspect each operand pair and verdict. Document and test insertion versus selection on [1,2,3,4]. Same result, 3 versus 6 comparisons. Derive counts from trace lengths. Keep tracing off by default."
+    },
+    {
+      "title": "The Twin Loan",
+      "pitch": "I'd lend each sort a copy of your list. Borrow the museum condition report to record every value comparison and its outcome. An opt-in Python helper would print both traces and their counts side by side. Document and test [1, 2, 4, 3] with classic insertion and selection sorts. Same sorted values, 4 versus 6 comparisons. Check each count against its trace length."
+    },
+    {
+      "title": "The Comparison Morgue",
+      "pitch": "I'd pin every compared pair in two specimen drawers, one per sort. Borrow entomology labels to mark each encounter with its step number and outcome. An opt-in text display would stack repeat encounters under the same pair, exposing where each sort spends its comparisons. Show totals side by side. Use plain Python, leave default calls untouched, and run the existing tests with tracing off."
+    }
+  ]
+}

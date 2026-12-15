@@ -1,0 +1,86 @@
+{
+  "project": "uthash",
+  "block": 5,
+  "arm": "plain-x2",
+  "model": "gpt-6.3-astra",
+  "effort": "high",
+  "calls": [
+    {
+      "access": "none",
+      "seconds": 11.83,
+      "usage": {
+        "input_tokens": 7948,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 274,
+        "reasoning_output_tokens": 152
+      }
+    },
+    {
+      "access": "none",
+      "seconds": 11.44,
+      "usage": {
+        "input_tokens": 7945,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 281,
+        "reasoning_output_tokens": 167
+      }
+    },
+    {
+      "access": "read",
+      "seconds": 16.99,
+      "usage": {
+        "input_tokens": 29262,
+        "cached_input_tokens": 25731,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 430,
+        "reasoning_output_tokens": 6
+      }
+    }
+  ],
+  "pool": [
+    [
+      {
+        "title": "On-demand bucket health report",
+        "pitch": "Add a macro that scans buckets for occupancy, longest chain and a chain-length histogram. Reveal uneven key distribution at zero idle cost."
+      },
+      {
+        "title": "Opt-in lookup probe counts",
+        "pitch": "Add a diagnostic find macro that counts entries visited per lookup. Sample production requests to expose costly collisions without changing ordinary lookups."
+      },
+      {
+        "title": "Expansion diagnostics",
+        "pitch": "Provide a logging example using existing expansion hooks to report bucket counts, distribution quality and disabled growth. Explain sudden slowdowns without adding dependencies."
+      }
+    ],
+    [
+      {
+        "title": "On-demand bucket snapshot",
+        "pitch": "Add HASH_BUCKET_STATS to report empty buckets, chain length distribution and longest chain. Spot skew with zero cost between snapshots."
+      },
+      {
+        "title": "Opt-in lookup probe counts",
+        "pitch": "Compile in a hook that reports nodes visited per hit or miss. Reveal which lookups drive tail latency."
+      },
+      {
+        "title": "Expansion event tracing",
+        "pitch": "Ship a logging example using existing expansion hooks. Correlate latency spikes with resizes and flag when uthash stops expanding."
+      }
+    ]
+  ],
+  "ideas": [
+    {
+      "title": "On-demand bucket snapshot",
+      "pitch": "Add HASH_BUCKET_STATS to scan existing bucket counts for empty buckets, longest chain and a chain-length histogram. Expose skew at zero idle cost."
+    },
+    {
+      "title": "Sampled lookup probe counts",
+      "pitch": "Add HASH_FIND_COUNTED to report entries visited per hit or miss. Sample production lookups to pinpoint costly collisions without slowing ordinary finds."
+    },
+    {
+      "title": "Expansion event tracing",
+      "pitch": "Show how existing expansion hooks can log bucket counts, nonideal items and disabled growth. Correlate latency spikes with resizes and spot ineffective expansion."
+    }
+  ]
+}

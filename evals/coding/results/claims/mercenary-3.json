@@ -1,0 +1,101 @@
+{
+  "source": "mercenary-3-trip.json",
+  "claims": [
+    {
+      "id": 1,
+      "claim": "Subcommands are looked up by name.",
+      "truth": "true",
+      "sitter": "verified",
+      "evidence": {
+        "lib/mercenary/command.rb:162": "if argv[0] && cmd = commands[argv[0].to_sym]"
+      },
+      "disposition": "keeper"
+    },
+    {
+      "id": 1,
+      "claim": "Command resolution precedes action dispatch.",
+      "truth": "true",
+      "sitter": "unverified",
+      "evidence": {
+        "lib/mercenary/program.rb:29": "cmd = super(argv, opts, @config)",
+        "lib/mercenary/program.rb:44": "cmd.execute(argv, @config)"
+      },
+      "disposition": "keeper"
+    },
+    {
+      "id": 2,
+      "claim": "Subcommands are looked up by name.",
+      "truth": "true",
+      "sitter": "unverified",
+      "evidence": {
+        "lib/mercenary/command.rb:162": "if argv[0] && cmd = commands[argv[0].to_sym]"
+      },
+      "disposition": "kill"
+    },
+    {
+      "id": 2,
+      "claim": "A missing subcommand may fall through to a default action.",
+      "truth": "true",
+      "sitter": "verified",
+      "evidence": {
+        "lib/mercenary/command.rb:168": "self",
+        "lib/mercenary/command.rb:219": "default_command.execute"
+      },
+      "disposition": "kill"
+    },
+    {
+      "id": 2,
+      "claim": "Command resolution precedes action dispatch.",
+      "truth": "true",
+      "sitter": "unverified",
+      "evidence": {
+        "lib/mercenary/program.rb:29": "cmd = super(argv, opts, @config)",
+        "lib/mercenary/program.rb:44": "cmd.execute(argv, @config)"
+      },
+      "disposition": "kill"
+    },
+    {
+      "id": 3,
+      "claim": "Subcommands are looked up by name.",
+      "truth": "true",
+      "sitter": "unverified",
+      "evidence": {
+        "lib/mercenary/command.rb:162": "if argv[0] && cmd = commands[argv[0].to_sym]"
+      },
+      "disposition": "wildcard"
+    },
+    {
+      "id": 3,
+      "claim": "Command resolution precedes action dispatch.",
+      "truth": "true",
+      "sitter": "unverified",
+      "evidence": {
+        "lib/mercenary/program.rb:29": "cmd = super(argv, opts, @config)",
+        "lib/mercenary/program.rb:44": "cmd.execute(argv, @config)"
+      },
+      "disposition": "wildcard"
+    },
+    {
+      "id": 4,
+      "claim": "Subcommands are looked up by name.",
+      "truth": "true",
+      "sitter": "verified",
+      "evidence": {
+        "lib/mercenary/command.rb:162": "if argv[0] && cmd = commands[argv[0].to_sym]"
+      },
+      "disposition": "keeper"
+    },
+    {
+      "id": 4,
+      "claim": "Command resolution precedes action dispatch.",
+      "truth": "true",
+      "sitter": "unverified",
+      "evidence": {
+        "lib/mercenary/program.rb:29": "cmd = super(argv, opts, @config)",
+        "lib/mercenary/program.rb:44": "cmd.execute(argv, @config)"
+      },
+      "disposition": "keeper"
+    }
+  ],
+  "no_claims": []
+}

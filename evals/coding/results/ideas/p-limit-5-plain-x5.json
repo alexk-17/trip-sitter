@@ -1,0 +1,161 @@
+{
+  "project": "p-limit",
+  "block": 5,
+  "arm": "plain-x5",
+  "model": "gpt-6.3-astra",
+  "effort": "high",
+  "calls": [
+    {
+      "access": "none",
+      "seconds": 7.25,
+      "usage": {
+        "input_tokens": 7975,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 182,
+        "reasoning_output_tokens": 70
+      }
+    },
+    {
+      "access": "none",
+      "seconds": 15.03,
+      "usage": {
+        "input_tokens": 7966,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 302,
+        "reasoning_output_tokens": 185
+      }
+    },
+    {
+      "access": "none",
+      "seconds": 10.51,
+      "usage": {
+        "input_tokens": 7975,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 200,
+        "reasoning_output_tokens": 93
+      }
+    },
+    {
+      "access": "none",
+      "seconds": 9.16,
+      "usage": {
+        "input_tokens": 7978,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 210,
+        "reasoning_output_tokens": 89
+      }
+    },
+    {
+      "access": "none",
+      "seconds": 10.44,
+      "usage": {
+        "input_tokens": 7972,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 175,
+        "reasoning_output_tokens": 63
+      }
+    },
+    {
+      "access": "read",
+      "seconds": 14.07,
+      "usage": {
+        "input_tokens": 31569,
+        "cached_input_tokens": 26336,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 333,
+        "reasoning_output_tokens": 0
+      }
+    }
+  ],
+  "pool": [
+    [
+      {
+        "title": "Backlog alerts",
+        "pitch": "Fire a callback when pendingCount crosses a high threshold, then rearm below a low threshold. Catch overload without alert storms."
+      },
+      {
+        "title": "Bounded queue",
+        "pitch": "Add an optional maxPending limit that rejects excess submissions when all slots are busy. Keep memory use predictable during spikes."
+      },
+      {
+        "title": "Queue wait timeout",
+        "pitch": "Reject tasks that wait longer than an optional queueTimeout before starting. Shed stale work and preserve capacity for fresh requests."
+      }
+    ],
+    [
+      {
+        "title": "Backlog alerts",
+        "pitch": "Fire a callback when pendingCount crosses a high watermark and rearm below a low watermark. Catch overload without alert storms."
+      },
+      {
+        "title": "Queue capacity limit",
+        "pitch": "Add an optional maxPending cap. Reject excess submissions with a distinct error so services can shed load before memory spikes."
+      },
+      {
+        "title": "Producer backpressure",
+        "pitch": "Add waitForPendingBelow(n), returning a promise that resolves when the backlog shrinks. Producers can pause and resume without polling or raising concurrency."
+      }
+    ],
+    [
+      {
+        "title": "Backlog alerts",
+        "pitch": "Fire a callback when pending work crosses a high threshold, then rearm below a lower one to prevent alert storms."
+      },
+      {
+        "title": "Queue cap",
+        "pitch": "Add an optional maxPending limit. Reject overflow with a distinct error so callers can shed load without raising concurrency."
+      },
+      {
+        "title": "Oldest wait time",
+        "pitch": "Timestamp queued tasks and expose oldestPendingMs so owners can spot stalled work even when the queue is short."
+      }
+    ],
+    [
+      {
+        "title": "Backlog alerts",
+        "pitch": "Fire a callback when pending work crosses a high threshold and again when it falls below a low threshold. Spot overload and recovery without polling or noisy alerts."
+      },
+      {
+        "title": "Bounded queue",
+        "pitch": "Add an optional maxPending limit. Reject excess submissions with a distinct error so callers can shed load without exceeding configured concurrency."
+      },
+      {
+        "title": "Oldest wait time",
+        "pitch": "Timestamp queued tasks and expose oldestPendingAgeMs, returning zero when empty. Reveal stalled work even when the queue looks short."
+      }
+    ],
+    [
+      {
+        "title": "Backlog alerts",
+        "pitch": "Fire callbacks when pending work crosses a high threshold or falls below a recovery threshold. Spot overload without noisy repeat alerts."
+      },
+      {
+        "title": "Bounded queue",
+        "pitch": "Add an optional maxPending limit. Reject new work when all slots are busy and the queue is full, keeping memory use in check."
+      },
+      {
+        "title": "Oldest wait time",
+        "pitch": "Expose oldestPendingAge in milliseconds using enqueue timestamps. Reveal stalled work even when the queue looks short."
+      }
+    ]
+  ],
+  "ideas": [
+    {
+      "title": "Backlog alerts",
+      "pitch": "Fire a callback when pendingCount reaches a high threshold and again below a recovery threshold. Spot overload and recovery without alert storms."
+    },
+    {
+      "title": "Bounded queue",
+      "pitch": "Add an optional maxPending cap. Reject excess submissions with a distinct error when all slots are busy, keeping memory in check without raising concurrency."
+    },
+    {
+      "title": "Oldest wait time",
+      "pitch": "Timestamp queued tasks and expose oldestPendingAgeMs, returning zero when empty. Reveal stalled work even when the queue looks short."
+    }
+  ]
+}

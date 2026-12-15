@@ -1,0 +1,86 @@
+{
+  "project": "mercenary",
+  "block": 4,
+  "arm": "plain-x2",
+  "model": "gpt-6.3-astra",
+  "effort": "high",
+  "calls": [
+    {
+      "access": "none",
+      "seconds": 8.73,
+      "usage": {
+        "input_tokens": 7972,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 153,
+        "reasoning_output_tokens": 30
+      }
+    },
+    {
+      "access": "none",
+      "seconds": 9.33,
+      "usage": {
+        "input_tokens": 7972,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 167,
+        "reasoning_output_tokens": 46
+      }
+    },
+    {
+      "access": "read",
+      "seconds": 21.87,
+      "usage": {
+        "input_tokens": 52705,
+        "cached_input_tokens": 46701,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 468,
+        "reasoning_output_tokens": 0
+      }
+    }
+  ],
+  "pool": [
+    [
+      {
+        "title": "Suggest the nearest subcommand",
+        "pitch": "Rank sibling names by edit distance in plain Ruby. Print the closest match with its full command path, then exit without running it."
+      },
+      {
+        "title": "Show where the command went wrong",
+        "pitch": "Print the last valid command path and list its immediate subcommands with short descriptions. Users can retrace one step without digging through global help."
+      },
+      {
+        "title": "Find commands in other branches",
+        "pitch": "Search the command tree for exact matches to a misplaced subcommand. Print matching paths and exit so users can choose the right branch safely."
+      }
+    ],
+    [
+      {
+        "title": "Suggest the closest subcommand",
+        "pitch": "Rank sibling commands by edit distance in plain Ruby. Print the closest match and exit with an error before any action runs."
+      },
+      {
+        "title": "Show help where parsing failed",
+        "pitch": "Keep the valid command prefix and list its available subcommands with short descriptions. Exit without invoking the parent action."
+      },
+      {
+        "title": "Find commands in other branches",
+        "pitch": "Look up the unknown name elsewhere in the command tree. Print matching command paths so users can spot a missing or mistaken level without running anything."
+      }
+    ]
+  ],
+  "ideas": [
+    {
+      "title": "Stop at the last valid command",
+      "pitch": "On an unknown subcommand, show the valid path and reuse existing summaries to list choices. Exit before parent or default actions can run."
+    },
+    {
+      "title": "Suggest the closest spelling",
+      "pitch": "Rank sibling names and aliases by edit distance in plain Ruby. Print a strong match with its full path and exit without running it."
+    },
+    {
+      "title": "Find the right branch",
+      "pitch": "Search other branches for the exact name or alias. Print distinct matching paths and exit so users can spot a missing or mistaken level."
+    }
+  ]
+}

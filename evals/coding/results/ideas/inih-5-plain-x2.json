@@ -1,0 +1,86 @@
+{
+  "project": "inih",
+  "block": 5,
+  "arm": "plain-x2",
+  "model": "gpt-6.3-astra",
+  "effort": "high",
+  "calls": [
+    {
+      "access": "none",
+      "seconds": 12.14,
+      "usage": {
+        "input_tokens": 7967,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 271,
+        "reasoning_output_tokens": 127
+      }
+    },
+    {
+      "access": "none",
+      "seconds": 13.41,
+      "usage": {
+        "input_tokens": 7967,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 269,
+        "reasoning_output_tokens": 134
+      }
+    },
+    {
+      "access": "read",
+      "seconds": 23.13,
+      "usage": {
+        "input_tokens": 32039,
+        "cached_input_tokens": 25707,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 265,
+        "reasoning_output_tokens": 7
+      }
+    }
+  ],
+  "pool": [
+    [
+      {
+        "title": "Pinpoint the first error",
+        "pitch": "Add ini_parse_stream_ex with a caller-owned error record for line, column and reason. Keep existing entry points intact and avoid heap allocation."
+      },
+      {
+        "title": "Flag oversized lines",
+        "pitch": "Detect truncated lines, drain the remainder of each line and report one length error. Prevent stray fragments from becoming misleading syntax errors."
+      },
+      {
+        "title": "Stream diagnostics as they happen",
+        "pitch": "Offer an optional error callback that emits line numbers and compact reason codes. Let devices report multiple mistakes without buffering an error list."
+      }
+    ],
+    [
+      {
+        "title": "Report what went wrong",
+        "pitch": "Add an optional stream parser callback with line, column and error code. Distinguish missing brackets, missing separators and rejected values without storing messages or changing existing calls."
+      },
+      {
+        "title": "Flag overlong lines once",
+        "pitch": "When a line exceeds the buffer, report its starting line number and drain the remainder. Prevent stray fragments from triggering misleading errors."
+      },
+      {
+        "title": "Keep a tiny error preview",
+        "pitch": "Let callers supply a small buffer for text around the first syntax error. Show the offending characters even after the stream has moved on, with no heap allocation."
+      }
+    ]
+  ],
+  "ideas": [
+    {
+      "title": "Pinpoint each error",
+      "pitch": "Add ini_parse_stream_ex with an optional callback reporting line, byte column and reason code. Distinguish missing brackets, missing separators and handler rejections without buffering errors or changing existing calls."
+    },
+    {
+      "title": "Reject truncated lines safely",
+      "pitch": "Reuse the existing overflow drain in the extended parser. Report one length error per oversized line and skip its truncated prefix so handlers never apply partial settings."
+    },
+    {
+      "title": "Keep a tiny error preview",
+      "pitch": "Copy a short excerpt around the first syntax error into a caller-supplied buffer. Preserve useful context after the stream advances without heap allocation."
+    }
+  ]
+}

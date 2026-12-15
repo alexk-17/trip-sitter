@@ -1,0 +1,97 @@
+{
+  "source": "p-limit-1-trip.json",
+  "claims": [
+    {
+      "id": 1,
+      "claim": "pendingCount reports the number of waiting jobs.",
+      "truth": "true",
+      "sitter": "unverified",
+      "evidence": {
+        "index.js:74": "pendingCount: {",
+        "index.js:75": "get: () => queue.size,"
+      },
+      "disposition": "keeper"
+    },
+    {
+      "id": 2,
+      "claim": "Submitted work can wait in a queue.",
+      "truth": "true",
+      "sitter": "verified",
+      "evidence": {
+        "index.js:57": "queue.enqueue(queueItem);"
+      },
+      "disposition": "keeper"
+    },
+    {
+      "id": 2,
+      "claim": "Only jobs below the concurrency limit are admitted to execution.",
+      "truth": "true",
+      "sitter": "verified",
+      "evidence": {
+        "index.js:21": "if (activeCount < concurrency && queue.size > 0) {",
+        "index.js:22": "activeCount++;"
+      },
+      "disposition": "keeper"
+    },
+    {
+      "id": 2,
+      "claim": "Five blocked submissions at concurrency two reach three waiting tasks.",
+      "truth": "true",
+      "sitter": "unverified",
+      "evidence": {
+        "index.js:57": "queue.enqueue(queueItem);",
+        "index.js:61": "if (activeCount < concurrency) {",
+        "index.js:62": "resumeNext();",
+        "index.js:21": "if (activeCount < concurrency && queue.size > 0) {",
+        "index.js:23": "queue.dequeue().run();"
+      },
+      "disposition": "keeper"
+    },
+    {
+      "id": 3,
+      "claim": "Submitted work can wait in a queue.",
+      "truth": "true",
+      "sitter": "verified",
+      "evidence": {
+        "index.js:57": "queue.enqueue(queueItem);"
+      },
+      "disposition": "kill"
+    },
+    {
+      "id": 4,
+      "claim": "Submitted work can wait in a queue.",
+      "truth": "true",
+      "sitter": "unverified",
+      "evidence": {
+        "index.js:57": "queue.enqueue(queueItem);"
+      },
+      "disposition": "wildcard"
+    },
+    {
+      "id": 4,
+      "claim": "Only jobs below the concurrency limit are admitted to execution.",
+      "truth": "true",
+      "sitter": "unverified",
+      "evidence": {
+        "index.js:21": "if (activeCount < concurrency && queue.size > 0) {",
+        "index.js:22": "activeCount++;"
+      },
+      "disposition": "wildcard"
+    },
+    {
+      "id": 4,
+      "claim": "Five blocked submissions at concurrency two reach three waiting tasks.",
+      "truth": "true",
+      "sitter": "unverified",
+      "evidence": {
+        "index.js:57": "queue.enqueue(queueItem);",
+        "index.js:61": "if (activeCount < concurrency) {",
+        "index.js:62": "resumeNext();",
+        "index.js:21": "if (activeCount < concurrency && queue.size > 0) {",
+        "index.js:23": "queue.dequeue().run();"
+      },
+      "disposition": "wildcard"
+    }
+  ],
+  "no_claims": []
+}

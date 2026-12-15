@@ -1,0 +1,104 @@
+{
+  "source": "schedule-2-trip.json",
+  "claims": [
+    {
+      "id": 1,
+      "claim": "A host polls the scheduler for due jobs.",
+      "truth": "true",
+      "sitter": "verified",
+      "evidence": {
+        "schedule/__init__.py:89": "def run_pending(self) -> None:",
+        "schedule/__init__.py:99": "runnable_jobs = (job for job in self.jobs if job.should_run)"
+      },
+      "disposition": "keeper"
+    },
+    {
+      "id": 1,
+      "claim": "A late poll can start an overdue job.",
+      "truth": "true",
+      "sitter": "unverified",
+      "evidence": {
+        "schedule/__init__.py:672": "return datetime.datetime.now() >= self.next_run",
+        "schedule/__init__.py:101": "self._run_job(job)"
+      },
+      "disposition": "keeper"
+    },
+    {
+      "id": 2,
+      "claim": "A host polls the scheduler for due jobs.",
+      "truth": "true",
+      "sitter": "unverified",
+      "evidence": {
+        "schedule/__init__.py:89": "def run_pending(self) -> None:",
+        "schedule/__init__.py:99": "runnable_jobs = (job for job in self.jobs if job.should_run)"
+      },
+      "disposition": "kill"
+    },
+    {
+      "id": 2,
+      "claim": "A late poll can start an overdue job.",
+      "truth": "true",
+      "sitter": "unverified",
+      "evidence": {
+        "schedule/__init__.py:672": "return datetime.datetime.now() >= self.next_run",
+        "schedule/__init__.py:101": "self._run_job(job)"
+      },
+      "disposition": "kill"
+    },
+    {
+      "id": 2,
+      "claim": "A poll does not replay all missed executions.",
+      "truth": "true",
+      "sitter": "unverified",
+      "evidence": {
+        "schedule/__init__.py:94": "does not run missed jobs*. For example, if you've registered a job"
+      },
+      "disposition": "kill"
+    },
+    {
+      "id": 3,
+      "claim": "A host polls the scheduler for due jobs.",
+      "truth": "true",
+      "sitter": "verified",
+      "evidence": {
+        "schedule/__init__.py:89": "def run_pending(self) -> None:",
+        "schedule/__init__.py:99": "runnable_jobs = (job for job in self.jobs if job.should_run)"
+      },
+      "disposition": "kill"
+    },
+    {
+      "id": 3,
+      "claim": "A late poll can start an overdue job.",
+      "truth": "true",
+      "sitter": "unverified",
+      "evidence": {
+        "schedule/__init__.py:672": "return datetime.datetime.now() >= self.next_run",
+        "schedule/__init__.py:101": "self._run_job(job)"
+      },
+      "disposition": "kill"
+    },
+    {
+      "id": 4,
+      "claim": "A host polls the scheduler for due jobs.",
+      "truth": "true",
+      "sitter": "unverified",
+      "evidence": {
+        "schedule/__init__.py:89": "def run_pending(self) -> None:",
+        "schedule/__init__.py:99": "runnable_jobs = (job for job in self.jobs if job.should_run)"
+      },
+      "disposition": "wildcard"
+    },
+    {
+      "id": 4,
+      "claim": "A late poll can start an overdue job.",
+      "truth": "true",
+      "sitter": "unverified",
+      "evidence": {
+        "schedule/__init__.py:672": "return datetime.datetime.now() >= self.next_run",
+        "schedule/__init__.py:101": "self._run_job(job)"
+      },
+      "disposition": "wildcard"
+    }
+  ],
+  "no_claims": []
+}

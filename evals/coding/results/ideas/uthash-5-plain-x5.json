@@ -1,0 +1,161 @@
+{
+  "project": "uthash",
+  "block": 5,
+  "arm": "plain-x5",
+  "model": "gpt-6.3-astra",
+  "effort": "high",
+  "calls": [
+    {
+      "access": "none",
+      "seconds": 12.43,
+      "usage": {
+        "input_tokens": 7948,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 274,
+        "reasoning_output_tokens": 129
+      }
+    },
+    {
+      "access": "none",
+      "seconds": 11.6,
+      "usage": {
+        "input_tokens": 7951,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 196,
+        "reasoning_output_tokens": 78
+      }
+    },
+    {
+      "access": "none",
+      "seconds": 10.42,
+      "usage": {
+        "input_tokens": 7948,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 183,
+        "reasoning_output_tokens": 70
+      }
+    },
+    {
+      "access": "none",
+      "seconds": 10.7,
+      "usage": {
+        "input_tokens": 7951,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 205,
+        "reasoning_output_tokens": 82
+      }
+    },
+    {
+      "access": "none",
+      "seconds": 10.0,
+      "usage": {
+        "input_tokens": 7948,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 218,
+        "reasoning_output_tokens": 74
+      }
+    },
+    {
+      "access": "read",
+      "seconds": 15.68,
+      "usage": {
+        "input_tokens": 31690,
+        "cached_input_tokens": 26475,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 423,
+        "reasoning_output_tokens": 0
+      }
+    }
+  ],
+  "pool": [
+    [
+      {
+        "title": "Bucket health snapshot",
+        "pitch": "Add HASH_BUCKET_STATS to report empty buckets, longest chain and average probes per successful lookup. Run it on demand to spot skew without slowing normal operations."
+      },
+      {
+        "title": "Count probes on selected lookups",
+        "pitch": "Add HASH_FIND_WITH_PROBES to return the number of entries examined on a hit or miss. Sample production traffic to expose costly lookups while leaving HASH_FIND unchanged."
+      },
+      {
+        "title": "Trace ineffective expansions",
+        "pitch": "Ship a logging example using uthash_expand_fyi and uthash_noexpand_fyi. Report bucket counts and poorly distributed entries to show when growth stops helping and why resizing shuts off."
+      }
+    ],
+    [
+      {
+        "title": "On-demand bucket stats",
+        "pitch": "Add a macro that scans buckets for empty counts, longest chains and a chain-length histogram. Spot skew with zero cost between snapshots."
+      },
+      {
+        "title": "Opt-in lookup probe counts",
+        "pitch": "Add a lookup variant that reports how many entries it examined. Sample production hits and misses to expose costly searches without slowing ordinary lookups."
+      },
+      {
+        "title": "Expansion diagnostics",
+        "pitch": "Extend the optional expansion hooks to report bucket count and distribution quality after resizing. Show when growth stops relieving collisions."
+      }
+    ],
+    [
+      {
+        "title": "On-demand bucket health",
+        "pitch": "Add a macro that scans buckets for load factor, empty buckets and longest chain. Reveal skew with zero cost between calls."
+      },
+      {
+        "title": "Sampled lookup probes",
+        "pitch": "Offer an opt-in lookup macro that counts key comparisons. Sample production requests to expose expensive hits and misses."
+      },
+      {
+        "title": "Expansion diagnostics",
+        "pitch": "Provide a logging example using existing expansion hooks to report bucket counts and stalled growth. Explain sudden slowdowns without touching the lookup path."
+      }
+    ],
+    [
+      {
+        "title": "On-demand bucket stats",
+        "pitch": "Add a macro that scans buckets for empty counts, maximum chain length and a small chain-length histogram. Spot skew without adding work to normal operations."
+      },
+      {
+        "title": "Expansion event diagnostics",
+        "pitch": "Extend the existing opt-in expansion hooks to report bucket counts and redistribution quality. Reveal costly resizes and why growth stopped."
+      },
+      {
+        "title": "Count probes on selected lookups",
+        "pitch": "Add a lookup macro that returns the number of entries examined alongside the result. Sample production requests to pinpoint expensive hits and misses."
+      }
+    ],
+    [
+      {
+        "title": "On-demand bucket snapshot",
+        "pitch": "Add a macro that scans buckets for empty counts, chain lengths and worst-case depth. Reveal skew with zero cost between snapshots."
+      },
+      {
+        "title": "Sampled lookup probes",
+        "pitch": "Add an opt-in lookup macro that reports entries examined per hit or miss. Sample production requests to expose costly collision chains without slowing ordinary lookups."
+      },
+      {
+        "title": "Expansion diagnostics",
+        "pitch": "Extend existing expansion hooks to report bucket count, poorly distributed entries and when growth stops. Show maintainers when resizing fails to relieve collisions."
+      }
+    ]
+  ],
+  "ideas": [
+    {
+      "title": "On-demand bucket snapshot",
+      "pitch": "Add HASH_BUCKET_STATS to scan existing bucket counts for empty buckets, longest chain and a compact histogram. Reveal skew with zero overhead between snapshots."
+    },
+    {
+      "title": "Sampled lookup probes",
+      "pitch": "Add HASH_FIND_WITH_PROBES to report entries examined per hit or miss. Sample production traffic to pinpoint costly searches while leaving ordinary lookups unchanged."
+    },
+    {
+      "title": "Expansion diagnostics",
+      "pitch": "Extend existing hook examples to log bucket counts, nonideal items and consecutive ineffective expansions. Show when resizing fails to relieve collisions and why growth stops."
+    }
+  ]
+}

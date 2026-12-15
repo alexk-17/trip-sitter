@@ -1,0 +1,108 @@
+--- a/schedule/__init__.py
++++ b/schedule/__init__.py
+@@ -45,7 +45,7 @@
+ import random
+ import re
+ import time
+-from typing import Set, List, Optional, Callable, Union
++from typing import Set, List, NamedTuple, Optional, Callable, Tuple, Union
+ 
+ logger = logging.getLogger("schedule")
+ 
+@@ -74,6 +74,13 @@
+     """
+ 
+     pass
++
++
++class JobSnapshot(NamedTuple):
++    job_name: Optional[str]
++    last_run: Optional[datetime.datetime]
++    next_run: Optional[datetime.datetime]
++    overdue_seconds: float
+ 
+ 
+ class Scheduler:
+@@ -83,8 +90,14 @@
+     handle their execution.
+     """
+ 
+-    def __init__(self) -> None:
++    def __init__(self, *, diagnostics: bool = False) -> None:
+         self.jobs: List[Job] = []
++        self.diagnostics = diagnostics
++        self._last_poll: Optional[datetime.datetime] = None
++
++    def snapshot(self, tag: Optional[Hashable] = None) -> Tuple[JobSnapshot, ...]:
++        now = datetime.datetime.now()
++        return tuple(job.snapshot(now) for job in self.get_jobs(tag))
+ 
+     def run_pending(self) -> None:
+         """
+@@ -96,6 +109,14 @@
+         in one hour increments then your job won't be run 60 times in
+         between but only once.
+         """
++        if self.diagnostics:
++            now = datetime.datetime.now()
++            gap = None
++            if self._last_poll is not None:
++                gap = (now - self._last_poll).total_seconds()
++            self._last_poll = now
++            logger.info("run_pending poll at %s gap_seconds=%s", now, gap)
++
+         runnable_jobs = (job for job in self.jobs if job.should_run)
+         for job in sorted(runnable_jobs):
+             self._run_job(job)
+@@ -663,6 +684,18 @@
+         self.scheduler.jobs.append(self)
+         return self
+ 
++    def snapshot(self, now: Optional[datetime.datetime] = None) -> JobSnapshot:
++        if now is None:
++            now = datetime.datetime.now()
++        next_run = self.next_run
++        overdue_seconds = 0.0
++        if next_run is not None and now > next_run:
++            overdue_seconds = (now - next_run).total_seconds()
++        name = None
++        if self.job_func is not None:
++            name = getattr(self.job_func, "__name__", type(self.job_func.func).__name__)
++        return JobSnapshot(name, self.last_run, next_run, overdue_seconds)
++
+     @property
+     def should_run(self) -> bool:
+         """
+@@ -683,10 +716,20 @@
+                  deadline is reached.
+ 
+         """
+-        if self._is_overdue(datetime.datetime.now()):
++        now = datetime.datetime.now()
++        if self._is_overdue(now):
+             logger.debug("Cancelling job %s", self)
+             return CancelJob
+ 
++        if self.scheduler is not None and self.scheduler.diagnostics:
++            snapshot = self.snapshot(now)
++            logger.info(
++                "Job start at %s job=%s scheduled_for=%s overdue_seconds=%s",
++                now,
++                snapshot.job_name,
++                snapshot.next_run,
++                snapshot.overdue_seconds,
++            )
+         logger.debug("Running job %s", self)
+         ret = self.job_func()
+         self.last_run = datetime.datetime.now()
+@@ -866,6 +909,10 @@
+     :data:`default scheduler instance <default_scheduler>`.
+     """
+     return default_scheduler.get_jobs(tag)
++
++
++def snapshot(tag: Optional[Hashable] = None) -> Tuple[JobSnapshot, ...]:
++    return default_scheduler.snapshot(tag)
+ 
+ 
+ def clear(tag: Optional[Hashable] = None) -> None:

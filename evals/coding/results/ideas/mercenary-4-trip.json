@@ -1,0 +1,196 @@
+{
+  "project": "mercenary",
+  "block": 4,
+  "arm": "trip",
+  "model": "gpt-6.3-astra",
+  "effort": "high",
+  "calls": [
+    {
+      "access": "none",
+      "seconds": 11.53,
+      "usage": {
+        "input_tokens": 7965,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 189,
+        "reasoning_output_tokens": 79
+      }
+    },
+    {
+      "access": "none",
+      "seconds": 16.05,
+      "usage": {
+        "input_tokens": 8078,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 379,
+        "reasoning_output_tokens": 200
+      }
+    },
+    {
+      "access": "none",
+      "seconds": 17.98,
+      "usage": {
+        "input_tokens": 8077,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 407,
+        "reasoning_output_tokens": 222
+      }
+    },
+    {
+      "access": "none",
+      "seconds": 14.76,
+      "usage": {
+        "input_tokens": 8438,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 330,
+        "reasoning_output_tokens": 154
+      }
+    },
+    {
+      "access": "read",
+      "seconds": 25.95,
+      "usage": {
+        "input_tokens": 57538,
+        "cached_input_tokens": 42539,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 783,
+        "reasoning_output_tokens": 68
+      }
+    },
+    {
+      "access": "none",
+      "seconds": 5.76,
+      "usage": {
+        "input_tokens": 8275,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 107,
+        "reasoning_output_tokens": 9
+      }
+    }
+  ],
+  "report": {
+    "status": "complete",
+    "problem": "mercenary (Ruby). Help infrequent users recover from a mistaken subcommand in a multi-level command line app without accidentally executing anything. Propose small, concrete features. No new dependencies.",
+    "ideas": [
+      {
+        "id": 1,
+        "operator": "inversion",
+        "idea": {
+          "title": "The Dead-End Signpost",
+          "pitch": "I'd dump you back at root for one bad letter. Instead, keep the last valid path. For `app repo lsit`, print `You reached: app repo`, suggest `list` by checking adjacent letter swaps in Ruby, then show `repo` help. Exit nonzero before any handler runs."
+        },
+        "critique": {
+          "id": 1,
+          "failure": "The repo handler runs before dispatch detects the bad child.",
+          "check": "Spy on every handler. Run app repo lsit and assert zero calls and a nonzero exit."
+        },
+        "decision": {
+          "id": 1,
+          "novelty": 3,
+          "usefulness": 5,
+          "feasibility": 5,
+          "verdict": "keeper",
+          "reason": "One adjacent swap catches lsit. Reject the miss before parent or default actions run.",
+          "file": "lib/mercenary/command.rb",
+          "grounding": "go returns self on a miss. full_name and to_s provide the path and help. Swap detection and safe exit are unverified."
+        }
+      },
+      {
+        "id": 3,
+        "operator": "cross-domain analogy",
+        "idea": {
+          "title": "The Vacant Plinth",
+          "pitch": "I'd borrow the loan card museums leave beside an absent object. For `app repo lsit`, print `You reached: app repo`, then `Did you mean: app repo list?` Rank sibling names by edit distance in plain Ruby. Print `repo` help and exit 1 before any handler runs."
+        },
+        "critique": {
+          "id": 3,
+          "failure": "Plain Levenshtein distance ranks lit closer to lsit than list.",
+          "check": "Register lit and list under repo. Verify lsit still suggests list first."
+        },
+        "decision": {
+          "id": 3,
+          "novelty": 2,
+          "usefulness": 4,
+          "feasibility": 4,
+          "verdict": "keeper",
+          "reason": "Covers more typos. Count adjacent swaps as one edit and show tied matches.",
+          "file": "lib/mercenary/command.rb",
+          "grounding": "commands exposes sibling names and aliases. Edit-distance ranking and error handling are unverified."
+        }
+      },
+      {
+        "id": 4,
+        "operator": "cross-domain analogy",
+        "idea": {
+          "title": "The Typo Taxidermist",
+          "pitch": "I'd pin `lsit` beside `list` like a mutant beetle beside a type specimen. A tiny Ruby matcher would spot adjacent letter swaps and underline the flipped pair in both names. Label the drawer `app repo`, print the suggested path `app repo list` and local help, then exit 1. Only an explicit retry brings the specimen to life."
+        },
+        "critique": {
+          "id": 4,
+          "failure": "Searching for the swapped pair underlines the wrong occurrence when letters repeat.",
+          "check": "Try stast for stats. Verify both underlines mark only the final two letters."
+        },
+        "decision": {
+          "id": 4,
+          "novelty": 5,
+          "usefulness": 3,
+          "feasibility": 4,
+          "verdict": "wildcard",
+          "reason": "Highlighting makes the correction obvious. Use the swap index to avoid marking repeated letters incorrectly.",
+          "file": "lib/mercenary/presenter.rb",
+          "grounding": "Presenter renders usage, options and subcommands. Typo highlighting and safe exit are unverified."
+        }
+      },
+      {
+        "id": 2,
+        "operator": "inversion",
+        "idea": {
+          "title": "The Counterfeit Receipt",
+          "pitch": "I'd forge a success message for a command you never ran. Flip it into a receipt stamped `NOT RUN`. Show `lsit` crossed out in plain text, print `Retry: app repo list`, then show `repo` help. Rank sibling names by shared letter pairs in Ruby. Exit nonzero. Only an explicit retry runs `list`."
+        },
+        "critique": {
+          "id": 2,
+          "failure": "lsit shares no adjacent letter pairs with list. An unrelated sibling like init scores higher.",
+          "check": "Register list and init under repo. Verify lsit suggests list first."
+        },
+        "decision": {
+          "id": 2,
+          "novelty": 4,
+          "usefulness": 2,
+          "feasibility": 4,
+          "verdict": "kill",
+          "reason": "lsit shares zero adjacent pairs with list but shares it with init, so the retry points users astray.",
+          "file": "lib/mercenary/command.rb",
+          "grounding": "commands supplies candidate names. Pair ranking and retry receipts are unverified."
+        }
+      }
+    ],
+    "brief": {
+      "goal": "Help infrequent Mercenary users recover from mistyped nested subcommands. Show the valid command path, suggest nearby matches and print local help.",
+      "constraints": "Ruby only. No new dependencies. Never auto-correct or run a command on error. Assume lib holds dispatch logic and spec covers it.",
+      "success": "Given `app repo list`, typing `app repo lsit` suggests `list`, shows `repo` help, exits nonzero and runs no handlers. Only an explicit retry runs `list`."
+    },
+    "integration": {
+      "experiment": "Spy on every handler, including parent and default actions. Run `app repo lsit`. Fail on any handler call, zero exit status, or missing `app repo` path, `list` suggestion or `repo` help. Explicitly retry `app repo list` and require exactly one `list` call.",
+      "first_step": "Commit a failing Ruby dispatch spec with a nested command fixture, handler spies and captured output. Add no dependencies."
+    }
+  },
+  "ideas": [
+    {
+      "title": "The Dead-End Signpost",
+      "pitch": "I'd dump you back at root for one bad letter. Instead, keep the last valid path. For `app repo lsit`, print `You reached: app repo`, suggest `list` by checking adjacent letter swaps in Ruby, then show `repo` help. Exit nonzero before any handler runs."
+    },
+    {
+      "title": "The Vacant Plinth",
+      "pitch": "I'd borrow the loan card museums leave beside an absent object. For `app repo lsit`, print `You reached: app repo`, then `Did you mean: app repo list?` Rank sibling names by edit distance in plain Ruby. Print `repo` help and exit 1 before any handler runs."
+    },
+    {
+      "title": "The Typo Taxidermist",
+      "pitch": "I'd pin `lsit` beside `list` like a mutant beetle beside a type specimen. A tiny Ruby matcher would spot adjacent letter swaps and underline the flipped pair in both names. Label the drawer `app repo`, print the suggested path `app repo list` and local help, then exit 1. Only an explicit retry brings the specimen to life."
+    }
+  ]
+}

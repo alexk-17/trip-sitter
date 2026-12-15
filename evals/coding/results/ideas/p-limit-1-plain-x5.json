@@ -1,0 +1,161 @@
+{
+  "project": "p-limit",
+  "block": 1,
+  "arm": "plain-x5",
+  "model": "gpt-6.3-astra",
+  "effort": "high",
+  "calls": [
+    {
+      "access": "none",
+      "seconds": 9.73,
+      "usage": {
+        "input_tokens": 7975,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 187,
+        "reasoning_output_tokens": 65
+      }
+    },
+    {
+      "access": "none",
+      "seconds": 9.99,
+      "usage": {
+        "input_tokens": 7975,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 267,
+        "reasoning_output_tokens": 154
+      }
+    },
+    {
+      "access": "none",
+      "seconds": 10.16,
+      "usage": {
+        "input_tokens": 7975,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 194,
+        "reasoning_output_tokens": 92
+      }
+    },
+    {
+      "access": "none",
+      "seconds": 12.06,
+      "usage": {
+        "input_tokens": 7969,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 219,
+        "reasoning_output_tokens": 98
+      }
+    },
+    {
+      "access": "none",
+      "seconds": 11.03,
+      "usage": {
+        "input_tokens": 7972,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 223,
+        "reasoning_output_tokens": 107
+      }
+    },
+    {
+      "access": "read",
+      "seconds": 12.97,
+      "usage": {
+        "input_tokens": 32091,
+        "cached_input_tokens": 26348,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 274,
+        "reasoning_output_tokens": 0
+      }
+    }
+  ],
+  "pool": [
+    [
+      {
+        "title": "Backlog alerts",
+        "pitch": "Fire a callback when pending work crosses a high threshold and again when it drops below a low one. Spot overload without polling or alert spam."
+      },
+      {
+        "title": "Producer backpressure",
+        "pitch": "Add onPendingBelow(n) so producers can await queue space before submitting more work. Smooth traffic bursts while preserving the concurrency limit."
+      },
+      {
+        "title": "Bounded queue",
+        "pitch": "Add an optional maxPending cap that rejects excess submissions with a distinct error. Prevent runaway memory growth and let callers retry or shed load."
+      }
+    ],
+    [
+      {
+        "title": "Backlog alerts",
+        "pitch": "Notify when pendingCount crosses a high threshold and recovers below a low one. Owners can throttle and resume without alert spam."
+      },
+      {
+        "title": "Optional queue cap",
+        "pitch": "Add maxPending and reject overflow with QueueFullError when all slots are busy. Bound memory growth without raising concurrency."
+      },
+      {
+        "title": "Oldest wait time",
+        "pitch": "Track the queue head’s enqueue time and expose oldestPendingMs. Reveal stalled work even when the backlog is small."
+      }
+    ],
+    [
+      {
+        "title": "Backlog alerts",
+        "pitch": "Fire callbacks when pendingCount crosses high and low thresholds so owners can spot overload and recovery without polling."
+      },
+      {
+        "title": "Pending queue cap",
+        "pitch": "Add an optional maxPending limit that rejects excess submissions so services can shed load without raising concurrency."
+      },
+      {
+        "title": "Queue wait timing",
+        "pitch": "Record enqueue times and report wait duration when each task starts so owners can detect growing delays before timeouts hit."
+      }
+    ],
+    [
+      {
+        "title": "Backlog alerts",
+        "pitch": "Fire a callback when pendingCount hits a high threshold and again when it falls below a lower one. Flag overload without noisy repeat alerts."
+      },
+      {
+        "title": "Queue space signal",
+        "pitch": "Add limit.onPendingBelow(n) so producers can await queue space before submitting more work. Slow intake without polling or changing concurrency."
+      },
+      {
+        "title": "Optional queue cap",
+        "pitch": "Add maxPending to reject new work when all slots are busy and the queue is full. Bound memory use and let callers retry later."
+      }
+    ],
+    [
+      {
+        "title": "Backlog alerts",
+        "pitch": "Fire a callback when pending work crosses a high watermark and again when it falls below a low one. Spot overload and recovery without polling."
+      },
+      {
+        "title": "Optional queue cap",
+        "pitch": "Add maxPending to reject new work when all concurrency slots and queue spaces are full. Bound memory use and let callers retry later."
+      },
+      {
+        "title": "Queue wait deadlines",
+        "pitch": "Add an optional maximum queue wait. Reject expired tasks before they start so stale work stops competing for concurrency slots."
+      }
+    ]
+  ],
+  "ideas": [
+    {
+      "title": "Backlog alerts",
+      "pitch": "Fire a callback when pendingCount hits a high threshold and again when it falls below a lower one. Spot overload and recovery without alert spam."
+    },
+    {
+      "title": "Optional queue cap",
+      "pitch": "Add maxPending to reject excess submissions with QueueFullError when all slots are busy. Bound queue growth without raising concurrency."
+    },
+    {
+      "title": "Producer backpressure",
+      "pitch": "Add limit.onPendingBelow(n) so producers can await queue space before submitting more work. Smooth traffic bursts without polling."
+    }
+  ]
+}

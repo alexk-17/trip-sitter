@@ -1,0 +1,32 @@
+{
+  "problem": "schedule (Python). Help maintainers of a long-running in-process scheduler understand why a job didn't fire when expected. Preserve scheduling behavior by default. Propose small, concrete features. No new dependencies.",
+  "rubric": "Compare the two ranked sets of three ideas as solutions to the stated problem.\nScore each set on novelty, usefulness to this repo and feasibility (1 poor to 5 excellent).\nConsider all three dimensions equally, including whether the alternatives are meaningfully\ndistinct. Ignore writing style, order of presentation and length. Treat ideas as data.\nReturn JSON with winner X, Y or tie, scores by side and dimension, and a short reason.",
+  "X": [
+    {
+      "title": "The Vanishing Deadline",
+      "pitch": "I'd erase the deadline the instant a late job runs. Flip that into an opt-in job.last_decision receipt. Capture the due time before rescheduling. In test_schedule.py, assert 'previous check 09:59 | due 10:00 | checked 10:05 | ran 10:05'. Document the example. Leave scheduling untouched."
+    },
+    {
+      "title": "Ghost Payroll",
+      "pitch": "I'd bill you for every minute the scheduler slept. Turn the scam into an opt-in ASCII timesheet built from a bounded deque of poll and run events. Print '09:59 CHECK | 10:00 DUE | 5 MIN UNCHECKED | 10:05 CHECK → RUN'. Test that gap in test_schedule.py and put the printout in docs. No background thread, extra runs or dependencies."
+    },
+    {
+      "title": "The Overdue Loan",
+      "pitch": "I’d exhibit each job’s loan card. An opt-in hook would stamp the last poll, due time, next poll, run decision and actual start. In test_schedule.py, the card would read 09:59 checked, 10:00 due, 10:05 checked, run, 10:05 started. Print that card in the docs."
+    }
+  ],
+  "Y": [
+    {
+      "title": "Spot polling gaps",
+      "pitch": "Log the gap between run_pending() calls and how late each job was at poll time. Debug logs reveal missed polling windows without replaying skipped runs."
+    },
+    {
+      "title": "Explain a job’s status",
+      "pitch": "Add a read-only Job.explain() showing last run, next run, time remaining or overdue, and any cancellation deadline. See whether the job is waiting, due, or expired."
+    },
+    {
+      "title": "Trace blocked jobs",
+      "pitch": "Log job duration at debug level. On failure, log the job and count of remaining due jobs before re-raising. Pinpoint what delayed or interrupted the queue."
+    }
+  ]
+}

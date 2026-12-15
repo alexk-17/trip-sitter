@@ -1,0 +1,196 @@
+{
+  "project": "p-limit",
+  "block": 3,
+  "arm": "trip",
+  "model": "gpt-6.3-astra",
+  "effort": "high",
+  "calls": [
+    {
+      "access": "none",
+      "seconds": 11.54,
+      "usage": {
+        "input_tokens": 7974,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 169,
+        "reasoning_output_tokens": 47
+      }
+    },
+    {
+      "access": "none",
+      "seconds": 13.6,
+      "usage": {
+        "input_tokens": 8086,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 286,
+        "reasoning_output_tokens": 111
+      }
+    },
+    {
+      "access": "none",
+      "seconds": 26.12,
+      "usage": {
+        "input_tokens": 8091,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 547,
+        "reasoning_output_tokens": 365
+      }
+    },
+    {
+      "access": "none",
+      "seconds": 10.34,
+      "usage": {
+        "input_tokens": 8454,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 329,
+        "reasoning_output_tokens": 75
+      }
+    },
+    {
+      "access": "read",
+      "seconds": 27.98,
+      "usage": {
+        "input_tokens": 55544,
+        "cached_input_tokens": 44404,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 757,
+        "reasoning_output_tokens": 57
+      }
+    },
+    {
+      "access": "none",
+      "seconds": 5.74,
+      "usage": {
+        "input_tokens": 8297,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 133,
+        "reasoning_output_tokens": 27
+      }
+    }
+  ],
+  "report": {
+    "status": "complete",
+    "problem": "p-limit (JavaScript). Help a service owner notice and manage a backlog of promise-based work as load varies. Respect the configured concurrency bound. Propose small, concrete features. No new dependencies.",
+    "ideas": [
+      {
+        "id": 1,
+        "operator": "inversion",
+        "idea": {
+          "title": "The Alarm That Won’t Shut Up",
+          "pitch": "I’d bury your first minute in 10,000 backlog alerts. Flip that into an optional queue alarm with hysteresis. At 3 waiting, fire one high callback so callers can slow submissions. Stay silent until 1 waiting, then fire one recovery callback. Keep concurrency at 2. Zero dependencies."
+        },
+        "critique": {
+          "id": 1,
+          "failure": "Dropping to 2 waiting rearms the alarm too early, causing duplicate high alerts.",
+          "check": "Drive waiting counts through 3→2→3→1. Expect exactly one high and one low."
+        },
+        "decision": {
+          "id": 1,
+          "novelty": 3,
+          "usefulness": 5,
+          "feasibility": 5,
+          "verdict": "keeper",
+          "reason": "One alarm flag prevents duplicate highs through 3→2→3 and rearms at 1.",
+          "file": "index.js",
+          "grounding": "pendingCount reads queue.size and resumeNext enforces concurrency. Alert behavior is unverified."
+        }
+      },
+      {
+        "id": 2,
+        "operator": "inversion",
+        "idea": {
+          "title": "Hold the Producer Hostage",
+          "pitch": "I’d freeze your submit button and swallow the key. Instead, give the high alert a recovery promise. At 3 waiting, callers can await it before submitting another batch. At 1 waiting, resolve it once as the recovery signal. Existing work keeps draining, two active at most. No timers or dependencies."
+        },
+        "critique": {
+          "id": 2,
+          "failure": "Clearing the queue skips the low mark and leaves producers awaiting recovery forever.",
+          "check": "At 3 waiting, capture the recovery promise and call clearQueue(). Verify it resolves at 0 waiting."
+        },
+        "decision": {
+          "id": 2,
+          "novelty": 5,
+          "usefulness": 5,
+          "feasibility": 4,
+          "verdict": "wildcard",
+          "reason": "Awaitable recovery gives producers a direct brake, but both clear paths must release waiters.",
+          "file": "index.js",
+          "grounding": "clearQueue empties the queue through two distinct paths. Recovery promises are unverified."
+        }
+      },
+      {
+        "id": 4,
+        "operator": "cross-domain analogy",
+        "idea": {
+          "title": "The Beetles Eat the Registrar",
+          "pitch": "I'd exhibit a wax registrar under a projection of flesh-eating beetles, borrowed from museum skeleton prep. Give each waiting promise a beetle. At three waiting, an optional onQueueChange callback reports 'high' and the caller stops feeding the swarm. At one, report 'low' and resume. Emit only on transitions. Keep the two active jobs off the menu."
+        },
+        "critique": {
+          "id": 4,
+          "failure": "A low callback that immediately submits more work can miss the next high if state resets too late.",
+          "check": "Submit 2 held tasks inside the first low callback. Expect high→low→high and at most 2 active."
+        },
+        "decision": {
+          "id": 4,
+          "novelty": 3,
+          "usefulness": 4,
+          "feasibility": 5,
+          "verdict": "kill",
+          "reason": "A second callback design adds little. Keep its reentrant submission test for the winner.",
+          "file": "index.js",
+          "grounding": "enqueue can reserve slots synchronously. Reentrant alert ordering is unverified."
+        }
+      },
+      {
+        "id": 3,
+        "operator": "cross-domain analogy",
+        "idea": {
+          "title": "The Overcrowded Loan Case",
+          "pitch": "I'd exhibit five held promises in a museum climate case. Borrow the humidistat's deadband for optional queue alerts. With two running, fire onHigh once at three waiting. Fire onLow once at one waiting. Let the lender pause and resume submissions. Never open a third slot."
+        },
+        "critique": {
+          "id": 3,
+          "failure": "A synchronous submission burst counts jobs about to start as waiting, triggering a false high.",
+          "check": "Submit 3 held tasks at concurrency 2. After scheduling settles, expect 2 active, 1 waiting and no alerts."
+        },
+        "decision": {
+          "id": 3,
+          "novelty": 2,
+          "usefulness": 4,
+          "feasibility": 5,
+          "verdict": "kill",
+          "reason": "Duplicates the hysteresis design. Keep the three-task burst test to catch premature alerts.",
+          "file": "index.js",
+          "grounding": "enqueue immediately calls resumeNext when capacity exists. False highs during bursts are unverified."
+        }
+      }
+    ],
+    "brief": {
+      "goal": "Help p-limit users spot a growing backlog and slow submissions. Add optional alerts when the queue reaches a high mark or falls to a low mark.",
+      "constraints": "Respect configured concurrency. Add no dependencies. Assume callers control submissions and backlog means waiting work. Keep changes small across index.js, types, tests and docs.",
+      "success": "Set concurrency to 2 and queue marks to 3 and 1. Submit 5 held tasks. Verify one high alert at 3 waiting, one recovery alert at 1 as tasks finish, and never more than 2 active."
+    },
+    "integration": {
+      "experiment": "Set concurrency to 2 and marks to 3/1. Submit 5 held tasks, release 1, submit 1 more, then release 2 one at a time. Drive waiting counts through 3→2→3→2→1. Fail unless alerts are exactly high@3, low@1 and peak active stays at 2.",
+      "first_step": "Add one failing regression test using manually released promises. Record alert counts and peak active work after each transition."
+    }
+  },
+  "ideas": [
+    {
+      "title": "The Alarm That Won’t Shut Up",
+      "pitch": "I’d bury your first minute in 10,000 backlog alerts. Flip that into an optional queue alarm with hysteresis. At 3 waiting, fire one high callback so callers can slow submissions. Stay silent until 1 waiting, then fire one recovery callback. Keep concurrency at 2. Zero dependencies."
+    },
+    {
+      "title": "Hold the Producer Hostage",
+      "pitch": "I’d freeze your submit button and swallow the key. Instead, give the high alert a recovery promise. At 3 waiting, callers can await it before submitting another batch. At 1 waiting, resolve it once as the recovery signal. Existing work keeps draining, two active at most. No timers or dependencies."
+    },
+    {
+      "title": "The Beetles Eat the Registrar",
+      "pitch": "I'd exhibit a wax registrar under a projection of flesh-eating beetles, borrowed from museum skeleton prep. Give each waiting promise a beetle. At three waiting, an optional onQueueChange callback reports 'high' and the caller stops feeding the swarm. At one, report 'low' and resume. Emit only on transitions. Keep the two active jobs off the menu."
+    }
+  ]
+}

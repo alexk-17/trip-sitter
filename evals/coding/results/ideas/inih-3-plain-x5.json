@@ -1,0 +1,161 @@
+{
+  "project": "inih",
+  "block": 3,
+  "arm": "plain-x5",
+  "model": "gpt-6.3-astra",
+  "effort": "high",
+  "calls": [
+    {
+      "access": "none",
+      "seconds": 10.72,
+      "usage": {
+        "input_tokens": 7970,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 247,
+        "reasoning_output_tokens": 101
+      }
+    },
+    {
+      "access": "none",
+      "seconds": 15.18,
+      "usage": {
+        "input_tokens": 7970,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 246,
+        "reasoning_output_tokens": 109
+      }
+    },
+    {
+      "access": "none",
+      "seconds": 17.28,
+      "usage": {
+        "input_tokens": 7967,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 270,
+        "reasoning_output_tokens": 145
+      }
+    },
+    {
+      "access": "none",
+      "seconds": 13.7,
+      "usage": {
+        "input_tokens": 7970,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 227,
+        "reasoning_output_tokens": 101
+      }
+    },
+    {
+      "access": "none",
+      "seconds": 10.05,
+      "usage": {
+        "input_tokens": 7970,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 233,
+        "reasoning_output_tokens": 88
+      }
+    },
+    {
+      "access": "read",
+      "seconds": 16.07,
+      "usage": {
+        "input_tokens": 50464,
+        "cached_input_tokens": 34624,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 376,
+        "reasoning_output_tokens": 0
+      }
+    }
+  ],
+  "pool": [
+    [
+      {
+        "title": "Pinpoint the first error",
+        "pitch": "Add an optional ini_parse_stream_ex function that fills a caller-owned record with line, column and error code. Give precise diagnostics without heap allocation or API breakage."
+      },
+      {
+        "title": "Flag oversized lines",
+        "pitch": "Detect buffer overflow, drain the remaining line and report a distinct length error. Prevent truncated settings from producing misleading syntax errors."
+      },
+      {
+        "title": "Catch duplicate settings",
+        "pitch": "Provide an example handler that tracks known keys with a fixed-size bitset. Flag repeated assignments before they silently overwrite valid settings."
+      }
+    ],
+    [
+      {
+        "title": "Report why parsing failed",
+        "pitch": "Add an optional stream parser entry point that reports line, column and error code through a callback. Pinpoint malformed sections and missing separators without allocating memory or changing existing calls."
+      },
+      {
+        "title": "Flag oversized lines",
+        "pitch": "Detect lines that exceed the configured buffer, drain their remainder and report the line number and limit. Prevent truncated input from producing misleading syntax errors."
+      },
+      {
+        "title": "Capture the first bad line",
+        "pitch": "Copy a short excerpt around the first error into a caller-provided buffer. Give developers useful context after the stream is gone, with a fixed memory budget."
+      }
+    ],
+    [
+      {
+        "title": "Pinpoint the first error",
+        "pitch": "Add ini_parse_stream_ex with a caller-owned error record holding line, column and reason code. Locate malformed entries without heap allocation or API breakage."
+      },
+      {
+        "title": "Flag silent truncation",
+        "pitch": "Detect when section names or continuation keys exceed internal buffers. Report the offending line before settings land under the wrong name."
+      },
+      {
+        "title": "Report errors as they happen",
+        "pitch": "Offer an optional callback for each parse error. Developers can log multiple mistakes in one pass without storing input or building an error list."
+      }
+    ],
+    [
+      {
+        "title": "Report why parsing failed",
+        "pitch": "Add an optional stream parsing entry point with a callback for line, column and error code. Pinpoint syntax mistakes without storing messages or changing existing APIs."
+      },
+      {
+        "title": "Catch oversized lines",
+        "pitch": "Detect buffer overflow, drain the rest of the line and report its number. Prevent truncated values and misleading follow-on errors with constant memory."
+      },
+      {
+        "title": "Flag duplicate settings",
+        "pitch": "Provide a handler example that assigns each known setting one bit in a fixed bitmap. Catch accidental overrides using just one byte per eight settings."
+      }
+    ],
+    [
+      {
+        "title": "Report why a line failed",
+        "pitch": "Add an optional stream entry point that calls back with a line number and error code. Distinguish missing brackets, missing separators and handler rejection without storing messages or changing existing calls."
+      },
+      {
+        "title": "Flag oversized lines once",
+        "pitch": "When a line exceeds the buffer, drain it through the next newline and report one error. Keep later line numbers accurate and prevent fragments from becoming bogus settings."
+      },
+      {
+        "title": "Catch silent name truncation",
+        "pitch": "Check section and multiline key lengths before copying them into fixed buffers. Report overflow on the original line so developers can spot settings that would land under the wrong name."
+      }
+    ]
+  ],
+  "ideas": [
+    {
+      "title": "Pinpoint parse errors",
+      "pitch": "Add ini_parse_stream_ex with an optional callback reporting line, column and reason code. Diagnose multiple mistakes in one pass without extra allocations or changing existing calls."
+    },
+    {
+      "title": "Reject oversized lines safely",
+      "pitch": "Extend the existing line-draining logic to report one length error and skip the truncated setting in diagnostic mode. Keep partial values out of the handler."
+    },
+    {
+      "title": "Expose silent name truncation",
+      "pitch": "Check section and multiline key lengths before copying into fixed buffers. Report the offending line and byte limit so developers can catch name collisions without increasing RAM use."
+    }
+  ]
+}
