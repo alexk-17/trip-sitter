@@ -1,11 +1,11 @@
 ---
 name: integrate
-description: Use after choosing an idea to design the smallest experiment that could disprove it and plan the first commit.
+description: Try to disprove the winning hallucination. Use after choosing an idea to design a small experiment and plan the first commit.
 ---
 
 # Integrate
 
-Give the winner a chance to lose before it gets a dashboard.
+The hallucination survived the Sitter. Make it survive an experiment.
 
 - **Bet** State who benefits, the expected difference from today and
   the single assumption doing the most work.

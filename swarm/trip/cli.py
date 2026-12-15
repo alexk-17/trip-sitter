@@ -51,7 +51,7 @@ def markdown(report):
 
 
 def main(argv=None):
-    parser = argparse.ArgumentParser(description="A brainstorming swarm with one sober friend.")
+    parser = argparse.ArgumentParser(description="Hallucinate. Make shit up. Keep one agent sober.")
     source = parser.add_mutually_exclusive_group(required=True)
     source.add_argument("problem", nargs="?")
     source.add_argument("--brief", type=Path, help="read the problem from a UTF-8 file")

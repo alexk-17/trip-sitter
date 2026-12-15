@@ -1,15 +1,15 @@
 ---
 name: microdose
-description: Use when the user wants a quick burst of alternatives before getting on with a single coding task.
+description: Hallucinate three ways to do one coding task, twist one, then pick a winner and do the work.
 ---
 
 # Microdose
 
-One brain. Five short lines. No committee.
+Hallucinate three fixes and a twist. Five short lines. No committee.
 
-1. Pitch three approaches, a line each. Change the mechanism or where the
+1. Give each idea one line. Change the mechanism or where the
    work happens. Three spellings of "add a cache" count as one.
-2. Pick a temporary constraint at random and bend one approach around it.
+2. Pick a temporary constraint at random and bend one idea around it.
    Label this fourth idea **Twist**. Try "the screen has one line",
    "the clock lies" or "you've lost the mouse". Invent your own too.
 3. **Pick** one and say why it fits the actual task. The twist expires here.

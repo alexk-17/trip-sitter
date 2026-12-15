@@ -1,16 +1,17 @@
 <p align="center">
-  <img src="docs/hero.png" width="100%" alt="Trip Sitter: a brief fans out to explorer agents, their ideas go through a bad trip, and the Sitter sends two keepers and a wildcard to the trip report and the rest to the graveyard">
+  <img src="docs/hero.png" width="100%" alt="Trip Sitter. Hallucinate. Make shit up. Keep one agent sober. Explorers pitch ideas, a critic attacks them, and the Sitter checks the repo. Two keepers, one wildcard, the rest in the graveyard.">
 </p>
 
 # Trip Sitter
 
-**Let the swarm hallucinate. Keep one agent sober.**
+**Hallucinate. Make shit up. Keep one agent sober.**
 
-Your coding agents hallucinate anyway. Trip Sitter gives it a schedule and a chaperone.
+Tell your coding agents to invent ideas that don't exist yet. Give them a brief, no tools and no repo access.
 
-It's eight agent skills and a tiny swarm runner for Claude Code and Codex.
-Explorer agents invent ideas on purpose, with no tools and no repo access, and a critic attacks every one.
-Then the Sitter, the one sober agent in the room, reads your real repo, keeps what holds up and buries the rest in a graveyard with a cause of death on every headstone.
+A critic tries to break every pitch. Then the Sitter checks the claims against your repo.
+A todo list that chews up finished tasks? Great. A pitch that depends on the physics engine you swear is already in `todo.py`? Straight to the graveyard, cause of death on the headstone.
+
+Trip Sitter is eight skills and a tiny swarm runner for Claude Code and Codex.
 
 <p align="center">
   <a href="demos/sober-vs-tripping.md"><img src="demos/sober-vs-tripping.png" width="560" alt="One plain prompt gives one idea. A trip gives eight pitches: two keepers, one wildcard, five buried with reasons"></a>
@@ -21,13 +22,13 @@ Both sides are real runs on the same toy repo. [How it was made, and what it doe
 ## The trip
 
 A trip sitter is the sober friend who stays in the room and helps you remember afterwards what was real.
-The phases borrow the vocabulary, not the practice. It's a metaphor all the way down.
+The trip is a metaphor. The repo check is real.
 
 | Phase | Metaphor | What actually happens |
 |---|---|---|
 | Set & setting | Mindset and environment | The ask becomes a brief: goal, limits, assumptions, a success test |
-| Come-up | It starts | N explorers get the brief and one creative operator each. No tools, no repo |
-| Peak | Full divergence | A raw pool of pitches, wild on purpose |
+| Come-up | It starts | Each explorer gets the brief and a different order, like "Hallucinate a new verb." No tools, no repo |
+| Peak | Hallucinate | Everyone makes up features before anyone gets to shoot them down |
 | Bad trip | The fear | A critic names each idea's likeliest failure and the cheapest check for it |
 | The Sitter | The sober friend | Reads the repo read-only, checks every claim, scores each idea, kills the unsupported, keeps one wildcard |
 | Integration | Making sense of it after | A trip report: keepers, one wildcard, the graveyard, and the smallest experiment that could prove the winner wrong |
@@ -74,7 +75,7 @@ Keep the entropy. Lose the rage. Real transcripts for `tilt`, `microdose` and `t
 trip "what feature would make this todo app weirdly delightful?" --repo swarm/examples/toy-repo
 ```
 
-Four explorers pitch two ideas each, the critic and the Sitter do their jobs, and you get
+Four explorers hallucinate two ideas each. The critic attacks all eight, the Sitter checks the repo, and you get
 `trip-out/trip-report.md` plus the same thing as JSON. From a [real report](swarm/examples/runs/todo/trip-report.md):
 
 ```text
@@ -95,9 +96,9 @@ Flags: `--explorers 1-8`, `--backend codex|claude`, `--budget-seconds 300`, `--b
 | Skill | Dose | What it does |
 |---|---|---|
 | `set-and-setting` | prep | Turns a fuzzy ask into a brief with checked repo facts and a success test |
-| `microdose` | everyday | Three different approaches and one twist, picks one, then does the work |
-| `trip` | full | The whole pipeline, with the runner if it's installed, else your agent's own subagents |
-| `ego-death` | persona | Answers as a named outsider, then translates one instinct back into code |
+| `microdose` | everyday | Hallucinate three fixes and a twist, pick one, then do the work |
+| `trip` | full | Hallucinate in parallel, then bring in the critic and the Sitter. Uses the runner if installed, otherwise your agent's own subagents |
+| `ego-death` | persona | Hallucinate as a named outsider, then translate one instinct back into code |
 | `bad-trip` | critic | The three likeliest ways each idea fails, and the cheapest check for each |
 | `sitter` | grounding | Checks claims against the repo, scores novelty and usefulness separately, keeps one wildcard |
 | `integrate` | after | The smallest experiment that could disprove the winner, then a first commit |
@@ -105,11 +106,11 @@ Flags: `--explorers 1-8`, `--backend codex|claude`, `--budget-seconds 300`, `--b
 
 ## The Sitter's rules
 
-> You're sober. Everyone else has just discovered distributed cron.
+> The explorers hallucinate. You stay sober. Check their claims against the repo. Kill what only exists in the trip. Keep the graveyard.
 > — [skills/sitter/SKILL.md](skills/sitter/SKILL.md)
 
-1. **Explorers get no tools and no repo.** They may invent anything.
-2. **Creative permission is not factual permission.** A claim about existing code, APIs, dependencies or results gets checked against a real file, or it's marked unverified.
+1. **Tell the explorers to hallucinate.** Give them no tools and no repo.
+2. **Never make up evidence.** Check every claim about existing code, APIs, dependencies or results against a real file, or mark it unverified.
 3. **The Sitter is read-only.** A read-only sandbox on Codex; read and search tools only on Claude. Staying inside the repo is an instruction, not yet a wall.
 4. **Novelty and usefulness are scored separately.** Nothing is voted on or summed. Consensus kills the weird ones.
 5. **Exactly one wildcard survives every trip.**
@@ -126,8 +127,8 @@ found threats and tips had no meaningful effect on hard benchmarks, and a
 went with less correct and less secure code.
 
 So the rage is the joke here, not the mechanism. A good rant carries a lot of requirements,
-and `tilt` keeps those. Trip Sitter's actual bet is duller: get many different ideas, then
-have something separate check them against the code. That bet isn't proven either. The demos
+and `tilt` keeps those. Trip Sitter bets that it helps to tell agents to hallucinate and
+have one sober agent check their claims against the code. That bet isn't proven either. The demos
 are a few real runs, not a benchmark.
 
 ## License

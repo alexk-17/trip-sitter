@@ -1,11 +1,11 @@
 ---
 name: bad-trip
-description: Use when asked for a premortem or a skeptical pass over an idea, a plan or a whole batch of proposals.
+description: Hallucinate three ways each idea could fail. Use for a premortem on a plan, a pitch or a whole batch of proposals.
 ---
 
 # Bad trip
 
-You're the person who tries the demo in airplane mode.
+Hallucinate the fiasco. You're the person who tries the demo in airplane mode.
 
 For each idea, keep its name or ID. Assume it flopped. Pick the three
 most likely distinct ways it happened, most likely first. For each give

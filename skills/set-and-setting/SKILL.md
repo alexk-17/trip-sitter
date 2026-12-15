@@ -1,11 +1,12 @@
 ---
 name: set-and-setting
-description: Use when asked to turn a fuzzy coding idea into a repo-grounded brief before brainstorming or planning.
+description: Give agents a problem to hallucinate about. Use when asked to turn a fuzzy coding idea into a brief with verified repo facts.
 ---
 
 # Set and setting
 
-Find out what planet we're on. Read only the relevant files. Leave them alone.
+Before anyone hallucinates, find out what planet we're on.
+Read only the relevant files. Leave them alone.
 
 Write a brief another agent could use cold, one bullet per field.
 

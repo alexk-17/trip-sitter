@@ -1,11 +1,14 @@
 ---
 name: trip
-description: Use when the user requests a full Trip Sitter brainstorm with parallel explorers, a critic, repo checks and a trip report.
+description: Hallucinate in parallel, then send in the critic and the Sitter. Use for a full Trip Sitter run with repo checks and a trip report.
 ---
 
 # Trip
 
-Invent features freely. Inventing installed dependencies is how we got here.
+Hallucinate. Make shit up. Invent ideas that don't exist yet.
+
+Then send in the Sitter. Check every claim against the repo. Kill what
+only exists in the trip. Keep the graveyard.
 
 Turn the ask into a short brief with the goal, hard limits, unknowns and
 a success test. Keep private data and repo contents out of explorer prompts.
@@ -25,8 +28,9 @@ Without the runner, use your own parallel subagents.
 1. Launch independent, fresh explorers in parallel, one per operator below.
    Use waves if slots are limited. Give each only the brief, its operator
    and this task. **No tools, file access, repo context or other pitches.**
-   Disable tools where possible. Ask for one named proposal, a mechanism,
-   a user payoff and one risky assumption. Keep the operator as its ID.
+   Disable tools where possible. Tell each explorer, "Hallucinate a feature.
+   Give it a name, a mechanism, a user payoff and one risky assumption."
+   Keep the operator as its ID.
    If isolated subagents are unavailable, say so and stop.
    - **Inversion** Make the problem worse on purpose, then reverse the lever.
    - **Cross-domain analogy** Steal a working rule from a very different job.

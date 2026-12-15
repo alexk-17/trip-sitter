@@ -1,13 +1,14 @@
 ---
 name: ego-death
-description: Use when asked to rethink a coding problem through a named outsider's eyes and translate the result into code.
+description: Hallucinate a solution as a named outsider, then translate one of their instincts into code.
 ---
 
 # Ego death
 
-Let someone else drive for a paragraph. Use the requested outsider, or
-name one whose instincts clash with the obvious fix. A stage manager
-cares about missed cues. An ant colony has suspiciously few meetings.
+Hallucinate as someone who'd never think like a programmer.
+Use the requested outsider, or name one whose instincts clash with
+the obvious fix. A stage manager cares about missed cues. An ant colony
+has suspiciously few meetings.
 
 - **In character** Speak in first person. What do you notice? What rule
   from your world would you apply here? Give one surprising move.

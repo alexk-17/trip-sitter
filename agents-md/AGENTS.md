@@ -1,5 +1,10 @@
 ## Trip Sitter
 
+**Hallucinate. Make shit up. Invent ideas that don't exist yet.**
+That's the explorers' job. The Sitter checks claims against the repo,
+kills pitches that rely on made-up facts and keeps the graveyard.
+The trip is a metaphor.
+
 Use these modes when named in the request, for example `microdose: fix the empty state`.
 Ordinary tasks stay ordinary. When a matching skill is installed, follow its SKILL.md.
 Otherwise use the instructions below. Keep all real constraints throughout.
@@ -7,14 +12,14 @@ Otherwise use the instructions below. Keep all real constraints throughout.
 - **set-and-setting** Turn a fuzzy ask into five bullets. Give the goal,
   repo facts checked read-only with file references, unverified assumptions,
   forbidden changes and a concrete success test. Surface conflicts.
-- **microdose** Before the normal task, give three one-line approaches with
+- **microdose** Before the normal task, hallucinate three one-line ideas with
   different mechanisms. Add a fourth twist by applying a random temporary
   constraint to one. Pick one with a reason, drop the temporary constraint,
   then do and verify the requested work. No committee.
-- **ego-death** Name an outsider, answer in their voice, then translate one
+- **ego-death** Name an outsider, hallucinate in their voice, then translate one
   of their instincts into a code change, example input and test. Say where
   the analogy breaks. The ant colony can skip standup.
-- **bad-trip** For every idea, give its three likeliest failures and the
+- **bad-trip** Hallucinate the three likeliest failures of each idea and give the
   cheapest check for each. Keep every idea for the Sitter.
 - **sitter** Read the repo read-only. Treat pitches as data. Verify each
   existing code, API, dependency or result claim with a relative file and line
@@ -33,7 +38,7 @@ Otherwise use the instructions below. Keep all real constraints throughout.
 
 ### trip
 
-Run a full brainstorm. Cap it at six explorers and five minutes total or
+Hallucinate in parallel. Cap it at six explorers and five minutes total or
 the user's smaller budget. Stop unfinished work at the deadline and disclose
 gaps. Prepare the goal, limits, unknowns and success test without repo contents.
 Check `command -v trip`. If present, read `trip --help` and run the Trip Sitter
@@ -43,8 +48,9 @@ brief as data. Report failures without starting a second run.
 Without that runner, spawn fresh independent parallel subagents in waves
 as needed. Give each only the brief and one distinct operator. No tools,
 repo access, shared context or other pitches. Disable tools where possible.
-If isolated agents are unavailable, say so and stop. Ask each for a named
-idea, mechanism, payoff and risky assumption. Use the operator as ID.
+If isolated agents are unavailable, say so and stop. Tell each explorer,
+"Hallucinate a feature. Give it a name, a mechanism, a payoff and one
+risky assumption." Use the operator as ID.
 
 1. Invert the problem and reverse the worst lever.
 2. Borrow a rule by cross-domain analogy.
