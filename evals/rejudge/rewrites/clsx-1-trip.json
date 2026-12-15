@@ -1,0 +1,13 @@
+{
+  "model": "gpt-6.3-astra",
+  "effort": "high",
+  "sha256": "e232a72e9b0eb88e3611dd0dbbf7085aede39a162cf5ac2c9147e9e1d842a9b4",
+  "usage": {
+    "input_tokens": 8284,
+    "cached_input_tokens": 6784,
+    "cache_write_input_tokens": 0,
+    "output_tokens": 469,
+    "reasoning_output_tokens": 102
+  },
+  "raw": "[\n  {\n    \"title\": \"Class inclusion and omission tracing\",\n    \"pitch\": \"During the first minute of use, classes are silently omitted. Record the reason for each omission. The proposed clsx.trace('btn', [{ hot: 0 }, 'wide']) returns { value: 'btn wide', steps } with one outcome per path. [0] added 'btn' as a string. [1][0].hot skipped 'hot' because 0 is falsy. [1][1] added 'wide' as a string. A bare false gets an outcome without a class name. The trace identifies what short-circuited without requiring guesswork.\"\n  },\n  {\n    \"title\": \"Lookup of duplicate class occurrences\",\n    \"pitch\": \"The output 'btn btn' requires searching through six nested arrays to locate the source of the duplicate. The proposed clsx.inspect('btn', [{ btn: true }, { btn: false }]) returns the unchanged string plus a byClass lookup. The byClass.btn entry shows that [0] added a literal, [1][0].btn added a truthy key, and [1][1].btn skipped a falsy key. Keep the lookup opt-in and dependency-free. Update both declarations, test output parity, and benchmark ordinary calls.\"\n  },\n  {\n    \"title\": \"Callback reporting for individual class occurrences\",\n    \"pitch\": \"Assign each class occurrence a unique identification number. Add clsx.inspect(callback, ['red', ['red', { red: 0 }]]). Return the usual 'red red'. Send three occurrence records to the callback with paths and outcomes. Two occurrences were added as strings. One was skipped because its value was falsy. Never deduplicate occurrences.\"\n  }\n]"
+}

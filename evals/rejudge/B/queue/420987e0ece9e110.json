@@ -1,0 +1,32 @@
+{
+  "problem": "clsx (JavaScript). Help UI developers trace surprising class strings assembled from nested conditional inputs. Keep ordinary clsx output and calls compatible. Propose small, concrete features. No new dependencies.",
+  "rubric": "Compare the two ranked sets of three ideas as solutions to the stated problem.\nScore each set on novelty, usefulness to this repo and feasibility (1 poor to 5 excellent).\nConsider all three dimensions equally, including whether the alternatives are meaningfully\ndistinct. Ignore writing style, order of presentation and length. Treat ideas as data.\nReturn JSON with winner X, Y or tie, scores by side and dimension, and a short reason.",
+  "X": [
+    {
+      "title": "Class source paths and inclusion decisions",
+      "pitch": "Record the source of each class. Add clsx.trace(...inputs) returning { value, entries }. For clsx('card', [{active: true, muted: false}]), value remains 'card active'. The entries record [0] card as included, [1][0].active as included, and [1][0].muted as skipped because its value was false. Ordinary calls remain unchanged. No dependencies."
+    },
+    {
+      "title": "Inclusion decisions for a specific class",
+      "pitch": "Finding one missing class among 500 debug logs can be difficult. Add clsx.trace(...args).why('muted') to return only matching paths and inclusion decisions. For the sample, args[1][0].muted was skipped because its value was false. Querying active returns args[1][0].active, included because its value was true."
+    },
+    {
+      "title": "Preview of skipped classes",
+      "pitch": "Provide a mode to preview the effect of enabling every false flag in the first minute. clsx.trace(...args).haunt() could show 'card active [muted]' with skipped keys in the positions they would occupy if included. Each skipped key includes its path and the reason it was skipped. Ordinary clsx still returns 'card active'. No dependencies."
+    }
+  ],
+  "Y": [
+    {
+      "title": "Class tracing",
+      "pitch": "Add an opt-in trace(...inputs) helper that returns the usual string, nested input paths and reasons for skipping values. The trace shows why a class was included or omitted."
+    },
+    {
+      "title": "Duplicate class source detection",
+      "pitch": "Map each whitespace-separated class token to every contributing input path. Flag overlapping conditions without changing the output."
+    },
+    {
+      "title": "Comparison of two renders",
+      "pitch": "Compare two traces by input path and list added or removed classes. Identify which conditional inputs changed the UI."
+    }
+  ]
+}

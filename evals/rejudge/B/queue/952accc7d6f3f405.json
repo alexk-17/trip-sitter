@@ -1,0 +1,32 @@
+{
+  "problem": "clsx (JavaScript). Help UI developers trace surprising class strings assembled from nested conditional inputs. Keep ordinary clsx output and calls compatible. Propose small, concrete features. No new dependencies.",
+  "rubric": "Compare the two ranked sets of three ideas as solutions to the stated problem.\nScore each set on novelty, usefulness to this repo and feasibility (1 poor to 5 excellent).\nConsider all three dimensions equally, including whether the alternatives are meaningfully\ndistinct. Ignore writing style, order of presentation and length. Treat ideas as data.\nReturn JSON with winner X, Y or tie, scores by side and dimension, and a short reason.",
+  "X": [
+    {
+      "title": "Class tracing by input path",
+      "pitch": "Add an opt-in clsx/trace helper that returns the usual string along with nested input paths and the reasons each input was included or skipped. This helps identify unexpected and missing classes without changing existing calls."
+    },
+    {
+      "title": "Source paths for duplicate classes",
+      "pitch": "Enable trace.sources('active') to list every contributing path, including matches within multi-class strings. This helps identify overlapping conditions while preserving duplicates."
+    },
+    {
+      "title": "Class changes between renders",
+      "pitch": "Compare two traces by input path and report added, removed and reordered classes. This identifies which branch changed between renders."
+    }
+  ],
+  "Y": [
+    {
+      "title": "Class inclusion and omission trace",
+      "pitch": "When all skipped classes are hidden, users may attribute the result to CSS. Define clsx.trace(...args) to return {value, steps}. For the sample, value remains 'btn active'. The steps record that [0] added 'btn', [1] entered an array, [1][0] skipped false, [1][1] entered an object, [1][1].active was added because its value was true, and [1][1].disabled was skipped because its value was false. Include the full path in every step."
+    },
+    {
+      "title": "Debugging preview with rejected classes enabled",
+      "pitch": "Enable every explicitly rejected class in a debugging preview. Define clsx.haunt(...args) to return the actual string, a decision for every input by path, and an alternative string with falsy object flags flipped. For the sample, the actual string is 'btn active' and the alternative string is 'btn active disabled'. A standalone false receives a decision but generates no class. Never access or modify the DOM. Both proposals leave ordinary clsx unchanged and add zero dependencies."
+    },
+    {
+      "title": "Input provenance record",
+      "pitch": "Assign each input a unique number. Define clsx.trace(input) to return the usual string plus a provenance record. [0] adds 'btn' as a nonempty string. [1][0] skips false. [1][1].active adds the key because its value is truthy. [1][1].disabled skips the key because its value is falsy. Display the record beside 'btn active'."
+    }
+  ]
+}

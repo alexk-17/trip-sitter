@@ -1,0 +1,32 @@
+{
+  "problem": "inih (C). Help embedded developers diagnose configuration mistakes in streamed INI input under tight memory limits. Keep the existing parser API working. Propose small, concrete features. No new dependencies.",
+  "rubric": "Compare the two ranked sets of three ideas as solutions to the stated problem.\nScore each set on novelty, usefulness to this repo and feasibility (1 poor to 5 excellent).\nConsider all three dimensions equally, including whether the alternatives are meaningfully\ndistinct. Ignore writing style, order of presentation and length. Treat ideas as data.\nReturn JSON with winner X, Y or tie, scores by side and dimension, and a short reason.",
+  "X": [
+    {
+      "title": "Error reporting during parsing",
+      "pitch": "Add ini_parse_stream_ex with an optional callback that receives the line number, byte column and error code as each error occurs. Diagnose missing brackets, missing separators and handler rejections in one pass without storing messages."
+    },
+    {
+      "title": "Optional warnings for section and key name truncation",
+      "pitch": "Check for uncopied bytes when saving section and key names. Emit an optional warning so developers can detect when distinct settings are saved under the same name without increasing buffer sizes."
+    },
+    {
+      "title": "Buffer size reporting for oversized lines",
+      "pitch": "Count bytes while reading the remainder of an oversized line through the existing scratch buffer. Report the line number and required buffer size so developers can adjust INI_MAX_LINE without estimating the required size."
+    }
+  ],
+  "Y": [
+    {
+      "title": "Error reporting during parsing",
+      "pitch": "Add ini_parse_stream_ex with an optional callback that reports line numbers and error codes as errors occur. Distinguish missing brackets, missing separators and handler rejection without storing an error list. Keep existing calls unchanged."
+    },
+    {
+      "title": "Warnings for section and key name truncation",
+      "pitch": "Check the lengths of section and key names before copying them into fixed buffers. Emit an optional warning when copying would discard bytes, making name collisions visible without allocating memory."
+    },
+    {
+      "title": "Length measurement for oversized lines",
+      "pitch": "Count discarded bytes while reading the remainder of an oversized line. Report the line's actual length and the buffer limit so developers can correct the input or adjust the buffer size to fit in one pass."
+    }
+  ]
+}

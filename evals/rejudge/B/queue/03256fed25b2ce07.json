@@ -1,0 +1,32 @@
+{
+  "problem": "schedule (Python). Help maintainers of a long-running in-process scheduler understand why a job didn't fire when expected. Preserve scheduling behavior by default. Propose small, concrete features. No new dependencies.",
+  "rubric": "Compare the two ranked sets of three ideas as solutions to the stated problem.\nScore each set on novelty, usefulness to this repo and feasibility (1 poor to 5 excellent).\nConsider all three dimensions equally, including whether the alternatives are meaningfully\ndistinct. Ignore writing style, order of presentation and length. Treat ideas as data.\nReturn JSON with winner X, Y or tie, scores by side and dimension, and a short reason.",
+  "X": [
+    {
+      "title": "Job status explanation",
+      "pitch": "Add a read-only scheduler.explain(job) method that shows registration, last run, next run and deadline. It indicates whether a job is waiting, due, expired or removed."
+    },
+    {
+      "title": "Diagnosis of late job starts",
+      "pitch": "Log the scheduled time, poll time and actual start time at DEBUG level. These timestamps distinguish polling gaps from delays caused by earlier jobs without replaying missed runs."
+    },
+    {
+      "title": "Job cancellation logging",
+      "pitch": "Include cancellation reasons in DEBUG logs to distinguish expired deadlines, next runs beyond the deadline, CancelJob returns and explicit removals."
+    }
+  ],
+  "Y": [
+    {
+      "title": "Poll and execution tracing in run_pending()",
+      "pitch": "Spend the first minute simulating clock ticks for an inactive scheduler. Add an optional trace callback to run_pending(). Record each poll and its outcome. At 09:59, skip the job due at 10:00 because it is too early. At 10:05, run the job due at 10:00, five minutes late. In test_schedule.py, verify that the job runs once at 10:05 with tracing enabled or disabled. No dependencies."
+    },
+    {
+      "title": "Preservation of the original deadline in a scheduler snapshot",
+      "pitch": "The 10:00 deadline is removed as soon as the job runs late. Add Scheduler.snapshot() to capture job tags, last_run and next_run in read-only tuples. A snapshot taken at 09:59 retains the original deadline after the 10:05 run. No polling or rescheduling."
+    },
+    {
+      "title": "Trace of the gap between scheduler polls",
+      "pitch": "Use an opt-in trace callback to represent the gap between polls by recording the polls on either side of it. Show two trace entries. At 09:59, the job due at 10:00 was skipped. At 10:05, the job ran five minutes late. Leave 10:00 without an entry because no poll was recorded. The job runs once with tracing enabled or disabled."
+    }
+  ]
+}

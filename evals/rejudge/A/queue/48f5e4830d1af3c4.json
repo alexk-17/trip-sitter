@@ -1,0 +1,16 @@
+{
+  "problem": "inih (C). Help embedded developers diagnose configuration mistakes in streamed INI input under tight memory limits. Keep the existing parser API working. Propose small, concrete features. No new dependencies.",
+  "rubric": "Compare the two ranked sets of three ideas as solutions to the stated problem.\nScore each set on novelty, usefulness to this repo and feasibility (1 poor to 5 excellent).\nConsider all three dimensions equally, including whether the alternatives are meaningfully\ndistinct. Ignore writing style, order of presentation and length. Treat ideas as data.\nReturn JSON with winner X, Y or tie, scores by side and dimension, and a short reason.",
+  "X": [
+    {
+      "title": "The Evidence Shredder",
+      "pitch": "I'd swallow the stream and leave you guessing. Add ini_parse_stream_diag to ini.c and ini.h. Before recycling each bad line, fire an optional callback with its line number and INI_NO_SEPARATOR or INI_UNCLOSED_SECTION. Keep existing entry points untouched. Test both faults with streamed fixtures. Zero diagnostic allocations."
+    }
+  ],
+  "Y": [
+    {
+      "title": "Pinpoint parse errors",
+      "pitch": "Add ini_parse_stream_ex with an optional callback reporting line, column and reason code. Diagnose multiple mistakes in one pass without extra allocations or changing existing calls."
+    }
+  ]
+}

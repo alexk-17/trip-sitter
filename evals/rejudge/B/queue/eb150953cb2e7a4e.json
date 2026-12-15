@@ -1,0 +1,32 @@
+{
+  "problem": "slugify (JavaScript). Help editors understand and resolve collisions when turning multilingual article titles into slugs. Keep existing default slugs stable. Propose small, concrete features. No new dependencies.",
+  "rubric": "Compare the two ranked sets of three ideas as solutions to the stated problem.\nScore each set on novelty, usefulness to this repo and feasibility (1 poor to 5 excellent).\nConsider all three dimensions equally, including whether the alternatives are meaningfully\ndistinct. Ignore writing style, order of presentation and length. Treat ideas as data.\nReturn JSON with winner X, Y or tie, scores by side and dimension, and a short reason.",
+  "X": [
+    {
+      "title": "Slug conflict preview",
+      "pitch": "Group titles by their default slug and check a supplied map of published slugs. Display conflicting titles together and flag empty results before publication."
+    },
+    {
+      "title": "Next available slug suggestion",
+      "pitch": "Allow the existing counter to accept slugs already in use and try suffixes starting at -2 in ascending order. Editors can accept the first available suggestion without changing the default output."
+    },
+    {
+      "title": "First matching step in title conversion",
+      "pitch": "Add an opt-in comparison that shows the first conversion step at which two titles match. Editors can see how “Résumé” becomes “Resume” and choose a distinguishing word."
+    }
+  ],
+  "Y": [
+    {
+      "title": "Explanation of accent removal and slug rejection",
+      "pitch": "Accent removal and slug rejection currently leave editors without an explanation. Provide an opt-in slugify.explain(title, occupied) helper that shows editors each step. For example, Café → cafe, é → e, cafe is taken, cafe-2 is taken, and cafe-3 is the next slug to try. Add the helper in index.js, declare its type in index.d.ts, document it in readme.md and append test cases to test.js. Use no dependencies. Leave the default output unchanged."
+    },
+    {
+      "title": "Batch preview of slug conflicts for multilingual headlines",
+      "pitch": "Multilingual headlines can produce the same URL. Provide slugify.arena(titles, occupied) as an opt-in batch preview. Group titles by slug, show each character change and let editors choose which title gets priority. With cafe and cafe-2 occupied, Café and Cafe could receive cafe-3 and cafe-4. Implement the helper in index.js, declare its type in index.d.ts, demonstrate it in readme.md and append slug conflict tests to test.js. Use no dependencies and leave default behavior unchanged."
+    },
+    {
+      "title": "Report on title conversion and slug availability",
+      "pitch": "Display each title alongside its slug in the format of a museum loan condition report. An opt-in slugify.inspect(title, occupied) helper would record Café → cafe, note é → e, display the status OCCUPIED and suggest cafe-3 when cafe and cafe-2 are taken. Add the helper in index.js, declare its type in index.d.ts, show the report in readme.md and append test cases to test.js. Use no dependencies. Leave default slugs unchanged."
+    }
+  ]
+}

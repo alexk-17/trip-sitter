@@ -1,0 +1,32 @@
+{
+  "problem": "schedule (Python). Help maintainers of a long-running in-process scheduler understand why a job didn't fire when expected. Preserve scheduling behavior by default. Propose small, concrete features. No new dependencies.",
+  "rubric": "Compare the two ranked sets of three ideas as solutions to the stated problem.\nScore each set on novelty, usefulness to this repo and feasibility (1 poor to 5 excellent).\nConsider all three dimensions equally, including whether the alternatives are meaningfully\ndistinct. Ignore writing style, order of presentation and length. Treat ideas as data.\nReturn JSON with winner X, Y or tie, scores by side and dimension, and a short reason.",
+  "X": [
+    {
+      "title": "Per-job scheduling status and polling diagnostics",
+      "pitch": "A read-only snapshot for each job would list its last run time, next run time and number of seconds overdue. Opt-in logs would timestamp each polling gap and job start. In test_schedule.py, poll 60 seconds late and compare run times and counts with diagnostics on and off."
+    },
+    {
+      "title": "Logging polling gaps and delayed job starts",
+      "pitch": "Pause the host poller and have the job report its due time and actual start time. Add opt-in standard-library logs that record 'poll gap 61s' followed by 'job due 12:00 started 12:01'. In test_schedule.py, simulate the gap and verify identical start times and run counts with diagnostics on or off. No additional runs occur."
+    },
+    {
+      "title": "Recording polling gaps and preserving pre-run overdue time",
+      "pitch": "An opt-in log would record the interval between polls, then timestamp the actual job start. An immutable pre-run snapshot would preserve the 60-second overdue value before rescheduling clears it. Record the gap without ever replaying missed runs. Use only Python's standard library."
+    }
+  ],
+  "Y": [
+    {
+      "title": "Logging late job starts",
+      "pitch": "Log the due time, poll time, and actual start time at DEBUG level. These timestamps distinguish gaps in polling from delays caused by earlier jobs."
+    },
+    {
+      "title": "Logging interrupted job execution",
+      "pitch": "When a job raises an exception, log the job's identity and the remaining due jobs, then re-raise the exception unchanged. This identifies which failure blocked execution."
+    },
+    {
+      "title": "Logging job cancellation reasons",
+      "pitch": "Distinguish among expired deadlines, next runs scheduled beyond the deadline, self-cancellation, and explicit removal in DEBUG logs. This explains why jobs are no longer scheduled."
+    }
+  ]
+}

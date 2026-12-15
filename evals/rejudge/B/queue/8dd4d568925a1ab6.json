@@ -1,0 +1,32 @@
+{
+  "problem": "p-limit (JavaScript). Help a service owner notice and manage a backlog of promise-based work as load varies. Respect the configured concurrency bound. Propose small, concrete features. No new dependencies.",
+  "rubric": "Compare the two ranked sets of three ideas as solutions to the stated problem.\nScore each set on novelty, usefulness to this repo and feasibility (1 poor to 5 excellent).\nConsider all three dimensions equally, including whether the alternatives are meaningfully\ndistinct. Ignore writing style, order of presentation and length. Treat ideas as data.\nReturn JSON with winner X, Y or tie, scores by side and dimension, and a short reason.",
+  "X": [
+    {
+      "title": "Queue overload and recovery alerts",
+      "pitch": "Invoke a callback when pendingCount reaches a high threshold and again when it falls below a recovery threshold. This signals overload and recovery without generating excessive alerts."
+    },
+    {
+      "title": "Optional limit on pending submissions",
+      "pitch": "Add an optional maxPending limit. When all slots are busy, reject submissions that exceed the limit with a distinct error. This limits memory use without increasing concurrency."
+    },
+    {
+      "title": "Wait time of the oldest pending task",
+      "pitch": "Record when each task enters the queue and expose oldestPendingAgeMs, which returns zero when the queue is empty. This metric reveals stalled work even when the queue appears short."
+    }
+  ],
+  "Y": [
+    {
+      "title": "Peak waiting count since creation",
+      "pitch": "If the backlog drains before the dashboard opens, the displayed waiting count is zero. Add a read-only peakPendingCount getter in index.js and index.d.ts. Track the highest waiting count since creation. In test.js, block two tasks, queue three, then drain the queue. The peak should still be three. Check the getter in index.test-d.ts."
+    },
+    {
+      "title": "Resuming paused intake when admitted jobs settle",
+      "pitch": "A paused producer cannot resume if the resume logic is in the first job it cannot submit. Give every admitted job the ability to resume intake. In recipes.md, pause intake at three waiting jobs. On fulfillment or rejection, resume once pendingCount falls below three. Test both outcomes in test.js with concurrency set to two. Never allow a third task to run alongside the other two. Add no new dependencies."
+    },
+    {
+      "title": "Current and peak waiting counts",
+      "pitch": "Expose two readings, the current pendingCount and a peakPendingCount getter that retains the highest waiting count. Block two tasks, queue three, then drain the queue. The peak remains at three. Keep the runtime implementation and type declarations consistent, and test both. Use no dependencies."
+    }
+  ]
+}

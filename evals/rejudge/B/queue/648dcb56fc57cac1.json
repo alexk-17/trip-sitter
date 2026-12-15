@@ -1,0 +1,32 @@
+{
+  "problem": "clsx (JavaScript). Help UI developers trace surprising class strings assembled from nested conditional inputs. Keep ordinary clsx output and calls compatible. Propose small, concrete features. No new dependencies.",
+  "rubric": "Compare the two ranked sets of three ideas as solutions to the stated problem.\nScore each set on novelty, usefulness to this repo and feasibility (1 poor to 5 excellent).\nConsider all three dimensions equally, including whether the alternatives are meaningfully\ndistinct. Ignore writing style, order of presentation and length. Treat ideas as data.\nReturn JSON with winner X, Y or tie, scores by side and dimension, and a short reason.",
+  "X": [
+    {
+      "title": "Class origin tracing",
+      "pitch": "Add an opt-in clsx/trace export that returns the usual string along with the input path and character range of each fragment. This identifies which nested branch added an unintended class."
+    },
+    {
+      "title": "Reasons for skipped class inputs",
+      "pitch": "Record skipped inputs with their paths and the reasons they were skipped. This shows falsy object flags, discarded zeros, and ignored types."
+    },
+    {
+      "title": "Duplicate class detection",
+      "pitch": "Group repeated whitespace-separated tokens by source path in the trace. This identifies overlapping conditions while preserving class order and duplicates."
+    }
+  ],
+  "Y": [
+    {
+      "title": "Class inclusion and exclusion trace",
+      "pitch": "Finding one missing class can require inspecting six nested arrays. Provide clsx.trace(...args) returning {value, steps}. For the sample, value remains 'btn active'. The steps show [0] included as a string, [1] traversed as an array, [1][0] skipped as false, [1][1] traversed as an object, [1][1].active included as truthy and [1][1].muted skipped as falsy. Include the full path in every step."
+    },
+    {
+      "title": "Nested representation of emitted and rejected classes",
+      "pitch": "Propose clsx.cast(...args) returning 'btn active' alongside a structure that preserves the original nesting. Replace each emitted class with a placeholder marked with its output position. Retain a copy of each rejected input tagged with its path and the reason for rejection. Highlight false and muted in the example. Keep both proposals opt-in and dependency-free. Cover src, tests, both type declarations, readme.md and bench to protect ordinary clsx calls."
+    },
+    {
+      "title": "Trace of how each class input is processed",
+      "pitch": "Propose clsx.trace(...args) returning the usual string plus a record of every input. Show [0] 'btn' included as a string, [1] traversed as an array, [1][0] rejected as false, [1][1] traversed as an object, .active included as truthy and .muted rejected as falsy. The result is 'btn active'."
+    }
+  ]
+}

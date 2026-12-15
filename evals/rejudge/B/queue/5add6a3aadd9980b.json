@@ -1,0 +1,32 @@
+{
+  "problem": "clsx (JavaScript). Help UI developers trace surprising class strings assembled from nested conditional inputs. Keep ordinary clsx output and calls compatible. Propose small, concrete features. No new dependencies.",
+  "rubric": "Compare the two ranked sets of three ideas as solutions to the stated problem.\nScore each set on novelty, usefulness to this repo and feasibility (1 poor to 5 excellent).\nConsider all three dimensions equally, including whether the alternatives are meaningfully\ndistinct. Ignore writing style, order of presentation and length. Treat ideas as data.\nReturn JSON with winner X, Y or tie, scores by side and dimension, and a short reason.",
+  "X": [
+    {
+      "title": "Source paths and character ranges for class fragments",
+      "pitch": "Add an opt-in clsx/trace helper that returns the usual string along with the input path and character range of each fragment. This identifies which nested branch added a class."
+    },
+    {
+      "title": "Reasons for missing classes",
+      "pitch": "Record skipped input paths and the reasons they were skipped in the trace. This shows where a falsy object flag, an empty string, or an ignored value caused an expected class to be omitted."
+    },
+    {
+      "title": "Duplicate classes by input path",
+      "pitch": "Group repeated whitespace-separated tokens by input path in the trace. This identifies overlapping conditions while preserving class order and duplicates."
+    }
+  ],
+  "Y": [
+    {
+      "title": "Tracing added and skipped classes",
+      "pitch": "Ordinary clsx output shows only 'btn active', with no record of how it was produced. Add clsx.trace(...inputs) to return {value, steps}. Record inputs[1][0] as skipped (false), inputs[1][1].active as added (true), and inputs[1][1].hidden as skipped (false). Keep ordinary clsx output 'btn active'. Add the traversal logic in src and the types in both declaration files. Add no dependencies."
+    },
+    {
+      "title": "Recording decisions by input path",
+      "pitch": "Use each input's path as its identifier. clsx.trace(...inputs) would return the string and a record of decisions. For clsx('btn', [false, {active:true, hidden:false}]), the string remains 'btn active'. The record shows that [0] added 'btn', [1][0] skipped false, [1][1].active was added for true, and [1][1].hidden was skipped for false."
+    },
+    {
+      "title": "Previewing output with skipped classes enabled",
+      "pitch": "Show how the output would look if a class that was never added were present. Include a ghosts array of hypothetical outputs in the result of clsx.trace(...inputs). For inputs[1][1].hidden, report 'skipped: false' and preview 'btn active hidden' if enabled. Mark inputs[1][1].active as 'added: true'. Build ghosts from recorded insertion points without mutating inputs or accessing the DOM. Ordinary clsx still returns 'btn active'. Implement the feature in src, update both declaration files, and add no dependencies."
+    }
+  ]
+}

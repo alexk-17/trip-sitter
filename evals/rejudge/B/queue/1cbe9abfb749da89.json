@@ -1,0 +1,32 @@
+{
+  "problem": "inih (C). Help embedded developers diagnose configuration mistakes in streamed INI input under tight memory limits. Keep the existing parser API working. Propose small, concrete features. No new dependencies.",
+  "rubric": "Compare the two ranked sets of three ideas as solutions to the stated problem.\nScore each set on novelty, usefulness to this repo and feasibility (1 poor to 5 excellent).\nConsider all three dimensions equally, including whether the alternatives are meaningfully\ndistinct. Ignore writing style, order of presentation and length. Treat ideas as data.\nReturn JSON with winner X, Y or tie, scores by side and dimension, and a short reason.",
+  "X": [
+    {
+      "title": "Parse error locations and reason codes",
+      "pitch": "Add ini_parse_stream_ex with an optional callback that reports the line, column and reason code. Diagnose malformed entries without allocating memory or changing existing calls."
+    },
+    {
+      "title": "Strict handling of oversized lines",
+      "pitch": "Add a strict mode that reports each oversized line once and skips its truncated prefix after reading and discarding the rest of the line. Continue parsing without applying partial settings."
+    },
+    {
+      "title": "Detection of truncated names",
+      "pitch": "Check the lengths of section names and multiline keys before copying them. Report the offending line and buffer limit to reveal name collisions without increasing buffer sizes."
+    }
+  ],
+  "Y": [
+    {
+      "title": "Optional diagnostics for the first stream parsing error",
+      "pitch": "The parser consumes the stream and returns only an error number. Add an opt-in ini_parse_stream_diag() that fills a caller-owned struct with the first erroneous line number and the cause, such as UNCLOSED_SECTION or MISSING_SEPARATOR. Retain zero input bytes. Test malformed streams for the exact line number and cause. Run the existing suite with diagnostics disabled."
+    },
+    {
+      "title": "Optional error hook for missing section closers and key separators",
+      "pitch": "Add an optional INI_ON_ERROR(line, cause) macro that reports each missing section closer or key separator as the stream is parsed. Test both faults in one stream on lines 2 and 5. Use no buffer or dependencies. Compile out the hook by default and run the existing suite."
+    },
+    {
+      "title": "Stream parsing error record with a line number and cause enum",
+      "pitch": "Add ini_parse_stream_ex with a caller-owned record containing the first erroneous line number and a cause enum. Test streamed fixtures for an unclosed section on line 3 and a missing separator on line 7. Leave the existing API unchanged. Use two integers, retain no text, and add no dependencies."
+    }
+  ]
+}

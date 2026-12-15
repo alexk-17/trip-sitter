@@ -1,0 +1,32 @@
+{
+  "problem": "slugify (JavaScript). Help editors understand and resolve collisions when turning multilingual article titles into slugs. Keep existing default slugs stable. Propose small, concrete features. No new dependencies.",
+  "rubric": "Compare the two ranked sets of three ideas as solutions to the stated problem.\nScore each set on novelty, usefulness to this repo and feasibility (1 poor to 5 excellent).\nConsider all three dimensions equally, including whether the alternatives are meaningfully\ndistinct. Ignore writing style, order of presentation and length. Treat ideas as data.\nReturn JSON with winner X, Y or tie, scores by side and dimension, and a short reason.",
+  "X": [
+    {
+      "title": "Comparison of titles that produce the same slug",
+      "pitch": "Add an opt-in comparison helper that shows where two titles become identical during conversion. Editors can see why Café and Cafe both become cafe."
+    },
+    {
+      "title": "Preview of readable alternative slugs",
+      "pitch": "Test the existing locale and Unicode options against slugs already in use. Suggest available spellings such as café before using cafe-2."
+    },
+    {
+      "title": "Reservation of published slugs",
+      "pitch": "Allow editors to initialize slugifyWithCounter with existing slugs and preview the next available suffix without consuming it. Published URLs remain stable."
+    }
+  ],
+  "Y": [
+    {
+      "title": "Slug collision preview with accent removal",
+      "pitch": "Let editors replay how slug generation removes accents and maps the headlines Résumé and Resume to the same URL. Add slugify.preview('Résumé', ['resume']) to return {slug: 'resume', collision: true, suggestion: 'resume-2'}. Leave slugify() unchanged."
+    },
+    {
+      "title": "Batch preview of draft URL collisions",
+      "pitch": "Preview URL collisions between successive drafts in a batch. Add slugify.previewBatch(['Café', 'Cafe'], ['cafe', 'cafe-2']). Flag both collisions and suggest cafe-3 and cafe-4 by reserving suggestions in memory using a native Set. Commit no changes. Preserve default slugs."
+    },
+    {
+      "title": "Slug collision preview with a text overlay",
+      "pitch": "Add a preview() function that overlays Café and Cafe, flags a collision between their shared slug Cafe and an entry in an editor’s inventory, and suggests Cafe-2. Leave the original slugify() unchanged."
+    }
+  ]
+}

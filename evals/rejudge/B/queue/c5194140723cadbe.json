@@ -1,0 +1,32 @@
+{
+  "problem": "mercenary (Ruby). Help infrequent users recover from a mistaken subcommand in a multi-level command line app without accidentally executing anything. Propose small, concrete features. No new dependencies.",
+  "rubric": "Compare the two ranked sets of three ideas as solutions to the stated problem.\nScore each set on novelty, usefulness to this repo and feasibility (1 poor to 5 excellent).\nConsider all three dimensions equally, including whether the alternatives are meaningfully\ndistinct. Ignore writing style, order of presentation and length. Treat ideas as data.\nReturn JSON with winner X, Y or tie, scores by side and dimension, and a short reason.",
+  "X": [
+    {
+      "title": "Rejection of the first unknown subcommand",
+      "pitch": "Command groups reject the first unknown subcommand name before any parent or default action runs. The program displays the last valid path and available subcommands, then exits with a nonzero status."
+    },
+    {
+      "title": "Spelling suggestions for subcommands",
+      "pitch": "A small Ruby helper identifies sibling names and aliases that differ from the input by a single-letter edit or a swap of two letters. It prints up to three suggested corrections without executing them."
+    },
+    {
+      "title": "Exact command matches under other parents",
+      "pitch": "The program searches the command tree for exact matches under other parents. It prints distinct full paths and exits so users can safely identify a forgotten nesting level."
+    }
+  ],
+  "Y": [
+    {
+      "title": "Retain the last valid path after a typo",
+      "pitch": "When a single letter is mistyped, retain the last valid path instead of returning to the root. For `app repo lsit`, print `You reached: app repo`, suggest `list` by checking for adjacent letter swaps in Ruby, then show `repo` help. Exit with a nonzero status before any handler runs."
+    },
+    {
+      "title": "Suggest sibling commands by edit distance",
+      "pitch": "For `app repo lsit`, print `You reached: app repo`, then `Did you mean: app repo list?` Rank sibling names by edit distance in plain Ruby. Print `repo` help and exit with status 1 before any handler runs."
+    },
+    {
+      "title": "Highlight adjacent letter swaps in the entered and suggested names",
+      "pitch": "Display `lsit` beside `list`. Use a small Ruby matcher to detect adjacent letter swaps and underline the swapped pair in both names. Label the comparison `app repo`, print the suggested path `app repo list` and local help, then exit with status 1. Run the command only on an explicit retry."
+    }
+  ]
+}

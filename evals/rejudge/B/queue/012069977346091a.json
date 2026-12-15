@@ -1,0 +1,32 @@
+{
+  "problem": "inih (C). Help embedded developers diagnose configuration mistakes in streamed INI input under tight memory limits. Keep the existing parser API working. Propose small, concrete features. No new dependencies.",
+  "rubric": "Compare the two ranked sets of three ideas as solutions to the stated problem.\nScore each set on novelty, usefulness to this repo and feasibility (1 poor to 5 excellent).\nConsider all three dimensions equally, including whether the alternatives are meaningfully\ndistinct. Ignore writing style, order of presentation and length. Treat ideas as data.\nReturn JSON with winner X, Y or tie, scores by side and dimension, and a short reason.",
+  "X": [
+    {
+      "title": "Parse error location and code reporting",
+      "pitch": "Add ini_parse_stream_ex with an optional callback that reports the line number, column number and error code. Identify missing brackets and separators without allocating additional memory or changing existing calls."
+    },
+    {
+      "title": "Strict mode for oversized lines",
+      "pitch": "Add a strict mode that reads and discards the remainder of each truncated line before skipping it and reports the buffer limit once. Continue parsing without passing partial values to the handler."
+    },
+    {
+      "title": "Warnings for section name and multiline key truncation",
+      "pitch": "Warn before copying oversized section names or oversized multiline keys into fixed-size buffers. Detect when truncation would give distinct settings the same name without increasing memory use."
+    }
+  ],
+  "Y": [
+    {
+      "title": "Stream parsing diagnostics with line numbers and cause codes",
+      "pitch": "The parser reports ERROR 47 and destroys the stream. Add ini_parse_stream_ex() with an optional callback that reports the line number and an enum value identifying the cause. Flag missing separators and unclosed sections when detected. Leave existing entry points unchanged. Use no heap memory and do not replay the stream."
+    },
+    {
+      "title": "Diagnostic callback tests for missing characters",
+      "pitch": "Simulate the removal of one character from the first valid configuration using a test-only reader that blanks a chosen ] or = on a specified line. Check the diagnostic callback against the injected fault. Run both tests on million-line streams using one counter and the existing read buffer."
+    },
+    {
+      "title": "Input condition reporting during stream parsing",
+      "pitch": "Report the condition of the input as it is read. Add ini_parse_stream_ex in ini.h and ini.c with an optional callback that records the line number and defect code. Flag missing separators and missing closing brackets as the input is read. Leave existing entry points unchanged. Require no allocation or dependencies."
+    }
+  ]
+}

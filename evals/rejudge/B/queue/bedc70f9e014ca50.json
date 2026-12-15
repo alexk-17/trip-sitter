@@ -1,0 +1,32 @@
+{
+  "problem": "schedule (Python). Help maintainers of a long-running in-process scheduler understand why a job didn't fire when expected. Preserve scheduling behavior by default. Propose small, concrete features. No new dependencies.",
+  "rubric": "Compare the two ranked sets of three ideas as solutions to the stated problem.\nScore each set on novelty, usefulness to this repo and feasibility (1 poor to 5 excellent).\nConsider all three dimensions equally, including whether the alternatives are meaningfully\ndistinct. Ignore writing style, order of presentation and length. Treat ideas as data.\nReturn JSON with winner X, Y or tie, scores by side and dimension, and a short reason.",
+  "X": [
+    {
+      "title": "Optional tracing of polls, due checks and job starts",
+      "pitch": "Replace the proposed removal of every poll that found nothing with an opt-in trace hook for polls, due checks and job starts. Show that the job was not yet due at 09:59, that no polls occurred for six minutes and that at 10:05 the job was due and started five minutes late. Leave the default path unchanged."
+    },
+    {
+      "title": "Per-job display of the most recent late start",
+      "pitch": "Give each job an opt-in display with one slot for its most recent late start. Show the polling gap with a small label reading ‘09:59 not due · 10:00 due time · 10:05 next poll, due, started · 5 min late.’ Replace the displayed record at the next late start. Use only the standard library. Leave scheduling unchanged."
+    },
+    {
+      "title": "Optional callback for logging polls, due checks and job starts",
+      "pitch": "Provide an opt-in callback that logs each poll, due check and job start. Show the log for a job due at 10:00. At 09:59 the job was not yet due. The next poll occurred at 10:05. The job passed the due check and started five minutes late."
+    }
+  ],
+  "Y": [
+    {
+      "title": "Job status details",
+      "pitch": "Add a read-only Job.explain() method that shows the current time, last run, next run and deadline. Indicate whether the job is waiting, due or expired."
+    },
+    {
+      "title": "Polling gap detection",
+      "pitch": "Use time.monotonic() to flag intervals between run_pending() calls that exceed an opt-in threshold. Report job lateness so maintainers can identify missed polls and understand why runs were not replayed."
+    },
+    {
+      "title": "Identification of jobs that delay or interrupt the queue",
+      "pitch": "Extend opt-in debug logs to include start delays, runtimes, failures and cancellation reasons. Identify which jobs delayed or interrupted the queue while preserving exception behavior."
+    }
+  ]
+}

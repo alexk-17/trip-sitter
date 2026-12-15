@@ -1,0 +1,13 @@
+{
+  "model": "gpt-6.3-astra",
+  "effort": "high",
+  "sha256": "5de39c05ed9443673f975a7b3f5cf5605a25522d4cd8bab7123e6eee6666184a",
+  "usage": {
+    "input_tokens": 8219,
+    "cached_input_tokens": 6784,
+    "cache_write_input_tokens": 0,
+    "output_tokens": 447,
+    "reasoning_output_tokens": 159
+  },
+  "raw": "[{\"title\":\"Poll and execution tracing in run_pending()\",\"pitch\":\"Spend the first minute simulating clock ticks for an inactive scheduler. Add an optional trace callback to run_pending(). Record each poll and its outcome. At 09:59, skip the job due at 10:00 because it is too early. At 10:05, run the job due at 10:00, five minutes late. In test_schedule.py, verify that the job runs once at 10:05 with tracing enabled or disabled. No dependencies.\"},{\"title\":\"Preservation of the original deadline in a scheduler snapshot\",\"pitch\":\"The 10:00 deadline is removed as soon as the job runs late. Add Scheduler.snapshot() to capture job tags, last_run and next_run in read-only tuples. A snapshot taken at 09:59 retains the original deadline after the 10:05 run. No polling or rescheduling.\"},{\"title\":\"Trace of the gap between scheduler polls\",\"pitch\":\"Use an opt-in trace callback to represent the gap between polls by recording the polls on either side of it. Show two trace entries. At 09:59, the job due at 10:00 was skipped. At 10:05, the job ran five minutes late. Leave 10:00 without an entry because no poll was recorded. The job runs once with tracing enabled or disabled.\"}]"
+}

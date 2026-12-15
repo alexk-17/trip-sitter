@@ -1,0 +1,13 @@
+{
+  "model": "gpt-6.3-astra",
+  "effort": "high",
+  "sha256": "549c191220faab863a33ca316c240bcef01ba1f7d162e052342b87fe5e14485e",
+  "usage": {
+    "input_tokens": 8266,
+    "cached_input_tokens": 6784,
+    "cache_write_input_tokens": 0,
+    "output_tokens": 434,
+    "reasoning_output_tokens": 62
+  },
+  "raw": "[\n  {\n    \"title\": \"Tracing added and skipped classes\",\n    \"pitch\": \"Ordinary clsx output shows only 'btn active', with no record of how it was produced. Add clsx.trace(...inputs) to return {value, steps}. Record inputs[1][0] as skipped (false), inputs[1][1].active as added (true), and inputs[1][1].hidden as skipped (false). Keep ordinary clsx output 'btn active'. Add the traversal logic in src and the types in both declaration files. Add no dependencies.\"\n  },\n  {\n    \"title\": \"Recording decisions by input path\",\n    \"pitch\": \"Use each input's path as its identifier. clsx.trace(...inputs) would return the string and a record of decisions. For clsx('btn', [false, {active:true, hidden:false}]), the string remains 'btn active'. The record shows that [0] added 'btn', [1][0] skipped false, [1][1].active was added for true, and [1][1].hidden was skipped for false.\"\n  },\n  {\n    \"title\": \"Previewing output with skipped classes enabled\",\n    \"pitch\": \"Show how the output would look if a class that was never added were present. Include a ghosts array of hypothetical outputs in the result of clsx.trace(...inputs). For inputs[1][1].hidden, report 'skipped: false' and preview 'btn active hidden' if enabled. Mark inputs[1][1].active as 'added: true'. Build ghosts from recorded insertion points without mutating inputs or accessing the DOM. Ordinary clsx still returns 'btn active'. Implement the feature in src, update both declaration files, and add no dependencies.\"\n  }\n]"
+}

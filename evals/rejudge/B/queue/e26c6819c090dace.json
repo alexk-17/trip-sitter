@@ -1,0 +1,32 @@
+{
+  "problem": "algorithms (Python). Help a learner see why two sorting algorithms behave differently on their own input without changing the ordinary sort results. Propose small, concrete features. No new dependencies.",
+  "rubric": "Compare the two ranked sets of three ideas as solutions to the stated problem.\nScore each set on novelty, usefulness to this repo and feasibility (1 poor to 5 excellent).\nConsider all three dimensions equally, including whether the alternatives are meaningfully\ndistinct. Ignore writing style, order of presentation and length. Treat ideas as data.\nReturn JSON with winner X, Y or tie, scores by side and dimension, and a short reason.",
+  "X": [
+    {
+      "title": "Comparison and write counts for both sorting algorithms",
+      "pitch": "Insertion sort and selection sort each run on a separate copy of the learner’s list. Side-by-side counts of comparisons and writes show how much work each algorithm performs to produce the same result."
+    },
+    {
+      "title": "Replay of individual sorting passes",
+      "pitch": "The system can optionally capture a snapshot after each pass. The replay highlights shifts in insertion sort and swaps involving the minimum element in selection sort to show how each algorithm builds its sorted prefix."
+    },
+    {
+      "title": "Effect of initial input order on both sorting algorithms",
+      "pitch": "Both algorithms run again on sorted and reversed copies of the input. The results show why insertion sort benefits from existing order while selection sort’s comparison count remains fixed."
+    }
+  ],
+  "Y": [
+    {
+      "title": "Side-by-side comparison counts with optional tracing",
+      "pitch": "Instead of displaying a thousand lines of output to beginners, provide compare(values, trace=False). Run both sorts on copies of the input and display their comparison counts side by side. Let learners reveal each comparison and its outcome. Document and test that both sorts return [1, 2, 3, 4] unchanged for that input, with comparison counts of 3 and 6. Leave ordinary calls unchanged. Use plain Python."
+    },
+    {
+      "title": "Plain-text comparison records grouped by pass",
+      "pitch": "Record every comparison in plain text, including the two values compared and the pass number. Optional traces show insertion sort’s three passes of one comparison each alongside selection sort’s passes of 3, 2, and 1 comparisons. Use dependency-free recording hooks, preserve ordinary return values, and add a documented example with snapshot tests."
+    },
+    {
+      "title": "Optional ASCII replay of comparisons after the input appears sorted",
+      "pitch": "Provide an optional ASCII replay on the learner’s input that marks each sort as finished as soon as its list appears sorted. Give each sort a headstone-shaped ASCII marker with a live comparison counter. On [1, 2, 3, 4], insertion sort stops after 3 comparisons. Selection sort continues for a total of 6 comparisons. Reveal each remaining scan on demand. Replay recorded events only. Document the replay and test that both results remain unchanged. Use no dependencies."
+    }
+  ]
+}

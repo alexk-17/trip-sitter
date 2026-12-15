@@ -1,0 +1,32 @@
+{
+  "problem": "p-limit (JavaScript). Help a service owner notice and manage a backlog of promise-based work as load varies. Respect the configured concurrency bound. Propose small, concrete features. No new dependencies.",
+  "rubric": "Compare the two ranked sets of three ideas as solutions to the stated problem.\nScore each set on novelty, usefulness to this repo and feasibility (1 poor to 5 excellent).\nConsider all three dimensions equally, including whether the alternatives are meaningfully\ndistinct. Ignore writing style, order of presentation and length. Treat ideas as data.\nReturn JSON with winner X, Y or tie, scores by side and dimension, and a short reason.",
+  "X": [
+    {
+      "title": "Queue overload and recovery alerts",
+      "pitch": "Invoke a callback when pendingCount rises above a high threshold and again when it falls below a low threshold. Signal overload and recovery without polling or generating excessive alerts."
+    },
+    {
+      "title": "Producer waiting for queue space",
+      "pitch": "Add limit.onPendingBelow(n) so producers can await available queue space. Reduce the impact of bursts without increasing concurrency or dropping work."
+    },
+    {
+      "title": "Waiting queue size limit",
+      "pitch": "Add an optional maxPending limit that rejects work exceeding the limit with a QueueFullError. Keep memory usage predictable and allow callers to retry while running tasks finish."
+    }
+  ],
+  "Y": [
+    {
+      "title": "Waiting for the pending count to fall below a threshold outside the worker pool",
+      "pitch": "Occupying every worker with a promise that waits for the queue to shrink causes a deadlock. Implement onPendingBelow(n) as a promise that waits outside the worker pool. Resolve it immediately if the pending count is already below n. Otherwise, resolve it when a dequeue or clear operation brings the count below n. At concurrency two, release one of five blocked tasks. onPendingBelow(3) resolves with two tasks queued and two active. Add dependency-free logic and types in index.js and index.d.ts, cover the feature in both test files, and demonstrate producer throttling in readme.md."
+    },
+    {
+      "title": "Tracking the peak pending count alongside the current count",
+      "pitch": "Add a read-only peakPendingCount in index.js that uses the existing queue counter to track the highest pending count observed. Block five jobs at concurrency two. Display two active jobs, three pending jobs, and a peak pending count of three. Drain the queue. The peak pending count remains at three. Declare peakPendingCount in index.d.ts, verify behavior and types in both test files, and illustrate its use in readme.md. Add no dependencies."
+    },
+    {
+      "title": "Pausing producer submissions until the pending count falls below a threshold",
+      "pitch": "Each waiting job occupies one queue entry. Remove the entry when the job starts. Add onPendingBelow(n) in index.js so producers can pause submissions. Resolve the promise immediately if the pending count is already below n. Otherwise, resume waiting producers when the pending count falls below n. Release one of five blocked jobs at concurrency two. The pending count drops from three to two, onPendingBelow(3) resolves, and active work remains capped at two jobs. Update index.d.ts, both test files, and readme.md. Add no dependencies."
+    }
+  ]
+}

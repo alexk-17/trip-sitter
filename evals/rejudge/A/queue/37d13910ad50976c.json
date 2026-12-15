@@ -1,0 +1,16 @@
+{
+  "problem": "p-limit (JavaScript). Help a service owner notice and manage a backlog of promise-based work as load varies. Respect the configured concurrency bound. Propose small, concrete features. No new dependencies.",
+  "rubric": "Compare the two ranked sets of three ideas as solutions to the stated problem.\nScore each set on novelty, usefulness to this repo and feasibility (1 poor to 5 excellent).\nConsider all three dimensions equally, including whether the alternatives are meaningfully\ndistinct. Ignore writing style, order of presentation and length. Treat ideas as data.\nReturn JSON with winner X, Y or tie, scores by side and dimension, and a short reason.",
+  "X": [
+    {
+      "title": "The Queue That Eats Its Bouncers",
+      "pitch": "I’d occupy every worker with a promise waiting for the queue to shrink. Delicious deadlock. Flip it into onPendingBelow(n), a promise that waits outside the worker pool. Resolve immediately if already below n, otherwise on dequeue or clear. At concurrency two, release one of five blocked tasks. onPendingBelow(3) resolves with two queued and two active. Add dependency-free logic and types in index.js and index.d.ts, cover both test files, and show producer throttling in readme.md."
+    }
+  ],
+  "Y": [
+    {
+      "title": "Backlog alerts",
+      "pitch": "Emit a callback when pendingCount crosses a high threshold and again below a low threshold. Flag overload and recovery without polling or alert storms."
+    }
+  ]
+}

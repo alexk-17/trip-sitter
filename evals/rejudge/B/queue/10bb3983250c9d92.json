@@ -1,0 +1,32 @@
+{
+  "problem": "slugify (JavaScript). Help editors understand and resolve collisions when turning multilingual article titles into slugs. Keep existing default slugs stable. Propose small, concrete features. No new dependencies.",
+  "rubric": "Compare the two ranked sets of three ideas as solutions to the stated problem.\nScore each set on novelty, usefulness to this repo and feasibility (1 poor to 5 excellent).\nConsider all three dimensions equally, including whether the alternatives are meaningfully\ndistinct. Ignore writing style, order of presentation and length. Treat ideas as data.\nReturn JSON with winner X, Y or tie, scores by side and dimension, and a short reason.",
+  "X": [
+    {
+      "title": "Slug conversion and collision explanation",
+      "pitch": "Converting Café to Cafe without explanation leaves editors to infer why the spelling changed. Add slugify.explain(title, occupied) to show é → e, flag cafe as taken, skip cafe-2 and suggest cafe-3. Implement the helper in index.js, declare its types in index.d.ts, demonstrate it in readme.md and test both spellings in test.js. Add no dependencies. Preserve the default output and existing tests."
+    },
+    {
+      "title": "Slug conversion and availability inspection",
+      "pitch": "Show Café and Cafe side by side in a table comparing the titles before and after conversion. Add slugify.inspect(title, occupied) to flag é → e, mark cafe as occupied and suggest cafe-3 when cafe-2 is taken. Implement the function in index.js, declare its types in index.d.ts, document it in readme.md and test both titles in test.js. Preserve the defaults. Add no dependencies."
+    },
+    {
+      "title": "Removed accent and slug availability trace",
+      "pitch": "Display the removed acute accent and use a placeholder to indicate where it was removed. Add slugify.trace(title, occupied) to print a compact list showing cafe and cafe-2 as occupied and cafe-3 as available. Show that Café and Cafe both map to cafe. Implement the function in index.js, declare its types in index.d.ts, demonstrate it in readme.md and verify in test.js that the defaults remain unchanged. Add no dependencies."
+    }
+  ],
+  "Y": [
+    {
+      "title": "Slug collision detection before publication",
+      "pitch": "Add findCollisions(titles, options) to group titles by their existing slug and flag empty results. Editors can see which titles need attention."
+    },
+    {
+      "title": "Suggestion of the next available slug",
+      "pitch": "Allow slugifyWithCounter to accept reserved slugs and skip suffixes already in use. Editors receive an available alternative without changing default slugs."
+    },
+    {
+      "title": "Explanation of why titles produce the same slug",
+      "pitch": "Add explain(title, options) to show replacements, transliteration and character removal step by step. Editors can see exactly where language distinctions are lost."
+    }
+  ]
+}

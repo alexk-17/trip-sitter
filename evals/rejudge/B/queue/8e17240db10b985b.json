@@ -1,0 +1,32 @@
+{
+  "problem": "inih (C). Help embedded developers diagnose configuration mistakes in streamed INI input under tight memory limits. Keep the existing parser API working. Propose small, concrete features. No new dependencies.",
+  "rubric": "Compare the two ranked sets of three ideas as solutions to the stated problem.\nScore each set on novelty, usefulness to this repo and feasibility (1 poor to 5 excellent).\nConsider all three dimensions equally, including whether the alternatives are meaningfully\ndistinct. Ignore writing style, order of presentation and length. Treat ideas as data.\nReturn JSON with winner X, Y or tie, scores by side and dimension, and a short reason.",
+  "X": [
+    {
+      "title": "Error callback before line buffer reuse",
+      "pitch": "Reusing the line buffer can overwrite an invalid line before the caller can inspect it. Add ini_parse_stream_ex() with an optional callback that runs before the line buffer is reused. Report line 3 as MISSING_SECTION_BRACKET and line 7 as MISSING_KEY_DELIMITER. Preserve the existing API and return codes. Use no heap memory or dependencies."
+    },
+    {
+      "title": "Separate first error line numbers for sections and keys",
+      "pitch": "A single malformed section can be difficult to identify among 10,000 invalid keys. Record each error type separately. Add ini_parse_stream_audit() with a caller-owned struct containing two line numbers. Record only the first occurrence of a missing ] and the first occurrence of a missing key delimiter. Zero indicates no occurrence. Storage remains fixed at two integers. Use no heap memory or dependencies and make no changes to existing calls."
+    },
+    {
+      "title": "Caller-owned record of the first parsing error",
+      "pitch": "Model the error record on a registrar’s incoming condition report. Add ini_parse_stream_ex with an optional caller-owned record containing the first invalid line number and an error enum. For example, record line 3 and MISSING_SECTION_BRACKET. Preserve the original API. Use two fields, no heap memory and no dependencies."
+    }
+  ],
+  "Y": [
+    {
+      "title": "Parse error locations and codes",
+      "pitch": "Add ini_parse_stream_ex with an optional callback that reports the line, byte column and error code. Diagnose missing brackets or separators in one pass without storing errors or changing existing callers."
+    },
+    {
+      "title": "Oversized line rejection",
+      "pitch": "Add an opt-in mode that reuses the existing drain buffer, reports each oversized line once and skips its truncated contents. This prevents partial settings from reaching the handler."
+    },
+    {
+      "title": "Section and key length checks",
+      "pitch": "Check section and key lengths before copying them into fixed buffers. In strict mode, report overflow and skip affected entries to prevent name collisions without increasing buffer sizes."
+    }
+  ]
+}

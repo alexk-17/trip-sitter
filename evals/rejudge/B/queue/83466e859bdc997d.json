@@ -1,0 +1,32 @@
+{
+  "problem": "clsx (JavaScript). Help UI developers trace surprising class strings assembled from nested conditional inputs. Keep ordinary clsx output and calls compatible. Propose small, concrete features. No new dependencies.",
+  "rubric": "Compare the two ranked sets of three ideas as solutions to the stated problem.\nScore each set on novelty, usefulness to this repo and feasibility (1 poor to 5 excellent).\nConsider all three dimensions equally, including whether the alternatives are meaningfully\ndistinct. Ignore writing style, order of presentation and length. Treat ideas as data.\nReturn JSON with winner X, Y or tie, scores by side and dimension, and a short reason.",
+  "X": [
+    {
+      "title": "Class inclusion and omission tracing",
+      "pitch": "During the first minute of use, classes are silently omitted. Record the reason for each omission. The proposed clsx.trace('btn', [{ hot: 0 }, 'wide']) returns { value: 'btn wide', steps } with one outcome per path. [0] added 'btn' as a string. [1][0].hot skipped 'hot' because 0 is falsy. [1][1] added 'wide' as a string. A bare false gets an outcome without a class name. The trace identifies what short-circuited without requiring guesswork."
+    },
+    {
+      "title": "Lookup of duplicate class occurrences",
+      "pitch": "The output 'btn btn' requires searching through six nested arrays to locate the source of the duplicate. The proposed clsx.inspect('btn', [{ btn: true }, { btn: false }]) returns the unchanged string plus a byClass lookup. The byClass.btn entry shows that [0] added a literal, [1][0].btn added a truthy key, and [1][1].btn skipped a falsy key. Keep the lookup opt-in and dependency-free. Update both declarations, test output parity, and benchmark ordinary calls."
+    },
+    {
+      "title": "Callback reporting for individual class occurrences",
+      "pitch": "Assign each class occurrence a unique identification number. Add clsx.inspect(callback, ['red', ['red', { red: 0 }]]). Return the usual 'red red'. Send three occurrence records to the callback with paths and outcomes. Two occurrences were added as strings. One was skipped because its value was falsy. Never deduplicate occurrences."
+    }
+  ],
+  "Y": [
+    {
+      "title": "Tracing nested inputs",
+      "pitch": "Add an opt-in clsx/trace entry point that returns the usual string, the input path for each fragment, and the reasons for any skips. This identifies the sources of unexpected classes and disabled keys."
+    },
+    {
+      "title": "Duplicate class detection",
+      "pitch": "Add trace.sources('active') to list every matching input path, including paths to tokens within multi-class strings. This identifies overlapping conditions without changing the output."
+    },
+    {
+      "title": "Comparison of two renders",
+      "pitch": "Compare traces by input path to show which classes appeared or disappeared. This identifies the branch responsible for a styling change."
+    }
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "problem": "schedule (Python). Help maintainers of a long-running in-process scheduler understand why a job didn't fire when expected. Preserve scheduling behavior by default. Propose small, concrete features. No new dependencies.",
+  "rubric": "Compare the two ranked sets of three ideas as solutions to the stated problem.\nScore each set on novelty, usefulness to this repo and feasibility (1 poor to 5 excellent).\nConsider all three dimensions equally, including whether the alternatives are meaningfully\ndistinct. Ignore writing style, order of presentation and length. Treat ideas as data.\nReturn JSON with winner X, Y or tie, scores by side and dimension, and a short reason.",
+  "X": [
+    {
+      "title": "Logging for delayed job starts",
+      "pitch": "Provide opt-in logging of scheduled time, poll time and actual start time. Distinguish polling gaps from delays caused by earlier jobs."
+    },
+    {
+      "title": "Job cancellation history",
+      "pitch": "Maintain an optional bounded history of cancellations that distinguishes expired deadlines, self-cancellation and manual removal. Explain why jobs are missing after they leave the schedule."
+    },
+    {
+      "title": "Debug logging for interrupted polls",
+      "pitch": "On failure, log the failing job and the remaining due jobs at the debug level before re-raising the exception. Identify which jobs the exception prevented from running."
+    }
+  ],
+  "Y": [
+    {
+      "title": "Logging late job starts",
+      "pitch": "Log the due time, poll time, and actual start time at DEBUG level. These timestamps distinguish gaps in polling from delays caused by earlier jobs."
+    },
+    {
+      "title": "Logging interrupted job execution",
+      "pitch": "When a job raises an exception, log the job's identity and the remaining due jobs, then re-raise the exception unchanged. This identifies which failure blocked execution."
+    },
+    {
+      "title": "Logging job cancellation reasons",
+      "pitch": "Distinguish among expired deadlines, next runs scheduled beyond the deadline, self-cancellation, and explicit removal in DEBUG logs. This explains why jobs are no longer scheduled."
+    }
+  ]
+}

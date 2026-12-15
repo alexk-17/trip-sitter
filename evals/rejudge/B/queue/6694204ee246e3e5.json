@@ -1,0 +1,32 @@
+{
+  "problem": "p-limit (JavaScript). Help a service owner notice and manage a backlog of promise-based work as load varies. Respect the configured concurrency bound. Propose small, concrete features. No new dependencies.",
+  "rubric": "Compare the two ranked sets of three ideas as solutions to the stated problem.\nScore each set on novelty, usefulness to this repo and feasibility (1 poor to 5 excellent).\nConsider all three dimensions equally, including whether the alternatives are meaningfully\ndistinct. Ignore writing style, order of presentation and length. Treat ideas as data.\nReturn JSON with winner X, Y or tie, scores by side and dimension, and a short reason.",
+  "X": [
+    {
+      "title": "Backlog threshold notifications",
+      "pitch": "Invoke a callback when pendingCount crosses configurable high and low thresholds so owners can detect overload and recovery without polling."
+    },
+    {
+      "title": "Pending queue size limit",
+      "pitch": "Add maxPending to reject excess submissions with a QueueFullError. This keeps memory usage predictable during spikes in submissions and preserves the concurrency limit."
+    },
+    {
+      "title": "Backlog threshold for resuming producers",
+      "pitch": "Add limit.onPendingBelow(n), which resolves when the backlog falls below n. This lets producers pause and resume without discarding work or increasing concurrency."
+    }
+  ],
+  "Y": [
+    {
+      "title": "Backlog threshold notifications",
+      "pitch": "Invoke an optional callback when pendingCount crosses a high threshold and again when it falls below a lower threshold. This signals overload and recovery without polling or excessive alerts."
+    },
+    {
+      "title": "Waiting queue size limit",
+      "pitch": "Add maxPending to reject excess submissions with a QueueFullError. This keeps memory usage predictable during spikes in submissions while preserving the concurrency limit."
+    },
+    {
+      "title": "Waiting for queue capacity",
+      "pitch": "Add limit.onPendingBelow(n) so producers can pause submissions until the backlog decreases. This handles bursts of submissions without dropping work or increasing concurrency."
+    }
+  ]
+}

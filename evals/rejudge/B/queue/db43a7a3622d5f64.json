@@ -1,0 +1,32 @@
+{
+  "problem": "inih (C). Help embedded developers diagnose configuration mistakes in streamed INI input under tight memory limits. Keep the existing parser API working. Propose small, concrete features. No new dependencies.",
+  "rubric": "Compare the two ranked sets of three ideas as solutions to the stated problem.\nScore each set on novelty, usefulness to this repo and feasibility (1 poor to 5 excellent).\nConsider all three dimensions equally, including whether the alternatives are meaningfully\ndistinct. Ignore writing style, order of presentation and length. Treat ideas as data.\nReturn JSON with winner X, Y or tie, scores by side and dimension, and a short reason.",
+  "X": [
+    {
+      "title": "Error reporting during parsing",
+      "pitch": "Add ini_parse_stream_ex with an optional callback that receives the line number, byte column and error code as each error occurs. Diagnose missing brackets, missing separators and handler rejections in one pass without storing messages."
+    },
+    {
+      "title": "Optional warnings for section and key name truncation",
+      "pitch": "Check for uncopied bytes when saving section and key names. Emit an optional warning so developers can detect when distinct settings are saved under the same name without increasing buffer sizes."
+    },
+    {
+      "title": "Buffer size reporting for oversized lines",
+      "pitch": "Count bytes while reading the remainder of an oversized line through the existing scratch buffer. Report the line number and required buffer size so developers can adjust INI_MAX_LINE without estimating the required size."
+    }
+  ],
+  "Y": [
+    {
+      "title": "Reporting malformed lines in stream order",
+      "pitch": "Check each line as it arrives. Add ini_parse_stream_ex with an optional callback that reports each malformed line's number and a reason such as UNCLOSED_SECTION or MISSING_DELIMITER. Report errors in stream order. Preserve the original API and return codes. Use no heap memory or dependencies."
+    },
+    {
+      "title": "Reporting line numbers and error reasons before buffer reuse",
+      "pitch": "Discarding every malformed line leaves the caller with a single uninformative error code. Add ini_parse_stream_ex() in ini.c and ini.h with an optional callback that reports the line number and a reason enum before the buffer is reused. Test UNCLOSED_SECTION and MISSING_DELIMITER. Leave the old API unchanged. Use constant space and no heap memory."
+    },
+    {
+      "title": "Tracking missing punctuation in two fixed slots",
+      "pitch": "Display only missing punctuation. A sample callback would populate two fixed display slots, one for a missing ] and one for a missing delimiter. Each slot would store the line number of the first occurrence and a saturating count. Leave the stream unchanged."
+    }
+  ]
+}

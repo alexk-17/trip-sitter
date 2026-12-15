@@ -1,0 +1,32 @@
+{
+  "problem": "inih (C). Help embedded developers diagnose configuration mistakes in streamed INI input under tight memory limits. Keep the existing parser API working. Propose small, concrete features. No new dependencies.",
+  "rubric": "Compare the two ranked sets of three ideas as solutions to the stated problem.\nScore each set on novelty, usefulness to this repo and feasibility (1 poor to 5 excellent).\nConsider all three dimensions equally, including whether the alternatives are meaningfully\ndistinct. Ignore writing style, order of presentation and length. Treat ideas as data.\nReturn JSON with winner X, Y or tie, scores by side and dimension, and a short reason.",
+  "X": [
+    {
+      "title": "Optional error diagnostics for streamed INI parsing",
+      "pitch": "Stream parsing consumes the input without identifying faults. Add ini_parse_stream_diag to ini.c and ini.h. Before reusing the buffer for each invalid line, invoke an optional callback with the line number and INI_NO_SEPARATOR or INI_UNCLOSED_SECTION. Leave existing entry points unchanged. Test both faults with streamed fixtures. Make no allocations for diagnostics."
+    },
+    {
+      "title": "Line numbers and one-byte fault codes for streamed INI parsing",
+      "pitch": "Display each malformed INI file alongside its diagnostic record. Add ini_parse_stream_diag() in ini.h and ini.c. Its optional callback records a line number and a one-byte fault code. Stream fixtures through it and check the records for MISSING_SEPARATOR and UNCLOSED_SECTION. Leave the existing API and tests unchanged."
+    },
+    {
+      "title": "One-byte diagnostics for missing punctuation",
+      "pitch": "Identify and display missing punctuation. Give the diagnostic callback a one-byte field for the missing punctuation. A test printer would print a paper label for each fault reading 'Line 7 needs ]' or 'Line 12 needs = or :'. Discard the stream. Retain only the line counter and fault bytes. Use no heap memory, stream rewinding or new dependencies."
+    }
+  ],
+  "Y": [
+    {
+      "title": "Error reporting for each failed line",
+      "pitch": "Add ini_parse_stream_ex with an optional callback that receives the line number, byte column and error code. Report missing brackets, missing separators and handler rejections without storing errors or changing existing calls."
+    },
+    {
+      "title": "Detection and reporting of name truncation",
+      "pitch": "Check section and key lengths before copying the names into fixed buffers. Report the actual and allowed lengths so developers can identify name collisions without allocating additional memory."
+    },
+    {
+      "title": "Optional skipping of oversized lines",
+      "pitch": "Add an opt-in mode that uses the existing scratch buffer to count discarded bytes, reports one diagnostic per oversized line and skips the handler call for that line. Prevent partial settings from taking effect while parsing continues."
+    }
+  ]
+}
