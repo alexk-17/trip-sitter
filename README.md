@@ -99,6 +99,11 @@ dose 5 or after three rounds, whichever comes first. The clock covers the whole 
 Open `trip-out/trip-report.md` or `trip-out/trip-report.json` for the dose paths, steers, bad trips
 caught, rounds used, stop reason and every pitch's fate. [Read a real adaptive run](swarm/examples/runs/loop-todo/trip-report.md).
 
+Each round, every psychonaut sees the titles and one-line pitches from all earlier rounds.
+The Sitter keeps the strongest version of each trick in contention and buries the copies as
+`duplicate of #N`. After ranking, JSON `ideas` holds up to three keepers followed by an optional
+wildcard. Killed pitches go in `graveyard`. Older reports put every pitch in `ideas`.
+
 - `--dose adaptive` is the default. Pick `--dose 1` through `--dose 5` to fix the intensity. You still get the feedback.
 - `--psychonauts 1` through `8` (default 4), `--max-rounds 1` through `3` (default 3).
 - `--backend codex|claude`, `--budget-seconds 300`, `--brief FILE`, `--out DIR`.
@@ -125,7 +130,7 @@ caught, rounds used, stop reason and every pitch's fate. [Read a real adaptive r
 2. **Never make up evidence.** Check every claim about existing code, APIs, dependencies or results against a real file, or mark it unverified.
 3. **The Sitter is read-only.** A read-only sandbox on Codex; read and search tools only on Claude. Staying inside the repo is an instruction, not yet a wall.
 4. **Novelty and usefulness are scored separately.** Nothing is voted on or summed. Consensus kills the weird ones.
-5. **Reserve one wildcard when at least two pitches survive.** Never bring back a bad trip to fill a slot.
+5. **Every keeper and the wildcard must work differently.** Leave slots empty when the tricks run out.
 6. **Every killed idea stays in the report with its cause of death.** The graveyard is half the fun.
 7. **Budget is the safe word.** At most eight psychonauts, a hard time limit, and a partial report if it runs out.
 8. **Your CLI, your account.** It runs on your own `codex exec` or `claude -p`. No API keys in this repo.

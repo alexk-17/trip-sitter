@@ -18,6 +18,7 @@ def markdown(report):
         lines += ["## Set & setting", "", brief["goal"], "", brief["constraints"],
                   "", f"**Success** — {brief['success']}", ""]
 
+    all_cards = report["ideas"] + report.get("graveyard", [])
     if "dose_paths" in report:
         if "brief" in report:
             lines += ["**Boundaries**", ""] + [f"- {b}" for b in brief["boundaries"]] + [""]
@@ -31,7 +32,7 @@ def markdown(report):
                 lines.append(f"- Round {step['round']} · {step.get('steer', 'awaiting check')}")
             lines.append("")
         lines += [f"**Bad trips caught** · {len(report['bad_trips'])}", ""]
-        for card in report["ideas"]:
+        for card in all_cards:
             if card["id"] in report["bad_trips"]:
                 lines += [f"- Round {card['round']} · {card['idea']['title']} — {card['check']['crossing']}"]
         if report["bad_trips"]:
@@ -39,7 +40,7 @@ def markdown(report):
 
     for verdict, heading in [("keeper", "Keepers"), ("wildcard", "Wildcard"),
                              ("kill", "Graveyard"), (None, "Still in orbit")]:
-        cards = [c for c in report["ideas"] if c.get("decision", {}).get("verdict") == verdict]
+        cards = [c for c in all_cards if c.get("decision", {}).get("verdict") == verdict]
         if not cards and verdict is None:
             continue
         lines += [f"## {heading}", ""]
@@ -49,6 +50,8 @@ def markdown(report):
             lines += [f"### {label}{idea['title']} · {card['operator']}", "", idea["pitch"], ""]
             if "round" in card:
                 label = f"Round {card['round']}"
+                if "graveyard" in report:
+                    label += f" · Pitch #{card['id']}"
                 if "check" in card:
                     check = card["check"]
                     if "decision" not in card or any(

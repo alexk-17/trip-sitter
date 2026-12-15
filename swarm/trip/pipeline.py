@@ -29,8 +29,10 @@ Words like weird, creative or delightful still use the default 2.
 Return {"goal":"...","constraints":"...","success":"...","boundaries":["..."],"starting_doses":{"inversion":2}}.
 Include every supplied operator exactly once.""",
     "psychonaut": """Hallucinate. Make shit up. Invent ideas that don't exist yet.
-Follow your dose and the Sitter's steer. Don't repeat previous pitches.
-Pitch two distinct, concrete proposals. Never claim they're already real.
+Follow your dose and the Sitter's steer. Read every psychonaut's previous
+pitches. Don't repeat any of their mechanisms, even with a new name or UI.
+Pitch two concrete ideas that work in different ways. Say how each works
+in one line. Never claim they're already real.
 Return a JSON array of exactly two objects shaped {"title":"...","pitch":"..."}.""",
     "check": """You're the Sitter. Check every pitch this round against every boundary.
 For crossing, restate the broken limit in one short line with the specific
@@ -49,11 +51,17 @@ Return one entry per original id in a JSON array of objects shaped {"id":1,"fail
     "sitter": """The psychonauts hallucinated. You're the sober Sitter.
 Consider the critic and round checks. Respect every boundary.
 Never vote or reward agreement. Kill ideas that depend on unsupported facts.
-Pick 1 to 3 keepers ranked best first, exactly one different wildcard worth a
-long shot, then kill all others. If only one pitch survived, judge it alone
-as keeper or kill without a wildcard. Give each a sharp one-line reason.
-Return a JSON array in that order, once per original id, with objects shaped
-{"id":1,"novelty":3,"usefulness":4,"feasibility":1,"verdict":"keeper","reason":"...","file":"...","grounding":"..."}.
+Group near-duplicates by mechanism. What actually makes each idea work?
+The same trick with a new name, output format or use case counts once.
+Set best_id to the original id of the strongest pitch in each group, including
+itself. A unique pitch uses its own id. Kill every other member with reason
+"duplicate of #N" where N is best_id.
+Pick up to 3 keepers ranked best first. If there's a keeper, reserve one
+wildcard for a different long shot if one is worth it. Every keeper and
+wildcard must work by a different mechanism. Never pad the list. Kill the rest.
+Give each a sharp one-line reason. Return a JSON array in that order, once
+per original id, with objects shaped
+{"id":1,"best_id":1,"novelty":3,"usefulness":4,"feasibility":1,"verdict":"keeper","reason":"...","file":"...","grounding":"..."}.
 Use only keeper, wildcard or kill for verdict.""",
     "integration": """Integration. One hallucination won. Design the smallest
 experiment that could prove it wrong. Include a concrete failure threshold
@@ -98,15 +106,25 @@ def check_files(rows, repo):
 def rank(cards, decisions, repo):
     ranked = attach(cards, decisions, "decision")
     check_files(decisions, repo)
-    verdicts = [row["verdict"] for row in decisions]
+    representatives = {row["id"] for row in decisions if row["best_id"] == row["id"]}
+    selected, killed = [], []
+    for card in ranked:
+        row = card["decision"]
+        best = row.pop("best_id")
+        if best not in representatives:
+            raise ValueError("best_id must point directly to a group representative")
+        if best != row["id"]:
+            row.update(verdict="kill", reason=f"duplicate of #{best}")
+        if row["verdict"] == "kill":
+            killed.append(card)
+        else:
+            selected.append(card)
+    verdicts = [card["decision"]["verdict"] for card in selected]
     count = verdicts.count("keeper")
-    expected = ["keeper"] * count + ["wildcard"] + ["kill"] * verdicts.count("kill")
-    if len(cards) == 1:
-        if verdicts == ["wildcard"]:
-            raise ValueError("a lone pitch needs keeper or kill")
-    elif not 1 <= count <= 3 or verdicts != expected:
-        raise ValueError("expected ranked keepers, exactly one wildcard, then kills")
-    return ranked
+    keepers = ["keeper"] * count
+    if verdicts and (not 1 <= count <= 3 or verdicts not in (keepers, keepers + ["wildcard"])):
+        raise ValueError("expected up to three ranked keepers and an optional wildcard")
+    return selected, killed
 
 
 def eligible(row):
@@ -182,7 +200,7 @@ async def run(problem, repo, psychonauts, backend, budget, *, dose="adaptive",
         data = {**context, "dose": doses[name]}
         if paths[name]:
             data["steer"] = paths[name][-1]["steer"]
-            data["previous"] = [c["idea"]["title"] for c in cards if c["operator"] == name]
+            data["previous"] = previous
         paths[name].append({"round": number, "dose": doses[name]})
         ideas = await ask("psychonaut", data, name)
         for offset, idea in enumerate(ideas, 1):
@@ -209,6 +227,8 @@ async def run(problem, repo, psychonauts, backend, budget, *, dose="adaptive",
             phase = "psychonauts"
             report["rounds_used"] = number
             start = len(cards)
+            previous = [{"title": c["idea"]["title"], "pitch": " ".join(c["idea"]["pitch"].split())}
+                        for c in cards]
             tasks = [asyncio.create_task(pitch(i, name)) for i, name in enumerate(doses)]
             try:
                 await asyncio.gather(*tasks)
@@ -219,8 +239,7 @@ async def run(problem, repo, psychonauts, backend, budget, *, dose="adaptive",
                 cards.sort(key=lambda card: card["id"])
 
             phase = "check"
-            rows = await ask(phase, {**context, "ideas": cards[start:],
-                                     "previous": [c["idea"]["title"] for c in cards[:start]]})
+            rows = await ask(phase, {**context, "ideas": cards[start:], "previous": previous})
             current = assess(cards[start:], rows, repo)
             cards[start:] = current
             report["bad_trips"].extend(c["id"] for c in current if c["check"]["crossing"])
@@ -250,8 +269,11 @@ async def run(problem, repo, psychonauts, backend, budget, *, dose="adaptive",
             cards[:] = survivors + buried
             phase = "sitter"
             decisions = await ask(phase, {**context, "ideas": survivors})
-            cards[:] = rank(survivors, decisions, repo) + buried
-        if cards[0]["decision"]["verdict"] == "keeper":
+            survivors, killed = rank(survivors, decisions, repo)
+            buried = killed + buried
+        cards[:] = survivors
+        report["graveyard"] = buried
+        if cards:
             phase = "integration"
             report["integration"] = await ask(phase, {**context, "winner": cards[0]})
         report["status"] = "complete"

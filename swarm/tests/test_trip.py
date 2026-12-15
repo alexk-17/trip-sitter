@@ -52,7 +52,7 @@ class Fake:
             reply = [dict(id=c["id"], failure="oops", check="try twice") for c in data["ideas"]]
         elif phase == "sitter":
             reply = [
-                dict(id=c["id"], novelty=1, usefulness=5, feasibility=3,
+                dict(id=c["id"], best_id=c["id"], novelty=1, usefulness=5, feasibility=3,
                      verdict=["keeper", "wildcard"][i] if i < 2 else "kill",
                      reason=f"reason {c['id']}", file="todo.py", grounding="stores JSON")
                 for i, c in enumerate(reversed(data["ideas"]))
@@ -75,14 +75,70 @@ class PipelineTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(fake.calls[0][2]["top_level"], ["todo.py"])
         self.assertIn("critique", fake.calls[-2][2]["ideas"][0])
         self.assertEqual(fake.calls[-1][2]["winner"]["id"], 16)
-        self.assertEqual(len({c["operator"] for c in report["ideas"]}), 8)
+        self.assertEqual(len({c["operator"] for c in report["ideas"] + report["graveyard"]}), 8)
         self.assertEqual(report["status"], "complete")
         graveyard = markdown(report).split("## Graveyard")[1].split("## Integration")[0]
-        for i, card in enumerate(report["ideas"][2:]):
+        for i, card in enumerate(report["graveyard"]):
             self.assertEqual(card["id"], 14 - i)
             self.assertIn(card["idea"]["title"], graveyard)
             self.assertIn(f"**reason {14-i}**", graveyard)
         self.assertEqual(graveyard.count("### "), 14)
+
+    async def test_one_mechanism_cannot_fill_keeper_or_wildcard_slots(self):
+        def duplicates(stage, rows):
+            if stage == "sitter":
+                for row, verdict in zip(rows, ["keeper", "keeper", "wildcard", "kill"]):
+                    row.update(best_id=3, verdict=verdict)
+
+        fake = Fake(change=duplicates)
+        report = await run("weird", REPO, 2, fake, 5)
+        self.assertEqual([c["id"] for c in report["ideas"]], [3])
+        self.assertEqual(fake.calls[-1][2]["winner"]["id"], 3)
+        self.assertEqual([c["id"] for c in report["graveyard"]], [4, 2, 1])
+        for card in report["graveyard"]:
+            self.assertEqual(card["decision"]["verdict"], "kill")
+            self.assertEqual(card["decision"]["reason"], "duplicate of #3")
+        text = markdown(report)
+        self.assertIn("Pitch #3", text.split("## Wildcard")[0])
+        self.assertIn("## Wildcard\n\nNone survived.", text)
+        self.assertEqual(text.split("## Graveyard")[1].count("duplicate of #3"), 3)
+
+    async def test_short_ranking_does_not_pad_with_kills(self):
+        report = await run("weird", REPO, 2, Fake(), 5)
+        self.assertEqual([c["decision"]["verdict"] for c in report["ideas"][:3]],
+                         ["keeper", "wildcard"])
+        keepers = markdown(report).split("## Keepers")[1].split("## Wildcard")[0]
+        self.assertEqual(keepers.count("### "), 1)
+        for card in report["graveyard"]:
+            self.assertNotIn(card["idea"]["title"], keepers)
+
+    async def test_no_keeper_after_critique(self):
+        def reject(stage, rows):
+            if stage == "sitter":
+                for row in rows:
+                    row["verdict"] = "kill"
+
+        fake = Fake(change=reject)
+        report = await run("weird", REPO, 1, fake, 5)
+        self.assertEqual(report["ideas"], [])
+        self.assertEqual(len(report["graveyard"]), 2)
+        self.assertEqual(fake.calls[-1][0], "sitter")
+        self.assertNotIn("integration", report)
+
+    async def test_invalid_mechanism_groups_and_rankings(self):
+        for verdicts, best_ids in [
+            (["keeper", "kill"], [3, 4]),
+            (["wildcard", "kill"], [4, 3]),
+            (["keeper", "wildcard", "keeper"], [4, 3, 2]),
+            (["keeper"] * 4, [4, 3, 2, 1]),
+        ]:
+            def change(stage, rows):
+                if stage == "sitter":
+                    for row, verdict, best in zip(rows, verdicts, best_ids):
+                        row.update(verdict=verdict, best_id=best)
+
+            with self.subTest(verdicts=verdicts), self.assertRaisesRegex(ValueError, "best_id|wildcard"):
+                await run("weird", REPO, 2, Fake(change=change), 5)
 
     async def test_independent_steers(self):
         def change(stage, rows):
@@ -109,12 +165,14 @@ class PipelineTests(unittest.IsolatedAsyncioTestCase):
             self.assertTrue(path[0]["steer"].startswith(action))
             self.assertEqual(data["steer"], path[0]["steer"])
             self.assertEqual(data["dose"], path[1]["dose"])
-            self.assertEqual(len(data["previous"]), 2)
+            self.assertEqual(data["previous"], [
+                {"title": f"{name} {n}", "pitch": "try it"} for name in list(OPERATORS)[:3] for n in (1, 2)
+            ])
             self.assertNotIn("stores JSON", json.dumps(data))
         self.assertIn("no writes", paths[0][0]["steer"])
         self.assertIn("writes to disk", markdown(report))
-        self.assertEqual(report["ideas"][-1]["decision"]["verdict"], "kill")
-        self.assertEqual(sorted(c["id"] for c in report["ideas"]), list(range(1, 13)))
+        self.assertEqual(report["graveyard"][-1]["decision"]["verdict"], "kill")
+        self.assertEqual(sorted(c["id"] for c in report["ideas"] + report["graveyard"]), list(range(1, 13)))
         for stage, _, data in fake.calls:
             if stage in ("critic", "sitter"):
                 self.assertNotIn(1, [c["id"] for c in data["ideas"]])
@@ -145,7 +203,9 @@ class PipelineTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual([s["dose"] for s in report["dose_paths"]["inversion"]], [2, 1, 1])
         self.assertEqual(report["stop_reason"], "max_rounds")
         self.assertEqual(len(report["bad_trips"]), 6)
-        self.assertTrue(all(c["decision"]["verdict"] == "kill" for c in report["ideas"]))
+        self.assertEqual(report["ideas"], [])
+        self.assertEqual(len(report["graveyard"]), 6)
+        self.assertTrue(all(c["decision"]["verdict"] == "kill" for c in report["graveyard"]))
         self.assertNotIn("critic", [stage for stage, *_ in fake.calls])
         self.assertIn("No keeper survived", markdown(report))
 
@@ -156,7 +216,8 @@ class PipelineTests(unittest.IsolatedAsyncioTestCase):
 
         report = await run("weird", REPO, 1, Fake(change=change), 5)
         self.assertEqual(report["stop_reason"], "novel_keeper")
-        self.assertEqual([c["decision"]["verdict"] for c in report["ideas"]], ["keeper", "kill"])
+        self.assertEqual([c["decision"]["verdict"] for c in report["ideas"]], ["keeper"])
+        self.assertEqual([c["id"] for c in report["graveyard"]], [2])
         self.assertTrue(report["dose_paths"]["inversion"][0]["steer"].startswith("sober up"))
         report["ideas"][0].pop("critique")
         with self.assertRaises(ValueError):
@@ -197,7 +258,11 @@ class PipelineTests(unittest.IsolatedAsyncioTestCase):
     async def test_schema(self):
         Draft202012Validator.check_schema(SCHEMA)
         report = await run("weird", REPO, 2, Fake(), 5)
-        report["ideas"][2]["decision"]["verdict"] = "wildcard"
+        card = report["graveyard"].pop()
+        report["ideas"].append(card)
+        with self.assertRaises(ValueError):
+            validate(report)
+        card["decision"]["verdict"] = "wildcard"
         with self.assertRaises(ValueError):
             validate(report)
         for stage, value in [("psychonaut", []), ("critic", [{}]), ("integration", None)]:
@@ -231,7 +296,8 @@ class PipelineTests(unittest.IsolatedAsyncioTestCase):
             ("novelty", 6, "novelty"), ("usefulness", True, "usefulness"),
             ("feasibility", 0, "feasibility"), ("reason", "two\nlines", "reason"),
             ("file", "../toy-repo/../../pyproject.toml", "real repo file"),
-            ("file", "fantasy.py", "real repo file"), ("verdict", "kill", "wildcard"),
+            ("file", "fantasy.py", "real repo file"), ("verdict", "bogus", "verdict"),
+            ("best_id", 99, "representative"),
             ("id", 1, "exactly once"),
         ]:
             def change(stage, rows):
