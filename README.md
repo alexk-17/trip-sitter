@@ -27,12 +27,12 @@ The trip is a metaphor. The repo check is real.
 
 | Phase | Metaphor | What actually happens |
 |---|---|---|
-| Set & setting | Set the vibe | The Sitter writes the goal, assumptions, boundaries, success test and each psychonaut's starting dose |
+| Set & setting | Set the vibe | The Sitter reads the repo and writes a fact sheet, goal, assumptions, boundaries, success test and starting doses |
 | Come-up | It starts | Each psychonaut gets the brief and a different order, like "Hallucinate a new verb." No tools, no repo |
 | Peak | Make shit up | Two pitches each. The Sitter checks every pitch against the repo and the boundaries |
 | Feedback | Another round? | Each psychonaut gets one line of feedback and its next dose. A boundary crossing is a bad trip and kills the pitch |
 | Bad-trip critic | The fear | When the loop stops, the critic tries to break every survivor. The Sitter ranks what's left |
-| Integration | What survived? | Keepers, a wildcard, the graveyard and the smallest experiment that could prove the winner wrong |
+| Integration | What survived? | Up to three plain engineering proposals, a separate optional wildcard, the graveyard and the smallest experiment that could prove the winner wrong |
 
 ## Install
 
@@ -82,6 +82,11 @@ trip "what feature would make this todo app weirdly delightful?" \
 At 3, drop an assumed step. At 4, throw out two assumptions. At 5, get absurd.
 The [five prompts](swarm/trip/doses.json) can drop soft assumptions. Hard limits stick.
 
+Before the first round, the Sitter reads relevant source and tests in the same read-only sandbox
+it uses to check pitches. The brief includes up to 1,800 characters of JSON facts about modules,
+public APIs, extension points, tests and limits. The runner checks that each cited file exists
+inside the repo. Psychonauts get that brief and no tools.
+
 The Sitter takes off-limits files, APIs, scope and safety rules from the problem and every
 `--boundary`. Adaptive starts at 2 by default. After each round, the first matching rule wins
 for each psychonaut.
@@ -95,14 +100,18 @@ for each psychonaut.
 Stop at the first grounded, in-bounds pitch with **novelty 5/5** and usefulness and feasibility
 both at least 3/5. The critic still gets a shot at it. Otherwise stop after anyone pitches at
 dose 5 or after three rounds, whichever comes first. The clock covers the whole trip.
+The runner flattens line breaks in one-line reasons and retries a malformed reply once.
+JSON `usage.calls` includes retries, with the retry count in `usage.retries`.
 
 Open `trip-out/trip-report.md` or `trip-out/trip-report.json` for the dose paths, steers, bad trips
 caught, rounds used, stop reason and every pitch's fate. [Read a real adaptive run](swarm/examples/runs/loop-todo/trip-report.md).
 
 Each round, every psychonaut sees the titles and one-line pitches from all earlier rounds.
 The Sitter keeps the strongest version of each trick in contention and buries the copies as
-`duplicate of #N`. After ranking, JSON `ideas` holds up to three keepers followed by an optional
-wildcard. Killed pitches go in `graveyard`. Older reports put every pitch in `ideas`.
+`duplicate of #N`. After ranking, JSON `ideas` holds only the keepers, best first. Each keeps its
+original pitch in `idea`. The Sitter writes `decision.plain_title` and `decision.plain_summary`
+to explain the change, where it fits and how to test it. A long shot gets its own optional
+`wildcard` field. Killed pitches go in `graveyard`. Older reports may mix these in `ideas`.
 
 - `--dose adaptive` is the default. Pick `--dose 1` through `--dose 5` to fix the intensity. You still get the feedback.
 - `--psychonauts 1` through `8` (default 4), `--max-rounds 1` through `3` (default 3).

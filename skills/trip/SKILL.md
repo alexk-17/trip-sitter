@@ -24,7 +24,11 @@ If you can't isolate them, say so and stop.
 
 ## Without the runner
 
-1. **Set the vibe.** As Sitter, write the goal, assumptions, explicit
+1. **Set the vibe.** As Sitter, inspect relevant source and tests read-only.
+   Stay inside the repo. Never run project code, write files or use the network.
+   Give every psychonaut a fact sheet of at most 1,800 characters covering
+   relevant modules, public APIs, extension points, tests and known limits.
+   Verify each fact and cite a real repo-relative file. Write the goal, assumptions, explicit
    boundaries (files, APIs, scope and safety) and an observable success test.
    Give each psychonaut a starting dose, normally 2. Dose means how hard
    to push the operator. At 1 change a detail, 2 bend a convention, 3 drop
@@ -64,8 +68,12 @@ For either route show boundaries, rounds used, stop reason, bad trips caught
 and each psychonaut's dose path and one-line steers. Account for every pitch
 once with evidence, scores and risks.
 
-- **Keepers** Lead with the most useful feasible idea. Explain why it wins.
-- **Wildcard** Keep one separate surprising bet if another pitch survived.
+- **Keepers** Rank up to three distinct mechanisms, best first. Leave empty
+  slots empty. Keep the original pitches in the round log. Write a plain
+  engineering title and summary for each keeper covering what changes,
+  where it hooks into the code and how to test it.
+- **Wildcard** List one optional long shot separately from the ranking. It
+  needs its own mechanism and at least one keeper.
 - **Graveyard** Give every killed idea and its cause of death, even repeats.
 - **Integration** Give the smallest experiment that could disprove the
   winner, with input, baseline and kill condition. No winner? Say so.
