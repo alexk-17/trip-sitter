@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Sober vs tripping</title>
+<style>
+  :root {
+    --ink: #120a2a; --ink-2: #1e1245; --cream: #fff4dc; --paper: #fffaf0;
+    --magenta: #ff3d9a; --lime: #c8ff3a; --cyan: #45e6ff; --orange: #ffa02e; --violet: #8f5bff; --ghost: #a89bd0;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 1200px; height: 1200px; overflow: hidden; }
+  body {
+    font-family: "Noto Sans", sans-serif; color: var(--cream);
+    background:
+      radial-gradient(760px 560px at 100% 36%, rgba(255, 61, 154, .3), transparent 70%),
+      radial-gradient(600px 500px at 60% 104%, rgba(69, 230, 255, .2), transparent 70%),
+      linear-gradient(160deg, var(--ink-2), var(--ink) 60%);
+    padding: 38px 44px 30px;
+    display: flex; flex-direction: column;
+  }
+  .mono { font-family: "DejaVu Sans Mono", monospace; }
+
+  header { display: flex; justify-content: space-between; align-items: center; }
+  .mark { font-weight: 700; font-size: 24px; letter-spacing: .3em; }
+  .mark i { font-style: normal; color: var(--lime); }
+  .tag { font: 700 21px "DejaVu Sans Mono", monospace; color: var(--ink); background: var(--lime); padding: 8px 18px; border-radius: 999px; }
+  h1 { font-size: 76px; line-height: 1; font-weight: 700; letter-spacing: -.035em; margin-top: 16px; }
+  h1 .vs { color: var(--ghost); font-weight: 500; }
+  h1 .trip { background: linear-gradient(90deg, var(--magenta), var(--orange) 55%, var(--lime)); -webkit-background-clip: text; color: transparent; }
+  .ask { margin-top: 12px; font-size: 25px; color: #d9cdf5; }
+  .ask .mono { color: var(--cream); font-size: 21.5px; font-weight: 700; }
+
+  .stage { flex: 1; display: grid; grid-template-columns: 384px 1fr; gap: 26px; margin-top: 20px; min-height: 0; }
+  .card { border-radius: 24px; padding: 22px 24px 20px; display: flex; flex-direction: column; }
+  .label { font-size: 21px; font-weight: 700; letter-spacing: .2em; }
+  .how { font-size: 19px; font-weight: 500; }
+  .head { display: flex; justify-content: space-between; align-items: baseline; }
+
+  .sober { background: var(--paper); color: var(--ink); }
+  .sober .label { color: #6a5a9a; }
+  .sober .how { color: #6a5a9a; }
+  .sober h2 { font-size: 31px; line-height: 1.18; margin-top: 18px; }
+  .sober p { font-size: 25px; line-height: 1.32; margin-top: 14px; }
+  .sober pre .snail { width: 1.5em; height: 1.2em; font-size: 22px; margin: -.3em -.35em 0; vertical-align: -.15em; filter: brightness(1.25); }
+  .sober pre {
+    font: 700 15.4px/1.5 "DejaVu Sans Mono", monospace; background: var(--ink); color: var(--cream);
+    border-radius: 14px; padding: 14px 12px; margin-top: 18px; white-space: pre;
+  }
+  .snail {
+    display: inline-block; width: 1.25em; height: 1em; color: transparent; overflow: hidden; vertical-align: -.1em;
+    background: center / contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 50 40'%3E%3Cpath d='M4 34h34c6 0 9-5 8-12l-1-12' fill='none' stroke='%238f5bff' stroke-width='6' stroke-linecap='round'/%3E%3Cpath d='M40 22l6-14' stroke='%238f5bff' stroke-width='3' stroke-linecap='round'/%3E%3Ccircle cx='20' cy='19' r='14' fill='%23ff3d9a'/%3E%3Cpath d='M20 19m-7 0a7 7 0 1 0 14 0a7 7 0 1 0-14 0' fill='none' stroke='%23120a2a' stroke-width='3'/%3E%3C/svg%3E");
+  }
+  .total { margin-top: auto; }
+  .total b { font-size: 80px; line-height: 1; letter-spacing: -.03em; display: block; }
+  .total span { font-size: 25px; font-weight: 500; line-height: 1.3; display: block; margin-top: 6px; }
+  .sober .total { color: var(--ink); }
+  .sober .total span { color: #4d3f7d; }
+
+  .trip-card { background: rgba(18, 10, 42, .82); box-shadow: 0 0 0 3px var(--magenta), 10px 10px 0 rgba(255, 160, 46, .5), 20px 20px 0 rgba(200, 255, 58, .25); }
+  .trip-card .how { color: var(--ghost); }
+  .sec { font-size: 19px; font-weight: 700; letter-spacing: .2em; margin-top: 15px; display: flex; align-items: center; gap: 10px; }
+  .sec::after { content: ""; flex: 1; height: 2px; background: currentColor; opacity: .35; }
+  .keep { color: var(--lime); } .wild { color: var(--orange); } .dead { color: var(--ghost); }
+  .idea { margin-top: 6px; font-size: 22px; line-height: 1.27; color: #e9e0ff; }
+  .idea b { font-size: 28px; color: #fff; margin-right: 10px; }
+  .idea .why { display: block; }
+  .idea.k b { color: var(--lime); } .idea.w b { color: var(--orange); }
+  .scores { font: 700 14px "DejaVu Sans Mono", monospace; vertical-align: 5px; color: var(--ink); background: var(--lime); padding: 2px 9px; border-radius: 6px; white-space: nowrap; }
+  .grave { display: grid; grid-template-columns: 26px 1fr; column-gap: 10px; margin-top: 12px; font-size: 21px; line-height: 1.26; color: #d3c8f0; }
+  .grave svg { margin-top: 5px; }
+  .grave b { color: #fff; font-size: 22px; margin-right: 6px; }
+  .tally { margin-top: auto; padding-top: 8px; display: flex; gap: 22px; align-items: baseline; font-size: 23px; font-weight: 500; color: #d9cdf5; }
+  .tally b { font-size: 40px; line-height: 1; letter-spacing: -.02em; margin-right: 6px; }
+
+  footer { display: flex; justify-content: space-between; margin-top: 28px; font-size: 21px; color: #b9abdd; }
+</style>
+</head>
+<body>
+  <header>
+    <div class="mark">TRIP <i>SITTER</i></div>
+    <div class="tag">runner: trip</div>
+  </header>
+  <h1>Sober <span class="vs">vs</span> <span class="trip">tripping.</span></h1>
+  <p class="ask">Same toy repo, same question: <span class="mono" data-real="trip">what feature would make this todo app weirdly delightful?</span></p>
+
+  <div class="stage">
+    <section class="card sober">
+      <div class="head"><div class="label">SOBER</div><div class="how">one plain prompt</div></div>
+      <h2 data-real="sober">Give it a tiny terminal-dwelling snail. <i class="snail">🐌</i></h2>
+      <p data-real="sober">Every task you complete moves the snail a little further across the terminal.</p>
+<pre data-real="sober">$ python todo.py done 3
+
+done #3 — water the fern
+
+........<i class="snail">🐌</i>....................
+       "excellent. more humidity."</pre>
+      <p data-real="sober">No streaks, no penalties, no guilt.</p>
+      <div class="total"><b>1</b><span>idea. It's cute. Nobody tried to kill it.</span></div>
+    </section>
+
+    <section class="card trip-card">
+      <div class="head"><div class="label">TRIPPING</div><div class="how">4 explorers, 1 critic, 1 Sitter reading todo.py</div></div>
+
+      <div class="sec keep">KEEPERS</div>
+      <div class="idea k"><b data-real="trip">The List Has Teeth</b><span class="scores" data-real="trip">Novelty 5 · Usefulness 5 · Feasibility 5</span>
+        <span class="why" data-real="trip">Every checkoff gets a punchline. Keep the bite to one printed line.</span></div>
+      <div class="idea k"><b data-real="trip">The Undo Goblin</b>
+        <span class="why" data-real="trip">A goblin excuse makes an accidental checkoff worth forgiving.</span></div>
+
+      <div class="sec wild">WILDCARD</div>
+      <div class="idea w"><b data-real="trip">Feed the Floorboards</b>
+        <span class="why" data-real="trip">Seven chores could become a wonderfully strange reward if the verse lands.</span></div>
+
+      <div class="sec dead">GRAVEYARD, WITH CAUSE OF DEATH</div>
+      <div class="grave"><svg width="24" height="26" viewBox="0 0 24 26"><path d="M3 25V11a9 9 0 0 1 18 0v14z" fill="#a89bd0"/><path d="M12 8v10M8 12h8" stroke="#120a2a" stroke-width="2.6"/></svg><span><b data-real="trip">On Loan to Tomorrow</b><span data-real="trip">The souvenir needs an entire postponement system before it gets its first stamp.</span></span></div>
+      <div class="grave"><svg width="24" height="26" viewBox="0 0 24 26"><path d="M3 25V11a9 9 0 0 1 18 0v14z" fill="#a89bd0"/><path d="M12 8v10M8 12h8" stroke="#120a2a" stroke-width="2.6"/></svg><span><b data-real="trip">The Varnish Was Hiding Teeth</b><span data-real="trip">Three edits is a steep admission price for a museum of typos.</span></span></div>
+      <div class="grave"><svg width="24" height="26" viewBox="0 0 24 26"><path d="M3 25V11a9 9 0 0 1 18 0v14z" fill="#a89bd0"/><path d="M12 8v10M8 12h8" stroke="#120a2a" stroke-width="2.6"/></svg><span><b data-real="trip">The Vanishing Errand</b><span data-real="trip">A shared verb is too flimsy a reason to hide two errands.</span></span></div>
+      <div class="grave"><svg width="24" height="26" viewBox="0 0 24 26"><path d="M3 25V11a9 9 0 0 1 18 0v14z" fill="#a89bd0"/><path d="M12 8v10M8 12h8" stroke="#120a2a" stroke-width="2.6"/></svg><span><b data-real="trip">Done &amp; Bass</b><span data-real="trip">One unfinished chore can hold the entire musical payoff hostage.</span></span></div>
+      <div class="grave"><svg width="24" height="26" viewBox="0 0 24 26"><path d="M3 25V11a9 9 0 0 1 18 0v14z" fill="#a89bd0"/><path d="M12 8v10M8 12h8" stroke="#120a2a" stroke-width="2.6"/></svg><span><b data-real="trip">The Molt</b><span data-real="trip">A louder chorus for longer delays risks turning relief into ridicule.</span></span></div>
+
+      <div class="tally"><span><b>8</b>pitches</span><span class="keep"><b>2</b>kept</span><span class="wild"><b>1</b>wildcard</span><span class="dead"><b>5</b>buried</span></div>
+    </section>
+  </div>
+
+  <footer>
+    <span>Both sides trimmed from real runs. Nothing invented.</span>
+    <span>Two runs, not a benchmark.</span>
+  </footer>
+</body>
+</html>
