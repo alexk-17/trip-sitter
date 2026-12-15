@@ -18,6 +18,10 @@ def markdown(report):
         lines += ["## Set & setting", "", brief["goal"], "", brief["constraints"],
                   "", f"**Success** — {brief['success']}", ""]
 
+        if "fact_sheet" in brief:
+            lines += ["**Repo facts**", ""]
+            lines += [f"- `{row['file']}` — {row['fact']}" for row in brief["fact_sheet"]] + [""]
+
     all_cards = report["ideas"] + report.get("graveyard", [])
     if "dose_paths" in report:
         if "brief" in report:

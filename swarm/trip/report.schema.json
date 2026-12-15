@@ -68,7 +68,7 @@
     },
     "dose_paths": {
       "properties": {
-        "brief": {"$ref": "#/$defs/brief"},
+        "brief": {"$ref": "#/$defs/briefFields", "required": ["boundaries", "starting_doses"]},
         "ideas": {"items": {"required": ["round"]}}
       }
     }
@@ -135,12 +135,22 @@
     },
     "brief": {
       "$ref": "#/$defs/briefFields",
-      "required": ["boundaries", "starting_doses"]
+      "required": ["boundaries", "starting_doses", "fact_sheet"]
     },
     "briefFields": {
       "type": "object", "additionalProperties": false,
       "required": ["goal", "constraints", "success"],
       "properties": {
+        "fact_sheet": {
+          "type": "array", "minItems": 1,
+          "items": {
+            "type": "object", "additionalProperties": false, "required": ["file", "fact"],
+            "properties": {
+              "file": {"$ref": "#/$defs/line", "not": {"const": "unverified"}},
+              "fact": {"$ref": "#/$defs/line"}
+            }
+          }
+        },
         "boundaries": {"type": "array", "items": {"$ref": "#/$defs/line"}},
         "starting_doses": {
           "type": "object", "minProperties": 1, "maxProperties": 8,

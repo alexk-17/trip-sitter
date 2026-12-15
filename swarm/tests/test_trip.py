@@ -14,7 +14,7 @@ from jsonschema import Draft202012Validator
 
 from trip.backends import codex_reply, invoke
 from trip.cli import main, markdown
-from trip.pipeline import DOSES, OPERATORS, PROMPTS, SCHEMA, run, validate
+from trip.pipeline import DOSES, FACT_SHEET_CHARS, OPERATORS, PROMPTS, SCHEMA, run, validate
 
 REPO = Path(__file__).resolve().parents[1] / "examples/toy-repo"
 
@@ -34,6 +34,7 @@ class Fake:
             await asyncio.sleep(10)
         if phase == "brief":
             reply = dict(goal="ship", constraints="local", success="it works",
+                         fact_sheet=[dict(file="todo.py", fact="has a CLI")],
                          boundaries=["local only"], starting_doses=data["starting_doses"])
         elif phase == "psychonaut":
             assert DOSES[str(data["dose"])] in prompt
@@ -71,7 +72,7 @@ class PipelineTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(fake.peak, 8)
         self.assertEqual([stage for stage, *_ in fake.calls],
                          ["brief"] + ["psychonaut"] * 8 + ["check", "critic", "sitter", "integration"])
-        self.assertEqual([r for _, r, _ in fake.calls if r], [REPO, REPO])
+        self.assertEqual([r for _, r, _ in fake.calls if r], [REPO, REPO, REPO])
         self.assertEqual(fake.calls[0][2]["top_level"], ["todo.py"])
         self.assertIn("critique", fake.calls[-2][2]["ideas"][0])
         self.assertEqual(fake.calls[-1][2]["winner"]["id"], 16)
@@ -83,6 +84,36 @@ class PipelineTests(unittest.IsolatedAsyncioTestCase):
             self.assertIn(card["idea"]["title"], graveyard)
             self.assertIn(f"**reason {14-i}**", graveyard)
         self.assertEqual(graveyard.count("### "), 14)
+
+    async def test_scout_caps_whole_facts_and_shares_them_without_tools(self):
+        facts = [dict(file="todo.py", fact=f"Fact {n} " + "é" * 50) for n in range(20)]
+
+        def change(stage, reply):
+            if stage == "brief":
+                reply["fact_sheet"] = facts
+
+        fake = Fake(change=change)
+        report = await run("weird", REPO, 2, fake, 5)
+        sheet = report["brief"]["fact_sheet"]
+        self.assertTrue(0 < len(sheet) < len(facts))
+        self.assertEqual(sheet, facts[:len(sheet)])
+        self.assertLessEqual(len(json.dumps(sheet)), FACT_SHEET_CHARS)
+        self.assertIn(sheet[0]["fact"], markdown(report))
+        for stage, repo, data in fake.calls:
+            if stage == "psychonaut":
+                self.assertIsNone(repo)
+                self.assertEqual(data["brief"]["fact_sheet"], sheet)
+
+    async def test_scout_requires_real_files_inside_repo(self):
+        for file in ("fantasy.py", "unverified", ".", "../toy-repo/todo.py", str(REPO / "todo.py")):
+            def change(stage, reply):
+                if stage == "brief":
+                    reply["fact_sheet"][0]["file"] = file
+
+            fake = Fake(change=change)
+            with self.subTest(file=file), self.assertRaises(ValueError):
+                await run("weird", REPO, 1, fake, 5)
+            self.assertTrue(all(stage == "brief" for stage, *_ in fake.calls))
 
     async def test_one_mechanism_cannot_fill_keeper_or_wildcard_slots(self):
         def duplicates(stage, rows):
@@ -390,7 +421,7 @@ class BackendTests(unittest.IsolatedAsyncioTestCase):
         async def spawn(*args, cwd, env, **kwargs):
             async def communicate(data):
                 prompt = data.decode()
-                sitter = any(PROMPTS[k] in prompt for k in ("check", "sitter"))
+                sitter = any(PROMPTS[k] in prompt for k in ("brief", "check", "sitter"))
                 self.assertNotIn("UNRELATED_SECRET", env)
                 if sitter:
                     self.assertEqual(cwd, REPO)
@@ -419,7 +450,7 @@ class BackendTests(unittest.IsolatedAsyncioTestCase):
         with patch("trip.backends.asyncio.create_subprocess_exec", spawn):
             await run("test", REPO, 2, partial(invoke, name), 5)
         self.assertEqual(len(homes), 7 if name == "codex" else 0)
-        self.assertEqual(len(empty_dirs), 5)
+        self.assertEqual(len(empty_dirs), 4)
         for directory in homes | empty_dirs:
             self.assertFalse(directory.exists())
 
