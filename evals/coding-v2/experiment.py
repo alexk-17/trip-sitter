@@ -248,15 +248,20 @@ async def main(mode):
             print(sizing)
             save(HERE / "sizing.json", sizing)
     else:
-        queue = iter(schedule())
-
-        async def worker():
-            while not session.stop:
-                job = next(queue, None)
-                if job is None:
-                    return
+        pending = set()
+        for job in schedule():
+            if job[2] == "trip":
+                await asyncio.gather(*pending)
+                pending.clear()
                 await session.run(*job)
-        await asyncio.gather(*(worker() for _ in range(3)))
+            else:
+                pending.add(asyncio.create_task(session.run(*job)))
+                if len(pending) == 4:
+                    done, pending = await asyncio.wait(pending, return_when=asyncio.FIRST_COMPLETED)
+                    await asyncio.gather(*done)
+            if session.stop:
+                break
+        await asyncio.gather(*pending)
     if session.stop:
         raise SystemExit(session.stop)
 

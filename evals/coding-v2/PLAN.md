@@ -37,3 +37,5 @@ Use a clean checkout with both Git objects, Python 3.11 and jsonschema 4.18+, au
 2. Run `python experiment.py main` once. Restarting skips saved successes, product failures and slots with an exhausted transient replacement. Inspect failures before any restart.
 3. Run `python stage.py`, `python verify.py` and `python -m unittest`. The verifier checks pins, reports, attempts, blinded payloads and key, and writes results/costs.json. Tests use only synthetic verdicts in memory.
 4. Send only judge/queue to the judge. After a separate judge returns matching judge/verdicts files in the published format, run `python score.py`. Its direct counts and decisions read from the first arm's perspective.
+
+The first pilot used almost the full 300 seconds. Before main, reserve all four client slots for each default loop to keep other arms' queueing out of its deadline. Drain earlier jobs before each loop. Run up to four other jobs together between loops in the same shuffled order.
