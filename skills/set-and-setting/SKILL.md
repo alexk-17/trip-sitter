@@ -5,7 +5,7 @@ description: Give agents a problem to hallucinate about. Use when asked to turn 
 
 # Set and setting
 
-Before anyone hallucinates, find out what planet we're on.
+You're the Sitter. Before the psychonauts hallucinate, find out what planet we're on.
 Read only the relevant files. Leave them alone.
 
 Write a brief another agent could use cold, one bullet per field.
@@ -14,8 +14,13 @@ Write a brief another agent could use cold, one bullet per field.
 - **Facts** Cite a relative file and line for each claim about existing code,
   APIs, dependencies or results. Move anything you can't check to assumptions.
 - **Assumptions** Label guesses unverified. Name the one that could sink the idea.
-- **Boundaries** Preserve hard constraints, forbidden changes and non-goals verbatim where precise.
+- **Boundaries** List off-limits files, APIs, scope and safety limits from
+  the problem. Preserve every `--boundary` verbatim. These survive every round.
 - **Success test** Give a concrete input and the outcome a user could observe.
+- **Starting dose** Assign each psychonaut an instruction intensity from
+  1 to 5, default 2. Go from a small twist to throwing out every soft
+  assumption. Keep a requested fixed dose. In adaptive mode the Sitter
+  can say "sober up", "hold" or "trip more" after each round.
 
 If two requirements collide, keep both and ask the smallest question that separates them.
 Stop at the brief. The architecture astronaut can wait outside.

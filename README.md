@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/hero.png" width="100%" alt="Trip Sitter. Hallucinate. Make shit up. Keep one agent sober. Explorers pitch ideas, a critic attacks them, and the Sitter checks the repo. Two keepers, one wildcard, the rest in the graveyard.">
+  <img src="docs/hero.png" width="100%" alt="Trip Sitter. Hallucinate. Make shit up. Keep one agent sober. Psychonauts pitch ideas. The Sitter checks the repo and steers them each round. A critic attacks the survivors. Two keepers, one wildcard, the rest in the graveyard.">
 </p>
 
 # Trip Sitter
@@ -8,7 +8,8 @@
 
 Tell your coding agents to invent ideas that don't exist yet. Give them a brief, no tools and no repo access.
 
-A critic tries to break every pitch. Then the Sitter checks the claims against your repo.
+After each round the Sitter checks the repo and tells each psychonaut what to do next.
+Boring? **Trip more.** Broke a hard limit? **Sober up.** Found something good? **Hold.**
 A todo list that chews up finished tasks? Great. A pitch that depends on the physics engine you swear is already in `todo.py`? Straight to the graveyard, cause of death on the headstone.
 
 Trip Sitter is eight skills and a tiny swarm runner for Claude Code and Codex.
@@ -26,12 +27,12 @@ The trip is a metaphor. The repo check is real.
 
 | Phase | Metaphor | What actually happens |
 |---|---|---|
-| Set & setting | Mindset and environment | The ask becomes a brief: goal, limits, assumptions, a success test |
-| Come-up | It starts | Each explorer gets the brief and a different order, like "Hallucinate a new verb." No tools, no repo |
-| Peak | Hallucinate | Everyone makes up features before anyone gets to shoot them down |
-| Bad trip | The fear | A critic names each idea's likeliest failure and the cheapest check for it |
-| The Sitter | The sober friend | Reads the repo read-only, checks every claim, scores each idea, kills the unsupported, keeps one wildcard |
-| Integration | Making sense of it after | A trip report: keepers, one wildcard, the graveyard, and the smallest experiment that could prove the winner wrong |
+| Set & setting | Set the vibe | The Sitter writes the goal, assumptions, boundaries, success test and each psychonaut's starting dose |
+| Come-up | It starts | Each psychonaut gets the brief and a different order, like "Hallucinate a new verb." No tools, no repo |
+| Peak | Make shit up | Two pitches each. The Sitter checks every pitch against the repo and the boundaries |
+| Feedback | Another round? | Each psychonaut gets one line of feedback and its next dose. A boundary crossing is a bad trip and kills the pitch |
+| Bad-trip critic | The fear | When the loop stops, the critic tries to break every survivor. The Sitter ranks what's left |
+| Integration | What survived? | Keepers, a wildcard, the graveyard and the smallest experiment that could prove the winner wrong |
 
 ## Install
 
@@ -72,50 +73,61 @@ Keep the entropy. Lose the rage. Real transcripts for `tilt`, `microdose` and `t
 ### The runner
 
 ```sh
-trip "what feature would make this todo app weirdly delightful?" --repo swarm/examples/toy-repo
+trip "what feature would make this todo app weirdly delightful?" \
+  --repo swarm/examples/toy-repo --psychonauts 4 --dose adaptive \
+  --max-rounds 3 --boundary "Leave the file format alone." --boundary "Stay offline."
 ```
 
-Four explorers hallucinate two ideas each. The critic attacks all eight, the Sitter checks the repo, and you get
-`trip-out/trip-report.md` plus the same thing as JSON. From a [real report](swarm/examples/runs/todo/trip-report.md):
+**Dose is how hard the prompt pushes.** At 1, change one detail. At 2, bend a convention.
+At 3, drop an assumed step. At 4, throw out two assumptions. At 5, get absurd.
+The [five prompts](swarm/trip/doses.json) can drop soft assumptions. Hard limits stick.
 
-```text
-## Keepers
-### 1. The List Has Teeth · inversion
-Novelty 5 · Usefulness 5 · Feasibility 5
-`todo.py` — The done command prints the task title. ASCII chewing and tooth growth are unverified.
+The Sitter takes off-limits files, APIs, scope and safety rules from the problem and every
+`--boundary`. Adaptive starts at 2 by default. After each round, the first matching rule wins
+for each psychonaut.
 
-## Graveyard
-### Done & Bass · recombination
-**One unfinished chore can hold the entire musical payoff hostage.**
-```
+| What came back | Next prompt | Dose |
+|---|---|---|
+| Either pitch crossed a boundary | **Sober up.** Repeat the limits. Bury the offending pitch | −1, floor 1 |
+| A grounded pitch scored at least 3/5 on novelty, usefulness and feasibility | **Hold.** Keep the good bit | Same |
+| Everything else | **Trip more.** Push harder | +1, ceiling 5 |
 
-Flags: `--explorers 1-8`, `--backend codex|claude`, `--budget-seconds 300`, `--brief FILE`, `--out DIR`.
+Stop at the first grounded, in-bounds pitch with **novelty 5/5** and usefulness and feasibility
+both at least 3/5. The critic still gets a shot at it. Otherwise stop after anyone pitches at
+dose 5 or after three rounds, whichever comes first. The clock covers the whole trip.
+
+Open `trip-out/trip-report.md` or `trip-out/trip-report.json` for the dose paths, steers, bad trips
+caught, rounds used, stop reason and every pitch's fate. [Read a real adaptive run](swarm/examples/runs/loop-todo/trip-report.md).
+
+- `--dose adaptive` is the default. Pick `--dose 1` through `--dose 5` to fix the intensity. You still get the feedback.
+- `--psychonauts 1` through `8` (default 4), `--max-rounds 1` through `3` (default 3).
+- `--backend codex|claude`, `--budget-seconds 300`, `--brief FILE`, `--out DIR`.
 
 ## The skills
 
 | Skill | Dose | What it does |
 |---|---|---|
-| `set-and-setting` | prep | Turns a fuzzy ask into a brief with checked repo facts and a success test |
+| `set-and-setting` | prep | The Sitter sets the goal, boundaries, success test and starting doses |
 | `microdose` | everyday | Hallucinate three fixes and a twist, pick one, then do the work |
-| `trip` | full | Hallucinate in parallel, then bring in the critic and the Sitter. Uses the runner if installed, otherwise your agent's own subagents |
+| `trip` | full | Hallucinate in rounds. Uses the runner if installed, otherwise your agent's own subagents |
 | `ego-death` | persona | Hallucinate as a named outsider, then translate one instinct back into code |
 | `bad-trip` | critic | The three likeliest ways each idea fails, and the cheapest check for each |
-| `sitter` | grounding | Checks claims against the repo, scores novelty and usefulness separately, keeps one wildcard |
+| `sitter` | grounding | Checks the repo and boundaries, scores pitches and steers each psychonaut |
 | `integrate` | after | The smallest experiment that could disprove the winner, then a first commit |
 | `tilt` | joke, useful | Rage in, spec out |
 
 ## The Sitter's rules
 
-> The explorers hallucinate. You stay sober. Check their claims against the repo. Kill what only exists in the trip. Keep the graveyard.
+> The psychonauts hallucinate. You stay sober. Check their claims against the repo. Kill what only exists in the trip. Keep the graveyard.
 > — [skills/sitter/SKILL.md](skills/sitter/SKILL.md)
 
-1. **Tell the explorers to hallucinate.** Give them no tools and no repo.
+1. **Tell the psychonauts to hallucinate.** Give them no tools and no repo.
 2. **Never make up evidence.** Check every claim about existing code, APIs, dependencies or results against a real file, or mark it unverified.
 3. **The Sitter is read-only.** A read-only sandbox on Codex; read and search tools only on Claude. Staying inside the repo is an instruction, not yet a wall.
 4. **Novelty and usefulness are scored separately.** Nothing is voted on or summed. Consensus kills the weird ones.
-5. **Exactly one wildcard survives every trip.**
+5. **Reserve one wildcard when at least two pitches survive.** Never bring back a bad trip to fill a slot.
 6. **Every killed idea stays in the report with its cause of death.** The graveyard is half the fun.
-7. **Budget is the safe word.** At most eight explorers, a hard time limit, and a partial report if it runs out.
+7. **Budget is the safe word.** At most eight psychonauts, a hard time limit, and a partial report if it runs out.
 8. **Your CLI, your account.** It runs on your own `codex exec` or `claude -p`. No API keys in this repo.
 
 ## Does yelling at the model help?
