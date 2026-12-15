@@ -28,3 +28,12 @@ Average the three pairwise Jaccard distances between sets of lowercase ASCII alp
 ## Budget and failure policy before pilots
 
 Count both pilots toward a hard 45M generation ceiling. Stop on a backend outage or when an arm's non-transient failure rate exceeds 10% after at least ten initial attempts. Allow one recorded replacement per slot only for timeouts, backend 5xx or missing usage. Format, schema and short-list failures remain missing. Stage all available pairs and list exclusions. With permanent holes, a complete schedule for scoring means verdicts for every staged pair. Exclude both presentations of any unavailable swap and report denominators. Results are conditional on successful output. Withhold conclusions if the graph is disconnected in any project.
+
+## Replay
+
+Use a clean checkout with both Git objects, Python 3.11 and jsonschema 4.18+, authenticated Codex, Git and the published Linux sandbox prerequisites. Use a dedicated disk directory outside the repository for TRIP_CACHE. Run from evals/coding-v2 without existing results or judge files. Preserve the sibling coding directory. Its pinned backend, old generator, prompts, rubric and metrics are imported directly. The harness uses the same Codex command, environment and reply parser with usage capture and timeout cleanup. Generation reserves 300k tokens per in-flight call near the cap. Timeout usage can be missing, so recorded totals are lower bounds in that case.
+
+1. Run `python experiment.py pilot`. Check the projection and freeze sizing.json before main.
+2. Run `python experiment.py main` once. Restarting skips saved successes, product failures and slots with an exhausted transient replacement. Inspect failures before any restart.
+3. Run `python stage.py`, `python verify.py` and `python -m unittest`. The verifier checks pins, reports, attempts, blinded payloads and key, and writes results/costs.json. Tests use only synthetic verdicts in memory.
+4. Send only judge/queue to the judge. After a separate judge returns matching judge/verdicts files in the published format, run `python score.py`. Its direct counts and decisions read from the first arm's perspective.
