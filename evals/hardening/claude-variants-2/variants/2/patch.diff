@@ -1,108 +1,123 @@
 diff --git a/tabulate/__init__.py b/tabulate/__init__.py
-index 12a2950..00b7658 100644
+index 12a2950..273d1df 100644
 --- a/tabulate/__init__.py
 +++ b/tabulate/__init__.py
-@@ -29,7 +29,7 @@ except PackageNotFoundError:
-         __version__ = "unknown"
+@@ -710,6 +710,7 @@ _table_formats = {
+ # "github" is an alias for "pipe": both produce GitHub-flavored Markdown with
+ # alignment colons in the separator row.
+ _table_formats["github"] = _table_formats["pipe"]
++_table_formats["uv"] = _table_formats["grid"]
  
  
--__all__ = ["tabulate", "tabulate_formats", "simple_separated_format"]
-+__all__ = ["tabulate", "tabulate_formats", "simple_separated_format", "sawn"]
+ tabulate_formats = sorted(_table_formats.keys())
+@@ -721,6 +722,7 @@ multiline_formats = {
+     "plain": "plain",
+     "simple": "simple",
+     "grid": "grid",
++    "uv": "uv",
+     "simple_grid": "simple_grid",
+     "rounded_grid": "rounded_grid",
+     "heavy_grid": "heavy_grid",
+@@ -2286,6 +2288,10 @@ def tabulate(
+     if tablefmt == "rst":
+         list_of_lists, headers = _rst_escape_first_column(list_of_lists, headers)
  
- # minimum extra space in headers
- MIN_PADDING = 2
-@@ -2462,6 +2462,51 @@ def tabulate(
++    uv_counts = None
++    if tablefmt == "uv":
++        list_of_lists, headers, uv_counts = _uv_reveal(list_of_lists, headers)
++
+     # PrettyTable formatting does not use any extra padding.
+     # Numbers are not parsed and are treated the same as strings for alignment.
+     # Check if pretty is the format being used and override the defaults so it
+@@ -2450,7 +2456,7 @@ def tabulate(
+     rowaligns = _expand_iterable(rowalign, len(rows), ra_default)
+     _reinsert_separating_lines(rows, separating_lines)
+ 
+-    return _format_table(
++    output = _format_table(
+         tablefmt,
+         headers,
+         aligns_headers,
+@@ -2460,6 +2466,43 @@ def tabulate(
+         is_multiline,
+         rowaligns=rowaligns,
      )
++    if uv_counts is not None:
++        output = output + "\n" + _uv_caption(uv_counts)
++    return output
++
++
++_UV_MARKERS = (
++    (" ", "⍽", "nbsp"),
++    ("​", "¦", "zwsp"),
++    ("\t", "→", "tab"),
++)
++
++
++def _uv_reveal(list_of_lists, headers):
++    counts = {name: 0 for _, _, name in _UV_MARKERS}
++
++    def reveal(cell):
++        if not isinstance(cell, str):
++            return cell
++        for hidden, marker, name in _UV_MARKERS:
++            n = cell.count(hidden)
++            if n:
++                counts[name] += n
++                cell = cell.replace(hidden, marker)
++        return cell
++
++    new_rows = [[reveal(c) for c in row] for row in list_of_lists]
++    new_headers = [reveal(h) for h in headers]
++    return new_rows, new_headers, counts
++
++
++def _uv_caption(counts):
++    parts = [
++        f"{marker} {name} ×{counts[name]}"
++        for _, marker, name in _UV_MARKERS
++        if counts[name]
++    ]
++    return "UV: " + (" · ".join(parts) if parts else "nothing hidden")
  
  
-+_SAW_LINE = "≈≈ saw ≈≈"
-+
-+
-+def sawn(rows, headers=(), width=40, **kw):
-+    """Saw a wide table into stacked chunks that fit `width`.
-+
-+    The first column repeats in every chunk as the row key, and each chunk
-+    is rendered by tabulate() with the extra keyword arguments.
-+
-+    >>> print(sawn([["a", 1, 2]], ["k", "x", "y"], width=8))
-+    k      x
-+    ---  ---
-+    a      1
-+    ≈≈ saw ≈≈
-+    k      y
-+    ---  ---
-+    a      2
-+
-+    """
-+    rows = [list(r) for r in rows]
-+    headers = list(headers)
-+    ncols = max([len(headers)] + [len(r) for r in rows])
-+    if ncols <= 1:
-+        return tabulate(rows, headers, **kw)
-+
-+    def render(cols):
-+        sub_rows = [[r[i] if i < len(r) else None for i in cols] for r in rows]
-+        sub_headers = [headers[i] if i < len(headers) else "" for i in cols] if headers else ()
-+        return tabulate(sub_rows, sub_headers, **kw)
-+
-+    def fits(text):
-+        return max((_visible_width(line) for line in str(text).splitlines()), default=0) <= width
-+
-+    chunks = []
-+    current = [0]
-+    for i in range(1, ncols):
-+        if len(current) == 1 or fits(render(current + [i])):
-+            current.append(i)
-+        else:
-+            chunks.append(current)
-+            current = [0, i]
-+    chunks.append(current)
-+    return f"\n{_SAW_LINE}\n".join(str(render(cols)) for cols in chunks)
-+
-+
  def _expand_numparse(disable_numparse, column_count):
-     """
-     Return a list of bools of length `column_count` which indicates whether
 diff --git a/test/test_output.py b/test/test_output.py
-index ea3da87..1843470 100644
+index ea3da87..9b93407 100644
 --- a/test/test_output.py
 +++ b/test/test_output.py
-@@ -4,7 +4,7 @@ from decimal import Decimal
- 
- from pytest import mark
- 
--from tabulate import SEPARATING_LINE, simple_separated_format, tabulate
-+from tabulate import SEPARATING_LINE, sawn, simple_separated_format, tabulate
- 
- from common import assert_equal, check_warnings, raises, skip
- 
-@@ -24,6 +24,29 @@ def test_plain():
+@@ -571,6 +571,34 @@ def test_grid():
      assert_equal(expected, result)
  
  
-+def test_sawn_halves():
-+    "Output: sawn() splits a wide table into stacked chunks keyed by column 1"
-+    rows = [
-+        ["alice", 1200000, 1350000, 1410000, 1525000],
-+        ["bob", 980000, 1010000, 1105000, 1190000],
-+    ]
++def test_uv_reveals_invisibles():
++    "Output: uv marks hidden characters and counts them"
 +    expected = "\n".join(
 +        [
-+            "name         q1       q2",
-+            "------  -------  -------",
-+            "alice   1200000  1350000",
-+            "bob      980000  1010000",
-+            "≈≈ saw ≈≈",
-+            "name         q3       q4",
-+            "------  -------  -------",
-+            "alice   1410000  1525000",
-+            "bob     1105000  1190000",
++            "+---------+-------+",
++            "| item    |   qty |",
++            "+=========+=======+",
++            "| fig⍽jam |     3 |",
++            "+---------+-------+",
++            "| pe¦ar   |     7 |",
++            "+---------+-------+",
++            "UV: ⍽ nbsp ×1 · ¦ zwsp ×1",
 +        ]
 +    )
-+    result = sawn(rows, headers=["name", "q1", "q2", "q3", "q4"], width=30)
++    rows = [["fig jam", 3], ["pe​ar", 7]]
++    result = tabulate(rows, ["item", "qty"], tablefmt="uv")
 +    assert_equal(expected, result)
 +
 +
- def test_plain_headerless():
-     "Output: plain without headers"
-     expected = "\n".join(["spam   41.9999", "eggs  451"])
++def test_uv_borders_align_with_glyphs():
++    "Output: uv table lines share one display width"
++    rows = [["a\tb c", "x"], ["​", "yy "]]
++    result = tabulate(rows, ["col one", "two"], tablefmt="uv")
++    table_lines = result.splitlines()[:-1]
++    assert_equal(1, len({len(line) for line in table_lines}))
++    assert_equal("UV: ⍽ nbsp ×3 · ¦ zwsp ×1 · → tab ×1", result.splitlines()[-1])
++
++
+ def test_grid_wide_characters():
+     "Output: grid with wide characters in headers"
+     try:

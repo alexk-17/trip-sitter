@@ -1,83 +1,109 @@
 diff --git a/tabulate/__init__.py b/tabulate/__init__.py
-index 12a2950..ac79820 100644
+index 12a2950..30ccc7d 100644
 --- a/tabulate/__init__.py
 +++ b/tabulate/__init__.py
-@@ -29,7 +29,7 @@ except PackageNotFoundError:
-         __version__ = "unknown"
+@@ -712,7 +712,9 @@ _table_formats = {
+ _table_formats["github"] = _table_formats["pipe"]
  
  
--__all__ = ["tabulate", "tabulate_formats", "simple_separated_format"]
-+__all__ = ["tabulate", "tabulate_formats", "simple_separated_format", "proofstitch"]
+-tabulate_formats = sorted(_table_formats.keys())
++_audition_takes = ("plain", "simple", "grid", "rounded_outline", "pipe")
++
++tabulate_formats = sorted(list(_table_formats.keys()) + ["audition"])
  
- # minimum extra space in headers
- MIN_PADDING = 2
-@@ -832,6 +832,32 @@ def simple_separated_format(separator):
+ # The table formats for which multiline cells will be folded into subsequent
+ # table rows. The key is the original format specified at the API. The value is
+@@ -2237,6 +2239,36 @@ def tabulate(
+     if tabular_data is None:
+         tabular_data = []
+ 
++    if isinstance(tablefmt, str) and tablefmt == "audition":
++        if iter(tabular_data) is tabular_data:
++            tabular_data = list(tabular_data)
++        if headers is not None and not isinstance(headers, str) and iter(headers) is headers:
++            headers = list(headers)
++        options = dict(
++            floatfmt=floatfmt,
++            intfmt=intfmt,
++            numalign=numalign,
++            stralign=stralign,
++            missingval=missingval,
++            showindex=showindex,
++            disable_numparse=disable_numparse,
++            colglobalalign=colglobalalign,
++            colalign=colalign,
++            preserve_whitespace=preserve_whitespace,
++            maxcolwidths=maxcolwidths,
++            headersglobalalign=headersglobalalign,
++            headersalign=headersalign,
++            rowalign=rowalign,
++            maxheadercolwidths=maxheadercolwidths,
++            break_long_words=break_long_words,
++            break_on_hyphens=break_on_hyphens,
++        )
++        takes = []
++        for number, name in enumerate(_audition_takes, 1):
++            table = tabulate(tabular_data, headers, tablefmt=name, **options)
++            takes.append(f"── take {number}: {name} ──\n{table}")
++        return "\n\n".join(takes)
++
+     list_of_lists, headers, headers_pad = _normalize_tabular_data(
+         tabular_data, headers, showindex=showindex
      )
- 
- 
-+def proofstitch(rows, headers=(), pair=(1, 2), **kw):
-+    """Render rows with an up-arrow under the first character where the paired cells differ."""
-+    left, right = pair
-+    rows = [list(row) for row in rows]
-+    ncols = max((len(row) for row in rows), default=0)
-+    out = []
-+    for row in rows:
-+        out.append(row)
-+        if max(left, right) >= len(row):
-+            continue
-+        a, b = str(row[left]), str(row[right])
-+        if a == b:
-+            continue
-+        idx = next((i for i, (x, y) in enumerate(zip(a, b)) if x != y), min(len(a), len(b)))
-+        marker = [""] * len(row)
-+        marker[right] = " " * idx + "↑"
-+        out.append(marker)
-+    colalign = list(kw.pop("colalign", None) or [])
-+    colalign += ["global"] * (ncols - len(colalign))
-+    if ncols > max(left, right):
-+        colalign[left] = colalign[right] = "left"
-+    # leading spaces position the arrow, so they must survive alignment
-+    kw.setdefault("preserve_whitespace", True)
-+    return tabulate(out, headers, colalign=colalign, **kw)
-+
-+
- def _isnumber_with_thousands_separator(string):
-     """
-     >>> _isnumber_with_thousands_separator(".")
 diff --git a/test/test_output.py b/test/test_output.py
-index ea3da87..f1c432d 100644
+index ea3da87..adbd5ae 100644
 --- a/test/test_output.py
 +++ b/test/test_output.py
-@@ -4,7 +4,7 @@ from decimal import Decimal
- 
- from pytest import mark
- 
--from tabulate import SEPARATING_LINE, simple_separated_format, tabulate
-+from tabulate import SEPARATING_LINE, proofstitch, simple_separated_format, tabulate
- 
- from common import assert_equal, check_warnings, raises, skip
- 
-@@ -237,6 +237,23 @@ def test_simple():
+@@ -3349,3 +3349,52 @@ def test_break_on_hyphens():
+     expected = "h1    h2    h3\n----  ----  ----\nfoo-  bar-  foo-\nbar   bar   foo"
+     result = tabulate(test_table, table_headers, maxcolwidths=5, break_on_hyphens=True)
      assert_equal(expected, result)
- 
- 
-+def test_proofstitch_caret():
-+    "Output: proofstitch marks the first mismatched character in the right-hand column"
++
++
++def test_audition_contact_sheet():
++    "Output: audition renders one table in five formats under slate lines"
 +    expected = "\n".join(
 +        [
-+            "k    want     got    ",
-+            "---  -------  -------",
-+            "sku  AB-1047  AB-1074",
-+            " " * 19 + "↑ ",
-+            "id   x1       x1     ",
++            "── take 1: plain ──",
++            "  a    b",
++            "  1    2",
++            "",
++            "── take 2: simple ──",
++            "  a    b",
++            "---  ---",
++            "  1    2",
++            "",
++            "── take 3: grid ──",
++            "+-----+-----+",
++            "|   a |   b |",
++            "+=====+=====+",
++            "|   1 |   2 |",
++            "+-----+-----+",
++            "",
++            "── take 4: rounded_outline ──",
++            "╭─────┬─────╮",
++            "│   a │   b │",
++            "├─────┼─────┤",
++            "│   1 │   2 │",
++            "╰─────┴─────╯",
++            "",
++            "── take 5: pipe ──",
++            "|   a |   b |",
++            "|----:|----:|",
++            "|   1 |   2 |",
 +        ]
 +    )
-+    result = proofstitch(
-+        [["sku", "AB-1047", "AB-1074"], ["id", "x1", "x1"]], ["k", "want", "got"]
-+    )
++    result = tabulate([[1, 2]], headers=["a", "b"], tablefmt="audition")
 +    assert_equal(expected, result)
 +
 +
- def test_simple_with_sep_line():
-     "Output: simple with headers and separating line"
-     expected = "\n".join(
++def test_audition_takes_match_solo():
++    "Output: each audition take is byte-identical to its solo rendering"
++    takes = ["plain", "simple", "grid", "rounded_outline", "pipe"]
++    result = tabulate(iter(_test_table), _test_table_headers, tablefmt="audition")
++    expected = "\n\n".join(
++        f"── take {n}: {name} ──\n"
++        + tabulate(_test_table, _test_table_headers, tablefmt=name)
++        for n, name in enumerate(takes, 1)
++    )
++    assert_equal(expected, result)

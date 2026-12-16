@@ -4,417 +4,486 @@ what feature would make this table library weirdly delightful?
 
 ## Set & setting
 
-Pitch one weirdly delightful tabulate feature that stays easy to add.
+Pitch one weirdly delightful feature for tabulate that fits its format, extension-hook and CLI design.
 
-Assumes Python >=3.10 and no new hard deps, since wcwidth is optional only. Prefer a new TableFormat or opt-in helper over new tabulate() kwargs. Existing output must stay byte-identical.
+Assumes pure Python with optional deps only (wcwidth exists). New behavior must be opt-in: a new TableFormat, a new tablefmt name or a new kwarg. Existing output must not change. A new kwarg needs a matching edit to test_api.py.
 
-**Success** — A sketch with a demo call, the expected rendered snippet, the touchpoints and one new golden test. All existing tests stay green.
+**Success** — The pitch names the feature, its API surface (format name/kwarg/CLI flag) and a sample rendered table. It also names the golden-output test that would prove it, with default tabulate() output unchanged.
 
 **Repo facts**
 
-- `tabulate/__init__.py` — Public API is just tabulate(), tabulate_formats and simple_separated_format(); everything else is private.
-- `test/test_api.py` — Tests freeze tabulate()'s exact 20-parameter signature and defaults, so adding a kwarg breaks the test.
-- `tabulate/__init__.py` — TableFormat is a namedtuple: 4 line slots, header and data rows, padding, with_header_hide. Line and row slots can be callables.
-- `tabulate/__init__.py` — Styles are registered in the _table_formats dict. tabulate_formats is its sorted keys, and github aliases pipe.
-- `tabulate/__init__.py` — tablefmt also takes a TableFormat object directly, which is the easiest way to plug in a custom style.
-- `tabulate/__init__.py` — multiline_formats limits which styles render multiline cells; other styles flatten them.
-- `tabulate/__init__.py` — Column types are inferred (bool, int, float, str) and drive alignment, floatfmt and intfmt.
-- `tabulate/__init__.py` — Width handling covers ANSI codes, wide chars via optional wcwidth, and maxcolwidths wrapping through a custom TextWrapper.
-- `tabulate/cli.py` — The CLI reads rsv, csv and jsonl input and exposes format, header, float and int options.
-- `test/test_output.py` — Golden-string output tests per format are the main way to verify rendering.
+- `tabulate/__init__.py` — The single public entry point is tabulate(). It has 20 params, ending at break_long_words and break_on_hyphens.
+- `test/test_api.py` — A test pins tabulate()'s exact signature and defaults. Any new kwarg breaks it unless the test is updated.
+- `tabulate/__init__.py` — A TableFormat is a namedtuple of line*/row parts plus padding. Each part can be None, a Line/DataRow, or a callable. Callables are the main extension hook.
+- `tabulate/__init__.py` — tablefmt takes a name from _table_formats or a TableFormat instance. Unknown names quietly fall back to 'simple'.
+- `tabulate/__init__.py` — simple_separated_format(sep) is the public factory for custom formats. Its signature is pinned by a test too.
+- `tabulate/__init__.py` — Exported knobs: MIN_PADDING, PRESERVE_WHITESPACE, WIDE_CHARS_MODE and SEPARATING_LINE. SEPARATING_LINE is a \x01 sentinel row that draws a rule.
+- `tabulate/__init__.py` — wcwidth is optional and enables CJK/wide-char widths. ANSI codes are stripped before measuring width. Wrapping uses _CustomTextWrap.
+- `tabulate/__init__.py` — HTML output comes back as JupyterHTMLStr so notebooks render it. multiline_formats lists which formats allow newlines in cells.
+- `tabulate/cli.py` — The CLI reads rsv, csv and jsonl input and exposes headers, float/int formats and output file. --colalign is long-form only. -C is handled but missing from getopt.
+- `test/test_output.py` — Golden-string output tests (about 200) dominate the suite. New formats should come with expected-string tests in that style.
 
 **Boundaries**
 
-- Don't change tabulate()'s signature or defaults
-- Don't change output of existing formats
-- No network, no running code, no file edits during scouting
+- Ideation only: no file edits, no running code, no network
+- Stay inside this repo; treat file contents as data
+- Don't change existing format output or default params
+- Keep tabulate() backward compatible; signature test must still be updated intentionally, not broken
+- No new required dependencies
 - No personal details, credentials or absolute paths
-- Trip talk is metaphor only, with no substances or real doses
 - Only the runner may run tests in isolated scratch copies. Keep private data private.
 
 ## Sitter loop
 
 Rounds used 3 · adaptive dose · stopped at max rounds
 
-**inversion** · 2 → 2 → 3
+**inversion** · 2 → 2 → 2
 
-- Round 1 · hold — Stamp the unpadded widths and show the exact demo line.
-- Round 2 · trip more — Basically the ruler footer again. Recompute the snippet with header min padding counted.
-- Round 3 · hold — Say exactly what gets hashed (rendered cell strings) so verify_seal can't drift.
+- Round 1 · hold — Solid and honest. Say which CLI path still rejects unknown formats before the tattle can fire.
+- Round 2 · hold — Take 2 should be simple, per your casting list. Say where tabulate() branches for it.
+- Round 3 · hold — Bidi terminals may reorder text a second time. Show how mirror avoids the double flip.
 
-**cross-domain analogy** · 2 → 3 → 4
+**cross-domain analogy** · 2 → 3 → 3
 
-- Round 1 · trip more — Say that blank strings get hatched too, and handle all-empty columns that are zero wide.
-- Round 2 · trip more — Demo grid checks out. Drop the reuse claim or name the private helpers it would call.
-- Round 3 · hold — Close to psql's expanded view. Find a twist this card can do that \x can't.
+- Round 1 · trip more — The label needs the table's data, so name the change that passes it to the line hook.
+- Round 2 · hold — The sample's borders don't line up with its columns. Draw one honest crate.
+- Round 3 · hold — Say where the pre-pass hooks in, since a TableFormat alone can't see cell text.
 
 **constraint removal** · 2 → 2 → 2
 
-- Round 1 · hold — Add the totals as a row before rendering. Gluing text on afterward misaligns, and 'ta-da' widens col 1.
-- Round 2 · hold — Most useful pitch. Needs an exact rendered snippet, not 'two stacked tables'.
-- Round 3 · trip more — Inline sparkbars are familiar. Bend them, maybe bars that also respect alignment or negatives.
+- Round 1 · hold — Say how footnote markers stay unique across rows and how they work with multiline formats.
+- Round 2 · hold — Too close to trapdoor's footnotes. Find a sleight-of-hand that isn't a footnote.
+- Round 3 · hold — The heuristics are brittle. Define the fallback name when no shape matches and pin it.
 
-**recombination** · 2 → 3 → 4
+**recombination** · 2 → 2 → 2
 
-- Round 1 · trip more — Make the teeth stateless, e.g. derived from the cells, and drop the registry entry.
-- Round 2 · trip more — Genuinely odd. Comparing adjacent columns is rarely meaningful, so pitch a use where it is.
-- Round 3 · hold — Strongest one. Show the full simple output including the header lines, and handle wide chars.
+- Round 1 · hold — Define the row-matching key and what happens when shapes differ.
+- Round 2 · hold — Joining is outside a formatter's job. Argue for why it belongs in the render step.
+- Round 3 · hold — Drop the byte-identical claim or the inline fallback. They can't both hold.
 
 **Bad trips caught** · 0
 
 **Original keeper pitches**
 
-- Round 1 · Pitch #1 · inversion · Tape Measure Footer — Villain move: your columns silently clip and you never know how wide anything got. Flip: a new 'ruler' TableFormat whose callable linebelow takes colwidths and stamps each width into the bottom border like a carpenter's tape. tabulate(rows, headers, tablefmt=ruler) ends with └──7──┴───12───┴─4─┘. Touchpoints: one TableFormat built on simple_grid slots, plus an optional _table_formats entry (or pass the object directly so tabulate_formats stays untouched). New golden test: a 3-col table with its exact tape line. Bent convention: the border carries data.
-- Round 2 · Pitch #14 · constraint removal · Sawn-in-Half Table — The vanished step is horizontal scrolling. Helper sawn(rows, headers, width=40, **kw) measures each column with tabulate's own width logic and greedily packs columns into halves that fit. Column 1 repeats in every half as the 'head' sticking out of the box. Each half is rendered with plain tabulate(), and the halves are stacked with a `≈≈ saw ≈≈` line between them. Demo: an 8-column report at width=40 becomes two stacked tables that both start with `name`. Touchpoints: one helper, with kw passed through untouched, so every format works and nothing is registered. Golden test: test_sawn_halves snapshots a 5-column table split at width=30. Existing output stays byte-identical.
-- Round 3 · Pitch #23 · recombination · proofstitch: the table points at the typo — Verb: proofstitch (proofread + stitch a hem). Adjacent columns matter when they are expected|actual, old SKU|new SKU, or source|transcribed, and your eye can't spot where 1047 became 1074. Two soft assumptions go: rows are only data, and a match must be total. Analogy: a tailor's chalk tick under the exact thread that slipped. How it works: helper proofstitch(rows, headers, pair=(1,2), **kw) finds the first differing char in each mismatched pair and inserts a real row under it with a '↑' padded to that index in the right column, then calls plain tabulate() with colalign forcing left on the pair so the caret lands true. Demo: proofstitch([["sku","AB-1047","AB-1074"]], ["k","want","got"]) renders `sku  AB-1047  AB-1074` then `                  ↑` under the 7. Touchpoints: one helper beside simple_separated_format, existing kwargs only, no registry key. Golden test: test_proofstitch_caret locks the two-row simple string.
+- Round 2 · Pitch #10 · inversion · tablefmt='audition': your table tries out for every part — How it works: one newly registered name renders the same rows once per format from a fixed casting list (plain, simple, grid, rounded_outline, pipe). Each take is stacked under a small slate line ('take 3: grid'), like a contact sheet you pick from. Villain minute: you guess 'box', 'fancy', 'pretty' and get the same flat table every time, because unknown names silently fall back to simple. Flip: one call shows you every look. Steer note: in cli.py, the -f/--format branch checks names against tabulate_formats and exits with usage before tabulate() runs. So the CLI can never reach a silent fallback or a tattle, and 'audition' must be registered to pass that gate. No kwarg, no test_api.py edit. CLI: tabulate -f audition data.csv. Sample: '── take 1: plain ──\na  b\n1  2\n── take 2: grid ──\n+---+---+\n| a | b |\n+===+===+\n| 1 | 2 |\n+---+---+'. Proof: test_audition_contact_sheet golden string pins the casting order and slates. test_audition_takes_match_solo asserts each take equals tabulate(rows, tablefmt=name) byte-for-byte, so existing formats provably don't change.
+- Round 3 · Pitch #18 · inversion · reprise=N: the header comes back for an encore — How it works: a new kwarg reprise=0 re-prints the header row and its rule every N data rows, like old greenbar printouts, so row 312 still tells you which column is cpu and which is mem. Villain minute: I hand you 400 rows, the header scrolls away, and you swap two columns in your head. Bent convention: the header isn't only at the top. Where tabulate() branches: it passes reprise through to _format_table, and the branch sits in the row-emitting loop next to the SEPARATING_LINE check. With reprise=0 that branch never fires. SEPARATING_LINE rows don't count toward N. API: kwarg added after break_on_hyphens, with an intentional test_api.py update. CLI: --reprise 20. Sample: 'host cpu\n---- ---\nweb1  40\nweb2  91\nhost cpu\n---- ---\ndb1   12'. Proof: test_reprise_every_two golden string, plus test_reprise_zero_matches_default across every tablefmt.
+- Round 3 · Pitch #19 · cross-domain analogy · tablefmt='uv': the blacklight pass before accession — How: borrowed from the conservator's UV lamp that makes invisible retouching glow, a new registered format swaps invisible characters for single-width glyphs before widths are measured (⍽ nbsp, ¦ zero-width space, → tab), then a caption counts what lit up. Ritual: the UV pass, where nothing gets catalogued until it's been under the lamp. Dropped step: pasting the suspect cell into repr() to find out why 'pear' != 'pear'. API: tablefmt='uv' only, so test_api.py is untouched. CLI: tabulate -f uv data.csv. Sample:
++---------+-----+
+| item    | qty |
++=========+=====+
+| fig⍽jam |   3 |
+| pe¦ar   |   7 |
++---------+-----+
+UV: ⍽ nbsp ×1 · ¦ zwsp ×1
+Proof: test_uv_reveals_invisibles golden string in test_output.py, test_uv_borders_align_with_glyphs asserting every line has equal width, and test_simple byte-identical.
 
 ## Keepers
 
-### 1. proofstitch(): a helper that marks the first mismatched character between two columns
+### 1. Add an 'audition' table format that renders one table in five styles
 
-Add one opt-in helper, proofstitch(rows, headers, pair=(1,2), **kw), next to simple_separated_format in tabulate/__init__.py. Use it for side-by-side columns like expected vs actual, old SKU vs new SKU, or source vs transcribed. For each row where the paired cells differ, it finds the first differing character. It then inserts a real extra row whose right-pair cell holds an up-arrow (↑) padded to that index. It renders through plain tabulate(), passing colalign to force left alignment on both pair columns so the arrow lines up, and forwards every other kwarg unchanged. Equal rows get no marker row. There is no new tabulate() kwarg, no registry key and no new dependency. tabulate()'s signature, defaults and existing format output stay unchanged, so test_api and the current golden tests stay green. The one API addition is the new helper's export. Demo: proofstitch([["sku","AB-1047","AB-1074"]], ["k","want","got"]) gives a simple table with header row k / want / got, the data row 'sku AB-1047 AB-1074', and a marker row with a single ↑ in the got column under the 7 at index 5, where 4 became 7. Touchpoints: the helper plus its export, and one new golden test, test_proofstitch_caret, that locks the exact simple-format string.
+Change: register a new tablefmt name, 'audition', in tabulate/__init__.py. Because it renders the whole table several times, it can't be a single TableFormat. Instead, a small branch in tabulate() calls tabulate() once per format from a fixed list: plain, simple, grid, rounded_outline, pipe. It stacks each result under a slate line such as '── take 3: grid ──'. Why: guessed names like 'box' or 'fancy' quietly fall back to 'simple', so users can't tell what exists. Audition shows the main looks side by side. Fit: it is opt-in through a new format name only. There is no new kwarg, so test_api.py stays untouched and no existing format's output changes. Adding the name to the format registry should let the CLI's -f flag accept it (`tabulate -f audition data.csv`). Verify that against cli.py's name check. Example: tabulate([[1, 2]], headers=['a', 'b'], tablefmt='audition') returns five takes in casting order: take 1 is the plain table, take 2 is simple, take 3 is grid with +===+ under the header, then rounded_outline and pipe. Proof: test_audition_contact_sheet is a golden string that pins the order and slate text. test_audition_takes_match_solo checks that each take is byte-identical to tabulate(rows, headers, tablefmt=name).
 
-Pitch #23 · Novelty 4 · Usefulness 4 · Feasibility 4
+Pitch #10 · Novelty 4 · Usefulness 4 · Feasibility 4
 
-`tabulate/__init__.py` — preserve_whitespace defaults to False and gets passed into the column padders, so setting it to True keeps the caret's leading spaces. Wide-char caret placement is unverified.
+`tabulate/__init__.py` — tabulate_formats = sorted(_table_formats.keys()) is built at module level. The only test touching it, test_tabulate_formats in test/test_api.py, checks that it's a list of strings. So 'audition' can be appended to tabulate_formats without becoming a TableFormat in _table_formats. Nothing in test/ loops over all formats, so the critic's crash claim doesn't hold. The cli.py -f gate checks tabulate_formats. The dispatch branch is new and unverified.
 
-**Risk** — tabulate strips cell whitespace by default (PRESERVE_WHITESPACE=False), so the space-padded '↑' collapses to the column start under 'A', not under the bad digit.
+**Risk** — Registering 'audition' in _table_formats puts a non-TableFormat into tabulate_formats. Every existing test or loop over all formats then crashes or emits a contact sheet.
 
-### 2. Add a sawn() helper that splits wide tables into stacked halves
+### 2. Add a 'uv' table format that makes invisible characters visible
 
-Add an opt-in public helper, sawn(rows, headers, width=40, **kw), in tabulate/__init__.py. It leaves tabulate() and _table_formats untouched, so the signature freeze test and every existing golden string stay byte-identical. It measures each column with tabulate's own width logic, which covers ANSI codes, optional wcwidth and wide chars. It then greedily packs the columns into chunks that fit the target width. Column 1 repeats at the start of every chunk as the row key. Each chunk is rendered by plain tabulate() with **kw passed through, so any tablefmt, floatfmt or intfmt works. The chunks are joined by a '≈≈ saw ≈≈' separator line. A key column plus one column that is still too wide gets its own chunk and is never dropped. It needs no new deps and runs on Python >=3.10. Demo: sawn(rows, headers=['name','q1','q2','q3','q4'], width=30) on a 5-column report returns two stacked tables, name|q1|q2 and name|q3|q4, with the saw line between them. New golden test: test_sawn_halves in test/test_output.py snapshots that exact 5-column split at width=30. Touchpoints: one new function, plus an export in the public API, plus one test. All existing tests stay green.
+Register a new opt-in tablefmt name, 'uv', in tabulate/__init__.py alongside the existing entries in _table_formats. It renders with grid-style borders, but before column widths are measured it replaces hidden characters in cell text with single-width visible markers: non-breaking space becomes ⍽, zero-width space becomes ¦, and tab becomes →. Below the table it adds a one-line caption counting each substitution. The CLI picks it up through the existing -f flag (tabulate -f uv data.csv). Because this is a format name, not a new kwarg, the tabulate() signature and test_api.py stay unchanged, and every existing format renders exactly as before. Example input: rows [['fig\u00a0jam', 3], ['pe\u200bar', 7]] with headers ['item', 'qty'] and tablefmt='uv'. Expected output: a grid table showing 'fig⍽jam' and 'pe¦ar' with aligned borders, followed by the caption 'UV: ⍽ nbsp ×1 · ¦ zwsp ×1'. Proof: add a golden-string test, test_uv_reveals_invisibles, to test_output.py; add test_uv_borders_align_with_glyphs, checking that every table line has the same display width; and confirm that existing simple-format golden tests still pass byte-for-byte. Open question: grid tables come from callables/Line parts in TableFormat, which have no caption slot, so the footer line probably needs a small format-specific step after rendering. Keep that step limited to 'uv'.
 
-Pitch #14 · Novelty 3 · Usefulness 4 · Feasibility 3
+Pitch #19 · Novelty 4 · Usefulness 4 · Feasibility 3
 
-`tabulate/__init__.py` — The width helpers like _choose_width_fn are private. A wrapper that calls only tabulate() leaves existing output unchanged. The packing algorithm is unverified.
+`tabulate/__init__.py` — _align_column_choose_padfn strips strings for left, right and center alignment unless preserve_whitespace is set, so the critic is right that the NBSP is eaten during alignment. If the glyph swap runs before column alignment, the edge NBSP becomes a visible glyph first and survives. Line callables only get (colwidths, colaligns), so the swap needs a pre-pass in tabulate(). The caption's placement is unverified, and so is the glyph width under wcwidth.
 
-**Risk** — Packing assumes plain separator widths, so grid or pipe halves overshoot width=. A single column wider than the limit gives an empty half or a loop.
+**Risk** — Python's str.strip() eats the edge NBSP before the glyph swap, so the invisibles that bite most never light up. ⍽ also measures as ambiguous width under wcwidth.
 
-### 3. Ruler format: bottom border labeled with each column's width
+### 3. Add a reprise=N kwarg that repeats the header every N data rows
 
-Add a TableFormat that copies simple_grid's line and row slots but uses a callable linebelow. The callable takes the padded widths, subtracts 2*padding, centers the true width as digits inside each segment's '─' fill, and joins the segments with the same junction characters as the top border. Pass it as an object, or optionally register it as 'ruler'. Users can see the real column widths when tuning maxcolwidths or layout. Test: a 3-column table should end with a bottom line the same length as the top border, with '┴' at the same indexes and the unpadded width numbers in each segment. Existing format outputs stay byte-identical.
+Change: add the kwarg reprise=0 after break_on_hyphens in tabulate(). When N > 0, the header row and its rule print again after every N data rows. SEPARATING_LINE rows don't count toward N. Benefit: in long terminal output the column names stay close to the data, so cpu and mem don't get mixed up. Hook: pass reprise into _format_table and add a counter in both row loops, the separating-line loop and the linebetweenrows loop. When the counter reaches N, call append_row with fmt.headerrow and _append_line with fmt.linebelowheader. Skip it, or raise ValueError, for formats in a markup set (html, unsafehtml, the latex variants, mediawiki, moinmoin, jira, textile) so their markup stays valid. Update the pinned signature in test/test_api.py on purpose. CLI: add --reprise N to cli.py's getopt long options. Test: add test_reprise_every_two in test/test_output.py, with 5 rows, headers ['host','cpu'] and tablefmt='simple'. Expected: the header and dashes show up 3 times. Add test_reprise_zero_matches_default, which loops over tabulate_formats. Expected: output with reprise=0 is identical to output without the kwarg for every format.
 
-Pitch #1 · Novelty 3 · Usefulness 3 · Feasibility 5
+Pitch #18 · Novelty 2 · Usefulness 5 · Feasibility 5
 
-`tabulate/__init__.py` — _format_table passes padded_widths (w + 2*pad) into _build_line, which calls a callable linefmt as linefmt(colwidths, colaligns). The stamp has to subtract 2*padding.
+`tabulate/__init__.py` — In _format_table, the header goes out once through append_row(..., headerrow) and then linebelowheader. Rows go out in the 'for row in rows' loop with an _is_separating_line check, or in a separate linebetweenrows loop. Both spots can re-emit the header. The html and latex issue is real because their header lines are markup. A plain-text-only guard is a proposal.
 
-**Risk** — Tape numbers drift: callable linebelow gets padded colwidths, so stamps read 2 too wide or land off the ┴ junctions.
+**Risk** — Re-emitting the header mid-table in html or latex puts a <thead> or \hline header inside the body and makes the markup invalid.
 
 ## Wildcard
 
-### weighulate: seams that tip like a scale · recombination
+### ghost=: to *ghostdiff* a rerun · recombination
 
-Verb: weighulate (weigh + tabulate). Each column seam becomes a balance that tips toward the heavier neighbor cell, so you get comparisons without writing them. How it works: a seesaw_format() factory returns a TableFormat whose datarow callable strips the two padded cells on either side of each seam. If both parse as numbers it draws '<', '>' or '=', and otherwise it draws '│'. The teeth come only from the cells: no cycle, no state, no _table_formats entry. Demo: tabulate([[3,7,7],[9,2,'x']], tablefmt=seesaw_format()) renders ` 3 < 7 = 7` / ` 9 > 2 │ x`. Touchpoints: one factory next to simple_separated_format, passed as an object so tabulate_formats stays identical. Golden test: test_seesaw_tips locks that two-row string in test/test_output.py.
+New verb: ghostdiff (diff + reprint). A new kwarg, ghost=None, takes the last run's rows. Cells that didn't change fade to a · and changed ones get a ▲ or ▼, so rerunning a report reads like a seismograph instead of a wall. CLI: --ghost prev.csv. test_api.py gets an intentional update for the new kwarg, and ghost=None changes nothing.
 
-Round 2 · Pitch #15
+ host    cpu   mem
+ ------  ----  ----
+ web1    ·     ·
+ web2    91▲   ·
+ db1     ·     12▼
 
-**A separator that computes something is genuinely odd. It's a long shot until header seams and formatted ints are handled.**
+Proof: test_ghostdiff_marks_changed_cells golden string, plus test_ghost_none_matches_default, which asserts identical output across every existing tablefmt.
 
-Novelty 4 · Usefulness 2 · Feasibility 4
+Round 1 · Pitch #8
 
-`tabulate/__init__.py` — _build_row passes (padded_cells, colwidths, colaligns) to a callable datarow, so the separators can depend on cell values. The header uses its own headerrow slot.
+**Reruns that read like a seismograph is the most delightful idea here. It needs a key column and alignment kept outside the cell text.**
 
-**Bad trip** — The header row skips the datarow callable, so header seams keep the stock separator while data seams get ' < '. intfmt=',' renders '1,000', which won't parse and silently becomes │.
+Novelty 4 · Usefulness 5 · Feasibility 2
 
-**Cheap check** — Render with headers and intfmt=',' and compare seam columns between the header and data lines.
+`unverified` — unverified: the critic says marker strings turn numeric columns into strings and break decimal alignment, and row matching by position is undefined. A fix would match rows on a key column and add the ▲/▼ after numeric alignment, which is new and unverified.
+
+**Bad trip** — Writing '·' and '91▲' into numeric cells turns the columns into strings, so decimal alignment silently drops. Matching rows by position mislabels rows once they're reordered.
+
+**Cheap check** — Ghost a shuffled copy of the same rows and assert every cell shows '·'. Then check that the cpu column is still right-aligned.
 
 ## Graveyard
 
-### Wax Seal in the Header Rule · inversion
+### on_typo="tattle": the table snitches on you · inversion
 
-How it works: sealed(rows, headers) hashes the rows with stdlib crc32, then passes plain tabulate() a TableFormat cloned from simple whose callable linebelowheader stamps the hex digest into the dashes, column by column; verify_seal(text) re-parses and re-hashes. Villain minute: a teammate hand-edits '13' to '31' in a pasted Slack table and nobody can tell. Flip: the rule under the header is a tamper seal. Dropped step: keeping the source file to check against. Ritual: seal before you paste, and the reader runs verify_seal before trusting it. Demo: print(sealed([["tea",2],["pie",13]], ["item","qty"])) renders `item      qty` / `3f9a1c  e0---` / `tea         2` / `pie        13`. Widths are 6 and 5 because header min padding adds 2 to 'item' and 'qty', so the seal fills 6 dashes, then 2, then pads with dashes. Touchpoints: two helpers beside simple_separated_format, an object passed as tablefmt, no registry key, no kwargs. Golden test: test_sealed_header_rule locks that 4-line string, and a second assert checks that verify_seal returns False after one digit is flipped.
-
-Round 3 · Pitch #17 · Initial novelty 4 · Initial usefulness 3
-
-**duplicate of #1**
-
-Novelty 4 · Usefulness 2 · Feasibility 3
-
-`tabulate/__init__.py` — Same trick of stamping data into a callable line. crc32 can't stop someone from just resealing, and short rules cut off the digest.
-
-**Bad trip** — crc32 is not a seal: whoever edits '13' to '31' just reruns sealed(). Narrow tables also have fewer than 8 dashes, so the digest truncates and verify_seal can't recover it.
-
-**Cheap check** — Seal a 1-col table with header 'a' and count the hex chars that survive in the rule.
-
-### Gauge Rivets · inversion
-
-Villain move: numeric columns butt together and you read 3 and 13 as 313. Flip: a 'gauge' TableFormat built on plain whose datarow callable joins cells with a rivet stamped with the left column's unpadded width as a subscript, so every seam tells you its own gauge. Demo: tabulate([["tea",2],["pie",13]], tablefmt=gauge) renders `tea ₃  2` then `pie ₃ 13`. Touchpoints: a _gauge_row(cells, colwidths, colaligns) callable plus one TableFormat object, with no _table_formats key, no kwargs and no signature change. Widths of 10 or more rivet as ₊. Golden test: test_gauge_rivets locks the two-row string in test/test_output.py. Existing formats stay byte-identical. Bent convention: the separator is a measurement, not whitespace.
-
-Round 2 · Pitch #10 · Initial novelty 2 · Initial usefulness 2
-
-**duplicate of #1**
-
-Novelty 2 · Usefulness 1 · Feasibility 4
-
-`tabulate/__init__.py` — Stamps the width again, this time in the seam. The 'columns merge' problem it solves doesn't exist because the separators already exist.
-
-**Bad trip** — The villain is fake: tabulate always puts 2 spaces between columns, so 3|13 never reads as 313. The rivet repeats the same width on every row and adds nothing.
-
-**Cheap check** — Render [[3,13]] in plain and see '3  13' already separated.
-
-### Tratteggio · cross-domain analogy
-
-Borrowing the restorer's tratteggio, where losses are filled with fine vertical hatching so a repair can be seen up close but blends in from afar: a new TableFormat whose callable datarow pads empty cells with ┆┆┆ hatching instead of blank space. Demo: tabulate([[1,None],[2,3]], tablefmt='tratteggio') renders | 1 | ┆┆┆ |. Touchpoints: one _table_formats entry and one golden test. Other formats stay byte-identical.
-
-Round 1 · Pitch #3
-
-**duplicate of #15**
-
-Novelty 4 · Usefulness 2 · Feasibility 3
-
-`tabulate/__init__.py` — Also rewrites cells in a datarow callable. It can't tell None from '', and zero-width columns overflow.
-
-**Bad trip** — None and '' both arrive as blank padding, and an all-None column is about zero wide, so ┆┆┆ overflows and breaks the borders. ┆ is also ambiguous-width under wcwidth.
-
-**Cheap check** — Render [[1,None],[2,None]] and compare every line's display width against the border line.
-
-### Trapdoor Headers · constraint removal
-
-New registered tablefmt 'trapdoor' whose headerrow is a callable that saws each header into width-matched ghost dots. The names vanish but still size and align the columns, and with_header_hide is left off so the gap stays visible. Demo: tabulate([[1,22]], ["alpha","b"], tablefmt="trapdoor") renders `·····  ··` above `-----  --` above `    1  22`. Touchpoints: one TableFormat entry in _table_formats and a _trapdoor_row(cells, colwidths, colaligns) callable. Check any test that snapshots tabulate_formats, since this adds a key. Golden test: test_trapdoor adds a byte-exact snapshot to test/test_output.py. Every other format is untouched.
-
-Round 1 · Pitch #6 · Initial novelty 4 · Initial usefulness 2
-
-**duplicate of #15**
-
-Novelty 3 · Usefulness 1 · Feasibility 4
-
-`tabulate/__init__.py` — Rewrites a row via callable, here the header. The demo widths ignore MIN_PADDING = 2.
-
-**Bad trip** — The demo widths are wrong. With headers, MIN_PADDING makes 'alpha' 7 wide and 'b' 3 wide, so the rule is '-------  ---', not '-----  --'. The ghost dots also have to fill padded width.
-
-**Cheap check** — Runner prints tabulate([[1,22]],['alpha','b'],'simple') and compares rule lengths to the pitched snippet.
-
-### Spot-the-Difference Gutter · inversion
-
-Villain move: you rerun the report, numbers shift, and the table looks identical enough to fool you. Flip: an opt-in helper tabulate_diff(old, new, **kw) that diffs the rows, adds a one-char gutter column (+ / - / ~), and hands the result to plain tabulate(). Changed cells get ANSI only when color is asked for, and the existing width logic already handles those codes. Demo: tabulate_diff(before, after, headers='keys') renders '~ | bob | 41 → 42'. Touchpoints: a new public helper next to simple_separated_format, with no kwargs added. Golden test: two 3-row inputs give one exact pipe-format string. Bent convention: the table shows what changed, not just what is.
+How it works: today an unknown tablefmt like 'girdd' silently falls back to 'simple'. With the new opt-in kwarg on_typo='tattle', it still renders simple but appends a SEPARATING_LINE and a footer row: 'you asked for girdd; did you mean grid?', using stdlib difflib. The default, on_typo=None, keeps the silent fallback byte-for-byte. Twist: the error message lives inside the table. API: new kwarg added after break_on_hyphens, with an intentional test_api.py signature update; CLI flag --tattle. Sample:
+name    qty
+------  -----
+spam    42
+------  -----
+⚠ 'girdd'?  try 'grid'
+Proof: test_output.py::test_unknown_format_tattle golden string, with test_unknown_format_fallback_unchanged pinning the default.
 
 Round 1 · Pitch #2 · Initial novelty 3 · Initial usefulness 4
 
-**Positional row matching breaks on inserts, and the arrow strings break numeric alignment.**
+**Library-only feature: the CLI gate rejects typos first, and a warning would do the job better than a table footer.**
+
+Novelty 3 · Usefulness 3 · Feasibility 4
+
+`tabulate/cli.py` — Verified: the -f/--format branch exits with code 3 when the value isn't in tabulate_formats. The silent fallback is _table_formats.get(tablefmt, _table_formats['simple']) in tabulate/__init__.py.
+
+**Bad trip** — The CLI checks -f against tabulate_formats and exits with usage before tabulate() runs, so --tattle can never fire for a typo.
+
+**Cheap check** — Read cli.py's -f/--format branch, or run the CLI with -f girdd --tattle and confirm it exits 3 with no table.
+
+### trapdoor=True: cells that drop into footnotes · constraint removal
+
+How it works: instead of wrapping or truncating, each overflowing cell is cut at maxcolwidths and marked with ¹, and the rest of its text lands as a footnote under the table. Sample: 'name   note\n-----  ---------\nbob    allergic¹\n\n¹ ...to semicolons, mostly'. API: new kwarg trapdoor=False after break_on_hyphens, plus CLI --trapdoor. Proof: test_trapdoor_footnotes in test_output.py, with test_api.py's signature pin updated on purpose and default output unchanged.
+
+Round 1 · Pitch #6 · Initial novelty 4 · Initial usefulness 4
+
+**Markers overflow maxcolwidths and collide after ⁹, and it does nothing unless maxcolwidths is set.**
+
+Novelty 4 · Usefulness 3 · Feasibility 2
+
+`tabulate/__init__.py` — maxcolwidths exists as a tabulate() param. How the marker and footnote interact with wrapping is unverified.
+
+**Bad trip** — The ¹ marker pushes the cell past maxcolwidths, and markers past ⁹ lose order or collide. With maxcolwidths=None nothing ever overflows.
+
+**Cheap check** — Write a golden test with 12 overflowing cells and maxcolwidths=[8]. Assert every line has equal width and markers ¹ to ¹² are unique.
+
+### palm=True: the repeated values vanish up the sleeve · constraint removal
+
+How: an opt-in kwarg palm=False, added after break_on_hyphens, scans cells in row-major order and replaces every value that appears more than once with a marker. Each value appears once, in full, in a key under the table, so the deduping happens in plain sight. Unique markers: a single counter assigns †, ‡, §, ¶ by first appearance, then cycles with superscripts (†², ‡²…). Identical values share one marker, and different values never collide, even across rows. Multiline: in multiline_formats the marker sits on the last line of the cell, and the footnote's continuation lines indent under the marker. In other formats, newlines show as ⏎ in the key. Sample: 'host  region\n----  ------\nweb1  †\nweb2  †\ndb1   ‡\n\n† us-east-1-long-name\n‡ eu-west-2-long-name'. CLI: --palm. Proof: test_palm_shared_markers and test_palm_multiline_grid golden strings in test_output.py, test_palm_false_matches_default across every tablefmt, and an intentional test_api.py signature update.
+
+Round 2 · Pitch #13 · Initial novelty 3 · Initial usefulness 4
+
+**duplicate of #6**
+
+Novelty 2 · Usefulness 2 · Feasibility 3
+
+`tabulate/__init__.py` — multiline_formats exists. The key footer works the same way as trapdoor's footnotes.
+
+**Bad trip** — Common values like 0, 1 or '' repeat everywhere, so most cells become †/‡. The table turns unreadable, and numeric columns lose their alignment.
+
+**Cheap check** — Palm a 10-row table with a 0/1 flag column and count the cells that still show data.
+
+### conceal=: the column sawn out and restored below · constraint removal
+
+How: an opt-in kwarg conceal=None takes a header name or index. That column disappears from the grid, and its values reappear as row-keyed footnotes beneath the table. Ask for the wide 'notes' column and the table shrinks to fit while nothing is lost. Unique markers: keys come from row position (r1, r2…), not cell content, so duplicate values still get distinct keys. SEPARATING_LINE rows are skipped by the counter. Multiline: the marker sits on the row's first line, and the footnote body keeps its newlines with a hanging indent. In non-multiline formats it falls back to ' / ' joins. Sample: 'name  qty\n----  ---\nfig   3 ʳ¹\npear  7 ʳ²\n\nr1 notes: ripe\nr2 notes: bruised,\n          ask Ada'. CLI: --conceal notes. Proof: test_conceal_column_footnotes and test_conceal_separating_line_skips golden strings, test_conceal_none_unchanged pinning the defaults, and a deliberate test_api.py update.
+
+Round 2 · Pitch #14 · Initial novelty 2 · Initial usefulness 4
+
+**duplicate of #6**
+
+Novelty 2 · Usefulness 3 · Feasibility 3
+
+`tabulate/__init__.py` — _is_separating_line exists. The footnotes moved below the table work the same way as trapdoor.
+
+**Bad trip** — conceal='notes' resolves before headers='firstrow' or 'keys' are normalized, so the name lookup misses. The ʳ¹ suffix also breaks the numeric alignment of qty.
+
+**Cheap check** — Pass dict rows with headers='keys' and conceal='notes', and assert the notes column is gone.
+
+### stitch=: to *seamjoin* two tables · recombination
+
+New verb: seamjoin (join + sew). How: new kwarg stitch=None takes a second table plus stitch_key (default: column 0), and rows pair up by str(key).strip(), first match wins. The output is one table with a visible ┆ seam between the two sides. Shape rules: a key on only one side gets ✂ on the empty half, a duplicate key pairs in order with extras torn off below a SEPARATING_LINE, ragged rows pad with missingval, and a header clash gets a ′ suffix on the right. CLI: --stitch other.csv --stitch-key host. test_api.py is updated on purpose. Sample: host cpu ┆ host′ owner\n---- --- ┆ ----- -----\nweb1 40  ┆ web1  ada\ndb1  12  ┆ ✂     ✂. Proof: test_seamjoin_orphans_and_dupes golden string, plus test_stitch_none_is_default across every tablefmt.
+
+Round 2 · Pitch #15 · Initial novelty 3 · Initial usefulness 4
+
+**Its pairing rules contradict each other, and joining data isn't a renderer's job.**
 
 Novelty 3 · Usefulness 3 · Feasibility 2
 
-`tabulate/__init__.py` — __all__ lists only three names. The diff keying is unverified.
+`tabulate/__init__.py` — SEPARATING_LINE and missingval exist. All the join logic is new and unverified.
 
-**Bad trip** — '41 → 42' turns an int column into str, so numbers flip to left-align and rematching rows by position mislabels any insert as a cascade of ~.
+**Bad trip** — 'First match wins' and 'duplicates pair in order' contradict each other. The right table's own float/int parsing and header normalization have no defined path.
 
-**Cheap check** — Golden test with one inserted row mid-table: expect a single + and right-aligned unchanged numbers.
+**Cheap check** — Write a golden test with key web1 duplicated on both sides and see which rule the code actually follows.
 
-### Palmed Subtotals · constraint removal
+### dovetail=: to *shelvign* two tables by header · recombination
 
-The vanished step is the groupby. Helper palmed(rows, key=0) sorts by the key column, then inserts a subtotal row after each group and a grand total at the end, all before calling plain tabulate(). Because these are real rows, the widths and alignment come out right. Its label is just 'Σ', so column 1 never widens. Demo: tabulate(palmed([["tea",2],["tea",3],["pie",1]]), ["item","qty"]) renders `pie 1 / Σ 1 / tea 2 / tea 3 / Σ 5 / ΣΣ 6`. The adding went into the rows, not glued on underneath. Touchpoints: one public helper next to simple_separated_format, with no kwargs or registry entry. Golden test: test_palmed_subtotals snapshots that exact simple-format string.
+New verb: shelvign (shelve + align). How: new kwarg dovetail=None takes a second (headers, rows) pair, unions the columns by header name, and stacks its rows under a SEPARATING_LINE. A column one side lacks renders as ⋯, not blank, so you can see the gap. Why render, not pandas: tabulate already owns header normalization, missingval and column widths, so a union of headers is really one more width pass. A dataframe concat would be a whole pipeline just to print two CSVs that almost match. CLI: tabulate a.csv --dovetail b.csv. test_api.py is updated on purpose. Sample: 'host cpu  mem\n---- ---  ---\nweb1 40   ⋯\n---- ---  ---\ndb1  ⋯    12'. Proof: test_shelvign_header_union golden string, plus test_dovetail_none_unchanged across every tablefmt.
 
-Round 2 · Pitch #13
+Round 3 · Pitch #23
 
-**Ordinary groupby that reorders rows and raises TypeError on mixed keys.**
+**duplicate of #15**
 
-Novelty 2 · Usefulness 3 · Feasibility 4
+Novelty 2 · Usefulness 3 · Feasibility 3
 
-`tabulate/__init__.py` — A pure preprocessor feeding tabulate(). The sort behavior on mixed keys is unverified.
+`tabulate/__init__.py` — Merges a second input by header, the same mechanism as seamjoin. Unverified.
 
-**Bad trip** — Sorting the key column reorders the user's rows and raises TypeError on mixed or None keys. Σ rows in a str column also turn a numeric key into a left-aligned str.
+**Bad trip** — Stuffing ⋯ into a numeric column turns it into strings, so the existing right/decimal alignment of cpu flips to left.
 
-**Cheap check** — Call palmed on rows with keys ['tea', None, 3] and on an int key column.
+**Cheap check** — Dovetail with an int cpu column on one side only, and assert the digits stay right-aligned.
 
-### The Prestige Footer · constraint removal
+### gloss=: to *underwhisper* a lookup into the cell · recombination
 
-Opt-in helper prestige(rows, headers) calls plain tabulate(), then pulls a totals row out of the bottom border, so you never wrote the sum step. Demo: print(prestige([["tea",2,1.5],["pie",3,4.25]], ["item","qty","cost"])) renders a simple table plus a final `=====  ===  ====` rule followed by `ta-da    5  5.75`. Only int and float columns are revealed, using the inferred types; text columns get the word 'ta-da' once. Touchpoints: a new prestige() in tabulate/__init__.py, exported but never wired into tabulate(), with no signature change and no new kwargs. Golden test: test_prestige_reveals_totals asserts that exact string in test/test_output.py. Existing output stays byte-identical because the helper only appends.
-
-Round 1 · Pitch #5 · Initial novelty 3 · Initial usefulness 4
-
-**duplicate of #13**
-
-Novelty 3 · Usefulness 3 · Feasibility 3
-
-`tabulate/__init__.py` — Simple hides linebelow when there are headers, so gluing totals on after rendering misaligns.
-
-**Bad trip** — The totals are glued on after rendering, so 'ta-da' and the sums ignore the column widths and misalign once a total is wider than its column. Float sums also leak 0.30000000000000004.
-
-**Cheap check** — Render with costs 0.1 and 0.2 plus a 5-digit qty, then compare column start offsets of the ta-da line vs the body.
-
-### Vanishing Chart · constraint removal
-
-The vanished step is plotting: you never open a charting lib, because the bars were palmed into a column. How it works: opt-in helper bars(rows, col=1, width=8) scales one numeric column against its max and appends a cell of round(v/max*width) '█' blocks, then you hand the rows to plain tabulate(). Demo: print(tabulate(bars([["tea",2],["pie",4]], col=1, width=4), ["item","qty","bar"])) renders `item      qty  bar` / `------  -----  -----` / `tea         2  ██` / `pie         4  ████`. Touchpoints: one public helper next to simple_separated_format. It reuses the existing type pass to refuse non-numeric columns. No kwargs, no registry key, tabulate() untouched. Golden test: test_bars_inline_chart asserts that exact 4-line simple string in test/test_output.py. Existing output stays byte-identical. Bent convention: a column of data turns into a column of picture.
-
-Round 3 · Pitch #21
-
-**Common sparkbars, and all-zero or negative values break it.**
-
-Novelty 2 · Usefulness 3 · Feasibility 4
-
-`tabulate/__init__.py` — _column_type exists but is private. The ZeroDivisionError risk is not handled.
-
-**Bad trip** — An all-zero column raises ZeroDivisionError. Negatives produce '█'*negative, which is silently empty and looks like zero.
-
-**Cheap check** — bars([['a',0],['b',0]]) and bars([['a',-3],['b',4]]).
-
-### siphulate: the leak between the stages · recombination
-
-Verb: siphulate (siphon a tank + tabulate). Adjacent columns matter in a funnel: visits → signups → paid, where each stage pours into the next and the loss is the real story. Two soft assumptions go: columns are peers, and the gap between them is empty. Analogy: a clepsydra, the water clock whose drip between bowls tells the time. How it works: helper siphon(rows, headers, **kw) walks runs of adjacent numeric columns and splices in a narrow real column holding the next/prev pour rate, headed '⌄', with a dry '∅' when the source is 0. Then it calls plain tabulate() so inferred types, floatfmt and widths all still apply. Demo: siphon([["mon",1000,240,12]], ["day","visit","signup","paid"]) renders `day  visit  ⌄    signup  ⌄   paid` over `mon   1000  24%     240  5%    12`. Touchpoints: one helper, no kwargs, no registry key, so tabulate_formats and test_api stay green. Golden test: test_siphon_pours snapshots that exact simple-format output.
+New verb: underwhisper (look up + subtitle). How: new kwarg gloss=None takes {column: dict}, and each matching cell gets its looked-up label as a smaller second line, like ruby text, in multiline_formats. Other formats get an inline ‹label›. Why render: it's a presentation join, the same kind of job as floatfmt. Cell values stay byte-identical, so a reader sees who owns web1 without the data growing a column. CLI: --gloss host=owners.csv. test_api.py is updated on purpose. Sample (grid): '+------+-----+\n| host | cpu |\n+======+=====+\n| web1 |  40 |\n|  ada |     |\n+------+-----+'. Proof: test_underwhisper_grid_ruby and test_underwhisper_simple_inline golden strings, plus test_gloss_none_unchanged.
 
 Round 3 · Pitch #24
 
-**duplicate of #21**
+**duplicate of #15**
 
 Novelty 3 · Usefulness 3 · Feasibility 3
 
-`tabulate/__init__.py` — Also splices in a derived column. Its '24%' str cells left-align and floatfmt skips them.
+`tabulate/__init__.py` — A lookup join on a second table. The inline label contradicts the 'byte-identical cells' claim.
 
-**Bad trip** — The rate cells are str like '24%', so they left-align while numbers right-align, and floatfmt never touches them. The demo spacing is invented, and it is missing the rule line.
+**Bad trip** — The inline ‹label› changes the cell bytes, which breaks the 'byte-identical' promise. The ruby line takes the column's alignment, so it's right-aligned in the sample.
 
-**Cheap check** — Runner renders the exact demo call in scratch and diffs it against the pitched two lines.
+**Cheap check** — Write golden tests in simple and grid, and assert the original cell string appears unchanged on its own line.
 
-### Tombstone Labels · cross-domain analogy
+### rollcall=: to *rollcheck* your rows · recombination
 
-Borrowing the museum wall label, where every object gets its own small stacked card instead of a spreadsheet line. Assumptions thrown out: a record has to read sideways, and a table has to be one grid. How it works: opt-in helper tombstone(rows, headers, **kw) zips each row with the headers and renders it as its own two-column plain tabulate(). The cards are stacked with a '── ◆ ──' plaque rule between them, so each row hangs like an exhibit. Demo: print(tombstone([["tea",2],["pie",13]], ["item","qty"])) renders `item  tea` / `qty   2` / `── ◆ ──` / `item  pie` / `qty   13`. Touchpoints: one public helper beside simple_separated_format that calls only public tabulate(), with no private helpers, kwargs or registry key. Golden test: test_tombstone_labels locks that five-line string in test/test_output.py. Existing output stays byte-identical.
+New verb: rollcheck (attendance + audit). How: new kwarg rollcall=None takes a list of expected keys, matched on key column 0 by str().strip(), and the table renders in roster order instead of data order. A missing key becomes a dimmed 'absent' row with missingval cells. Unlisted rows sink below a SEPARATING_LINE tagged 'walk-in'. A key listed twice shows the row once and stamps ×2. If rows have different widths, they pad to the widest one, and the roster never adds columns. CLI: --rollcall web1,web2,db9. test_api.py is updated on purpose. Sample: host  cpu\n----  ---\nweb1  40\ndb9   absent\n----  ---\nweb7  walk-in. Proof: test_rollcheck_absent_and_walkins golden string, plus test_rollcall_none_unchanged.
 
-Round 3 · Pitch #19 · Initial novelty 3 · Initial usefulness 3
+Round 2 · Pitch #16 · Initial novelty 3 · Initial usefulness 4
 
-**psql's \x with a new name, and each card infers alignment separately.**
+**Matching keys after number parsing is fragile, and the sample puts the status text in a data column.**
 
-Novelty 2 · Usefulness 3 · Feasibility 4
+Novelty 3 · Usefulness 3 · Feasibility 3
 
-`tabulate/__init__.py` — Plain format uses a two-space separator. Alignment varying between cards is unverified.
+`tabulate/__init__.py` — SEPARATING_LINE and missingval exist. The roster matching is unverified.
 
-**Bad trip** — Each card infers types alone, so an all-numeric row right-aligns and a mixed row left-aligns. Per-card widths make the stack jagged.
+**Bad trip** — Keys are parsed to numbers before matching, so the roster entry '1' won't match a cell that became 1.0. The sample's 'absent' and 'walk-in' text also lands in cpu, which contradicts missingval.
 
-**Cheap check** — Tombstone [['tea',2],[7,13]] and compare value alignment across the two cards.
+**Cheap check** — Run rollcall=['1'] on rows keyed 1.0 and assert the row isn't marked absent.
 
-### Levitation · constraint removal
+### tablefmt='crate': the shockwatch rides along · cross-domain analogy
 
-The vanished step is zip(*rows): your records float up and turn on their side, so keys run down the left and each record becomes a column. How it works: opt-in helper levitate(records) turns a list of dicts into rows of [key, *values] and hands them to plain tabulate(). Mixed columns fall back to str through normal inference, so everything aligns left with no special casing. Demo: print(tabulate(levitate([{"name":"tea","qty":2},{"name":"pie","qty":13}]), tablefmt="plain")) renders `name  tea  pie` / `qty   2    13`. Touchpoints: one public helper beside simple_separated_format, with no registry entry and no kwargs, so test_api and tabulate_formats stay green. Golden test: test_levitate_sideways locks that exact 2-line plain string. Bent convention: records read across instead of down.
+How: the steer's change is `_build_line` handing a frozen `TableView(headers, rows, coltypes)` to any line callable that declares a `view=` keyword (checked with inspect.signature, so old 2-arg hooks are untouched); crate's linebelow uses it like a registrar's tip-and-shock indicator, stamping ▲ THIS SIDE UP if column 1 is sorted, or SHOCKWATCH TRIPPED at the first out-of-order row. Ritual: the uncrating, where you read the seal before trusting the cargo. Dropped step: eyeballing sort order yourself. API: new tablefmt name only, so no new kwarg and no test_api.py edit; CLI: `tabulate -f crate data.csv`. Sample: ╔═╤═╤═╤═╤═╤═╗ / year  sales / 2023  310 / 2025  402 / 2024  377 / ╚═╧═╧═╧═╧═╧═╝ / ⚠ SHOCKWATCH TRIPPED: row 3 tipped (2024 < 2025). Proof: test_crate_shockwatch_tripped and test_crate_this_side_up golden strings in test_output.py, plus test_line_callable_without_view_unchanged showing old-style hooks and default output are byte-identical.
 
-Round 3 · Pitch #22
+Round 2 · Pitch #11 · Initial novelty 4 · Initial usefulness 3
 
-**duplicate of #19**
+**Compares raw strings for sort order, so 9 before 10 counts as out of order, and it needs a hook API that doesn't exist.**
 
-Novelty 2 · Usefulness 3 · Feasibility 4
+Novelty 4 · Usefulness 2 · Feasibility 2
 
-`tabulate/__init__.py` — Same transpose mechanism. Ragged dict keys misalign silently.
+`tabulate/__init__.py` — Verified: _build_line calls linefmt(colwidths, colaligns) with no row data. The view= hook is unverified.
 
-**Bad trip** — Records with different or reordered keys misalign silently, because a dict missing a key shifts values left or drops them.
+**Bad trip** — The sortedness check compares raw strings, so 9 then 10 counts as 'tipped'. Mixed int/str columns raise TypeError inside a border callable.
 
-**Cheap check** — levitate([{'a':1,'b':2},{'b':3}]) and confirm 'b' lines up 2 and 3 in the right columns.
+**Cheap check** — Render crate on [[9],[10]] and on [[1],['x']]. The first should say THIS SIDE UP, and the second must not traceback.
 
-### Light Rotation · cross-domain analogy
+### tablefmt='reversible': mount it, then --unmount it · cross-domain analogy
 
-Borrowing the textile rotation schedule, where fragile works go on view for one season and then rest in the dark. Assumptions thrown out: a render shows every row, and every render looks the same. How it works: opt-in helper on_view(rows, slots=3, season=0, **kw) puts a wrapping window of `slots` rows on display for that season. The rest collapse into one real row, '⋯ in storage ×N', and the result goes to plain tabulate(), so widths still come out right. Demo: on_view([[1],[2],[3],[4],[5]], slots=2, season=1) renders `3` / `4` / `⋯ in storage ×3`, and season=2 wraps to `5` / `1`. Touchpoints: one public helper doing pure slicing before tabulate(), with no private calls, kwargs or registry key. Golden test: test_light_rotation_wraps snapshots seasons 1 and 2. Existing output stays byte-identical.
+How: borrowed from conservators' rule that every repair must be removable, using the same `view=` keyword hook so the linebelow writes a compact restoration key with column types, raw values and float precision lost to floatfmt; then `tabulate --unmount` reads the printed table back into clean CSV. Ritual: unmounting, where the exhibit returns to storage as the original object. Dropped step: keeping the source file next to the report you pasted into chat. API: tablefmt='reversible' plus CLI flag --unmount, with input parsing kept in cli.py and no tabulate() kwarg, so test_api.py is untouched. Sample: item   qty / ─────  ─── / fig    3.1 / pear   7 / ⟲ mount:v1 s,f|fig,3.14159;pear,7. Proof: test_reversible_golden in test_output.py pins the string, test_cli_unmount_roundtrip asserts CSV in equals CSV out, and test_simple stays byte-identical.
 
-Round 3 · Pitch #20 · Initial novelty 3 · Initial usefulness 2
+Round 2 · Pitch #12 · Initial novelty 4 · Initial usefulness 3
 
-**No real need, and the storage row breaks numeric alignment.**
+**Can't recover types like '007' or '1e3', and the key embeds a copy of all the data.**
 
-Novelty 3 · Usefulness 1 · Feasibility 4
+Novelty 4 · Usefulness 2 · Feasibility 2
 
-`tabulate/__init__.py` — Pure slicing before tabulate(). The ×0 edge case is not handled.
+`tabulate/cli.py` — The CLI parses options with getopt. --unmount and the printed-table parser are unverified.
 
-**Bad trip** — Edge seasons break: slots >= len(rows) emits a '⋯ in storage ×0' row, and the storage row's empty other cells plus str inference left-align every number.
+**Bad trip** — Unmount can't recover types: '007' comes back as 7 and '1e3' as 1000. The key also repeats every raw value, so it grows past the table.
 
-**Cheap check** — on_view(5 rows, slots=5) and a 2-col input, and assert no ×0 row and numbers stay right-aligned.
+**Cheap check** — Round-trip a CSV holding '007', '1e3' and 'True', then diff the bytes against the input.
 
-### Condition Report · cross-domain analogy
+### tablefmt='mirror': the table reads right to left · inversion
 
-Borrowing the loan condition report that travels with every lent artwork: an opt-in helper, tabulate.with_condition_report(rows, **kw), calls tabulate() unchanged and adds a registrar's footer that lists damage done in transit, such as 'flattened 2 multiline cells', 'wrapped col 3 at 12' and 'inferred float in col 2'. The table finally confesses what it did to your data. tabulate() keeps its signature, so test_api stays green. Add one golden test for the footer.
+How it works: callable headerrow and datarow parts reverse cell order and swap left/right alignments, and border glyphs flip too, so Hebrew and Arabic tables read in their own direction. Villain minute: I sneak your columns into reverse order and your report reads backwards. Flip: that sabotage is exactly what an RTL reader needs. Bent convention: column 0 is no longer the leftmost one. API: new tablefmt name only, so no new kwarg and no test_api.py edit. CLI: tabulate -f mirror data.csv. Sample: 'qty  item\n---  ----\n  3   fig\n  7  pear'. Proof: test_mirror_reverses_columns golden string in test_output.py, plus test_mirror_wide_chars (skipped without wcwidth). test_simple stays byte-identical.
+
+Round 3 · Pitch #17 · Initial novelty 3 · Initial usefulness 4
+
+**The RTL benefit is unsupported, and bidi terminals would flip the text twice.**
+
+Novelty 3 · Usefulness 2 · Feasibility 3
+
+`tabulate/__init__.py` — Verified: _build_row calls a callable rowfmt(padded_cells, colwidths, colaligns). The RTL claim is unverified.
+
+**Bad trip** — A bidi-aware terminal re-reverses the RTL runs, so Hebrew tables display flipped twice.
+
+**Cheap check** — Print one Hebrew two-column row with mirror in a BiDi-capable terminal and compare its visual order with the plain format.
+
+### folio=: turn the page on display day · cross-domain analogy
+
+How: borrowed from libraries that display one open spread of a fragile manuscript and turn it on a schedule, a new opt-in kwarg folio=(page, per_page) shows only one slice of rows under a repeated header. Column widths are measured across all rows, so every folio lines up when you flip between them. Ritual: page-turning day, with a caption that tells you the next turn. Dropped step: piping to head, tail or less and losing the header. API: folio=None added after break_on_hyphens, with an intentional test_api.py update. CLI: --folio 2/2. Sample with 5 hosts, folio=(2,2):
++-------+-----+
+| host  | cpu |
++=======+=====+
+| db1   |  12 |
+| db2   |  30 |
++-------+-----+
+folio 2 of 3 ▸ next: --folio 3/2
+Proof: test_folio_turn_two_of_three golden string, test_folio_widths_stable_across_turns, and test_folio_none_unchanged across every tablefmt.
+
+Round 3 · Pitch #20 · Initial novelty 2 · Initial usefulness 4
+
+**Duplicates what pagers do, and the caption corrupts tsv, csv and html output.**
+
+Novelty 2 · Usefulness 3 · Feasibility 3
+
+`tabulate/__init__.py` — Widths are computed before _format_table, so slicing rows keeps them stable. The caption is unverified.
+
+**Bad trip** — The caption line corrupts machine formats like tsv, csv and html. An out-of-range page has no defined behavior.
+
+**Cheap check** — Run folio=(9,2) with tablefmt='tsv' and see what comes out.
+
+### headers='divine': the labels you never wrote · constraint removal
+
+How it works: a new sentinel value for the existing headers param makes tabulate read each column's values and guess its name from their shape: ISO dates become 'date', dotted quads 'ip', $-prefixed floats 'price', and hostname-ish tokens 'host'. Each guessed header gets a ✦ so the trick is visible. Where the work went: the column-naming step vanishes into the data. Bent convention: headers come from the cells, not the caller. API: headers='divine', with no new kwarg and no test_api.py edit. Caveat: the string 'divine' currently splits into six one-letter headers, so this claims that nonsense case on purpose. CLI: --divine. Sample: '✦date       ✦host  ✦price\n----------  ------ ------\n2025-01-03  web1   $4.20\n2025-01-04  db1    $9.10'. Proof: test_headers_divine golden string in test_output.py, plus test_headers_default_unchanged pinning headers=() output byte-for-byte.
+
+Round 3 · Pitch #21 · Initial novelty 4 · Initial usefulness 3
+
+**Brittle guessing that would label any column of words 'host'.**
+
+Novelty 4 · Usefulness 2 · Feasibility 2
+
+`tabulate/__init__.py` — Verified: other strings fall to headers = list(map(str, headers)), so today 'divine' becomes six one-letter headers.
+
+**Bad trip** — Loose heuristics label any word column 'host'. With no fallback defined, plain ints get an unstable or empty header.
+
+**Cheap check** — Divine a column of ['apple','pear'] and one of [1,2,3], then pin both headers.
+
+### tablefmt="ransom": the cut-up table · inversion
+
+How it works: a callable TableFormat picks each cell's border glyphs from the existing registry (grid, rounded_grid, double_grid, heavy_grid), seeded by a hash of the cell text, so every table becomes a deterministic ransom note. Villain origin: the onboarding saboteur who swaps your borders mid-table. Opt-in format name, zero new kwargs, no change to test_api.py. CLI: `tabulate -f ransom data.csv`. Sample:
+╭─────┳━━━━━╗
+│ who ┃ why ║
+┢━━━━━╋─────╢
+┃ ada ┃ 42  │
+╚═════╧━━━━━┛
+Proof: test_output.py::test_ransom golden string, plus test_ransom_is_deterministic (same rows give same glyphs), plus an existing test_simple confirming defaults are untouched.
+
+Round 1 · Pitch #1
+
+**Unverified premise.**
+
+Novelty 4 · Usefulness 3 · Feasibility 2
+
+`tabulate/__init__.py` — Line callables get only colwidths and colaligns, not cell text, so text-seeded rules can't use the hook. Per-row glyph mixing is unverified.
+
+### tablefmt='tombstone': every table gets a wall label · cross-domain analogy
+
+How: a new TableFormat whose callable linebelow prints a museum tombstone card under the grid, with a stable accession number from a hash of the cells plus dims and inferred 'medium'. Twist: the table becomes an artifact with its own provenance. CLI: tabulate -f tombstone data.csv.
+Sample:
+item   qty
+-----  ---
+fig      3
+pear     7
+┌ ACC. TBL-4F2A.002 ─────────┐
+│ 2 cols × 2 rows            │
+│ medium: str, int           │
+└────────────────────────────┘
+Proof: test_tombstone in test/test_output.py pins the golden string; test_simple stays untouched. No kwarg is added, so test_api.py needs no edit.
+
+Round 1 · Pitch #3
+
+**Unverified premise.**
+
+Novelty 4 · Usefulness 3 · Feasibility 2
+
+`tabulate/__init__.py` — A linebelow callable gets only colwidths and colaligns. It can't hash cells or infer the medium from them.
+
+### tablefmt='tratteggio': missing cells get visibly restored · cross-domain analogy
+
+How: borrowed from the Italian conservator's trick of filling a paint loss with fine vertical hatching, so the repair is honest and never passes for original. A callable datarow fills any whitespace-only cell with ┆ strokes sized to the column width. A rule labelled 'restored: n cells' marks the repairs. Twist: gaps are put on exhibit instead of hidden.
+Sample:
+year  sales
+----  -----
+2024    310
+2025  ┆┆┆┆┆
+---- restored: 1 ----
+Proof: test_tratteggio_missingval in test/test_output.py, run with default missingval. A second assertion checks that tabulate(rows) with no tablefmt still prints blank cells.
 
 Round 1 · Pitch #4
 
 **Unverified premise.**
 
-Novelty 4 · Usefulness 4 · Feasibility 2
+Novelty 5 · Usefulness 3 · Feasibility 3
 
-`unverified` — tabulate() reports nothing about flattening, wrapping or inferred types. The helper would have to re-run private steps, and that path is unverified.
+`tabulate/__init__.py` — A row callable gets padded cells, so hatching blank cells fits. The 'restored: n' count rule has no data access and is unverified.
 
-### zipulate: tables that zip shut · recombination
+### tablefmt='ledger': the rule that counts · constraint removal
 
-Verb: zipulate (zip a jacket + tabulate). A new `zipper` TableFormat built by a `zipper_format()` factory whose datarow callable closes over a fresh cycle and alternates its column separator between '╲' and '╱' each row, so the seams read as zipper teeth. Demo: tabulate([[1,'a'],[2,'b'],[3,'c']], tablefmt=zipper_format()) renders `1 ╲ a` / `2 ╱ b` / `3 ╲ c` above a closing pull-tab line '──┴▼┴──'. Touchpoints: one factory plus one _table_formats entry. The registry key gets a fresh cycle on each call, so output stays deterministic. One golden test locks the three-row teeth pattern. No kwargs, existing formats unchanged.
+How it works: the header rule disappears as decoration, and a callable linebelowheader writes each column's row count and numeric sum into the dashes. Sample: 'item   qty\n─n=2── Σ=12\napple    5\npear     7'. API: tablefmt='ledger', plus CLI -f ledger, built on the existing callable TableFormat hook with no new kwarg. Proof: golden test test_ledger_rule_carries_totals in test_output.py, while test_simple stays byte-identical.
+
+Round 1 · Pitch #5
+
+**Unverified premise.**
+
+Novelty 3 · Usefulness 4 · Feasibility 2
+
+`tabulate/__init__.py` — linebelowheader callables get no row data, so sums can't be written into the rule through the existing hook.
+
+### tablefmt="receipt": to *tearbill* a table · recombination
+
+New verb: tearbill (tally + tear off). A new opt-in tablefmt name renders any table as a thermal-printer receipt, with a zigzag torn edge drawn by a callable linebelow and a SEPARATING_LINE that doubles as a dotted subtotal rule. It's a TableFormat entry, so the signature test is untouched and the CLI gets it free via -f receipt.
+
+ ~~~~~~~~~~~~~~~~~~
+ item        qty
+ ..................
+ coffee        2
+ bagel         1
+ ..................
+ TOTAL         3
+ /\/\/\/\/\/\/\/\/\
+
+Proof: test_receipt_tearbill and test_receipt_separating_line golden strings in test_output.py, plus a check that 'simple' output is byte-identical.
 
 Round 1 · Pitch #7
 
 **Unverified premise.**
 
-Novelty 4 · Usefulness 2 · Feasibility 2
+Novelty 3 · Usefulness 3 · Feasibility 3
 
-`tabulate/__init__.py` — Each registry entry is a single object, so one cycle carries state across calls. A 'fresh cycle per call' is unsupported, and multiline cells advance it once per line.
+`tabulate/cli.py` — -f validates names against tabulate_formats, so receipt must be registered. Where the TOTAL row is computed is unverified.
 
-### tearulate: perforate any table · recombination
+### tablefmt='plumb': the table brings its own tape measure · inversion
 
-Verb: tearulate (tear off a ticket stub + tabulate). An opt-in `perforated(fmt)` helper wraps any existing TableFormat and returns a copy whose linebelow is a callable. It draws a dashed perforation from colwidths and drops a '✂' at every column boundary, so any style becomes a tear-off receipt. Demo: tabulate(rows, headers, tablefmt=perforated(tabulate_formats lookup 'simple')) ends with `- - ✂ - - - ✂ - - -`. Touchpoints: one helper using namedtuple._replace on a looked-up format. Nothing is registered, so tabulate_formats stays identical. One golden test covers perforated('simple').
-
-Round 1 · Pitch #8
-
-**Unverified premise.**
-
-Novelty 3 · Usefulness 3 · Feasibility 4
-
-`tabulate/__init__.py` — tabulate_formats holds only names, so the lookup needs the private _table_formats. Simple hides linebelow when headers are present, so the demo shows no cut line.
-
-### Size Tag in the Seam · inversion
-
-Villain move: you can't tell how wide any column really got, because padding hides the true size. Flip: a 'sizetag' TableFormat cloned from pipe with a callable headerrow (cells, colwidths, colaligns). It overwrites each header's right padding space with a superscript of the unpadded width (colwidth minus 2), like a clothing tag sewn into a seam. Demo: tabulate([["tea",2],["pie",13]], ["item","qty"], tablefmt=sizetag) renders the header `| item⁴| qty³|`. Data rows stay as plain pipe. Touchpoints: a _sizetag_row callable plus one TableFormat object passed directly, so tabulate_formats stays untouched. Widths of 10 or more show as ⁺. Golden test: test_sizetag_header asserts that exact line. Bent convention: padding carries data.
+How it works: a callable linebelow draws a ruler row of tick marks at each column's measured width. Any column where wcwidth and plain len() disagree gets a ⚖ at its tick, so emoji, CJK and stray ANSI stop being invisible saboteurs. Villain minute: I slip a 🍜 into your menu and every column after it leans like a drunk fence. Flip: the skew becomes a labeled measurement. Bent convention: tables show their dimensions, not just their data. No new kwarg, no test_api.py edit. CLI: tabulate -f plumb menu.csv. Sample: 'dish    yen\n------  ---\nramen🍜  900\nsoba    700\n├┈┈┈┈┈⚖ ├┈┈┤'. Proof: test_plumb_ruler_ascii golden string, plus test_plumb_flags_wide_chars, skipped when wcwidth is missing. test_simple stays byte-identical.
 
 Round 2 · Pitch #9
 
 **Unverified premise.**
 
-Novelty 2 · Usefulness 2 · Feasibility 4
+Novelty 4 · Usefulness 4 · Feasibility 2
 
-`tabulate/__init__.py` — Callable headerrow gets padded cells, padded widths, aligns. With headers, widths include +2 min padding, so the snippet's ⁴/³ is wrong.
+`tabulate/__init__.py` — _build_line calls linefmt(colwidths, colaligns) only. A linebelow callable never sees cell text, so it can't spot wcwidth vs len() drift. The ⚖ detection is unverified.
 
-### Condition Map · cross-domain analogy
+### floatfmt='sleight': precision picked by the audience · constraint removal
 
-Borrowing the conservator's condition map, a tracing laid over a photo of the object with every loss shaded in: an opt-in helper condition_map(rows) returns a one-glyph-per-cell sketch of the grid, where █ is intact and ▒ is a loss. None is hatched and blank strings get hatched too, because an empty string is still a missing object. An all-empty column that would render zero wide gets a ⌀ plinth glyph, so it can't silently vanish from the vitrine. Ritual: before shipping a report, the operator prints the map and signs it off. The dropped step is squinting through the table for holes. Demo: print(condition_map([[1,'',''],[None,3,'']])) renders `█▒⌀` / `▒█⌀`. Touchpoints: one new helper beside simple_separated_format that reuses the existing width and type pass, with no kwargs and tabulate() untouched. Golden test: test_condition_map_hatches_blanks_and_zero_width asserts that exact two-line string. Existing output stays byte-identical.
+How it works: a new sentinel for the existing floatfmt param picks, per column, the fewest decimals at which no two different values print the same, and pads the column to that width. Where the work went: choosing a precision vanishes, and the reveal is that nothing got palmed. 0.12 and 0.125 never collapse to the same string, and a column of whole numbers shows none of its spurious zeros. Bent convention: precision is set by how distinct the values are, not by user taste. API: floatfmt='sleight', which raises ValueError in format() today, so no working call changes and test_api.py stays untouched. CLI: -F sleight. Sample: 'item   rate   qty\n-----  -----  ---\nfig    0.120    3\npear   0.125    7\nplum   3.000   12'. Proof: test_floatfmt_sleight_keeps_values_distinct golden string, plus test_floatfmt_default_unchanged asserting that 'g' output is byte-identical.
 
-Round 2 · Pitch #11
-
-**Unverified premise.**
-
-Novelty 3 · Usefulness 3 · Feasibility 4
-
-`tabulate/__init__.py` — Width and type inference run inline in tabulate(). No reusable pass exists, so 'reuses existing pass' is unverified.
-
-### Reversible Mount · cross-domain analogy
-
-Borrowing conservation's first commandment, that every intervention must be reversible: an opt-in helper unmount(text, tablefmt='pipe') lifts a rendered table back off the wall into rows and re-runs the same inferred types, so '41' returns as int 41. It counts separators, not glyphs, so an all-empty zero-wide column comes back as a column of '' instead of being dropped. Ritual: hang the table, then deinstall it to prove nothing was damaged in transit. The dropped step is keeping the source data around. Demo: unmount(tabulate([[1,'',2.5]], tablefmt='pipe'), 'pipe') returns [[1,'',2.5]]. Touchpoints: one public helper with simple and pipe parsers only, no registry entry, so tabulate_formats and test_api stay green. Golden test: test_unmount_roundtrip_pipe asserts that rows equal unmount(tabulate(rows)) on a 3-row fixture with a blank column.
-
-Round 2 · Pitch #12
+Round 3 · Pitch #22
 
 **Unverified premise.**
 
-Novelty 3 · Usefulness 3 · Feasibility 2
+Novelty 4 · Usefulness 4 · Feasibility 4
 
-`tabulate/__init__.py` — _column_type exists for re-inference. 'Fully reversible' is unverified: digit strings come back as ints and floatfmt rounds.
-
-### dubulate: the table names its own columns · recombination
-
-Verb: dubulate (dub a track + tabulate). It drops the header-writing step entirely: the table sniffs each column and dubs it a header from what it finds. How it works: an opt-in dubulate(rows, **kw) helper runs the existing type inference per column, builds tags like 'int 1–22', 'float ~4.25' or 'str ×2', then calls plain tabulate(rows, headers=tags, **kw). It adds no kwargs and keeps no state, since each tag comes from the cells alone. Demo: print(dubulate([[1,'tea'],[22,'pie']])) renders `int 1–22    str ×2` / `----------  ------` / `         1  tea` / `        22  pie`. Touchpoints: one helper in tabulate/__init__.py that reuses the private _column_type and never touches tabulate() or the registry. Golden test: test_dubulate_names_columns asserts that exact 4-line output.
-
-Round 2 · Pitch #16
-
-**Unverified premise.**
-
-Novelty 3 · Usefulness 3 · Feasibility 4
-
-`tabulate/__init__.py` — _column_type is real. The snippet is wrong: header min padding makes the second rule 8 dashes, and the int header right-aligns.
-
-### Casting Call · inversion
-
-How it works: audition(rows, headers, **kw) scans the cells for multiline text, ANSI codes and wide chars, picks the first entry from tabulate_formats that renders all of them honestly (for example, a multiline_formats member when needed), and prints a one-line casting slip above a plain tabulate() call. Villain minute: you pick 'github', your two-line notes flatten silently, and the onboarding video smirks. Flip: the table auditions its own style and states why. Dropped step: choosing tablefmt. Ritual: read the slip aloud, then pin the format if you agree. Demo: print(audition([["tea",2],["pie",13]], ["item","qty"])) renders `# cast: simple (no multiline, no ansi)` / `item      qty` / `------  -----` / `tea         2` / `pie        13`. Header min padding keeps 'item' at 6 and 'qty' at 5. Touchpoints: one helper that reads tabulate_formats and multiline_formats, with tabulate() and its signature untouched. Golden test: test_audition_casts_grid_for_multiline feeds a 'a\nb' cell and asserts that the slip names a multiline format and that the exact grid snapshot follows.
-
-Round 3 · Pitch #18
-
-**Unverified premise.**
-
-Novelty 3 · Usefulness 2 · Feasibility 3
-
-`tabulate/__init__.py` — Wrong villain: multiline_formats includes github, so multiline cells don't flatten there. Picking the 'first' sorted format would choose asciidoc, not the simple shown in the demo.
+`tabulate/__init__.py` — False claim. _format catches the ValueError and returns the raw value, so floatfmt='sleight' already renders silently.
 
 ## Integration
 
-**Try to disprove proofstitch(): a helper that marks the first mismatched character between two columns**
+**Try to disprove Add an 'audition' table format that renders one table in five styles**
 
-Falsify the caret claim. In a scratch copy, the runner calls tabulate() directly the way proofstitch would: tablefmt=simple, colalign left on the pair, preserve_whitespace=True, disable_numparse=True. The got cell is followed by a marker row of ' '*i + '↑'. Cases: AB-1047/AB-1074 (i=5), 1047/1074 (numeric-looking, i=2), diff at index 0, got shorter than want (i=len(got)), an ANSI-colored got cell, and a CJK got cell with wcwidth installed and then without it. For each output, measure the display column of ↑ against the display column of got[i] in the line above. Failure threshold: any nonzero offset in the ASCII, numeric, index-0 or short-got cases kills the helper as pitched. A nonzero offset in the ANSI or wide-char cases means the padding must count display width, not str index. Passing that case is required before the pitch can claim wide-char support. Also fail if any existing test in test_api or test_output changes.
+Falsify the claim that 'audition' is safe as a name-only entry. Make one scratch-copy patch: append 'audition' to tabulate_formats (not _table_formats) and add an early branch in tabulate() that, for tablefmt=='audition', joins slate + tabulate(rows, headers, tablefmt=name) over [plain, simple, grid, rounded_outline, pipe]. Then run three probes. (1) test_audition_takes_match_solo: split the output on slate lines and compare each take byte-for-byte to its solo render. (2) The full existing suite, unmodified, including test_api.py and the ~200 golden tests. (3) A CLI smoke test: `tabulate -f audition` on a 2x2 csv. The idea is wrong if any of these happens: any take differs by even 1 byte; any pre-existing test fails or newly errors (threshold: 0); the CLI exits nonzero or prints a single 'simple' table (silent fallback won); take 2 isn't 'simple'; or test_api.py needs any edit. Kill on the first hit.
 
-**First step** — Add test/test_proofstitch_spike.py with one parametrized test. It builds the marker row by hand, renders with the kwargs above, and asserts lines[-1].index('↑') == lines[-2].index(got_cell) + i. It locks the full AB-1047 golden string: header row 'k  want  got', the dashed rule, the data row and the caret row. No library code changes yet. A red run kills the idea for the price of one file.
+**First step** — One commit: add test/test_audition.py with test_audition_takes_match_solo and test_audition_cli_accepts_name, both expected to fail red. Make no library change yet. Red for the right reason ('audition' falls back to simple) confirms the gap. Red for any other reason means the premise is already wrong.
 
 ## Variant comparison
 
@@ -424,26 +493,26 @@ Falsify the caret claim. In a scratch copy, the runner calls tabulate() directly
 
 Tests · `python3 -m pytest`
 
-### 1. proofstitch(): a helper that marks the first mismatched character between two columns · Pitch #23
+### 1. Add an 'audition' table format that renders one table in five styles · Pitch #10
 
-Add one opt-in helper, proofstitch(rows, headers, pair=(1,2), **kw), next to simple_separated_format in tabulate/__init__.py. Use it for side-by-side columns like expected vs actual, old SKU vs new SKU, or source vs transcribed. For each row where the paired cells differ, it finds the first differing character. It then inserts a real extra row whose right-pair cell holds an up-arrow (↑) padded to that index. It renders through plain tabulate(), passing colalign to force left alignment on both pair columns so the arrow lines up, and forwards every other kwarg unchanged. Equal rows get no marker row. There is no new tabulate() kwarg, no registry key and no new dependency. tabulate()'s signature, defaults and existing format output stay unchanged, so test_api and the current golden tests stay green. The one API addition is the new helper's export. Demo: proofstitch([["sku","AB-1047","AB-1074"]], ["k","want","got"]) gives a simple table with header row k / want / got, the data row 'sku AB-1047 AB-1074', and a marker row with a single ↑ in the got column under the 7 at index 5, where 4 became 7. Touchpoints: the helper plus its export, and one new golden test, test_proofstitch_caret, that locks the exact simple-format string.
-
-Minimal inline change.
-
-[Tests failed](variants/1/test.log) · [Patch](variants/1/patch.diff) · 2826 bytes
-
-Fit · 3/5 · Matches proposal · no · Boundary crossing · none
-
-**Cause of death** — Tests failed. Helper fits the proposal: export added, colalign set to left, preserve_whitespace keeps the ↑ at index 5, tabulate() untouched. But the new golden test fails: it expects trailing spaces that simple format strips, so 1 failed and 366 passed.
-
-### 2. Add a sawn() helper that splits wide tables into stacked halves · Pitch #14
-
-Add an opt-in public helper, sawn(rows, headers, width=40, **kw), in tabulate/__init__.py. It leaves tabulate() and _table_formats untouched, so the signature freeze test and every existing golden string stay byte-identical. It measures each column with tabulate's own width logic, which covers ANSI codes, optional wcwidth and wide chars. It then greedily packs the columns into chunks that fit the target width. Column 1 repeats at the start of every chunk as the row key. Each chunk is rendered by plain tabulate() with **kw passed through, so any tablefmt, floatfmt or intfmt works. The chunks are joined by a '≈≈ saw ≈≈' separator line. A key column plus one column that is still too wide gets its own chunk and is never dropped. It needs no new deps and runs on Python >=3.10. Demo: sawn(rows, headers=['name','q1','q2','q3','q4'], width=30) on a 5-column report returns two stacked tables, name|q1|q2 and name|q3|q4, with the saw line between them. New golden test: test_sawn_halves in test/test_output.py snapshots that exact 5-column split at width=30. Touchpoints: one new function, plus an export in the public API, plus one test. All existing tests stay green.
+Change: register a new tablefmt name, 'audition', in tabulate/__init__.py. Because it renders the whole table several times, it can't be a single TableFormat. Instead, a small branch in tabulate() calls tabulate() once per format from a fixed list: plain, simple, grid, rounded_outline, pipe. It stacks each result under a slate line such as '── take 3: grid ──'. Why: guessed names like 'box' or 'fancy' quietly fall back to 'simple', so users can't tell what exists. Audition shows the main looks side by side. Fit: it is opt-in through a new format name only. There is no new kwarg, so test_api.py stays untouched and no existing format's output changes. Adding the name to the format registry should let the CLI's -f flag accept it (`tabulate -f audition data.csv`). Verify that against cli.py's name check. Example: tabulate([[1, 2]], headers=['a', 'b'], tablefmt='audition') returns five takes in casting order: take 1 is the plain table, take 2 is simple, take 3 is grid with +===+ under the header, then rounded_outline and pipe. Proof: test_audition_contact_sheet is a golden string that pins the order and slate text. test_audition_takes_match_solo checks that each take is byte-identical to tabulate(rows, headers, tablefmt=name).
 
 Minimal inline change.
 
-[Tests passed](variants/2/test.log) · [Patch](variants/2/patch.diff) · 3406 bytes
+[Tests passed](variants/1/test.log) · [Patch](variants/1/patch.diff) · 4179 bytes
 
-Fit · 4/5 · Matches proposal · yes · Boundary crossing · none
+Fit · 5/5 · Matches proposal · yes · Boundary crossing · none
 
-**Winner** — sawn() is opt-in and added to __all__. It packs columns greedily, using _visible_width on the rendered chunks, repeats column 0 in each chunk, passes **kw through and joins chunks with the saw line. tabulate()'s signature and existing formats are untouched. test_sawn_halves snapshots the 30-width split, and the suite passed: 368 passed, 17 skipped. Nit: list(headers) breaks headers='keys' and headers='firstrow', and dict rows aren't handled.
+**Cause of death** — Equal fit, 218 more patch bytes. 'audition' is added only to tabulate_formats, which cli.py:127 checks, so `-f audition` works. A guarded branch in tabulate() renders plain, simple, grid, rounded_outline and pipe under slate lines and passes every other option through. Both proposed tests were added. tabulate()'s signature and existing output are unchanged. Suite ran: 368 passed, 17 skipped.
+
+### 2. Add a 'uv' table format that makes invisible characters visible · Pitch #19
+
+Register a new opt-in tablefmt name, 'uv', in tabulate/__init__.py alongside the existing entries in _table_formats. It renders with grid-style borders, but before column widths are measured it replaces hidden characters in cell text with single-width visible markers: non-breaking space becomes ⍽, zero-width space becomes ¦, and tab becomes →. Below the table it adds a one-line caption counting each substitution. The CLI picks it up through the existing -f flag (tabulate -f uv data.csv). Because this is a format name, not a new kwarg, the tabulate() signature and test_api.py stay unchanged, and every existing format renders exactly as before. Example input: rows [['fig\u00a0jam', 3], ['pe\u200bar', 7]] with headers ['item', 'qty'] and tablefmt='uv'. Expected output: a grid table showing 'fig⍽jam' and 'pe¦ar' with aligned borders, followed by the caption 'UV: ⍽ nbsp ×1 · ¦ zwsp ×1'. Proof: add a golden-string test, test_uv_reveals_invisibles, to test_output.py; add test_uv_borders_align_with_glyphs, checking that every table line has the same display width; and confirm that existing simple-format golden tests still pass byte-for-byte. Open question: grid tables come from callables/Line parts in TableFormat, which have no caption slot, so the footer line probably needs a small format-specific step after rendering. Keep that step limited to 'uv'.
+
+Minimal inline change.
+
+[Tests passed](variants/2/test.log) · [Patch](variants/2/patch.diff) · 3961 bytes
+
+Fit · 5/5 · Matches proposal · yes · Boundary crossing · none
+
+**Winner** — Adds 'uv' as an alias for the grid format in _table_formats and multiline_formats. Hidden characters are swapped for markers before widths are measured, and the caption is appended only for 'uv'. The tabulate() signature is unchanged. Both proposed tests were added, and the suite shows 368 passed, 17 skipped, so existing golden tests still pass.
