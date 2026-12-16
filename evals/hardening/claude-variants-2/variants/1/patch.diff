@@ -1,0 +1,83 @@
+diff --git a/tabulate/__init__.py b/tabulate/__init__.py
+index 12a2950..ac79820 100644
+--- a/tabulate/__init__.py
++++ b/tabulate/__init__.py
+@@ -29,7 +29,7 @@ except PackageNotFoundError:
+         __version__ = "unknown"
+ 
+ 
+-__all__ = ["tabulate", "tabulate_formats", "simple_separated_format"]
++__all__ = ["tabulate", "tabulate_formats", "simple_separated_format", "proofstitch"]
+ 
+ # minimum extra space in headers
+ MIN_PADDING = 2
+@@ -832,6 +832,32 @@ def simple_separated_format(separator):
+     )
+ 
+ 
++def proofstitch(rows, headers=(), pair=(1, 2), **kw):
++    """Render rows with an up-arrow under the first character where the paired cells differ."""
++    left, right = pair
++    rows = [list(row) for row in rows]
++    ncols = max((len(row) for row in rows), default=0)
++    out = []
++    for row in rows:
++        out.append(row)
++        if max(left, right) >= len(row):
++            continue
++        a, b = str(row[left]), str(row[right])
++        if a == b:
++            continue
++        idx = next((i for i, (x, y) in enumerate(zip(a, b)) if x != y), min(len(a), len(b)))
++        marker = [""] * len(row)
++        marker[right] = " " * idx + "↑"
++        out.append(marker)
++    colalign = list(kw.pop("colalign", None) or [])
++    colalign += ["global"] * (ncols - len(colalign))
++    if ncols > max(left, right):
++        colalign[left] = colalign[right] = "left"
++    # leading spaces position the arrow, so they must survive alignment
++    kw.setdefault("preserve_whitespace", True)
++    return tabulate(out, headers, colalign=colalign, **kw)
++
++
+ def _isnumber_with_thousands_separator(string):
+     """
+     >>> _isnumber_with_thousands_separator(".")
+diff --git a/test/test_output.py b/test/test_output.py
+index ea3da87..f1c432d 100644
+--- a/test/test_output.py
++++ b/test/test_output.py
+@@ -4,7 +4,7 @@ from decimal import Decimal
+ 
+ from pytest import mark
+ 
+-from tabulate import SEPARATING_LINE, simple_separated_format, tabulate
++from tabulate import SEPARATING_LINE, proofstitch, simple_separated_format, tabulate
+ 
+ from common import assert_equal, check_warnings, raises, skip
+ 
+@@ -237,6 +237,23 @@ def test_simple():
+     assert_equal(expected, result)
+ 
+ 
++def test_proofstitch_caret():
++    "Output: proofstitch marks the first mismatched character in the right-hand column"
++    expected = "\n".join(
++        [
++            "k    want     got    ",
++            "---  -------  -------",
++            "sku  AB-1047  AB-1074",
++            " " * 19 + "↑ ",
++            "id   x1       x1     ",
++        ]
++    )
++    result = proofstitch(
++        [["sku", "AB-1047", "AB-1074"], ["id", "x1", "x1"]], ["k", "want", "got"]
++    )
++    assert_equal(expected, result)
++
++
+ def test_simple_with_sep_line():
+     "Output: simple with headers and separating line"
+     expected = "\n".join(
