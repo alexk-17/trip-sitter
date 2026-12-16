@@ -119,10 +119,11 @@ to explain the change, where it fits and how to test it. A long shot gets its ow
 - `--psychonauts 1` through `8` (default 4), `--max-rounds 1` through `3` (default 3).
 - `--backend codex|claude` (default: codex when it's on your `PATH`, otherwise claude), `--budget-seconds N`, `--brief FILE`, `--out DIR`.
 - The default time budget is measured per backend, for the default four psychonauts and three rounds:
-  **600 s on claude, 450 s on codex**, plus **240 s** when you add `--variants`. Claude runs took 152–397 s
-  and Codex runs 138–265 s, and swarm builds, tests and comparison added up to about 90 s. `--budget-seconds N`
-  overrides the whole number.
-  We measured the 450 s Codex default on one repo. We haven't tested its reliability on the rerun repos yet. The rerun used the old 300 s budget.
+  **600 s on claude, 450 s on codex**, plus **240 s** when you add `--variants`. `--budget-seconds N` overrides the total.
+  In the [original timing runs](evals/hardening/RESULTS.md), Claude took 152–397 s and Codex took 138–265 s.
+  Swarm builds, tests and comparison added up to about 90 s.
+  On the eight coding rerun repos, [15 of 16 attempts](evals/reliability/RESULTS.md) returned three keepers
+  at the 450 s Codex default. The median was 327.48 s and the maximum was 373.60 s. One attempt returned two keepers. None timed out.
 
 ### Swarm mode
 
@@ -256,6 +257,7 @@ Completed trips took a median of 14. We didn't match token budgets. Across all a
 
 - Preferences for trip cover only the sets it finished.
 - 46 of 66 trip attempts timed out under the old 300 s budget.
+- In a separate [reliability check](evals/reliability/RESULTS.md) at the 450 s Codex default, 15 of 16 attempts returned three keepers. One returned two. None timed out. No judging or replacements.
 - Wording distance didn't improve (0.761 vs the 0.778 baseline).
 - We can't confirm the 45M generation cap. We recorded at least 41.2M tokens and 46 calls returned no usage.
 - The noise-floor control passed.
