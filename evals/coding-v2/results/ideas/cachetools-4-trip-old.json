@@ -1,0 +1,197 @@
+{
+  "project": "cachetools",
+  "block": 4,
+  "arm": "trip-old",
+  "attempt": 1,
+  "model": "gpt-6.3-astra",
+  "effort": "high",
+  "calls": [
+    {
+      "access": "none",
+      "usage": {
+        "input_tokens": 8068,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 168,
+        "reasoning_output_tokens": 79
+      },
+      "seconds": 8.62
+    },
+    {
+      "access": "none",
+      "usage": {
+        "input_tokens": 8149,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 343,
+        "reasoning_output_tokens": 188
+      },
+      "seconds": 18.87
+    },
+    {
+      "access": "none",
+      "usage": {
+        "input_tokens": 8154,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 397,
+        "reasoning_output_tokens": 244
+      },
+      "seconds": 23.49
+    },
+    {
+      "access": "none",
+      "usage": {
+        "input_tokens": 8456,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 335,
+        "reasoning_output_tokens": 126
+      },
+      "seconds": 11.96
+    },
+    {
+      "access": "read",
+      "usage": {
+        "input_tokens": 86278,
+        "cached_input_tokens": 76171,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 1104,
+        "reasoning_output_tokens": 28
+      },
+      "seconds": 38.24
+    },
+    {
+      "access": "none",
+      "usage": {
+        "input_tokens": 8348,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 129,
+        "reasoning_output_tokens": 28
+      },
+      "seconds": 7.47
+    }
+  ],
+  "report": {
+    "status": "complete",
+    "problem": "cachetools (Python). Help applications keep cached views of the same underlying data consistent when only part of that data changes. Avoid requiring a full cache flush or a background worker. Propose small, concrete features. No new dependencies.",
+    "ideas": [
+      {
+        "id": 4,
+        "operator": "cross-domain analogy",
+        "idea": {
+          "title": "The Tarnish Choir",
+          "pitch": "I'd exhibit three silver tongues licking the air. Borrow the sacrificial metal strips conservators use to spot corrosion. Let @cached record a revision number per declared source. Bump one source and the two tongues that sample it recompute on next access. The third stays a hit."
+        },
+        "critique": {
+          "id": 4,
+          "failure": "A revision bump during computation stamps an old result with the new revision.",
+          "check": "Bump the revision after reading the old value but before returning it. Assert the next call recomputes."
+        },
+        "decision": {
+          "id": 4,
+          "novelty": 3,
+          "usefulness": 5,
+          "feasibility": 5,
+          "verdict": "keeper",
+          "reason": "Include source revisions in cache keys before computation. Old results stay under old keys until eviction.",
+          "file": "src/cachetools/_decorator.py",
+          "grounding": "Wrappers compute keys before lookup and reuse them for writes. Revision tracking and selective invalidation remain unverified."
+        }
+      },
+      {
+        "id": 2,
+        "operator": "inversion",
+        "idea": {
+          "title": "Dead Canary Protocol",
+          "pitch": "I put a canary inside every cache entry. A hit must prove it's alive. Propose a Canary per data slice with a replaceable identity token. Entries remember their dependencies' tokens. Kill the price canary and the cart and invoice fail their next identity checks. Stock sails through."
+        },
+        "critique": {
+          "id": 2,
+          "failure": "A dead entry survives setdefault and wins over the freshly computed value.",
+          "check": "Cache a value with locking enabled, replace its token and change the data. Assert the next call returns the new value."
+        },
+        "decision": {
+          "id": 2,
+          "novelty": 4,
+          "usefulness": 4,
+          "feasibility": 3,
+          "verdict": "wildcard",
+          "reason": "Identity tokens offer lazy invalidation, but stale entries must be removed before locked writes.",
+          "file": "src/cachetools/_decorator.py",
+          "grounding": "Locked wrappers use setdefault and favor existing values. Token validation and replacement behavior remain unverified."
+        }
+      },
+      {
+        "id": 1,
+        "operator": "inversion",
+        "idea": {
+          "title": "Guilt by Association",
+          "pitch": "I make you hunt down every cache key that knows a price. Give @cached a tags callback and a reverse index instead. Call invalidate_tag('price:7') to evict the cart and invoice. Both rebuild on demand. The stock view stays hot."
+        },
+        "critique": {
+          "id": 1,
+          "failure": "Eviction leaves stale tag links. Invalidating an old tag deletes a reused key.",
+          "check": "Use a one-entry cache. Evict a key, reuse it under another tag, invalidate the old tag and assert a hit."
+        },
+        "decision": {
+          "id": 1,
+          "novelty": 2,
+          "usefulness": 4,
+          "feasibility": 2,
+          "verdict": "kill",
+          "reason": "A stale reverse index could evict a reused key belonging to unrelated data.",
+          "file": "src/cachetools/__init__.py",
+          "grounding": "Cache insertion can evict entries through popitem. Tag indexing and eviction cleanup remain unverified."
+        }
+      },
+      {
+        "id": 3,
+        "operator": "cross-domain analogy",
+        "idea": {
+          "title": "The Recall Gallery",
+          "pitch": "I'd hang three prints, two from the same negative. Borrow the museum loan register. Let @cached accept a tags callback and index keys by source. Recall a negative with cache_invalidate(tag). Both prints recompute on demand. The third stays a hit."
+        },
+        "critique": {
+          "id": 3,
+          "failure": "A reverse index keyed only by cache key merges identical keys from separate caches.",
+          "check": "Cache three views under the same key in separate caches. Recall their shared tag and verify only the two tagged views recompute."
+        },
+        "decision": {
+          "id": 3,
+          "novelty": 2,
+          "usefulness": 4,
+          "feasibility": 2,
+          "verdict": "kill",
+          "reason": "Indexing bare keys loses cache identity and risks invalidating unrelated views.",
+          "file": "src/cachetools/_cached.py",
+          "grounding": "Each wrapper stores its cache and key function separately. Cross-cache tag registration and isolation remain unverified."
+        }
+      }
+    ],
+    "brief": {
+      "goal": "Propose small Python cachetools features for selectively invalidating cached views when shared data changes.",
+      "constraints": "No full cache flush, background worker or new dependencies. Assume callers can identify changed data and declare view dependencies. Scope proposals to src, tests and docs.",
+      "success": "A test caches three views. Changing data shared by two makes both recompute on next access. The third remains a cache hit."
+    },
+    "integration": {
+      "experiment": "Cache B and C. While computing A, read the old value, then change the source shared by A and B and bump its revision before A returns. Call all three twice. Fail on any stale result or if total computation counts differ from A=2, B=2, C=1.",
+      "first_step": "Add one regression test using @cached with a custom key that snapshots declared source revisions before lookup. Trigger the bump inside A’s first computation."
+    }
+  },
+  "ideas": [
+    {
+      "title": "The Tarnish Choir",
+      "pitch": "I'd exhibit three silver tongues licking the air. Borrow the sacrificial metal strips conservators use to spot corrosion. Let @cached record a revision number per declared source. Bump one source and the two tongues that sample it recompute on next access. The third stays a hit."
+    },
+    {
+      "title": "Dead Canary Protocol",
+      "pitch": "I put a canary inside every cache entry. A hit must prove it's alive. Propose a Canary per data slice with a replaceable identity token. Entries remember their dependencies' tokens. Kill the price canary and the cart and invoice fail their next identity checks. Stock sails through."
+    },
+    {
+      "title": "Guilt by Association",
+      "pitch": "I make you hunt down every cache key that knows a price. Give @cached a tags callback and a reverse index instead. Call invalidate_tag('price:7') to evict the cart and invoice. Both rebuild on demand. The stock view stays hot."
+    }
+  ]
+}

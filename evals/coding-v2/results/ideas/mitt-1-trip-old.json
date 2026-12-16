@@ -1,0 +1,197 @@
+{
+  "project": "mitt",
+  "block": 1,
+  "arm": "trip-old",
+  "attempt": 1,
+  "model": "gpt-6.3-astra",
+  "effort": "high",
+  "calls": [
+    {
+      "access": "none",
+      "usage": {
+        "input_tokens": 8044,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 141,
+        "reasoning_output_tokens": 53
+      },
+      "seconds": 8.11
+    },
+    {
+      "access": "none",
+      "usage": {
+        "input_tokens": 8145,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 365,
+        "reasoning_output_tokens": 209
+      },
+      "seconds": 14.01
+    },
+    {
+      "access": "none",
+      "usage": {
+        "input_tokens": 8153,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 360,
+        "reasoning_output_tokens": 209
+      },
+      "seconds": 14.47
+    },
+    {
+      "access": "none",
+      "usage": {
+        "input_tokens": 8457,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 292,
+        "reasoning_output_tokens": 112
+      },
+      "seconds": 10.97
+    },
+    {
+      "access": "read",
+      "usage": {
+        "input_tokens": 45041,
+        "cached_input_tokens": 29384,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 629,
+        "reasoning_output_tokens": 14
+      },
+      "seconds": 39.97
+    },
+    {
+      "access": "none",
+      "usage": {
+        "input_tokens": 8321,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 288,
+        "reasoning_output_tokens": 179
+      },
+      "seconds": 18.48
+    }
+  ],
+  "report": {
+    "status": "complete",
+    "problem": "mitt (TypeScript). Help teams using a shared event bus keep subscriptions under control as UI components mount and disappear. Keep the emitter independent of any UI framework. Propose small, concrete features. No new dependencies.",
+    "ideas": [
+      {
+        "id": 1,
+        "operator": "inversion",
+        "idea": {
+          "title": "The Clone Stamp",
+          "pitch": "I mount your component 100 times. One click now sends 100 alerts. Add typed subscribe(type, handler) returning an idempotent cleanup function. Give each registration its own wrapper. Test 100 mount and cleanup cycles, double cleanup, and an identical callback that must survive."
+        },
+        "critique": {
+          "id": 1,
+          "failure": "The wrapper drops the payload for wildcard subscriptions.",
+          "check": "Subscribe to '*', emit a typed event, and assert both type and payload arrive."
+        },
+        "decision": {
+          "id": 1,
+          "novelty": 3,
+          "usefulness": 5,
+          "feasibility": 5,
+          "verdict": "keeper",
+          "reason": "Per-registration cleanup solves repeated mounts. Forward both wildcard arguments.",
+          "file": "src/index.ts",
+          "grounding": "on allows duplicates, off matches by identity, and wildcard handlers receive two arguments. Proposed cleanup behavior is unverified."
+        }
+      },
+      {
+        "id": 2,
+        "operator": "inversion",
+        "idea": {
+          "title": "The Welcome Screen Eats Its Children",
+          "pitch": "I make the welcome handler emit its own welcome event. Your first second lasts forever. Add typed once(type, handler) returning a cancellation function. Remove the listener before invoking it. Turn my sabotage into a test proving recursive and subsequent emits produce exactly one call."
+        },
+        "critique": {
+          "id": 2,
+          "failure": "An earlier listener triggers a nested emit. The outer dispatch still holds the once wrapper and calls it again.",
+          "check": "Register a listener that re-emits once before the once listener. Assert one call total."
+        },
+        "decision": {
+          "id": 2,
+          "novelty": 4,
+          "usefulness": 5,
+          "feasibility": 4,
+          "verdict": "keeper",
+          "reason": "Add a fired flag alongside early removal to prevent duplicate calls during nested dispatch.",
+          "file": "src/index.ts",
+          "grounding": "emit snapshots handlers with slice(), so removal cannot invalidate an existing snapshot. Exactly-once behavior is unverified."
+        }
+      },
+      {
+        "id": 3,
+        "operator": "cross-domain analogy",
+        "idea": {
+          "title": "The Loan Desk",
+          "pitch": "I’d exhibit one handler on loan to two galleries. A typed subscribe(type, handler) would issue a separate return slip for each loan. Each cleanup function removes its own wrapper. Stamp it twice or repeat a hundred mount cycles. The other gallery keeps its loan."
+        },
+        "critique": {
+          "id": 3,
+          "failure": "Cleanup removes the first matching callback instead of its own registration.",
+          "check": "Register A, B, A. Clean up the last A twice. Emit and expect A then B."
+        },
+        "decision": {
+          "id": 3,
+          "novelty": 3,
+          "usefulness": 4,
+          "feasibility": 5,
+          "verdict": "wildcard",
+          "reason": "The A-B-A ordering test exposes cleanup targeting the wrong registration.",
+          "file": "test/index_test.ts",
+          "grounding": "Tests cover duplicate registration and first-match removal. Registration-specific cleanup and ordering remain unverified."
+        }
+      },
+      {
+        "id": 4,
+        "operator": "cross-domain analogy",
+        "idea": {
+          "title": "The Screaming Watercolor",
+          "pitch": "I’d give a watercolor a conservation light budget of one flash. On exposure, it screams and triggers another flash. A typed once(type, handler) would detach its wrapper before calling the handler. The test demands exactly one scream, even with the recursive flash."
+        },
+        "critique": {
+          "id": 4,
+          "failure": "The recursive test passes even if cancellation before the first emit does nothing.",
+          "check": "Cancel twice before emitting. Assert zero calls and verify an unrelated listener still fires."
+        },
+        "decision": {
+          "id": 4,
+          "novelty": 2,
+          "usefulness": 3,
+          "feasibility": 4,
+          "verdict": "kill",
+          "reason": "Self-recursion alone misses nested dispatch, and the pitch omits cancellation.",
+          "file": "src/index.ts",
+          "grounding": "emit iterates copied handler arrays. No once API exists. Cancellation and recursive test results are unverified."
+        }
+      }
+    ],
+    "brief": {
+      "goal": "Give mitt a typed subscribe helper that returns a cleanup function and a once helper for single-use listeners.",
+      "constraints": "Keep the TypeScript emitter framework-independent. Add no dependencies. Assume existing APIs stay compatible. Scope changes to src, test and README.md.",
+      "success": "Tests show repeated mount and cleanup cycles leave no stale listeners, duplicate cleanup is harmless, unrelated listeners survive and once fires exactly once."
+    },
+    "integration": {
+      "experiment": "Register once('click') and a persistent '*' handler. For 100 cycles, subscribe the same wildcard handler, emit a typed click, clean up twice, then emit again. Fail if wildcard calls differ from 2 before cleanup or 1 after, any type or payload is lost, or once fires other than once across 200 emits.",
+      "first_step": "Add a failing TypeScript test for one cycle with two identical wildcard subscriptions. Assert both receive the type and payload and one survives double cleanup."
+    }
+  },
+  "ideas": [
+    {
+      "title": "The Clone Stamp",
+      "pitch": "I mount your component 100 times. One click now sends 100 alerts. Add typed subscribe(type, handler) returning an idempotent cleanup function. Give each registration its own wrapper. Test 100 mount and cleanup cycles, double cleanup, and an identical callback that must survive."
+    },
+    {
+      "title": "The Welcome Screen Eats Its Children",
+      "pitch": "I make the welcome handler emit its own welcome event. Your first second lasts forever. Add typed once(type, handler) returning a cancellation function. Remove the listener before invoking it. Turn my sabotage into a test proving recursive and subsequent emits produce exactly one call."
+    },
+    {
+      "title": "The Loan Desk",
+      "pitch": "I’d exhibit one handler on loan to two galleries. A typed subscribe(type, handler) would issue a separate return slip for each loan. Each cleanup function removes its own wrapper. Stamp it twice or repeat a hundred mount cycles. The other gallery keeps its loan."
+    }
+  ]
+}

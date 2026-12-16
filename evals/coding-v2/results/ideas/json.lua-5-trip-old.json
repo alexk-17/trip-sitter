@@ -1,0 +1,197 @@
+{
+  "project": "json.lua",
+  "block": 5,
+  "arm": "trip-old",
+  "attempt": 1,
+  "model": "gpt-6.3-astra",
+  "effort": "high",
+  "calls": [
+    {
+      "access": "none",
+      "usage": {
+        "input_tokens": 8049,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 157,
+        "reasoning_output_tokens": 31
+      },
+      "seconds": 8.76
+    },
+    {
+      "access": "none",
+      "usage": {
+        "input_tokens": 8184,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 382,
+        "reasoning_output_tokens": 181
+      },
+      "seconds": 20.55
+    },
+    {
+      "access": "none",
+      "usage": {
+        "input_tokens": 8189,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 281,
+        "reasoning_output_tokens": 108
+      },
+      "seconds": 16.0
+    },
+    {
+      "access": "none",
+      "usage": {
+        "input_tokens": 8587,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 321,
+        "reasoning_output_tokens": 137
+      },
+      "seconds": 13.31
+    },
+    {
+      "access": "read",
+      "usage": {
+        "input_tokens": 55468,
+        "cached_input_tokens": 39893,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 671,
+        "reasoning_output_tokens": 14
+      },
+      "seconds": 26.83
+    },
+    {
+      "access": "none",
+      "usage": {
+        "input_tokens": 8404,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 179,
+        "reasoning_output_tokens": 66
+      },
+      "seconds": 7.68
+    }
+  ],
+  "report": {
+    "status": "complete",
+    "problem": "json.lua (Lua). Help game developers evolve saved games without losing information when older and newer versions load, edit and save the same JSON. Keep ordinary encode and decode calls compatible. Propose small, concrete features. No new dependencies.",
+    "ideas": [
+      {
+        "id": 1,
+        "operator": "inversion",
+        "idea": {
+          "title": "The Null That Wouldn’t Die",
+          "pitch": "I’d turn every null into a missing key and every empty inventory into the wrong shape. Add json.decode_save and json.encode_save. Use a json.null sentinel, remember array and object shapes in a weak table, and re-encode every key after in-place edits. Document the calls in README.md and test a two-version round trip under test."
+        },
+        "critique": {
+          "id": 1,
+          "failure": "The encoder treats json.null as a table and writes [] instead of null.",
+          "check": "Round-trip {\"x\":null,\"a\":[null,1]} and verify both nulls survive."
+        },
+        "decision": {
+          "id": 1,
+          "novelty": 3,
+          "usefulness": 5,
+          "feasibility": 5,
+          "verdict": "keeper",
+          "reason": "Fix both losses directly. Check sentinel identity before table encoding.",
+          "file": "json.lua",
+          "grounding": "Null decodes to nil, empty tables encode as [], and object encoding visits every key. Save APIs and round-trip results are unverified."
+        }
+      },
+      {
+        "id": 2,
+        "operator": "inversion",
+        "idea": {
+          "title": "The Save File Is Holding You Hostage",
+          "pitch": "I’d secretly replay the original save and ignore every edit. Give the forgery one loophole. Have json.open_save return a decoded table and a commit function. Edit volume in place, then call commit({\"settings\",\"volume\"}) to splice that value into the original JSON. Everything else survives byte for byte. Document the single-edit limit in README.md and test it under test."
+        },
+        "critique": {
+          "id": 2,
+          "failure": "The splice targets the first volume key, changing an unrelated setting.",
+          "check": "Put audio.volume before settings.volume. Commit settings.volume and compare the exact output."
+        },
+        "decision": {
+          "id": 2,
+          "novelty": 5,
+          "usefulness": 4,
+          "feasibility": 3,
+          "verdict": "wildcard",
+          "reason": "Path-aware splicing could preserve untouched bytes, but tracking nested edits adds complexity.",
+          "file": "json.lua",
+          "grounding": "Parsers return the next character index. Path tracking, commit APIs and byte preservation are unverified."
+        }
+      },
+      {
+        "id": 3,
+        "operator": "cross-domain analogy",
+        "idea": {
+          "title": "The Outgoing Condition Report",
+          "pitch": "Exhibit one save before and after a loan to an older game. Add opt-in json.decode_save and json.encode_save. Give null a json.null marker and record each table’s array or object shape in a weak-key register. Edit coins in place. Unfamiliar fields travel home untouched."
+        },
+        "critique": {
+          "id": 3,
+          "failure": "Number formatting rounds an unfamiliar 15-digit integer during re-encoding.",
+          "check": "Save futureId=123456789012345, edit coins, reload and compare futureId exactly."
+        },
+        "decision": {
+          "id": 3,
+          "novelty": 2,
+          "usefulness": 5,
+          "feasibility": 5,
+          "verdict": "kill",
+          "reason": "Duplicates the keeper and leaves unfamiliar high-precision numbers exposed to rounding.",
+          "file": "json.lua",
+          "grounding": "Number encoding uses %.14g, limiting output to 14 significant digits. Save-mode precision and round-trip results are unverified."
+        }
+      },
+      {
+        "id": 4,
+        "operator": "cross-domain analogy",
+        "idea": {
+          "title": "The Flayed Save",
+          "pitch": "Borrow the fresco restorer’s trick of lifting a painted surface from its wall. Exhibit the playable skin beside its hidden organs. Let json.lift(save, {\"coins\"}) tuck every other field into a private weak-key register. Let json.rejoin(save) restore them before encoding. Use save mode to keep null, [] and {} distinct. Add a README recipe and a two-version round-trip test for each exhibit."
+        },
+        "critique": {
+          "id": 4,
+          "failure": "Rejoin overwrites a newly edited field with its hidden original value.",
+          "check": "Lift only coins, assign a new value to hidden gems, rejoin and inspect gems."
+        },
+        "decision": {
+          "id": 4,
+          "novelty": 4,
+          "usefulness": 2,
+          "feasibility": 3,
+          "verdict": "kill",
+          "reason": "Hiding fields adds merge conflicts when in-place edits already retain unfamiliar keys.",
+          "file": "json.lua",
+          "grounding": "Object decoding assigns keys directly and encoding iterates them with pairs. Save mode, lift, rejoin and conflict handling are unverified."
+        }
+      }
+    ],
+    "brief": {
+      "goal": "Help game developers preserve save data across versions. Propose small, opt-in json.lua features to retain JSON nulls, distinguish empty arrays from objects and keep unfamiliar fields through edits.",
+      "constraints": "Keep ordinary encode and decode calls compatible. Add no dependencies. Assume both versions opt in and edit decoded tables in place. Document usage in README.md and add cases under test.",
+      "success": "A newer game saves unfamiliar fields, nulls, [] and {}. An older game edits one known value and saves. The newer game reloads and sees only that value changed. Existing tests still pass."
+    },
+    "integration": {
+      "experiment": "Round-trip {\"hp\":1,\"future\":{\"x\":null,\"a\":[null,1],\"bag\":[],\"meta\":{}}} through the save APIs. Change hp to 2 in place, save and reload. Fail on any other structural change or one existing test regression.",
+      "first_step": "Add a failing test under test for {\"x\":null,\"a\":[null,1]}. Verify both nulls decode to a non-nil json.null sentinel and encode back to null."
+    }
+  },
+  "ideas": [
+    {
+      "title": "The Null That Wouldn’t Die",
+      "pitch": "I’d turn every null into a missing key and every empty inventory into the wrong shape. Add json.decode_save and json.encode_save. Use a json.null sentinel, remember array and object shapes in a weak table, and re-encode every key after in-place edits. Document the calls in README.md and test a two-version round trip under test."
+    },
+    {
+      "title": "The Save File Is Holding You Hostage",
+      "pitch": "I’d secretly replay the original save and ignore every edit. Give the forgery one loophole. Have json.open_save return a decoded table and a commit function. Edit volume in place, then call commit({\"settings\",\"volume\"}) to splice that value into the original JSON. Everything else survives byte for byte. Document the single-edit limit in README.md and test it under test."
+    },
+    {
+      "title": "The Outgoing Condition Report",
+      "pitch": "Exhibit one save before and after a loan to an older game. Add opt-in json.decode_save and json.encode_save. Give null a json.null marker and record each table’s array or object shape in a weak-key register. Edit coins in place. Unfamiliar fields travel home untouched."
+    }
+  ]
+}

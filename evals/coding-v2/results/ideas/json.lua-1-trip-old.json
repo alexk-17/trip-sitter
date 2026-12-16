@@ -1,0 +1,197 @@
+{
+  "project": "json.lua",
+  "block": 1,
+  "arm": "trip-old",
+  "attempt": 1,
+  "model": "gpt-6.3-astra",
+  "effort": "high",
+  "calls": [
+    {
+      "access": "none",
+      "usage": {
+        "input_tokens": 8043,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 178,
+        "reasoning_output_tokens": 46
+      },
+      "seconds": 9.6
+    },
+    {
+      "access": "none",
+      "usage": {
+        "input_tokens": 8193,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 250,
+        "reasoning_output_tokens": 76
+      },
+      "seconds": 14.07
+    },
+    {
+      "access": "none",
+      "usage": {
+        "input_tokens": 8198,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 278,
+        "reasoning_output_tokens": 107
+      },
+      "seconds": 10.54
+    },
+    {
+      "access": "none",
+      "usage": {
+        "input_tokens": 8549,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 274,
+        "reasoning_output_tokens": 83
+      },
+      "seconds": 11.09
+    },
+    {
+      "access": "read",
+      "usage": {
+        "input_tokens": 46235,
+        "cached_input_tokens": 37233,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 716,
+        "reasoning_output_tokens": 77
+      },
+      "seconds": 25.1
+    },
+    {
+      "access": "none",
+      "usage": {
+        "input_tokens": 8397,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 127,
+        "reasoning_output_tokens": 20
+      },
+      "seconds": 8.4
+    }
+  ],
+  "report": {
+    "status": "complete",
+    "problem": "json.lua (Lua). Help game developers evolve saved games without losing information when older and newer versions load, edit and save the same JSON. Keep ordinary encode and decode calls compatible. Propose small, concrete features. No new dependencies.",
+    "ideas": [
+      {
+        "id": 2,
+        "operator": "inversion",
+        "idea": {
+          "title": "Hold the Save Hostage",
+          "pitch": "I lock your entire save and grant you permission to touch one number. Make that a feature. Add json.replace(source, {\"audio\", \"volume\"}, 7). Walk the JSON tokens, splice in the encoded value and refuse missing paths. Every other byte survives, even the suspiciously precise coordinates of a planet your build can't see."
+        },
+        "critique": {
+          "id": 2,
+          "failure": "Raw token matching misses escaped keys.",
+          "check": "Replace audio.volume in {\"audio\":{\"vol\\u0075me\":3}}. Expect the value to become 7."
+        },
+        "decision": {
+          "id": 2,
+          "novelty": 4,
+          "usefulness": 5,
+          "feasibility": 4,
+          "verdict": "keeper",
+          "reason": "Splice one value, preserve untouched precision and reject missing paths. Match decoded keys.",
+          "file": "json.lua",
+          "grounding": "The parser decodes Unicode escapes and returns token end positions. Replacement and byte preservation are unverified."
+        }
+      },
+      {
+        "id": 1,
+        "operator": "inversion",
+        "idea": {
+          "title": "The Amnesia Cure",
+          "pitch": "I load your save, change the volume and erase every quest my build hasn't heard of. Give me json.decode_save and json.encode_save. Keep unknown fields in place, represent null with json.null and tag empty containers with Lua metatables. Edit the original table. Let the future survive."
+        },
+        "critique": {
+          "id": 1,
+          "failure": "Re-encoding rounds unknown high-precision numbers.",
+          "check": "Edit volume beside a coordinate of 1.2345678901234567. Compare the decoded coordinate before and after."
+        },
+        "decision": {
+          "id": 1,
+          "novelty": 3,
+          "usefulness": 5,
+          "feasibility": 4,
+          "verdict": "keeper",
+          "reason": "Opt-in tags fix null and container loss for ordinary table edits. Numeric precision remains a gap.",
+          "file": "json.lua",
+          "grounding": "Objects retain arbitrary keys, null becomes nil, empty tables encode as [] and numbers use %.14g. Save APIs are unverified."
+        }
+      },
+      {
+        "id": 3,
+        "operator": "cross-domain analogy",
+        "idea": {
+          "title": "The Traveling Save",
+          "pitch": "Exhibit a save beside its museum loan condition report. Opt-in json.lend(text) would return an editable Lua table and a report tagging nulls and empty container shapes by path. json.return_loan(table, report) would restore those tags and retain untouched unknown fields. Change one score. Inspect the save on its return."
+        },
+        "critique": {
+          "id": 3,
+          "failure": "Path-based tags follow array positions when records move.",
+          "check": "Swap two records whose payloads are [] and {}. Verify each record keeps its original shape."
+        },
+        "decision": {
+          "id": 3,
+          "novelty": 4,
+          "usefulness": 3,
+          "feasibility": 2,
+          "verdict": "wildcard",
+          "reason": "A separate report keeps tables plain, but tags need to follow records through array reordering.",
+          "file": "json.lua",
+          "grounding": "Arrays use numeric indices and both container types decode to plain tables. Report tracking and swap safety are unverified."
+        }
+      },
+      {
+        "id": 4,
+        "operator": "cross-domain analogy",
+        "idea": {
+          "title": "The Flayed Save",
+          "pitch": "Hang the original JSON skin beside a single excised score. Borrow a conservator’s reversible repair technique. json.patch(text, path, value) would splice fresh JSON into one value’s exact byte range. Every unknown field, null, empty container and crooked little space outside the incision would survive intact."
+        },
+        "critique": {
+          "id": 4,
+          "failure": "An escaped quote followed by a comma fools the byte-range scanner.",
+          "check": "Patch the name in {\"name\":\"a\\\",b\",\"score\":9}. Verify the result parses and the score suffix is byte-identical."
+        },
+        "decision": {
+          "id": 4,
+          "novelty": 2,
+          "usefulness": 4,
+          "feasibility": 4,
+          "verdict": "kill",
+          "reason": "Duplicates the replacement feature without specifying what happens when a path is missing.",
+          "file": "json.lua",
+          "grounding": "parse_string handles escaped quotes and returns the position after the closing quote. Patching and suffix preservation are unverified."
+        }
+      }
+    ],
+    "brief": {
+      "goal": "Help game developers evolve saves across versions. Propose small, opt-in json.lua features to retain unknown fields, distinguish null from missing keys and preserve empty arrays and objects.",
+      "constraints": "Keep ordinary encode and decode calls compatible. Add no dependencies. Assume both game versions can adopt the new features. Scope changes to json.lua, README.md and test. Use bench to check overhead. Leave LICENSE unchanged.",
+      "success": "A newer game saves extra nested fields, nulls and empty containers. An older game edits one known value and saves. The newer game reloads and sees only that value changed. Existing tests still pass."
+    },
+    "integration": {
+      "experiment": "Run json.replace(source, {\"audio\",\"volume\"}, 7) on {\"audio\":{\"vol\\u0075me\":3},\"future\":{\"x\":1.234567890123456789,\"n\":null,\"a\":[],\"o\":{}}}. Fail if any byte except 3 changes, reload misses volume 7, or a missing path succeeds.",
+      "first_step": "Commit two failing tests for escaped-key replacement with exact byte comparison and missing-path rejection."
+    }
+  },
+  "ideas": [
+    {
+      "title": "Hold the Save Hostage",
+      "pitch": "I lock your entire save and grant you permission to touch one number. Make that a feature. Add json.replace(source, {\"audio\", \"volume\"}, 7). Walk the JSON tokens, splice in the encoded value and refuse missing paths. Every other byte survives, even the suspiciously precise coordinates of a planet your build can't see."
+    },
+    {
+      "title": "The Amnesia Cure",
+      "pitch": "I load your save, change the volume and erase every quest my build hasn't heard of. Give me json.decode_save and json.encode_save. Keep unknown fields in place, represent null with json.null and tag empty containers with Lua metatables. Edit the original table. Let the future survive."
+    },
+    {
+      "title": "The Traveling Save",
+      "pitch": "Exhibit a save beside its museum loan condition report. Opt-in json.lend(text) would return an editable Lua table and a report tagging nulls and empty container shapes by path. json.return_loan(table, report) would restore those tags and retain untouched unknown fields. Change one score. Inspect the save on its return."
+    }
+  ]
+}

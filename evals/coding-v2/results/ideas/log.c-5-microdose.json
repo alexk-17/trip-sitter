@@ -1,0 +1,35 @@
+{
+  "project": "log.c",
+  "block": 5,
+  "arm": "microdose",
+  "attempt": 1,
+  "model": "gpt-6.3-astra",
+  "effort": "high",
+  "calls": [
+    {
+      "access": "read",
+      "usage": {
+        "input_tokens": 30197,
+        "cached_input_tokens": 25828,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 326,
+        "reasoning_output_tokens": 22
+      },
+      "seconds": 13.8
+    }
+  ],
+  "ideas": [
+    {
+      "title": "Give alerts their own channel",
+      "pitch": "Use log_set_level(LOG_WARN) for stderr and log_add_fp(fp, LOG_TRACE) for the full record. Operators see alerts immediately with zero changes to logging calls."
+    },
+    {
+      "title": "Throttle routine chatter",
+      "pitch": "Add an optional stderr limit for messages below WARN. Fixed counters track skipped lines and print a summary each second. Alerts always pass through."
+    },
+    {
+      "title": "Replay context on trouble",
+      "pitch": "Keep the last 16 routine messages in fixed 256-byte slots. Dump them before each ERROR or FATAL so operators see what led up to the failure."
+    }
+  ]
+}

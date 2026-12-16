@@ -1,0 +1,35 @@
+{
+  "project": "cachetools",
+  "block": 5,
+  "arm": "microdose",
+  "attempt": 1,
+  "model": "gpt-6.3-astra",
+  "effort": "high",
+  "calls": [
+    {
+      "access": "read",
+      "usage": {
+        "input_tokens": 54174,
+        "cached_input_tokens": 35457,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 447,
+        "reasoning_output_tokens": 28
+      },
+      "seconds": 18.38
+    }
+  ],
+  "ideas": [
+    {
+      "title": "Shared revision keys",
+      "pitch": "Add a versioned key helper. Bump one record’s revision to refresh every dependent view on its next read, without scanning caches."
+    },
+    {
+      "title": "Invalidate matching keys",
+      "pitch": "Add Cache.invalidate_where(predicate). Scan a snapshot of keys and delete matches so applications can drop every view of one record while preserving unrelated hits."
+    },
+    {
+      "title": "Invalidate by call arguments",
+      "pitch": "Add cache_invalidate(*args, **kwargs) to cached functions and methods. Reuse each wrapper’s key function and lock to remove known stale results safely."
+    }
+  ]
+}

@@ -1,0 +1,197 @@
+{
+  "project": "cachetools",
+  "block": 3,
+  "arm": "trip-old",
+  "attempt": 1,
+  "model": "gpt-6.3-astra",
+  "effort": "high",
+  "calls": [
+    {
+      "access": "none",
+      "usage": {
+        "input_tokens": 8068,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 226,
+        "reasoning_output_tokens": 122
+      },
+      "seconds": 10.08
+    },
+    {
+      "access": "none",
+      "usage": {
+        "input_tokens": 8164,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 455,
+        "reasoning_output_tokens": 222
+      },
+      "seconds": 24.75
+    },
+    {
+      "access": "none",
+      "usage": {
+        "input_tokens": 8169,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 429,
+        "reasoning_output_tokens": 213
+      },
+      "seconds": 24.44
+    },
+    {
+      "access": "none",
+      "usage": {
+        "input_tokens": 8650,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 392,
+        "reasoning_output_tokens": 115
+      },
+      "seconds": 18.12
+    },
+    {
+      "access": "read",
+      "usage": {
+        "input_tokens": 70939,
+        "cached_input_tokens": 57154,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 819,
+        "reasoning_output_tokens": 31
+      },
+      "seconds": 28.0
+    },
+    {
+      "access": "none",
+      "usage": {
+        "input_tokens": 8407,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 149,
+        "reasoning_output_tokens": 61
+      },
+      "seconds": 8.71
+    }
+  ],
+  "report": {
+    "status": "complete",
+    "problem": "cachetools (Python). Help applications keep cached views of the same underlying data consistent when only part of that data changes. Avoid requiring a full cache flush or a background worker. Propose small, concrete features. No new dependencies.",
+    "ideas": [
+      {
+        "id": 1,
+        "operator": "inversion",
+        "idea": {
+          "title": "The Alibi Index",
+          "pitch": "I let you refresh A while A+B keeps lying. Propose TaggedCache with put(key, value, tags) and invalidate(tag). Maintain a reverse index from tags to keys. Invalidating A evicts A and A+B. B stays hot. Implement in src/cachetools/__init__.py. Test overlapping tags and eviction cleanup in tests/test_tagged.py. Add a worked example to docs/index.rst and an entry to CHANGELOG.rst."
+        },
+        "critique": {
+          "id": 1,
+          "failure": "Retagging a key from A to B leaves it in A’s reverse index. Invalidating A evicts fresh B.",
+          "check": "Put the same key under A, then B. Invalidate A and assert the B value survives."
+        },
+        "decision": {
+          "id": 1,
+          "novelty": 3,
+          "usefulness": 5,
+          "feasibility": 5,
+          "verdict": "keeper",
+          "reason": "Directly solves overlapping invalidation. Track both index directions and test retagging.",
+          "file": "src/cachetools/__init__.py",
+          "grounding": "Cache supports deletion and capacity eviction through popitem(). TaggedCache and selective invalidation results are unverified."
+        }
+      },
+      {
+        "id": 4,
+        "operator": "cross-domain analogy",
+        "idea": {
+          "title": "The Third Death Mask",
+          "pitch": "Exhibit two wax death masks and a third molded from both faces. Borrow conservation’s blue wool fading strips. Add a TagClock in src/cachetools/__init__.py. Stamp cached views with their tags’ current counters. Calling bump('A') ages A and the hybrid instantly. Reject stale stamps on lookup. Leave B untouched. Test lazy renewal in tests/test_tagclock.py. Show the three masks in docs/index.rst and announce the feature in CHANGELOG.rst."
+        },
+        "critique": {
+          "id": 4,
+          "failure": "Stamping after computation can give stale data a fresh counter if A changes mid-computation.",
+          "check": "Read old A, change A and bump its counter before stamping A+B. Assert the next lookup rejects the old sum."
+        },
+        "decision": {
+          "id": 4,
+          "novelty": 4,
+          "usefulness": 4,
+          "feasibility": 4,
+          "verdict": "wildcard",
+          "reason": "Cheap invalidation with lazy refresh. Capture counters before computation and account for stale entries occupying capacity.",
+          "file": "src/cachetools/__init__.py",
+          "grounding": "TTLCache rejects expired entries during lookup. Tag counters and mid-computation freshness are unverified."
+        }
+      },
+      {
+        "id": 3,
+        "operator": "cross-domain analogy",
+        "idea": {
+          "title": "The Loan Recall Desk",
+          "pitch": "Exhibit two borrowed sculptures and a photograph of them together. Borrow the registrar’s loan register. Add TaggedCache.set(key, value, tags) and invalidate(tag) in src/cachetools/__init__.py. Index tags to keys. Recall A and evict its portrait and the joint photograph immediately. Clean the index on eviction. Test that B stays a hit in tests/test_tags.py. Document the recall in docs/index.rst and CHANGELOG.rst."
+        },
+        "critique": {
+          "id": 3,
+          "failure": "Capacity eviction leaves a dangling tag reference. Reusing the evicted key lets A’s recall delete unrelated B.",
+          "check": "Use capacity one. Cache key K under A, evict it with another key, then reuse K under B. Invalidate A and assert K survives."
+        },
+        "decision": {
+          "id": 3,
+          "novelty": 2,
+          "usefulness": 5,
+          "feasibility": 5,
+          "verdict": "kill",
+          "reason": "Duplicates the reverse index in idea 1. Preserve its capacity-one key-reuse test.",
+          "file": "src/cachetools/__init__.py",
+          "grounding": "LRUCache.popitem() deletes through del self[key], enabling cleanup hooks. Tagged eviction behavior is unverified."
+        }
+      },
+      {
+        "id": 2,
+        "operator": "inversion",
+        "idea": {
+          "title": "Dead Man’s Cache",
+          "pitch": "I resurrect stale A the instant your slow calculation finishes. Propose @cached with tag extractors and disposable fuses. Capture each tag’s fuse before computing. Invalidation kills its fuse. Reject hits and writes carrying dead fuses. A and A+B recompute. B survives. No key scan. Implement in src/cachetools/_cached.py. Test mid-computation invalidation in tests/test_cached.py. Document fuse semantics in docs/index.rst and CHANGELOG.rst."
+        },
+        "critique": {
+          "id": 2,
+          "failure": "The locked decorator’s setdefault can return a dead entry instead of storing the fresh result.",
+          "check": "Enable locking, cache A, change A and invalidate it. Call twice. Assert both results are fresh and only one recomputation ran."
+        },
+        "decision": {
+          "id": 2,
+          "novelty": 5,
+          "usefulness": 4,
+          "feasibility": 2,
+          "verdict": "kill",
+          "reason": "Race protection expands beyond the proposed wrapper file and complicates every decorator variant.",
+          "file": "src/cachetools/_decorator.py",
+          "grounding": "Locked mixins compute outside the lock and return cache.setdefault(key, val). Fuse handling and stale-write rejection are unverified."
+        }
+      }
+    ],
+    "brief": {
+      "goal": "Propose small Python cachetools features for tagging cached views and selectively invalidating views that depend on changed data.",
+      "constraints": "No full cache flush, background worker or new dependencies. Assume callers can identify and report changes. Map proposals to src, tests, docs and CHANGELOG.rst.",
+      "success": "Cache views of A, B and A+B. Change A and invalidate its tag. On next access, A and A+B return fresh results while B remains a cache hit."
+    },
+    "integration": {
+      "experiment": "Cache A, B and A+B. Retag A's key to B with a fresh value. Invalidate A. Fail if A+B survives, either B key misses, or the replacement value is stale.",
+      "first_step": "Add the retagging regression test in tests/test_tagged.py. Implement TaggedCache.put and invalidate with bidirectional indexes in src/cachetools/__init__.py."
+    }
+  },
+  "ideas": [
+    {
+      "title": "The Alibi Index",
+      "pitch": "I let you refresh A while A+B keeps lying. Propose TaggedCache with put(key, value, tags) and invalidate(tag). Maintain a reverse index from tags to keys. Invalidating A evicts A and A+B. B stays hot. Implement in src/cachetools/__init__.py. Test overlapping tags and eviction cleanup in tests/test_tagged.py. Add a worked example to docs/index.rst and an entry to CHANGELOG.rst."
+    },
+    {
+      "title": "The Third Death Mask",
+      "pitch": "Exhibit two wax death masks and a third molded from both faces. Borrow conservation’s blue wool fading strips. Add a TagClock in src/cachetools/__init__.py. Stamp cached views with their tags’ current counters. Calling bump('A') ages A and the hybrid instantly. Reject stale stamps on lookup. Leave B untouched. Test lazy renewal in tests/test_tagclock.py. Show the three masks in docs/index.rst and announce the feature in CHANGELOG.rst."
+    },
+    {
+      "title": "The Loan Recall Desk",
+      "pitch": "Exhibit two borrowed sculptures and a photograph of them together. Borrow the registrar’s loan register. Add TaggedCache.set(key, value, tags) and invalidate(tag) in src/cachetools/__init__.py. Index tags to keys. Recall A and evict its portrait and the joint photograph immediately. Clean the index on eviction. Test that B stays a hit in tests/test_tags.py. Document the recall in docs/index.rst and CHANGELOG.rst."
+    }
+  ]
+}

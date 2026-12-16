@@ -1,0 +1,35 @@
+{
+  "project": "cachetools",
+  "block": 4,
+  "arm": "microdose",
+  "attempt": 1,
+  "model": "gpt-6.3-astra",
+  "effort": "high",
+  "calls": [
+    {
+      "access": "read",
+      "usage": {
+        "input_tokens": 69006,
+        "cached_input_tokens": 59947,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 572,
+        "reasoning_output_tokens": 29
+      },
+      "seconds": 31.07
+    }
+  ],
+  "ideas": [
+    {
+      "title": "Invalidate by dependency tag",
+      "pitch": "Add a TaggedCache with a reverse index. Invalidate one product tag to evict every dependent view while keeping unrelated entries warm."
+    },
+    {
+      "title": "Version cache keys",
+      "pitch": "Add a key helper that includes per-record revision counters. Bump one counter after a write so affected views refresh on demand, even if the clock lies."
+    },
+    {
+      "title": "Delete matching keys",
+      "pitch": "Add Cache.invalidate_where(predicate). Scan a snapshot of keys and delete matches through existing eviction bookkeeping, with no extra storage between writes."
+    }
+  ]
+}

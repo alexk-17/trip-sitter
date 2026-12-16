@@ -1,0 +1,197 @@
+{
+  "project": "mitt",
+  "block": 4,
+  "arm": "trip-old",
+  "attempt": 1,
+  "model": "gpt-6.3-astra",
+  "effort": "high",
+  "calls": [
+    {
+      "access": "none",
+      "usage": {
+        "input_tokens": 8047,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 151,
+        "reasoning_output_tokens": 45
+      },
+      "seconds": 16.95
+    },
+    {
+      "access": "none",
+      "usage": {
+        "input_tokens": 8169,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 392,
+        "reasoning_output_tokens": 257
+      },
+      "seconds": 17.89
+    },
+    {
+      "access": "none",
+      "usage": {
+        "input_tokens": 8165,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 398,
+        "reasoning_output_tokens": 263
+      },
+      "seconds": 19.83
+    },
+    {
+      "access": "none",
+      "usage": {
+        "input_tokens": 8453,
+        "cached_input_tokens": 0,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 241,
+        "reasoning_output_tokens": 60
+      },
+      "seconds": 9.09
+    },
+    {
+      "access": "read",
+      "usage": {
+        "input_tokens": 54898,
+        "cached_input_tokens": 46792,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 693,
+        "reasoning_output_tokens": 18
+      },
+      "seconds": 26.63
+    },
+    {
+      "access": "none",
+      "usage": {
+        "input_tokens": 8336,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 140,
+        "reasoning_output_tokens": 56
+      },
+      "seconds": 8.26
+    }
+  ],
+  "report": {
+    "status": "complete",
+    "problem": "mitt (TypeScript). Help teams using a shared event bus keep subscriptions under control as UI components mount and disappear. Keep the emitter independent of any UI framework. Propose small, concrete features. No new dependencies.",
+    "ideas": [
+      {
+        "id": 1,
+        "operator": "inversion",
+        "idea": {
+          "title": "100 Ghost Toasts",
+          "pitch": "I'd remount a toast 100 times and let every dead copy scream 'Saved!' Add bus.listen(type, fn) returning a cleanup function bound to that registration. Call it twice safely. Only the live toast speaks."
+        },
+        "critique": {
+          "id": 1,
+          "failure": "Calling cleanup twice removes a second registration of the same callback.",
+          "check": "Listen twice with the same callback. Run the first cleanup twice. Emit once and expect one call."
+        },
+        "decision": {
+          "id": 1,
+          "novelty": 3,
+          "usefulness": 5,
+          "feasibility": 5,
+          "verdict": "keeper",
+          "reason": "Give each registration a unique wrapper so repeated cleanup preserves duplicate callbacks.",
+          "file": "src/index.ts",
+          "grounding": "on appends handlers and off removes the first match. listen and the 100-cycle result are unverified."
+        }
+      },
+      {
+        "id": 2,
+        "operator": "inversion",
+        "idea": {
+          "title": "The Self-Eating Welcome Mat",
+          "pitch": "I'd make the welcome handler emit its own welcome event until the stack explodes. Add bus.once(type, fn) with a wrapper that removes itself before calling fn. Nested emission or second click, exactly one welcome."
+        },
+        "critique": {
+          "id": 2,
+          "failure": "An earlier listener re-emits before once runs. Both dispatch snapshots invoke the wrapper.",
+          "check": "Register a listener that re-emits once, then a once listener. Emit and expect one once call."
+        },
+        "decision": {
+          "id": 2,
+          "novelty": 4,
+          "usefulness": 4,
+          "feasibility": 4,
+          "verdict": "wildcard",
+          "reason": "Add a fired flag before self-removal to survive nested emissions from earlier listeners.",
+          "file": "src/index.ts",
+          "grounding": "emit snapshots handlers with slice, so removal cannot cancel an existing snapshot. once behavior is unverified."
+        }
+      },
+      {
+        "id": 3,
+        "operator": "cross-domain analogy",
+        "idea": {
+          "title": "The Loan Ledger",
+          "pitch": "I’d exhibit 100 returned loan slips and one live speaker. Add bus.subscribe(type, handler) returning a cleanup function tied to that exact registration. Return the slip twice without penalty. After 100 mount-and-cleanup cycles, only the current borrower speaks, exactly once."
+        },
+        "critique": {
+          "id": 3,
+          "failure": "Cleanup stores an array index that shifts when another subscriber leaves.",
+          "check": "Subscribe A then B. Clean up A then B. Emit and expect silence."
+        },
+        "decision": {
+          "id": 3,
+          "novelty": 2,
+          "usefulness": 5,
+          "feasibility": 5,
+          "verdict": "kill",
+          "reason": "Duplicates the cleanup feature in idea 1. Retain the shifting-index regression test.",
+          "file": "src/index.ts",
+          "grounding": "off uses splice, which shifts later positions. subscribe and its cleanup results are unverified."
+        }
+      },
+      {
+        "id": 4,
+        "operator": "cross-domain analogy",
+        "idea": {
+          "title": "The Shredder Is the Conservator",
+          "pitch": "I’d give a paper portrait a conservation light budget of one flash. Add bus.once('flash', shred) that removes itself before calling the handler. The first flash feeds the portrait into a shredder. The second illuminates the confetti."
+        },
+        "critique": {
+          "id": 4,
+          "failure": "The wrapper unregisters the original handler instead of itself, so it survives the first flash.",
+          "check": "Register shred with once. Emit flash twice and expect one call."
+        },
+        "decision": {
+          "id": 4,
+          "novelty": 2,
+          "usefulness": 3,
+          "feasibility": 5,
+          "verdict": "kill",
+          "reason": "The two-emission check misses the nested dispatch failure exposed by idea 2.",
+          "file": "src/index.ts",
+          "grounding": "off matches handler identity, so a wrapper must unregister itself. The proposed once result is unverified."
+        }
+      }
+    ],
+    "brief": {
+      "goal": "Help mitt users prevent stale subscriptions on a shared event bus. Explore a cleanup function per subscription and a one-shot listener.",
+      "constraints": "Keep features small, framework-independent and dependency-free. Assume existing APIs stay compatible. Scope changes to TypeScript in src, tests in test and examples in README.md.",
+      "success": "After 100 mount and cleanup cycles, an event reaches only the active component, exactly once. Repeated cleanup is harmless. A one-shot listener fires once across two emissions."
+    },
+    "integration": {
+      "experiment": "Register the same callback twice with listen. Run the first cleanup twice, then emit once. Fail unless the callback fires exactly once. Run the second cleanup and emit again. Fail on any new call.",
+      "first_step": "Add the duplicate-callback regression test in test. Implement typed listen in src/index.ts with a unique wrapper per registration and cleanup that removes only that wrapper."
+    }
+  },
+  "ideas": [
+    {
+      "title": "100 Ghost Toasts",
+      "pitch": "I'd remount a toast 100 times and let every dead copy scream 'Saved!' Add bus.listen(type, fn) returning a cleanup function bound to that registration. Call it twice safely. Only the live toast speaks."
+    },
+    {
+      "title": "The Self-Eating Welcome Mat",
+      "pitch": "I'd make the welcome handler emit its own welcome event until the stack explodes. Add bus.once(type, fn) with a wrapper that removes itself before calling fn. Nested emission or second click, exactly one welcome."
+    },
+    {
+      "title": "The Loan Ledger",
+      "pitch": "I’d exhibit 100 returned loan slips and one live speaker. Add bus.subscribe(type, handler) returning a cleanup function tied to that exact registration. Return the slip twice without penalty. After 100 mount-and-cleanup cycles, only the current borrower speaks, exactly once."
+    }
+  ]
+}

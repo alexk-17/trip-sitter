@@ -1,0 +1,197 @@
+{
+  "project": "cachetools",
+  "block": 2,
+  "arm": "trip-old",
+  "attempt": 1,
+  "model": "gpt-6.3-astra",
+  "effort": "high",
+  "calls": [
+    {
+      "access": "none",
+      "usage": {
+        "input_tokens": 8068,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 204,
+        "reasoning_output_tokens": 111
+      },
+      "seconds": 8.0
+    },
+    {
+      "access": "none",
+      "usage": {
+        "input_tokens": 8156,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 403,
+        "reasoning_output_tokens": 232
+      },
+      "seconds": 19.23
+    },
+    {
+      "access": "none",
+      "usage": {
+        "input_tokens": 8161,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 271,
+        "reasoning_output_tokens": 136
+      },
+      "seconds": 14.88
+    },
+    {
+      "access": "none",
+      "usage": {
+        "input_tokens": 8476,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 291,
+        "reasoning_output_tokens": 76
+      },
+      "seconds": 11.04
+    },
+    {
+      "access": "read",
+      "usage": {
+        "input_tokens": 67961,
+        "cached_input_tokens": 55008,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 816,
+        "reasoning_output_tokens": 19
+      },
+      "seconds": 28.58
+    },
+    {
+      "access": "none",
+      "usage": {
+        "input_tokens": 8362,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 117,
+        "reasoning_output_tokens": 44
+      },
+      "seconds": 6.28
+    }
+  ],
+  "report": {
+    "status": "complete",
+    "problem": "cachetools (Python). Help applications keep cached views of the same underlying data consistent when only part of that data changes. Avoid requiring a full cache flush or a background worker. Propose small, concrete features. No new dependencies.",
+    "ideas": [
+      {
+        "id": 1,
+        "operator": "inversion",
+        "idea": {
+          "title": "The Precision Shredder",
+          "pitch": "I'd make one typo erase every cached dashboard. Give the shredder a scope. Propose a TaggedCache wrapper with put(key, value, tags) and invalidate_tag(tag). Map tags to key sets and clean up on eviction. Shred A and A+B. Keep B hot."
+        },
+        "critique": {
+          "id": 1,
+          "failure": "Eviction leaves stale tag links. Reusing a key lets invalidating A delete a B-only entry.",
+          "check": "Use capacity 1. Evict an A key, reuse it for B, invalidate A and assert B hits."
+        },
+        "decision": {
+          "id": 1,
+          "novelty": 3,
+          "usefulness": 5,
+          "feasibility": 4,
+          "verdict": "keeper",
+          "reason": "Eager removal frees capacity immediately. Track both directions and unlink every evicted or replaced key.",
+          "file": "src/cachetools/__init__.py",
+          "grounding": "Cache evicts through popitem(). TTL expiration bypasses it. TaggedCache and cleanup correctness remain unverified."
+        }
+      },
+      {
+        "id": 4,
+        "operator": "cross-domain analogy",
+        "idea": {
+          "title": "The Cabinet of Rot",
+          "pitch": "I'd exhibit three wax tongues and photograph their decay. Borrow conservation condition reports for a @tagged_cached decorator. Each entry records its tags' revision numbers. invalidate('A') bumps one number. On inspection, A and A+B get recast. B keeps its original tongue."
+        },
+        "critique": {
+          "id": 4,
+          "failure": "Recording revisions after computation can stamp stale results with a fresh revision.",
+          "check": "Invalidate A inside the decorated function after reading old data. Assert the next call recomputes."
+        },
+        "decision": {
+          "id": 4,
+          "novelty": 4,
+          "usefulness": 5,
+          "feasibility": 4,
+          "verdict": "keeper",
+          "reason": "Snapshot tag revisions before computation and skip storage if any revision changes.",
+          "file": "src/cachetools/_decorator.py",
+          "grounding": "Decorators compute keys before calling functions and store results afterward. Revision tracking and freshness remain unverified."
+        }
+      },
+      {
+        "id": 2,
+        "operator": "inversion",
+        "idea": {
+          "title": "The Shared Death Curse",
+          "pitch": "I'd leave dead views in the cache pretending they're fresh. Make that haunting useful. Propose a CursedCache wrapper where each tag owns a shared mutable token. invalidate_tag('A') kills its token in constant time. On access, A and A+B detect the corpse and miss. B hits. New writes inherit a living token."
+        },
+        "critique": {
+          "id": 2,
+          "failure": "Dead entries occupy capacity and can evict live B entries during refill.",
+          "check": "Fill an LRU cache with B, A and A+B in that order. Invalidate A, add a new entry and assert B hits."
+        },
+        "decision": {
+          "id": 2,
+          "novelty": 5,
+          "usefulness": 3,
+          "feasibility": 3,
+          "verdict": "wildcard",
+          "reason": "Shared tokens promise cheap invalidation, but dead entries can crowd out live B views.",
+          "file": "src/cachetools/__init__.py",
+          "grounding": "LRUCache evicts the least recently used entry when full. Token invalidation complexity and B retention remain unverified."
+        }
+      },
+      {
+        "id": 3,
+        "operator": "cross-domain analogy",
+        "idea": {
+          "title": "The Loan Register",
+          "pitch": "I'd exhibit three prints on loan from A, A+B and B. Borrow the museum loan register for a TaggedCache wrapper. Record keys by lender. invalidate('A') recalls both prints bearing A. Their next visitors get fresh impressions. B stays a hit."
+        },
+        "critique": {
+          "id": 3,
+          "failure": "Recalling A+B leaves its key in B's register. Invalidating B later deletes an A-only replacement.",
+          "check": "Cache a key under A+B, invalidate A, rewrite it under A, invalidate B and assert it hits."
+        },
+        "decision": {
+          "id": 3,
+          "novelty": 2,
+          "usefulness": 3,
+          "feasibility": 4,
+          "verdict": "kill",
+          "reason": "Duplicates the tag index without specifying cross-tag cleanup, risking deletion of reused keys.",
+          "file": "src/cachetools/__init__.py",
+          "grounding": "Cache supports key replacement and individual deletion. The proposed register and safe key reuse remain unverified."
+        }
+      }
+    ],
+    "brief": {
+      "goal": "Propose two small cachetools features to tag cached views by data dependency and invalidate views by tag.",
+      "constraints": "No full cache flush, background worker or new dependencies. Assume callers can identify changed tags. Scope proposals to src, tests and docs.",
+      "success": "Cache views tagged A, A+B and B. Invalidate A. On next access, A and A+B return fresh data while B remains a cache hit."
+    },
+    "integration": {
+      "experiment": "Use capacity 1. Cache k under A, evict it with another key, then reuse k under B. Invalidate A. Fail on one B miss or wrong value.",
+      "first_step": "Add a regression test for key reuse and a minimal TaggedCache prototype that unlinks evicted keys from both tag indexes."
+    }
+  },
+  "ideas": [
+    {
+      "title": "The Precision Shredder",
+      "pitch": "I'd make one typo erase every cached dashboard. Give the shredder a scope. Propose a TaggedCache wrapper with put(key, value, tags) and invalidate_tag(tag). Map tags to key sets and clean up on eviction. Shred A and A+B. Keep B hot."
+    },
+    {
+      "title": "The Cabinet of Rot",
+      "pitch": "I'd exhibit three wax tongues and photograph their decay. Borrow conservation condition reports for a @tagged_cached decorator. Each entry records its tags' revision numbers. invalidate('A') bumps one number. On inspection, A and A+B get recast. B keeps its original tongue."
+    },
+    {
+      "title": "The Shared Death Curse",
+      "pitch": "I'd leave dead views in the cache pretending they're fresh. Make that haunting useful. Propose a CursedCache wrapper where each tag owns a shared mutable token. invalidate_tag('A') kills its token in constant time. On access, A and A+B detect the corpse and miss. B hits. New writes inherit a living token."
+    }
+  ]
+}

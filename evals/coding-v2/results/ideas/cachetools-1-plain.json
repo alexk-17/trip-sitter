@@ -1,0 +1,35 @@
+{
+  "project": "cachetools",
+  "block": 1,
+  "arm": "plain",
+  "attempt": 1,
+  "model": "gpt-6.3-astra",
+  "effort": "high",
+  "calls": [
+    {
+      "access": "read",
+      "usage": {
+        "input_tokens": 51139,
+        "cached_input_tokens": 33986,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 440,
+        "reasoning_output_tokens": 46
+      },
+      "seconds": 19.21
+    }
+  ],
+  "ideas": [
+    {
+      "title": "Invalidate by tag",
+      "pitch": "Let cached views carry multiple dependency tags. Invalidate one tag to remove every affected view while keeping unrelated entries warm."
+    },
+    {
+      "title": "Version shared cache keys",
+      "pitch": "Add a key helper that includes per-record revision counters. Bump a counter on writes so dependent views refresh on their next read."
+    },
+    {
+      "title": "Invalidate matching keys",
+      "pitch": "Add cache.invalidate_where(predicate) to snapshot keys and delete matches. One call clears every cached variant of a changed record without extra bookkeeping."
+    }
+  ]
+}

@@ -1,0 +1,197 @@
+{
+  "project": "json.lua",
+  "block": 3,
+  "arm": "trip-old",
+  "attempt": 1,
+  "model": "gpt-6.3-astra",
+  "effort": "high",
+  "calls": [
+    {
+      "access": "none",
+      "usage": {
+        "input_tokens": 8043,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 157,
+        "reasoning_output_tokens": 46
+      },
+      "seconds": 9.85
+    },
+    {
+      "access": "none",
+      "usage": {
+        "input_tokens": 8175,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 312,
+        "reasoning_output_tokens": 145
+      },
+      "seconds": 19.5
+    },
+    {
+      "access": "none",
+      "usage": {
+        "input_tokens": 8171,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 354,
+        "reasoning_output_tokens": 179
+      },
+      "seconds": 21.3
+    },
+    {
+      "access": "none",
+      "usage": {
+        "input_tokens": 8526,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 320,
+        "reasoning_output_tokens": 110
+      },
+      "seconds": 17.45
+    },
+    {
+      "access": "read",
+      "usage": {
+        "input_tokens": 46329,
+        "cached_input_tokens": 37071,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 655,
+        "reasoning_output_tokens": 41
+      },
+      "seconds": 24.23
+    },
+    {
+      "access": "none",
+      "usage": {
+        "input_tokens": 8364,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 199,
+        "reasoning_output_tokens": 106
+      },
+      "seconds": 10.57
+    }
+  ],
+  "report": {
+    "status": "complete",
+    "problem": "json.lua (Lua). Help game developers evolve saved games without losing information when older and newer versions load, edit and save the same JSON. Keep ordinary encode and decode calls compatible. Propose small, concrete features. No new dependencies.",
+    "ideas": [
+      {
+        "id": 1,
+        "operator": "inversion",
+        "idea": {
+          "title": "Keyhole Surgery",
+          "pitch": "I'd make changing one coin erase your entire future inventory. Flip it. Add json.patch(source, path, value) to replace one JSON value and copy every untouched byte verbatim. Test new→old→new edits alongside nulls, [], {}, and integers beyond Lua's precision."
+        },
+        "critique": {
+          "id": 1,
+          "failure": "The patch scanner mistakes a brace inside a string for the end of an object and replaces the wrong value.",
+          "check": "Put an escaped quote and closing brace in a string before gold. Patch gold and compare every untouched byte."
+        },
+        "decision": {
+          "id": 1,
+          "novelty": 4,
+          "usefulness": 5,
+          "feasibility": 5,
+          "verdict": "keeper",
+          "reason": "Replace one value and preserve every unfamiliar field without changing ordinary calls.",
+          "file": "json.lua",
+          "grounding": "The parser returns token end positions and handles escaped quotes. Patching and byte preservation are unverified."
+        }
+      },
+      {
+        "id": 4,
+        "operator": "cross-domain analogy",
+        "idea": {
+          "title": "The Boss in Formaldehyde",
+          "pitch": "I'd pickle the final boss in a hundred specimen jars. Wet collections keep labels inside the glass so they travel with the specimen. Give json.decode a preserve mode that tags arrays and objects in a weak Lua table and wraps nulls and unsafe integers in distinct tokens. Teach json.encode to read those labels. Even an empty stomach would come back as [] instead of {}."
+        },
+        "critique": {
+          "id": 4,
+          "failure": "Copying a decoded table drops its identity-based tag, so an empty object can become an array.",
+          "check": "Decode an empty object in preserve mode, shallow-copy it, then encode the copy. Expect {}."
+        },
+        "decision": {
+          "id": 4,
+          "novelty": 4,
+          "usefulness": 5,
+          "feasibility": 3,
+          "verdict": "wildcard",
+          "reason": "Preserve mode enables natural table edits, but shallow copies lose identity-based tags.",
+          "file": "json.lua",
+          "grounding": "Null becomes nil, empty tables encode as arrays, and numbers use %.14g. Preservation tags and tokens are unverified."
+        }
+      },
+      {
+        "id": 3,
+        "operator": "cross-domain analogy",
+        "idea": {
+          "title": "The Window Mat",
+          "pitch": "I'd exhibit a save behind a conservation mat cut to reveal only editable fields. Add json.patch(source, edits) to replace values at JSON Pointer paths. An old game could spend gold while a new one renames the dragon. Everything outside the cuts would survive byte for byte."
+        },
+        "critique": {
+          "id": 3,
+          "failure": "Decoding JSON Pointer escapes in the wrong order turns ~01 into / instead of ~1.",
+          "check": "Give keys ~1 and / different values. Patch /~01 and verify only ~1 changes."
+        },
+        "decision": {
+          "id": 3,
+          "novelty": 3,
+          "usefulness": 5,
+          "feasibility": 4,
+          "verdict": "kill",
+          "reason": "Batch paths add escape and overlapping-edit rules without improving single-edit preservation.",
+          "file": "json.lua",
+          "grounding": "The parser tracks positions and decodes object keys. JSON Pointer support and batch replacement are unverified."
+        }
+      },
+      {
+        "id": 2,
+        "operator": "inversion",
+        "idea": {
+          "title": "The Save That Refuses to Die",
+          "pitch": "I'd resurrect every boss you killed. Give that curse a job. Add json.overlay(source, edits) with a json.DELETE tombstone. Missing keys survive, nested objects merge, and arrays accept indexed edits. Keep untouched values as raw JSON. Test that an old build can kill a boss without killing its future loot."
+        },
+        "critique": {
+          "id": 2,
+          "failure": "Deleting an array entry shifts later indices, sending another edit to the wrong item.",
+          "check": "Delete the first of three items and rename the original third in one overlay. Verify item identities and loot."
+        },
+        "decision": {
+          "id": 2,
+          "novelty": 3,
+          "usefulness": 4,
+          "feasibility": 2,
+          "verdict": "kill",
+          "reason": "Recursive merging and deletion leave array edit targets ambiguous when indices shift.",
+          "file": "json.lua",
+          "grounding": "Arrays decode into indexed tables and sparse arrays face encoding checks. Overlay, tombstones and stable edit targeting are unverified."
+        }
+      }
+    ],
+    "brief": {
+      "goal": "Propose small, opt-in features for json.lua that let older and newer games edit shared saves without losing unfamiliar data.",
+      "constraints": "Keep ordinary encode and decode calls compatible. Add no dependencies. Assume both versions adopt the new features. Scope proposals to json.lua, README.md, test and bench.",
+      "success": "Round-trip a save through newer, older and newer versions. Verify both edits survive and untouched unknown fields, nulls, empty arrays, empty objects and large integers retain their meaning. Existing tests pass."
+    },
+    "integration": {
+      "experiment": "New patches future.level, old patches gold, new reloads. Put an escaped quote and closing brace before gold, alongside null, [], {}, and 9007199254740993. Fail if either edit is wrong, one untouched byte changes, or any existing test fails.",
+      "first_step": "Add one failing Lua regression test with a literal save and expected output after each json.patch call. Compare strings byte for byte."
+    }
+  },
+  "ideas": [
+    {
+      "title": "Keyhole Surgery",
+      "pitch": "I'd make changing one coin erase your entire future inventory. Flip it. Add json.patch(source, path, value) to replace one JSON value and copy every untouched byte verbatim. Test new→old→new edits alongside nulls, [], {}, and integers beyond Lua's precision."
+    },
+    {
+      "title": "The Boss in Formaldehyde",
+      "pitch": "I'd pickle the final boss in a hundred specimen jars. Wet collections keep labels inside the glass so they travel with the specimen. Give json.decode a preserve mode that tags arrays and objects in a weak Lua table and wraps nulls and unsafe integers in distinct tokens. Teach json.encode to read those labels. Even an empty stomach would come back as [] instead of {}."
+    },
+    {
+      "title": "The Window Mat",
+      "pitch": "I'd exhibit a save behind a conservation mat cut to reveal only editable fields. Add json.patch(source, edits) to replace values at JSON Pointer paths. An old game could spend gold while a new one renames the dragon. Everything outside the cuts would survive byte for byte."
+    }
+  ]
+}
