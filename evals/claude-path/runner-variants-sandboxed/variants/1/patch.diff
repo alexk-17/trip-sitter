@@ -1,0 +1,95 @@
+diff --git a/tabulate/__init__.py b/tabulate/__init__.py
+index 12a2950..f1a2a8e 100644
+--- a/tabulate/__init__.py
++++ b/tabulate/__init__.py
+@@ -154,6 +154,27 @@ def _pipe_line_with_colons(colwidths, colaligns):
+     return f"|{segments}|"
+ 
+ 
++def _snitch_segment(align, colwidth):
++    w = colwidth
++    if align == "left":
++        return "<" * w
++    elif align == "right":
++        return ">" * w
++    elif align == "center":
++        return "^" * w
++    elif align == "decimal":
++        return ("-" * (w - 2)) + ".-" if w >= 2 else "." * w
++    else:
++        return "-" * w
++
++
++def _snitch_line(colwidths, colaligns):
++    """Return a header rule whose characters reveal each column's alignment."""
++    if not colaligns:
++        colaligns = [""] * len(colwidths)
++    return "  ".join(_snitch_segment(a, w) for a, w in zip(colaligns, colwidths))
++
++
+ def _grid_segment_with_colons(colwidth, align):
+     """Return a segment of a horizontal line with optional colons which indicate
+     column's alignment in a grid table."""
+@@ -360,6 +381,16 @@ _table_formats = {
+         padding=0,
+         with_header_hide=["lineabove", "linebelow"],
+     ),
++    "snitch": TableFormat(
++        lineabove=Line("", "-", "  ", ""),
++        linebelowheader=_snitch_line,
++        linebetweenrows=None,
++        linebelow=Line("", "-", "  ", ""),
++        headerrow=DataRow("", "  ", ""),
++        datarow=DataRow("", "  ", ""),
++        padding=0,
++        with_header_hide=["lineabove", "linebelow"],
++    ),
+     "plain": TableFormat(
+         lineabove=None,
+         linebelowheader=None,
+@@ -720,6 +751,7 @@ tabulate_formats = sorted(_table_formats.keys())
+ multiline_formats = {
+     "plain": "plain",
+     "simple": "simple",
++    "snitch": "snitch",
+     "grid": "grid",
+     "simple_grid": "simple_grid",
+     "rounded_grid": "rounded_grid",
+diff --git a/tabulate/cli.py b/tabulate/cli.py
+index cfae6fe..73282a2 100644
+--- a/tabulate/cli.py
++++ b/tabulate/cli.py
+@@ -64,7 +64,7 @@ def _main():
+     fancy_grid, fancy_outline, github, grid, heavy_grid, heavy_outline, html, jira,
+     latex, latex_booktabs, latex_longtable, latex_raw, mediawiki, mixed_grid, mixed_outline,
+     moinmoin, orgtbl, outline, pipe, plain, presto, pretty, psql, rounded_grid,
+-    rounded_outline, rst, simple, simple_grid, simple_outline, textile, tsv, unsafehtml.
++    rounded_outline, rst, simple, simple_grid, simple_outline, snitch, textile, tsv, unsafehtml.
+ 
+     OUTPUT:
+     -o FILE, --output FILE    print table to FILE (default: stdout)
+diff --git a/test/test_output.py b/test/test_output.py
+index ea3da87..74ae384 100644
+--- a/test/test_output.py
++++ b/test/test_output.py
+@@ -237,6 +237,20 @@ def test_simple():
+     assert_equal(expected, result)
+ 
+ 
++def test_snitch():
++    "Output: snitch header rule reveals each column's alignment"
++    expected = "\n".join(
++        [
++            "fruit      qty",
++            "<<<<<<<  ---.-",
++            "apple      3.5",
++            "kiwi      35",
++        ]
++    )
++    result = tabulate([["apple", 3.5], ["kiwi", 35]], headers=["fruit", "qty"], tablefmt="snitch")
++    assert_equal(expected, result)
++
++
+ def test_simple_with_sep_line():
+     "Output: simple with headers and separating line"
+     expected = "\n".join(

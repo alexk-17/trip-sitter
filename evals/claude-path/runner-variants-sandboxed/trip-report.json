@@ -1,0 +1,251 @@
+{
+  "status": "complete",
+  "usage": {
+    "calls": 12,
+    "retries": 0
+  },
+  "problem": "what feature would make this table library weirdly delightful?",
+  "ideas": [
+    {
+      "id": 1,
+      "round": 1,
+      "operator": "inversion",
+      "idea": {
+        "title": "Snitch Ruler",
+        "pitch": "Villain move: decimals silently right-align and your 3.5 reads like 35. Flip: a new 'snitch' registry entry whose line-under-header callable draws each column's inferred alignment as the rule itself: '<<<<' left, '>>>>' right, '--.-' decimal point, so the table admits how it reads your data. Opt-in format, no new keyword, signature untouched."
+      },
+      "check": {
+        "id": 1,
+        "novelty": 3,
+        "usefulness": 4,
+        "feasibility": 5,
+        "crossing": null,
+        "grounded": true,
+        "file": "tabulate/__init__.py",
+        "grounding": "_build_line passes (padded widths, colaligns) to callable slots, and 'decimal' is a real alignment value. The 3.5-vs-35 villain is unverified.",
+        "feedback": "Solid and tiny. Add the CLI help line and sharpen the glyphs. Pipe's ':' rule is a close cousin."
+      },
+      "critique": {
+        "id": 1,
+        "failure": "Headerless tables silently drop the snitch: the line under the header only renders when headers exist, and tabulate() defaults to headers=(). Most calls never see the ruler.",
+        "check": "In a scratch copy, register a stub 'snitch' format and run tabulate([[1, 2.5]], tablefmt='snitch') with no headers. If no alignment rule appears, the pitch fails on the default path."
+      },
+      "decision": {
+        "id": 1,
+        "novelty": 3,
+        "usefulness": 4,
+        "feasibility": 5,
+        "verdict": "keeper",
+        "reason": "Small and honest: the table's rule line shows the alignment tabulate inferred for each column. Fix the headerless gap by drawing the ruler in lineabove too.",
+        "file": "tabulate/__init__.py",
+        "grounding": "_build_line hands (colwidths, colaligns) to callable slots, and numalign falls back to 'decimal'. _format_table draws linebelowheader only when headers exist, so the critic is right, but lineabove is drawn either way. cli.py hardcodes the format list. The 3.5-vs-35 misread is unverified.",
+        "plain_title": "Snitch Ruler: a table style whose header underline shows how each column is aligned",
+        "plain_summary": "Change: add one opt-in output style, tablefmt='snitch'. It draws the line under the header from each column's inferred alignment instead of plain dashes: '<' for left, '>' for right, '^' for center, and dashes with a dot ('--.-') for decimal-aligned numbers. This makes it obvious that 3.5 and 35 are decimal-aligned, not right-aligned. Where it fits: one new entry in the _table_formats registry, modeled on 'simple'. Its linebelowheader is a callable that takes (colwidths, colaligns), the existing TableFormat hook, and fills each column's width with its marker. Because tabulate_formats is built from the registry keys, the style appears there automatically. The CLI help text in cli.py must be updated by hand to list 'snitch'. There is no new keyword, the tabulate() signature is unchanged, test_api is untouched, and default and existing formats are byte-identical. Limit: the callable only gets widths and alignments, not the cell values, so the decimal marker's dot sits at a fixed, nominal position rather than tracking the real decimal point. Input: tabulate([['apple', 3.5], ['kiwi', 35]], headers=['fruit', 'qty'], tablefmt='snitch'). Expected: the rule row reads '<<<<<  --.-' over 'fruit' and 'qty', followed by the rows ' 3.5' and '35' aligned on the decimal point, so the table shows how it read the data. Test: add one exact-string case to test/test_output.py using this input and a pinned rule line. All existing output tests and README doctests should still pass unchanged."
+      }
+    }
+  ],
+  "dose_mode": "adaptive",
+  "dose_paths": {
+    "inversion": [
+      {
+        "round": 1,
+        "dose": 2,
+        "steer": "hold — Solid and tiny. Add the CLI help line and sharpen the glyphs. Pipe's ':' rule is a close cousin."
+      }
+    ],
+    "cross-domain analogy": [
+      {
+        "round": 1,
+        "dose": 2,
+        "steer": "trip more — Great metaphor, but it needs a hook it can't get. Tally inside a datarow callable or name the core change."
+      }
+    ]
+  },
+  "rounds_used": 1,
+  "bad_trips": [],
+  "brief": {
+    "fact_sheet": [
+      {
+        "file": "tabulate/__init__.py",
+        "fact": "Public API is small: the tabulate() function, simple_separated_format(), tabulate_formats, plus the TableFormat, Line and DataRow types and a SEPARATING_LINE marker."
+      },
+      {
+        "file": "test/test_api.py",
+        "fact": "Tests pin tabulate()'s exact parameter list and defaults, so any new keyword argument breaks test_tabulate_signature unless that test is updated."
+      },
+      {
+        "file": "tabulate/__init__.py",
+        "fact": "Main extension point: TableFormat has four line slots and two row slots. Each slot can be None, a fixed tuple, or a callable that gets widths and alignments."
+      },
+      {
+        "file": "tabulate/__init__.py",
+        "fact": "The _table_formats registry has about 35 named styles. tabulate_formats is the sorted list of its keys, so a new entry shows up automatically."
+      },
+      {
+        "file": "tabulate/__init__.py",
+        "fact": "_format_table assembles output line by line: a line above, the header, a line under the header, the rows with optional lines between them, then a line below. HTML output comes back as a Jupyter-aware string."
+      },
+      {
+        "file": "tabulate/__init__.py",
+        "fact": "Width measurement strips ANSI codes and uses wcwidth for wide characters when it is installed. Multiline cells and text wrapping go through a custom TextWrapper."
+      },
+      {
+        "file": "tabulate/__init__.py",
+        "fact": "Each column's type is inferred from its contents (bool, int, float or string). That type drives number formatting and decimal-point alignment."
+      },
+      {
+        "file": "tabulate/cli.py",
+        "fact": "The CLI uses getopt. It reads rsv, csv or jsonl input, and the help text hardcodes the list of output formats, so a new format must be added there by hand."
+      },
+      {
+        "file": "test/test_output.py",
+        "fact": "Output tests compare exact expected strings for each format. They are the model for testing any new style."
+      }
+    ],
+    "goal": "Invent one weirdly delightful feature for tabulate that fits its one-call, data-guided spirit.",
+    "constraints": "Assumes delight should come from existing hooks (callable TableFormat slots, a new registry entry) rather than a rewrite. Must stay pure-Python with no new required dependencies. Must not change existing output. Default behavior must stay byte-identical. Any new tabulate() keyword needs test_api updated on purpose. The CLI help list must stay in sync with tabulate_formats.",
+    "success": "A short spec plus a sketch: new behavior is opt-in, existing test_output and README doctests still pass unchanged, and one new exact-string test shows the delightful output.",
+    "boundaries": [
+      "Read-only scouting: do not change files, run project code or use the network",
+      "Do not break existing formats, default output or the pinned tabulate() signature without saying so explicitly",
+      "No new required runtime dependencies",
+      "Trip language is metaphor only, and dose means instruction intensity, never substances",
+      "No personal details, credentials or absolute paths in output",
+      "Only the runner may run tests in isolated scratch copies. Keep private data private."
+    ],
+    "starting_doses": {
+      "inversion": 2,
+      "cross-domain analogy": 2
+    }
+  },
+  "stop_reason": "max_rounds",
+  "graveyard": [
+    {
+      "id": 2,
+      "round": 1,
+      "operator": "inversion",
+      "idea": {
+        "title": "Tamper Seal",
+        "pitch": "Villain move: someone pastes half your table into Slack and nobody notices rows or columns are missing. Flip: a 'sealed' format whose line-below callable stamps a wax-seal footer from widths, like '+-- 3 cols | 4.9.6 --+', and renders SEPARATING_LINE as a '--8<--' cut mark, so cropped pastes look visibly broken. Add it to the CLI help by hand."
+      },
+      "check": {
+        "id": 2,
+        "novelty": 3,
+        "usefulness": 3,
+        "feasibility": 2,
+        "crossing": null,
+        "grounded": false,
+        "file": "tabulate/__init__.py",
+        "grounding": "SEPARATING_LINE reuses linebetweenrows/linebelowheader/linebelow, so the cut mark collides with the footer. The callable never sees row count. Version in the footer makes the test brittle.",
+        "feedback": "Drop the version stamp. The cut mark can't be separated from other rules, and dropped middle rows stay hidden."
+      },
+      "decision": {
+        "id": 2,
+        "novelty": 3,
+        "usefulness": 3,
+        "feasibility": 2,
+        "file": "tabulate/__init__.py",
+        "grounding": "SEPARATING_LINE reuses linebetweenrows/linebelowheader/linebelow, so the cut mark collides with the footer. The callable never sees row count. Version in the footer makes the test brittle.",
+        "verdict": "kill",
+        "reason": "Unverified premise."
+      }
+    },
+    {
+      "id": 3,
+      "round": 1,
+      "operator": "cross-domain analogy",
+      "idea": {
+        "title": "Condition Report",
+        "pitch": "A registered 'condition' format whose callable linebelow audits the table like a registrar inspecting a loan: it tallies empty cells, ragged rows and mixed-type columns, then stamps a museum-style footer ('Col 3: foxing — 2 blanks; Col 5: mixed media — int/str'). Opt-in by name, zero new kwargs, one exact-string test pins the report."
+      },
+      "check": {
+        "id": 3,
+        "novelty": 4,
+        "usefulness": 4,
+        "feasibility": 2,
+        "crossing": null,
+        "grounded": false,
+        "file": "tabulate/__init__.py",
+        "grounding": "The linebelow callable gets only widths and aligns. It sees no cells and no inferred types, so blanks and mixed types are invisible to it.",
+        "feedback": "Great metaphor, but it needs a hook it can't get. Tally inside a datarow callable or name the core change."
+      },
+      "decision": {
+        "id": 3,
+        "novelty": 4,
+        "usefulness": 4,
+        "feasibility": 2,
+        "file": "tabulate/__init__.py",
+        "grounding": "The linebelow callable gets only widths and aligns. It sees no cells and no inferred types, so blanks and mixed types are invisible to it.",
+        "verdict": "kill",
+        "reason": "Unverified premise."
+      }
+    },
+    {
+      "id": 4,
+      "round": 1,
+      "operator": "cross-domain analogy",
+      "idea": {
+        "title": "Kintsugi Gaps",
+        "pitch": "Borrow conservators' visible-repair ethic: a 'kintsugi' format that never hides missing data but gilds it, rendering empty cells as a gold seam (┅ or ANSI gold) and running a seam through separator lines where a column had gaps, so damage becomes the exhibit. New registry entry plus CLI help line; default output untouched."
+      },
+      "check": {
+        "id": 4,
+        "novelty": 3,
+        "usefulness": 3,
+        "feasibility": 3,
+        "crossing": null,
+        "grounded": false,
+        "file": "tabulate/__init__.py",
+        "grounding": "A datarow callable gets padded cells, so blank cells can be gilded. Line callables never see data, so per-column seams need hidden state.",
+        "feedback": "Keep the gilding inside cells. Drop the seams in the rules, and mind blank lines inside multiline cells. It overlaps missingval."
+      },
+      "decision": {
+        "id": 4,
+        "novelty": 3,
+        "usefulness": 3,
+        "feasibility": 3,
+        "file": "tabulate/__init__.py",
+        "grounding": "A datarow callable gets padded cells, so blank cells can be gilded. Line callables never see data, so per-column seams need hidden state.",
+        "verdict": "kill",
+        "reason": "Unverified premise."
+      }
+    }
+  ],
+  "integration": {
+    "experiment": "Target the unverified claim the whole pitch rests on: that the callable header rule gets 'decimal' for the qty column and that 3.5 vs 35 is ambiguous to begin with. In an isolated scratch copy only, run three probes on the input [['apple',3.5],['kiwi',35]] with headers ['fruit','qty']. Probe A: render it with tablefmt='simple' and pin the exact output. Probe B: register a stub 'snitch' TableFormat cloned from 'simple' whose lineabove and linebelowheader are callables that record (colwidths, colaligns) and draw one marker per alignment. Render with headers. Probe C: repeat B with no headers. Kill thresholds: (1) In A, 3.5 and 35 already line up on the decimal point, e.g. ' 3.5' over '35  ', so the misread villain is false. Then re-pitch the feature as 'shows inferred alignment', not 'fixes a misread'. (2) In B, the recorded colaligns for qty is not exactly 'decimal', or the widths are not the padded widths. Then the core hook claim is false and the idea is dead. (3) In C, no marker line appears at all. Then the headerless fix is false. (4) Any byte diff in existing test_output or README doctests with the stub registered means the idea is dead. Pass means all four hold.",
+    "first_step": "In a scratch copy, add one throwaway test file, test/test_snitch_probe.py. It registers the stub 'snitch' format in _table_formats with recording callables for lineabove and linebelowheader, then makes three asserts: the pinned 'simple' output, recorded colaligns == ['left','decimal'], and a marker line present when there are no headers. Run only that file, plus test_output and the README doctests unchanged, then report pass or fail per threshold."
+  },
+  "comparison": {
+    "variants": [
+      {
+        "id": 1,
+        "pitch": 1,
+        "title": "Snitch Ruler: a table style whose header underline shows how each column is aligned",
+        "proposal": "Change: add one opt-in output style, tablefmt='snitch'. It draws the line under the header from each column's inferred alignment instead of plain dashes: '<' for left, '>' for right, '^' for center, and dashes with a dot ('--.-') for decimal-aligned numbers. This makes it obvious that 3.5 and 35 are decimal-aligned, not right-aligned. Where it fits: one new entry in the _table_formats registry, modeled on 'simple'. Its linebelowheader is a callable that takes (colwidths, colaligns), the existing TableFormat hook, and fills each column's width with its marker. Because tabulate_formats is built from the registry keys, the style appears there automatically. The CLI help text in cli.py must be updated by hand to list 'snitch'. There is no new keyword, the tabulate() signature is unchanged, test_api is untouched, and default and existing formats are byte-identical. Limit: the callable only gets widths and alignments, not the cell values, so the decimal marker's dot sits at a fixed, nominal position rather than tracking the real decimal point. Input: tabulate([['apple', 3.5], ['kiwi', 35]], headers=['fruit', 'qty'], tablefmt='snitch'). Expected: the rule row reads '<<<<<  --.-' over 'fruit' and 'qty', followed by the rows ' 3.5' and '35' aligned on the decimal point, so the table shows how it read the data. Test: add one exact-string case to test/test_output.py using this input and a pinned rule line. All existing output tests and README doctests should still pass unchanged.",
+        "approach": "Minimal inline change.",
+        "tests": "failed",
+        "bytes": 3270,
+        "matches": true,
+        "fit": 4,
+        "crossing": null,
+        "reason": "Tests failed. Tests never ran: bwrap couldn't create a namespace, so the failure comes from the sandbox, not the code. Reading the code, the patch does what the proposal asks. It adds a 'snitch' registry entry whose linebelowheader is _snitch_line(colwidths, colaligns), and _build_line calls it with exactly those two arguments. It also adds 'snitch' to the cli.py help text and one exact-string test. The pinned rule '<<<<<<<  ---.-' matches MIN_PADDING-widened columns (7, 5), so it's wider than the proposal's nominal '<<<<<  --.-'. Two small extras: a multiline_formats entry that wasn't asked for, and a '.'*w fallback for columns narrower than 2."
+      },
+      {
+        "id": 2,
+        "pitch": 1,
+        "title": "Snitch Ruler: a table style whose header underline shows how each column is aligned",
+        "proposal": "Change: add one opt-in output style, tablefmt='snitch'. It draws the line under the header from each column's inferred alignment instead of plain dashes: '<' for left, '>' for right, '^' for center, and dashes with a dot ('--.-') for decimal-aligned numbers. This makes it obvious that 3.5 and 35 are decimal-aligned, not right-aligned. Where it fits: one new entry in the _table_formats registry, modeled on 'simple'. Its linebelowheader is a callable that takes (colwidths, colaligns), the existing TableFormat hook, and fills each column's width with its marker. Because tabulate_formats is built from the registry keys, the style appears there automatically. The CLI help text in cli.py must be updated by hand to list 'snitch'. There is no new keyword, the tabulate() signature is unchanged, test_api is untouched, and default and existing formats are byte-identical. Limit: the callable only gets widths and alignments, not the cell values, so the decimal marker's dot sits at a fixed, nominal position rather than tracking the real decimal point. Input: tabulate([['apple', 3.5], ['kiwi', 35]], headers=['fruit', 'qty'], tablefmt='snitch'). Expected: the rule row reads '<<<<<  --.-' over 'fruit' and 'qty', followed by the rows ' 3.5' and '35' aligned on the decimal point, so the table shows how it read the data. Test: add one exact-string case to test/test_output.py using this input and a pinned rule line. All existing output tests and README doctests should still pass unchanged.",
+        "approach": "Extract a pure function and compose it with the existing flow.",
+        "tests": "failed",
+        "bytes": 3359,
+        "matches": false,
+        "fit": 3,
+        "crossing": null,
+        "reason": "Tests failed. The registry entry, callable `_snitch_line`, CLI help line and unchanged signature all follow the proposal. The new test's expected output looks wrong, though. With 3.5 in the same column, `_align_column` turns 35 into ' 35  ', and after rstrip the row should be 'kiwi      35' (6 spaces). The test pins 7 spaces. The rule '<<<<<<<  ---.-' comes out right because MIN_PADDING=2, but it differs from the proposal's '<<<<<  --.-'. The test run never started because bwrap could not create a namespace, so nothing has checked this."
+      }
+    ],
+    "test_cmd": "python3 -m pytest",
+    "distinct_pitches": 1,
+    "winner": null
+  }
+}

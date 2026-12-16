@@ -1,0 +1,58 @@
+============================= test session starts ==============================
+platform linux -- Python 3.12.8, pytest-9.2.0, pluggy-1.7.0
+rootdir: /repo
+configfile: pyproject.toml
+collected 385 items
+
+README.md .                                                              [  0%]
+tabulate/__init__.py ................                                    [  4%]
+test/test_api.py ...                                                     [  5%]
+test/test_cli.py .............................                           [ 12%]
+test/test_grapheme_clusters.py sssssssssssssssss                         [ 17%]
+test/test_input.py .......sssssssss.................                     [ 25%]
+test/test_internal.py ..............s..s....                             [ 31%]
+test/test_output.py .........s.........................s......s......s.. [ 44%]
+....s......s......s......s.......s....s..s..s..s..s..s..s.F
+
+=================================== FAILURES ===================================
+_________________________________ test_tearoff _________________________________
+
+    def test_tearoff():
+        "Output: tearoff with a cut-here bottom line"
+        expected = "\n".join(
+            [
+                ".------.-----.",
+                "| name | qty |",
+                "|------|-----|",
+                "| fig  |   3 |",
+                ":8< - -:8< - :",
+            ]
+        )
+        result = tabulate([["fig", 3]], headers=["name", "qty"], tablefmt="tearoff")
+>       assert_equal(expected, result)
+
+test/test_output.py:2005: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+expected = '.------.-----.\n| name | qty |\n|------|-----|\n| fig  |   3 |\n:8< - -:8< - :'
+result = '.--------.-------.\n| name   |   qty |\n|--------|-------|\n| fig    |     3 |\n:8< - - -:8< - - :'
+
+    def assert_equal(expected, result):
+        print(f"Expected:\n{expected!r}\n")
+        print(f"Got:\n{result!r}\n")
+>       assert expected == result
+               ^^^^^^^^^^^^^^^^^^
+E       AssertionError
+
+test/common.py:10: AssertionError
+----------------------------- Captured stdout call -----------------------------
+Expected:
+'.------.-----.\n| name | qty |\n|------|-----|\n| fig  |   3 |\n:8< - -:8< - :'
+
+Got:
+'.--------.-------.\n| name   |   qty |\n|--------|-------|\n| fig    |     3 |\n:8< - - -:8< - - :'
+
+=========================== short test summary info ============================
+FAILED test/test_output.py::test_tearoff - AssertionError
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+================== 1 failed, 187 passed, 44 skipped in 2.53s ===================

@@ -1,0 +1,84 @@
+diff --git a/tabulate/__init__.py b/tabulate/__init__.py
+index 12a2950..4403c6d 100644
+--- a/tabulate/__init__.py
++++ b/tabulate/__init__.py
+@@ -177,6 +177,14 @@ def _grid_line_with_colons(colwidths, colaligns):
+     return f"+{segments}+"
+ 
+ 
++def _tratteggio_row(padded_cells, colwidths, colaligns):
++    hatched = [
++        " " + "╎" * (w - 2) + " " if not cell.strip() and w >= 2 else cell
++        for cell, w in zip(padded_cells, colwidths)
++    ]
++    return _build_simple_row(hatched, DataRow("|", "|", "|", GITHUB_ESCAPE_RULES))
++
++
+ def _mediawiki_row_with_attrs(separator, cell_values, colwidths, colaligns):
+     alignment = {
+         "left": "",
+@@ -530,6 +538,16 @@ _table_formats = {
+         padding=1,
+         with_header_hide=["lineabove"],
+     ),
++    "tratteggio": TableFormat(
++        lineabove=_pipe_line_with_colons,
++        linebelowheader=_pipe_line_with_colons,
++        linebetweenrows=None,
++        linebelow=None,
++        headerrow=DataRow("|", "|", "|", GITHUB_ESCAPE_RULES),
++        datarow=_tratteggio_row,
++        padding=1,
++        with_header_hide=["lineabove"],
++    ),
+     "orgtbl": TableFormat(
+         lineabove=None,
+         linebelowheader=Line("|", "-", "+", "|"),
+diff --git a/tabulate/cli.py b/tabulate/cli.py
+index cfae6fe..863a1e4 100644
+--- a/tabulate/cli.py
++++ b/tabulate/cli.py
+@@ -64,7 +64,8 @@ def _main():
+     fancy_grid, fancy_outline, github, grid, heavy_grid, heavy_outline, html, jira,
+     latex, latex_booktabs, latex_longtable, latex_raw, mediawiki, mixed_grid, mixed_outline,
+     moinmoin, orgtbl, outline, pipe, plain, presto, pretty, psql, rounded_grid,
+-    rounded_outline, rst, simple, simple_grid, simple_outline, textile, tsv, unsafehtml.
++    rounded_outline, rst, simple, simple_grid, simple_outline, textile, tratteggio, tsv,
++    unsafehtml.
+ 
+     OUTPUT:
+     -o FILE, --output FILE    print table to FILE (default: stdout)
+diff --git a/test/test_output.py b/test/test_output.py
+index ea3da87..acf4983 100644
+--- a/test/test_output.py
++++ b/test/test_output.py
+@@ -2004,6 +2004,29 @@ def test_pipe():
+     assert_equal(expected, result)
+ 
+ 
++def test_tratteggio():
++    "Output: tratteggio hatches blank cells and keeps columns aligned"
++    expected = "\n".join(
++        [
++            "| fruit   |   qty |",
++            "|:--------|------:|",
++            "| apple   |     3 |",
++            "| pear    | ╎╎╎╎╎ |",
++        ]
++    )
++    result = tabulate([["apple", 3], ["pear", None]], ["fruit", "qty"], tablefmt="tratteggio")
++    assert_equal(expected, result)
++    widths = {len(line) for line in result.splitlines()}
++    assert_equal(1, len(widths))
++
++
++def test_tratteggio_without_blanks_matches_pipe():
++    "Output: tratteggio without blank cells is identical to pipe"
++    result = tabulate(_test_table, _test_table_headers, tablefmt="tratteggio")
++    expected = tabulate(_test_table, _test_table_headers, tablefmt="pipe")
++    assert_equal(expected, result)
++
++
+ def test_pipe_headerless():
+     "Output: pipe without headers"
+     expected = "\n".join(["|:-----|---------:|", "| spam |  41.9999 |", "| eggs | 451      |"])
