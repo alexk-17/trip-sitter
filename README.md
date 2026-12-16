@@ -180,47 +180,70 @@ Two passed. The other two changed the CLI defaults even with the new flag off.
 
 ## Benchmarks
 
-We ran real evals. Trip lost the big one.
+We ran real evals. Trip lost the big one twice.
 
 <p align="center">
-  <img src="docs/benchmarks/scoreboard.png" width="100%" alt="Scoreboard. Coding ideas: lost, 0 of 160 blind picks went to trip. First idea builds: tie, 3/3 v 3/3. Sitter fact-check: flagged 7 of 8 false premises, 2 kept. AUT originality: won, 3.799 v 3.277. DAT: no difference. NoveltyBench: inconclusive. Dose arms: coming next.">
+  <img src="docs/benchmarks/scoreboard.png" width="100%" alt="Scoreboard. Coding ideas: lost, 0 of 160 blind picks went to trip. Rejudge, first pick: inconclusive, 28–6 v plain and 32–4 v plain-x5, control failed. Rejudge, whole list: inconclusive, 1–38 and 0–39, control failed. Coding by dose: lost, 7 of 74 picks went to trip, old runner 0 of 20. First idea builds: tie, 3/3 v 3/3. Sitter fact-check: flagged 7 of 8 false premises, 2 kept. AUT originality: won, 3.799 v 3.277. AUT by dose: won at dose 5, +0.297 against a 0.211 spread. DAT: no difference. DAT by dose: no difference. NoveltyBench: inconclusive. Coding rerun on 8 new problems: coming next.">
 </p>
 
 | Test | Verdict | What happened |
 |---|---|---|
 | Coding ideas, blinded judge | **Lost** | 0 of 160. Plain, plain-x2, plain-x5 and microdose each beat trip 40 times out of 40, on all eight repos. [Chart](docs/benchmarks/coding-head-to-head.png) |
+| Coding ideas by dose | **Lost** | 63 of 74 against fresh plain at the loop's median calls. Doses 1, 3, 5 and adaptive won 7 between them and tied 4. Dose 5 won none of 18. The old runner lost 20 of 20 under the same judge |
+| Same ideas rejudged, first pick only | Inconclusive | Trip's first pick beat plain's 28–6 (31 of 40 points) and plain-x5's 32–4 (34 of 40). The plain-vs-plain control check failed |
+| Same ideas rejudged, whole lists in a neutral voice | Inconclusive | Still lost 38 of 40 to plain and 39 of 40 to plain-x5. The control check failed here too |
 | Can a fresh agent build the first idea? | Tie | 3/3 v 3/3. Three builds is too few to call the rates equal |
 | Sitter fact-check | No baseline | Flagged 7 of 8 false premises. 2 still reached keepers |
 | AUT originality | **Won** | 3.799 v 3.277 for plain-xN at equal calls, past the 0.211 spread between repeat plain runs. Five runs each. [Chart](docs/benchmarks/aut-originality.png) |
+| AUT originality by dose | **Won** at dose 5 | Dose 5 beat fresh plain by 0.297, past the 0.211 spread. Doses 1, 3 and adaptive stayed inside it. Five runs each. [Chart](docs/benchmarks/aut-by-dose.png) |
 | DAT | No difference | 89.38 v 89.85, inside the 5.34 spread |
+| DAT by dose | No difference | No arm cleared the 5.34 spread. Dose 3 came closest at +4.47. Dose 1 lost a run and is inconclusive |
 | NoveltyBench | Inconclusive | 5.55 v 3.70, but only 4 of the 5 required baseline runs finished |
-| Dose 1, 3, 5 and adaptive | Coming next | Still running. No numbers yet |
+| Coding rerun on 8 new problems | Coming next | Still running. No numbers yet |
 
-**It lost on repetition, not novelty.** Median novelty tied at 3 out of 5. Median usefulness was 3 for trip
-and 5 for every other arm. The judge cited repetition on trip's side in 160 of 160 verdicts and on the
-other side in none. Trip kept pitching one trick three ways: wording distance between its three picks
-averaged 0.778, against 0.908 to 0.916 for the other arms.
+**More novel, less useful.** The first run lost on repetition: the judge cited it in 160 of 160 trip
+verdicts, and trip kept pitching [one trick three ways](docs/benchmarks/why-it-lost.png). After a fix for
+that, the judge scored trip's lists more novel than fresh plain at every dose (3.35 to 3.61 v 2.99 out of 5)
+and much less useful (2.72 to 3.11 v 4.65). The rejudge fits a good first pick and a weak rest of the list: trip's
+first pick held up against plain's, and the whole list of three still lost. Its control checks failed, so
+that's a lead, not a finding.
 
 <p align="center">
-  <img src="docs/benchmarks/why-it-lost.png" width="100%" alt="Novelty median 3 v 3. Usefulness median 3 v 5. Judge cited repetition 160/160 for trip, 0/160 for the other four arms. Wording distance 0.778 for trip, 0.908 to 0.916 for the others, 0.92 on one run after the fix.">
+  <img src="docs/benchmarks/dose-coding.png" width="100%" alt="Coding ideas by dose, mean judge ratings out of 5. Novelty: 3.50, 3.61, 3.44 and 3.35 for doses 1, 3, 5 and adaptive, 2.99 for fresh plain. Usefulness: 3.11, 3.06, 2.72 and 3.00, against 4.65. Blind picks won: 2 of 18, 2 of 18, 0 of 18 and 3 of 20. Fresh plain won 63 of 74.">
 </p>
 
-**The fix, so far one run.** The Sitter now groups pitches by trick, and every keeper has to work differently
-([4707c7f](https://github.com/alexk-17/trip-sitter/commit/4707c7f)). On
-[one real run](swarm/examples/runs/loop-schedule/trip-report.md) of the eval's schedule problem, the three
-keepers came out at 0.92 on the same wording measure, against trip's 0.778 in the eval. That's one run on one
-repo, not a result. The coding eval hasn't been rerun on the new runner.
+<p align="center">
+  <img src="docs/benchmarks/first-pick-vs-list.png" width="100%" alt="Rejudge, inconclusive. First pick only, original voice: trip won 28 and lost 6 against plain, won 32 and lost 4 against plain-x5. Whole list of three, voice neutralised: won 1 and lost 38, won 0 and lost 39. Control checks failed: 1 of 3 and 2 of 4 plain pairs repeated.">
+</p>
 
-**Small print.** The coding eval tested the old single-round runner with one judge model, and the blinding was
-imperfect: trip's theatrical titles can give it away. The creativity tests used a five-call adaptation of trip,
-not the runner. Trip needed all three to back the claim and won one. Wording distance counts shared
-vocabulary, not shared ideas.
+**The fixes.** Two so far. First, the Sitter groups pitches by trick and every keeper has to work differently
+([4707c7f](https://github.com/alexk-17/trip-sitter/commit/4707c7f)). The dose eval ran on that runner. Wording
+distance between a list's three picks rose from 0.767 on the same four repos to between 0.828 and 0.860,
+still under fresh plain's 0.920, and the lists still lost. That runner also loops for more rounds, so the fix
+doesn't get sole credit. Second, the Sitter now reads the repo and hands every psychonaut a fact sheet
+([e40e013](https://github.com/alexk-17/trip-sitter/commit/e40e013)), writes keepers up as plain engineering
+proposals and keeps the wildcard out of the top three
+([3102fe7](https://github.com/alexk-17/trip-sitter/commit/3102fe7)). No eval has measured the second fix yet.
 
-Method, limits and every number: [coding results](evals/coding/RESULTS.md) and
+**Coming next.** The coding eval is rerunning on 8 new problems with both fixes in. No numbers yet. Until it
+reports, both losses stand.
+
+**Small print.** The first coding eval tested the old single-round runner with one judge model, and the
+blinding was imperfect: trip's theatrical titles can give it away. Both rejudge queues are formally
+inconclusive, because only 1 of 3 and 2 of 4 plain-vs-plain controls repeated their winner. The judge there
+was a fresh Sonnet subagent per pair. The dose eval ran two psychonauts instead of the default four, on four
+of the eight repos, on a runner from before the repo fact sheet. At dose 5, nine killed pitches filled out the
+top three. 8 of 102 coding attempts failed. Its ratings are means with no published spread. The first
+creativity tests used a five-call adaptation of trip, not the runner. Trip needed all three to back the claim
+and won one. Wording distance counts shared vocabulary, not shared ideas.
+
+Method, limits and every number: [coding results](evals/coding/RESULTS.md),
+[rejudge results](evals/rejudge/RESULTS.md), [dose results](evals/dose/RESULTS.md) and
 [creativity results](evals/creativity/RESULTS.md). Raw outputs: [coding ideas](evals/coding/results/ideas),
-[judge verdicts](evals/coding/judge/verdicts) and [creativity generations](evals/creativity/results).
+[judge verdicts](evals/coding/judge/verdicts), [rejudge verdicts](evals/rejudge),
+[dose outputs](evals/dose/results) and [creativity generations](evals/creativity/results).
 The charts come from [docs/benchmarks/charts.py](docs/benchmarks/charts.py), which reads the summary JSONs
-and, for the 0.92, that one run's report.
+and counts the rejudge verdicts with [its own script](evals/rejudge/analyze.py).
 
 ## Does yelling at the model help?
 
@@ -233,7 +256,7 @@ went with less correct and less secure code.
 So the rage is the joke here, not the mechanism. A good rant carries a lot of requirements,
 and `tilt` keeps those. Trip Sitter bets that it helps to tell agents to hallucinate and
 have one sober agent check their claims against the code. That bet isn't proven either. So far it
-has [one loss, one win and a pile of maybes](#benchmarks).
+has [two losses, one win, one more at dose 5 only and a pile of maybes](#benchmarks).
 
 ## License
 
