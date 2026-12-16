@@ -23,6 +23,7 @@ class Swarm(Fake):
         self.winner = winner
         self.scratch = []
         self.evidence = []
+        self.proposals = []
 
     async def __call__(self, prompt, repo, *, write=False):
         data = json.loads(prompt.split("Input JSON\n")[1])
@@ -30,7 +31,7 @@ class Swarm(Fake):
             assert BUILD in prompt
             assert data["brief"]["fact_sheet"][0]["file"] == "todo.py"
             assert "local only" in data["brief"]["boundaries"]
-            assert data["candidate"]["proposal"]
+            assert data["candidate"]["proposal"] == f"Implement only {data['candidate']['title']}."
             assert (repo / "todo.py").read_text() == "original"
             assert not any((repo / path).exists() for path in ("out", ".git", "link"))
             self.scratch.append(repo)
@@ -42,17 +43,25 @@ class Swarm(Fake):
             await asyncio.sleep(10 if self.slow == "builder" else 0.03)
             self.active -= 1
             return "done"
+        if PROMPTS["proposal"] in prompt:
+            assert repo is None
+            assert set(data) == {"brief", "problem", "idea"}
+            self.proposals.append(data["idea"]["title"])
+            title = data["idea"]["title"]
+            return json.dumps(dict(plain_title=title, plain_summary=f"Implement only {title}."))
         if PROMPTS["compare"] in prompt:
-            self.evidence = data["variants"]
+            assert repo is not None
+            assert set(data) == {"brief", "problem", "variant", "test_cmd"}
+            row = data["variant"]
+            self.evidence.append(row)
             if self.slow == "compare":
                 await asyncio.sleep(10)
-            return json.dumps([dict(id=v["id"], matches=True, crossing=None,
-                                    winner=v["id"] == self.winner,
-                                    reason="smallest change" if self.winner == v["id"] else "missed edge case")
-                               for v in reversed(self.evidence)])
+            return json.dumps(dict(matches=True, crossing=None, fit=5 if row["id"] == self.winner else 4,
+                                   reason=f"Implemented {row['title']}."))
         answer = await super().__call__(prompt, repo)
         if PROMPTS["sitter"] in prompt:
             rows = json.loads(answer)
+            rows[0]["plain_summary"] = "Implement both features together."
             rows[1].update(plain_title="Wildcard", plain_summary="Show all tasks.")
             return json.dumps(rows)
         return answer
@@ -93,7 +102,7 @@ class VariantTests(unittest.IsolatedAsyncioTestCase):
         report = await self.trip(backend, test=f"echo stdout; echo stderr >&2; touch generated; "
                                              f"! touch '{self.repo}/escape' && grep -v '2' todo.py")
         self.assertEqual(report["comparison"]["winner"], 1)
-        self.assertEqual(report["usage"]["calls"], 12)
+        self.assertEqual(report["usage"]["calls"], 17)
         self.assertEqual(backend.peak, 4)
         self.assertEqual(len(set(backend.scratch)), 4)
         self.assertEqual([v["tests"] for v in backend.evidence], ["passed", "failed", "passed", "passed"])
@@ -163,15 +172,33 @@ class VariantTests(unittest.IsolatedAsyncioTestCase):
                 self.assertTrue(all(v["bytes"] for v in report["comparison"]["variants"]))
                 self.assertFalse(any(folder.exists() for folder in backend.scratch))
 
+    @unittest.skipUnless(shutil.which("bwrap"), "needs bubblewrap")
+    async def test_each_proposal_and_assessment_sees_only_its_pitch(self):
+        backend = Swarm(winner=2)
+        report = await self.trip(backend)
+        comparison = report["comparison"]
+        self.assertEqual(comparison["winner"], 2)
+        self.assertEqual(comparison["distinct_pitches"], 2)
+        self.assertIn("4 variants from 2 distinct pitches", markdown(report))
+        self.assertEqual(len(backend.proposals), 2)
+        for row in backend.evidence:
+            self.assertEqual(row["proposal"], f"Implement only {row['title']}.")
+            self.assertIn(f"+variant {row['id']}", row["diff"])
+        for row in comparison["variants"]:
+            self.assertTrue(row["matches"])
+            if row["id"] != 2:
+                self.assertIn("Lower proposal fit", row["reason"])
+                self.assertNotIn(comparison["variants"][1]["title"], row["reason"])
+
     def test_ineligible_winner(self):
-        row = dict(id=1, tests="passed", bytes=20)
-        assessment = dict(id=1, winner=True, matches=True, crossing=None, reason="works")
-        for field in [dict(tests="failed"), dict(bytes=0), dict(error="broken")]:
-            with self.assertRaises(ValueError):
-                judge([row | field], [assessment])
-        for field in [dict(matches=False), dict(crossing="network"), dict(id=2)]:
-            with self.assertRaises(ValueError):
-                judge([row], [assessment | field])
+        row = dict(id=1, tests="passed", bytes=20, fit=5, matches=True, crossing=None, reason="works")
+        for field in [dict(tests="failed"), dict(bytes=0), dict(error="broken"),
+                      dict(matches=False), dict(crossing="network")]:
+            self.assertIsNone(judge([row | field]))
+        smaller = row | dict(id=2, bytes=10)
+        self.assertEqual(judge([row, smaller]), 2)
+        self.assertIn("10 more patch bytes", row["reason"])
+        self.assertEqual(judge([row, smaller | dict(fit=4)]), 1)
 
     def test_backend_permissions(self):
         codex = command("codex", True, write=True)
@@ -222,6 +249,8 @@ class SwarmExampleTests(unittest.TestCase):
         self.assertEqual(markdown(report), (out / "trip-report.md").read_text(encoding="utf-8"))
         self.assertEqual(report["status"], "complete")
         self.assertEqual(len(report["comparison"]["variants"]), 4)
+        pitches = {row["pitch"] for row in report["comparison"]["variants"]}
+        self.assertEqual(report["comparison"]["distinct_pitches"], len(pitches))
         for row in report["comparison"]["variants"]:
             folder = out / "variants" / str(row["id"])
             self.assertEqual((folder / "patch.diff").stat().st_size, row["bytes"])

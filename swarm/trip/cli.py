@@ -116,6 +116,7 @@ def markdown(report):
         if "winner" not in comparison:
             result = "Comparison incomplete."
         lines += ["## Variant comparison", "", f"**{result}**", "",
+                  f"{len(comparison['variants'])} variants from {comparison['distinct_pitches']} distinct pitches", "",
                   f"Tests · `{comparison['test_cmd'] or 'no command detected'}`", ""]
         for row in comparison["variants"]:
             number = row["id"]
@@ -126,7 +127,7 @@ def markdown(report):
                           f"[Patch](variants/{number}/patch.diff) · {row['bytes']} bytes", ""]
             if "reason" in row:
                 label = "Winner" if number == winner else "Cause of death"
-                lines += [f"Matches proposal · {'yes' if row['matches'] else 'no'} · "
+                lines += [f"Fit · {row['fit']}/5 · Matches proposal · {'yes' if row['matches'] else 'no'} · "
                           f"Boundary crossing · {row['crossing'] or 'none'}", "",
                           f"**{label}** — {row['reason']}", ""]
     return "\n".join(lines)

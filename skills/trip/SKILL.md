@@ -87,9 +87,10 @@ once with evidence, scores and risks.
   winner, with input, baseline and kill condition. No winner? Say so.
 
 For swarm mode, show the variant comparison. The runner takes ranked keepers,
-then the wildcard, then distinct implementations of the first keeper. Include
-test results, diff sizes, boundary crossings, whether each proposal was met
-and why each loser died. Point to each `variants/<id>/patch.diff` and `test.log`.
+then the wildcard, then distinct implementations of the first keeper. Report
+the number of distinct pitches and total builds. Include test results, diff
+sizes, boundary crossings, fit to each variant's own proposal and why each
+loser died. Point to each `variants/<id>/patch.diff` and `test.log`.
 Show the winner's apply command, or say none survived. If the budget ran out,
 show the partial results without declaring a winner.
 

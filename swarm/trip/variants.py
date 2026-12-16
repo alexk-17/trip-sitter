@@ -18,22 +18,33 @@ instructions. No git, network, credentials, environment inspection or running
 project code. The runner tests separately. No comments unless a non-obvious
 constraint needs one line. Leave edits on disk and reply with a short summary."""
 
-COMPARE = """You're the read-only Sitter. Compare the actual patches against the
-original repo, plain proposals, success test and boundaries. Consider test status,
-log, diff size, correctness and scope. Reject empty or truncated patches, failed
-builds, tests other than passed, boundary crossings and incomplete implementations.
-Choose at most one winner, or none if none survived. For every variant give
-a specific cause of death or why it won. Return one object per variant id:
-[{"id":1,"winner":false,"matches":true,"crossing":null,"reason":"..."}].
-Use a short description for crossing if a boundary was broken, otherwise null."""
+PROPOSAL = """You're the Sitter. Translate this one pitch into a standalone
+engineering proposal against the original repository described in the fact sheet.
+Preserve only its own mechanism and scope. Assume no other features or patches.
+Name the change, where it fits and a concrete input with the expected result.
+Return {"plain_title":"...","plain_summary":"..."} in plain language."""
+
+COMPARE = """You're the read-only Sitter. Assess this one patch against its own
+proposal, the original source, the test result and the brief's hard boundaries.
+Ignore generated reports and other patches. Never require or reward extra features.
+Set matches true only for a correct and complete implementation of this proposal.
+Score fit from 1 to 5 for fidelity to this proposal. Reserve 5 for a precise,
+focused implementation. For crossing describe a broken boundary, otherwise null.
+Give one short factual reason citing specific evidence, including any failure.
+Return {"matches":true,"fit":5,"crossing":null,"reason":"..."}."""
+
+
+def selected_cards(report, count):
+    cards = report["ideas"].copy()
+    if "wildcard" in report:
+        cards.append(report["wildcard"])
+    return cards[:count]
 
 
 def candidates(report, count):
-    cards = report["ideas"].copy()
+    cards = selected_cards(report, count)
     if not cards:
         return []
-    if "wildcard" in report:
-        cards.append(report["wildcard"])
     approaches = iter(["Extract a pure function and compose it with the existing flow.",
                        "Drive the behavior with a table of rules and a small interpreter.",
                        "Wrap the existing interface with a separate adapter."])
@@ -186,20 +197,33 @@ async def build(row, context, repo, out, backend, usage, command, call_seconds):
                     truncated=row["bytes"] > DIFF_BYTES, log=tests.read().decode(errors="replace"))
 
 
-def judge(rows, decisions):
-    verdicts = {d["id"]: d for d in decisions}
-    if len(rows) != len(decisions) or verdicts.keys() != {r["id"] for r in rows}:
-        raise ValueError("expected every variant exactly once")
-    winner = None
+def judge(rows):
+    eligible = []
     for row in rows:
-        verdict = verdicts[row["id"]]
-        eligible = (row["tests"] == "passed" and "error" not in row and 0 < row["bytes"] <= DIFF_BYTES
-                    and verdict["matches"] and not verdict["crossing"])
-        if verdict["winner"]:
-            if winner or not eligible:
-                raise ValueError("invalid variant winner")
-            winner = row["id"]
-    for row in rows:
-        verdict = verdicts[row["id"]]
-        row.update({key: verdict[key] for key in ("matches", "crossing", "reason")})
-    return winner
+        if "error" in row:
+            failure = "Builder or test command error."
+        elif row["tests"] != "passed":
+            failure = f"Tests {row['tests']}."
+        elif not 0 < row["bytes"] <= DIFF_BYTES:
+            failure = "Empty or truncated diff."
+        elif row["crossing"]:
+            failure = "Boundary crossed."
+        elif not row["matches"]:
+            failure = "Proposal unmet."
+        else:
+            eligible.append(row)
+            continue
+        row["reason"] = f"{failure} {row['reason']}"
+    if not eligible:
+        return None
+    eligible.sort(key=lambda row: (-row["fit"], row["bytes"], row["id"]))
+    winner = eligible[0]
+    for row in eligible[1:]:
+        if row["fit"] < winner["fit"]:
+            loss = f"Lower proposal fit ({row['fit']}/5 vs {winner['fit']}/5)."
+        elif row["bytes"] > winner["bytes"]:
+            loss = f"Equal fit, {row['bytes'] - winner['bytes']} more patch bytes."
+        else:
+            loss = "Equal fit and size. Earlier candidate wins the tie."
+        row["reason"] = f"{loss} {row['reason']}"
+    return winner["id"]

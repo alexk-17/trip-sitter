@@ -49,8 +49,9 @@
     },
     "integration": {"$ref": "#/$defs/integration"},
     "comparison": {
-      "type": "object", "additionalProperties": false, "required": ["variants", "test_cmd"],
+      "type": "object", "additionalProperties": false, "required": ["variants", "test_cmd", "distinct_pitches"],
       "properties": {
+        "distinct_pitches": {"type": "integer", "minimum": 0, "maximum": 4},
         "winner": {"anyOf": [{"$ref": "#/$defs/variantId"}, {"type": "null"}]},
         "test_cmd": {"anyOf": [{"$ref": "#/$defs/text"}, {"type": "null"}]},
         "variants": {"type": "array", "maxItems": 4, "items": {"$ref": "#/$defs/variant"}}
@@ -159,22 +160,23 @@
     "line": {"type": "string", "pattern": "^[^\\r\\n]*\\S[^\\r\\n]*$"},
     "score": {"type": "integer", "minimum": 1, "maximum": 5},
     "variantId": {"type": "integer", "minimum": 1, "maximum": 4},
-    "variantAssessment": {
-      "type": "object", "required": ["id", "matches", "crossing", "reason"],
+    "proposal": {
+      "type": "object", "additionalProperties": false, "required": ["plain_title", "plain_summary"],
       "properties": {
-        "id": {"$ref": "#/$defs/variantId"},
+        "plain_title": {"$ref": "#/$defs/line"},
+        "plain_summary": {"$ref": "#/$defs/line"}
+      }
+    },
+    "variantAssessment": {
+      "type": "object", "required": ["fit", "matches", "crossing", "reason"],
+      "properties": {
+        "fit": {"$ref": "#/$defs/score"},
         "matches": {"type": "boolean"},
         "crossing": {"anyOf": [{"$ref": "#/$defs/line"}, {"type": "null"}]},
         "reason": {"$ref": "#/$defs/line"}
       }
     },
-    "compare": {
-      "type": "array", "maxItems": 4,
-      "items": {
-        "$ref": "#/$defs/variantAssessment", "unevaluatedProperties": false,
-        "required": ["winner"], "properties": {"winner": {"type": "boolean"}}
-      }
-    },
+    "compare": {"$ref": "#/$defs/variantAssessment", "unevaluatedProperties": false},
     "variant": {
       "type": "object", "unevaluatedProperties": false,
       "required": ["id", "pitch", "title", "proposal", "approach"],

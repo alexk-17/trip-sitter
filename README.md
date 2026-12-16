@@ -126,8 +126,10 @@ trip "Help users diagnose a truncated slug" --repo ./python-slugify \
 ```
 
 Off by default. Add `--variants` for four builders or `--variants N` for one to four.
-The Sitter sends out keepers in rank order, then the wildcard. Empty slots try different
-implementations of the top keeper. No keeper means no builds.
+The Sitter sends out keepers in rank order, then the wildcard. It writes each proposal
+separately from its original pitch. Empty slots try different implementations of the
+top keeper. The report counts distinct pitches separately from builds. No keeper means
+no builds.
 
 Each builder gets one plain proposal, the repo facts and the boundaries. It can edit only
 its scratch copy under `--out`. Copies include local changes and skip Git metadata,
@@ -142,14 +144,17 @@ system tools and the active Python environment mounted read-only. Tests get up t
 each. The same trip budget covers proposals, builds, tests and comparison. If it runs out,
 the report keeps the progress so far.
 
-Open **Variant comparison** in the report for test results, patch sizes, boundary crossings,
-proposal checks and each loser's cause of death. The Sitter sees up to 32,000 bytes per
-patch. Empty or larger patches and variants without passing tests can't win. Every
+Open **Variant comparison** for test results, patch sizes and each loser's cause of death.
+The Sitter checks one diff at a time against that builder's own proposal and the boundaries.
+Only successful builds with passing tests, a complete implementation and no boundary
+crossings can win. The best fit score wins. Ties go to the smaller patch in bytes, then
+the earlier candidate. The Sitter sees up to 32,000 bytes per patch. Empty or larger
+patches can't win. Every
 `trip-out/variants/<id>/` keeps `patch.diff` and `test.log`. Inspect the winner before
 running the printed `git apply` command. Trip never applies a patch.
 
 [See four real patches for python-slugify](swarm/examples/runs/swarm-python-slugify/trip-report.md#variant-comparison).
-Two passed. The other two changed the CLI defaults even with the new flag off.
+Three pitches produced four builds. All passed, and the smallest patch won on equal fit.
 
 ## The skills
 

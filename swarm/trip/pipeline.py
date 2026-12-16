@@ -4,7 +4,7 @@ from pathlib import Path
 
 from jsonschema import Draft202012Validator, ValidationError
 
-from .variants import COMPARE, build, candidates, detect_tests, judge
+from .variants import COMPARE, PROPOSAL, build, candidates, detect_tests, judge, selected_cards
 
 DATA = Path(__file__).parent
 OPERATORS = json.loads((DATA / "operators.json").read_text(encoding="utf-8"))
@@ -22,6 +22,7 @@ Dose means instruction intensity. Never suggest substances or real doses.
 Hard boundaries always apply, even when removing constraints."""
 
 PROMPTS = {
+    "proposal": PROPOSAL,
     "compare": COMPARE,
     "brief": """You're the Sitter. Set the vibe for the psychonauts.
 Scout the repo before writing the brief. Read relevant source and tests.
@@ -238,8 +239,6 @@ async def run(problem, repo, psychonauts, backend, budget, *, dose="adaptive",
         instructions = PROMPTS[stage]
         if operator:
             instructions += "\n" + OPERATORS[operator] + "\n" + DOSES[str(data["dose"])]
-        if stage == "sitter" and variants:
-            instructions += "\nInclude plain_title and plain_summary on the wildcard too."
         read_repo = stage in ("brief", "check", "sitter", "compare")
         if read_repo:
             instructions += "\n" + REPO_READ
@@ -257,14 +256,7 @@ async def run(problem, repo, psychonauts, backend, budget, *, dose="adaptive",
             raw = await asyncio.wait_for(
                 backend(prompt, repo if read_repo else None), min(CALL_SECONDS, remaining))
             try:
-                result = parse_reply(raw, stage)
-                if stage == "sitter" and variants:
-                    for row in result:
-                        if row["verdict"] == "wildcard" and not {"plain_title", "plain_summary"} <= row.keys():
-                            raise ValueError("wildcard needs a plain proposal")
-                if stage == "compare":
-                    return judge(report["comparison"]["variants"], result)
-                return result
+                return parse_reply(raw, stage)
             except ValueError as error:
                 if attempt:
                     raise ValueError(f"{operator or stage}: {error}") from error
@@ -347,6 +339,12 @@ async def run(problem, repo, psychonauts, backend, budget, *, dose="adaptive",
             buried = killed + buried
         cards[:] = survivors
         report["graveyard"] = buried
+        if variants and cards:
+            phase = "proposal"
+            selected = selected_cards(report, variants)
+            proposals = await parallel(ask(phase, {**context, "idea": card["idea"]}) for card in selected)
+            for card, proposal in zip(selected, proposals):
+                card["decision"].update(proposal)
         if cards:
             phase = "integration"
             report["integration"] = await ask(phase, {**context, "winner": cards[0]})
@@ -354,15 +352,19 @@ async def run(problem, repo, psychonauts, backend, budget, *, dose="adaptive",
             phase = "variants"
             rows = candidates(report, variants)
             command = test_cmd or detect_tests(repo)
-            comparison = report["comparison"] = {"variants": rows, "test_cmd": command}
+            comparison = report["comparison"] = {
+                "variants": rows, "test_cmd": command, "distinct_pitches": len({r["pitch"] for r in rows})
+            }
             if rows:
                 batch = parallel(build(row, context, repo, out, backend, usage, command, CALL_SECONDS)
                                  for row in rows)
                 evidence = await asyncio.wait_for(batch, deadline - asyncio.get_running_loop().time())
                 phase = "compare"
-                comparison["winner"] = await ask(phase, {**context, "variants": evidence, "test_cmd": command})
-            else:
-                comparison["winner"] = None
+                assessments = await parallel(ask(phase, {**context, "variant": item, "test_cmd": command})
+                                             for item in evidence)
+                for row, assessment in zip(rows, assessments):
+                    row.update(assessment)
+            comparison["winner"] = judge(rows)
         report["status"] = "complete"
     except asyncio.TimeoutError:
         report["stopped_at"] = phase
