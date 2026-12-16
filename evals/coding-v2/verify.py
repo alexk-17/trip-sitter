@@ -61,6 +61,31 @@ def validate_run(row, repos):
         assert [c["access"] for c in calls] == ["none"] * n + ["read"]
 
 
+def audit(repos):
+    sample = read(OUT / "claims.json")
+    expected = {path.stem for path in (OUT / "ideas").glob("*-1-trip*.json")}
+    assert sample.keys() == expected
+    labels = Counter()
+    truth = Counter()
+    for ident, entry in sample.items():
+        run = read(OUT / "ideas" / f"{ident}.json")
+        card = run["report"]["ideas"][0]
+        assert card["id"] == entry["id"] and card["decision"]["verdict"] == entry["disposition"]
+        repo = repos[run["project"]]
+        for claim in entry["claims"]:
+            assert claim["manual_check"] and claim["evidence"]
+            assert claim["sitter"] in {"verified", "unverified", "contradicted"}
+            assert claim["truth"] in {"true", "false", "unknown"}
+            labels[claim["sitter"]] += 1
+            truth[claim["truth"]] += 1
+            for cite, text in claim["evidence"].items():
+                path, line = cite.rsplit(":", 1)
+                source = (repo / path).resolve()
+                assert source.is_relative_to(repo) and int(line) > 0
+                assert source.read_text().splitlines()[int(line) - 1].strip() == text
+    return dict(pitches=len(sample), claims=truth.total(), truth=truth, evidence=labels)
+
+
 def main():
     options = arms()
     repos = {p: bench.checkout(p) for p in PROJECTS}
@@ -95,7 +120,7 @@ def main():
         assert item == read(JUDGE / "queue" / f"{code}.json")
     rows = [r for runs in attempts.values() for r in runs]
     result = dict(runner=CURRENT, old_runner=bench.RUNNER, model=MODEL, effort=EFFORT,
-                  pilot=group([r for r in rows if not r["block"]]), generation={},
+                  pilot=group([r for r in rows if not r["block"]]), generation={}, spot_checks=audit(repos),
                   all_attempts=costs(rows), queue=counts(pairs), excluded=len(excluded))
     for arm in options:
         runs = [r for r in rows if r["block"] and r["arm"] == arm]
