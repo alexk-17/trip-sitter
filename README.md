@@ -141,14 +141,19 @@ Swarm tests need Linux, Git and [bubblewrap](https://github.com/containers/bubbl
 (`bwrap`). Run on a trusted checkout with dependencies already available. The runner looks
 for an npm test script, a Makefile test target, Go, Cargo or Python tests. Override detection
 with `--test-cmd`. Each command runs in an offline sandbox with the copy writable and
-system tools and the active Python environment mounted read-only. Tests get up to 60 seconds
-each. The same trip budget covers proposals, builds, tests and comparison. If it runs out,
+system tools and the active Python environment mounted read-only. A `.venv` or `venv` in the
+target repo is mounted too and comes first on `PATH`, so `python3 -m pytest` uses the repo's own
+interpreter before the system one. Tests get up to 60 seconds each.
+
+If the tests cannot start (no sandbox, no test command, a missing runner such as
+`No module named pytest`, or no tests found), the report says "Tests could not start" and "No test
+suite ran", not "Tests failed". That never kills a patch, but nothing then checked it by tests. The same trip budget covers proposals, builds, tests and comparison. If it runs out,
 the report keeps the progress so far.
 
 Open **Variant comparison** for test results, patch sizes and each loser's cause of death.
 The Sitter checks one diff at a time against that builder's own proposal and the boundaries.
-Only successful builds with passing tests, a complete implementation and no boundary
-crossings can win. The best fit score wins. Ties go to the smaller patch in bytes, then
+Only successful builds whose tests pass or could not start, with a complete implementation and no
+boundary crossings, can win. The best fit score wins. Ties go to the smaller patch in bytes, then
 the earlier candidate. The Sitter sees up to 32,000 bytes per patch. Empty or larger
 patches can't win. Every
 `trip-out/variants/<id>/` keeps `patch.diff` and `test.log`. Inspect the winner before

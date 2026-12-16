@@ -1,6 +1,7 @@
 import asyncio
 import json
 import os
+import re
 import shutil
 import sys
 from pathlib import Path
@@ -31,6 +32,8 @@ Set matches true only for a correct and complete implementation of this proposal
 Score fit from 1 to 5 for fidelity to this proposal. Reserve 5 for a precise,
 focused implementation. For crossing describe a broken boundary, otherwise null.
 Give one short factual reason citing specific evidence, including any failure.
+If the tests could not start, that says nothing about the patch: judge it from the
+diff and say plainly that no suite ran.
 Return {"matches":true,"fit":5,"crossing":null,"reason":"..."}."""
 
 
@@ -81,25 +84,53 @@ def detect_tests(repo):
     return None
 
 
-def sandbox(repo, command):
+def repo_venv(repo):
+    for name in (".venv", "venv"):
+        interpreter = repo / name / "bin" / "python"
+        if interpreter.is_file() and not (repo / name).is_symlink():
+            return repo / name
+    return None
+
+
+def sandbox(repo, command, venv=None):
     env = {"PATH": os.environ["PATH"], "LANG": "C.UTF-8", "HOME": "/repo", "TMPDIR": "/repo"}
     args = ["bwrap", "--die-with-parent", "--unshare-all", "--new-session"]
-    for root in dict.fromkeys(["/usr", "/bin", "/lib", "/lib64", "/etc/alternatives",
-                               sys.base_prefix, sys.prefix, os.getenv("VIRTUAL_ENV")]):
+    roots = list(dict.fromkeys(["/usr", "/bin", "/lib", "/lib64", "/etc/alternatives",
+                                sys.base_prefix, sys.prefix, os.getenv("VIRTUAL_ENV")]))
+    if venv:
+        base = str((venv / "bin" / "python").resolve().parents[1])
+        roots.append(base)
+    for root in dict.fromkeys(roots):
         if root and Path(root).is_dir():
             args.extend(["--ro-bind", root, root])
-    return [*args, "--dev", "/dev", "--proc", "/proc", "--bind", str(repo), "/repo",
-            "--chdir", "/repo", "/bin/sh", "-c", command], env
+    args += ["--dev", "/dev", "--proc", "/proc", "--bind", str(repo), "/repo"]
+    if venv:
+        args += ["--ro-bind", str(venv), "/repo/.venv"]
+        env["PATH"] = "/repo/.venv/bin:" + env["PATH"]
+    return [*args, "--chdir", "/repo", "/bin/sh", "-c", command], env
 
 
-async def check(repo, command, log):
+def classify(code, text):
+    first = text.lstrip().splitlines()[:1]
+    if first and first[0].startswith("bwrap:"):
+        return "unavailable", "The sandbox could not start: " + first[0][:200]
+    if code in (126, 127):
+        return "unavailable", "The test command could not be run (exit %d)." % code
+    if re.search(r"No module named '?pytest'?", text):
+        return "unavailable", "The test runner is not installed (No module named pytest)."
+    if code == 5:
+        return "unavailable", "The test runner found no tests."
+    return ("passed" if code == 0 else "failed"), None
+
+
+async def check(repo, command, log, venv=None):
     if not command:
         log.write_text("No test command detected. Supply --test-cmd.\n")
         return "unavailable"
     if not shutil.which("bwrap"):
         log.write_text("Tests require bubblewrap (bwrap) on Linux.\n")
         return "unavailable"
-    args, env = sandbox(repo, command)
+    args, env = sandbox(repo, command, venv)
     with log.open("wb") as stream:
         child = await asyncio.create_subprocess_exec(
             *args, cwd=repo, env=env, start_new_session=True, stdin=asyncio.subprocess.DEVNULL,
@@ -109,7 +140,11 @@ async def check(repo, command, log):
         except asyncio.TimeoutError:
             stream.write(b"\nTest time limit reached.\n")
             return "timeout"
-    return "passed" if child.returncode == 0 else "failed"
+    status, reason = classify(child.returncode, log.read_text(errors="replace"))
+    if reason:
+        with log.open("a", encoding="utf-8") as stream:
+            stream.write(f"\nTests could not start. {reason}\n")
+    return status
 
 
 async def snapshot(repo, dest, out):
@@ -182,7 +217,7 @@ async def build(row, context, repo, out, backend, usage, command, call_seconds):
                 row["bytes"] = patch.stat().st_size
             if row["bytes"] or "error" not in row:
                 try:
-                    row["tests"] = await check(scratch, command, log)
+                    row["tests"] = await check(scratch, command, log, repo_venv(repo))
                 except asyncio.CancelledError:
                     row["tests"] = "interrupted"
                     raise
@@ -202,7 +237,7 @@ def judge(rows):
     for row in rows:
         if "error" in row:
             failure = "Builder or test command error."
-        elif row["tests"] != "passed":
+        elif row["tests"] not in ("passed", "unavailable"):
             failure = f"Tests {row['tests']}."
         elif not 0 < row["bytes"] <= DIFF_BYTES:
             failure = "Empty or truncated diff."

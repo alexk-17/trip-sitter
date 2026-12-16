@@ -4,6 +4,7 @@ import json
 import os
 import shutil
 import subprocess
+import sys
 import tempfile
 import unittest
 from contextlib import redirect_stdout, redirect_stderr
@@ -14,7 +15,7 @@ from test_trip import Fake
 from trip.backends import command, codex_reply, environment
 from trip.cli import main, markdown
 from trip.pipeline import PROMPTS, run, validate
-from trip.variants import BUILD, candidates, judge
+from trip.variants import BUILD, candidates, check, classify, judge, repo_venv, sandbox
 
 
 class Swarm(Fake):
@@ -125,13 +126,25 @@ class VariantTests(unittest.IsolatedAsyncioTestCase):
         with self.assertRaises(ValueError):
             validate(report)
 
-    async def test_none_survived(self):
-        backend = Swarm(winner=None)
+    async def test_no_test_command_does_not_kill_the_variant_and_says_so(self):
+        backend = Swarm(winner=1)
         report = await self.trip(backend, 1, None)
-        self.assertIsNone(report["comparison"]["winner"])
         self.assertEqual(backend.evidence[0]["tests"], "unavailable")
-        self.assertIn("None survived.", markdown(report).split("## Variant comparison")[1])
+        self.assertEqual(report["comparison"]["winner"], 1)
+        section = markdown(report).split("## Variant comparison")[1]
+        self.assertIn("No test suite ran.", section)
+        self.assertIn("Tests could not start", section)
+        self.assertNotIn("Tests failed", section)
         self.assertIn("--test-cmd", backend.evidence[0]["log"])
+
+    @unittest.skipUnless(shutil.which("bwrap"), "needs bubblewrap")
+    async def test_none_survived_when_tests_fail(self):
+        backend = Swarm(winner=None)
+        report = await self.trip(backend, 1, "false")
+        self.assertEqual(backend.evidence[0]["tests"], "failed")
+        self.assertIsNone(report["comparison"]["winner"])
+        self.assertIn("None survived.", markdown(report).split("## Variant comparison")[1])
+        self.assertNotIn("No test suite ran", markdown(report))
 
     @unittest.skipUnless(shutil.which("bwrap"), "needs bubblewrap")
     async def test_detect_and_timeout(self):
@@ -200,6 +213,65 @@ class VariantTests(unittest.IsolatedAsyncioTestCase):
         self.assertIn("10 more patch bytes", row["reason"])
         self.assertEqual(judge([row, smaller | dict(fit=4)]), 1)
 
+    def test_infrastructure_failures_are_not_test_failures(self):
+        cases = [
+            (1, "bwrap: No permissions to create new namespace\n", "unavailable"),
+            (127, "/bin/sh: 1: pytest: not found\n", "unavailable"),
+            (126, "/bin/sh: 1: ./run: Permission denied\n", "unavailable"),
+            (1, "/repo/.venv/bin/python3: No module named pytest\n", "unavailable"),
+            (1, "ModuleNotFoundError: No module named 'pytest'\n", "unavailable"),
+            (5, "no tests ran in 0.01s\n", "unavailable"),
+            (1, "FAILED test_a.py::test_x - assert 1 == 2\n", "failed"),
+            (2, "ERROR collecting test_a.py\nModuleNotFoundError: No module named 'numpy'\n", "failed"),
+            (0, "1 passed\n", "passed"),
+        ]
+        for code, text, expected in cases:
+            with self.subTest(code=code, text=text[:30]):
+                status, reason = classify(code, text)
+                self.assertEqual(status, expected)
+                self.assertEqual(bool(reason), expected == "unavailable")
+
+    def test_a_patch_is_not_killed_by_tests_that_never_started(self):
+        row = dict(id=1, tests="unavailable", bytes=20, fit=4, matches=True, crossing=None, reason="reads well")
+        self.assertEqual(judge([row]), 1)
+        self.assertNotIn("Tests", row["reason"])
+        for field in (dict(tests="failed"), dict(tests="timeout"), dict(matches=False), dict(crossing="x")):
+            self.assertIsNone(judge([row | field]), field)
+
+    def test_repo_venv_is_mounted_and_first_on_path(self):
+        with tempfile.TemporaryDirectory() as directory:
+            repo = Path(directory)
+            self.assertIsNone(repo_venv(repo))
+            (repo / ".venv/bin").mkdir(parents=True)
+            (repo / ".venv/bin/python").symlink_to(sys.executable)
+            self.assertEqual(repo_venv(repo), repo / ".venv")
+            args, env = sandbox(repo, "python3 -m pytest", repo / ".venv")
+            self.assertEqual(args[args.index("--ro-bind", args.index(str(repo)) - 2) + 1:][:2][0], str(repo / ".venv"))
+            self.assertIn("/repo/.venv", args)
+            self.assertTrue(env["PATH"].startswith("/repo/.venv/bin:"))
+            self.assertEqual(args[-1], "python3 -m pytest")
+            _, plain = sandbox(repo, "python3 -m pytest")
+            self.assertFalse(plain["PATH"].startswith("/repo/.venv"))
+
+    @unittest.skipUnless(shutil.which("bwrap"), "needs bubblewrap")
+    async def test_tests_run_on_the_repo_own_interpreter(self):
+        venv = self.repo / ".venv"
+        subprocess.run([sys.executable, "-m", "venv", "--without-pip", str(venv)], check=True)
+        scratch = self.repo / "scratch"
+        scratch.mkdir()
+        log = self.repo / "test.log"
+        status = await check(scratch, "python3 -c 'import sys; print(sys.prefix)'", log, repo_venv(self.repo))
+        self.assertEqual(status, "passed")
+        self.assertEqual(log.read_text().strip(), "/repo/.venv")
+
+    @unittest.skipUnless(shutil.which("bwrap"), "needs bubblewrap")
+    async def test_missing_test_runner_reports_could_not_start(self):
+        report = await self.trip(Swarm(winner=1), 1, "no-such-test-runner")
+        row = report["comparison"]["variants"][0]
+        self.assertEqual(row["tests"], "unavailable")
+        self.assertEqual(report["comparison"]["winner"], 1)
+        self.assertIn("could not start", (self.out / "variants/1/test.log").read_text())
+
     def test_backend_permissions(self):
         codex = command("codex", True, write=True)
         self.assertIn("--ignore-user-config", codex)
@@ -236,7 +308,7 @@ class VariantTests(unittest.IsolatedAsyncioTestCase):
         ):
             main(["--variants", "hello", "--repo", str(self.repo), "--out", str(self.out)])
         self.assertEqual(len(backend.scratch), 4)
-        self.assertIn("None survived", output.getvalue())
+        self.assertIn("Winner 1 (no test suite ran)", output.getvalue())
 
     @unittest.skipUnless(shutil.which("bwrap"), "needs bubblewrap")
     def test_cli_winner(self):

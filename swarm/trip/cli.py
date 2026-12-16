@@ -13,6 +13,11 @@ from .backends import invoke
 from .pipeline import run
 
 
+def no_suite_ran(comparison):
+    states = {row.get("tests") for row in comparison["variants"]}
+    return "unavailable" in states and not states & {"passed", "failed", "timeout"}
+
+
 def markdown(report):
     lines = ["# Trip report", "", report["problem"], ""]
     if "stopped_at" in report:
@@ -119,12 +124,16 @@ def markdown(report):
         lines += ["## Variant comparison", "", f"**{result}**", "",
                   f"{len(comparison['variants'])} variants from {comparison['distinct_pitches']} distinct pitches", "",
                   f"Tests · `{comparison['test_cmd'] or 'no command detected'}`", ""]
+        if no_suite_ran(comparison):
+            lines += ["**No test suite ran.** The tests could not start, so no patch was checked by tests. "
+                      "Read each diff and run your own tests before applying.", ""]
         for row in comparison["variants"]:
             number = row["id"]
             lines += [f"### {number}. {row['title']} · Pitch #{row['pitch']}", "",
                       row["proposal"], "", row["approach"], ""]
             if "tests" in row:
-                lines += [f"[Tests {row['tests']}](variants/{number}/test.log) · "
+                state = "could not start" if row["tests"] == "unavailable" else row["tests"]
+                lines += [f"[Tests {state}](variants/{number}/test.log) · "
                           f"[Patch](variants/{number}/patch.diff) · {row['bytes']} bytes", ""]
             if "reason" in row:
                 label = "Winner" if number == winner else "Cause of death"
@@ -200,6 +209,7 @@ def main(argv=None):
         winner = report["comparison"]["winner"]
         if winner:
             patch = args.out.resolve() / "variants" / str(winner) / "patch.diff"
-            print(f"Winner {winner}. To apply, run " + shlex.join(["git", "-C", str(args.repo), "apply", str(patch)]))
+            note = " (no test suite ran)" if no_suite_ran(report["comparison"]) else ""
+            print(f"Winner {winner}{note}. To apply, run " + shlex.join(["git", "-C", str(args.repo), "apply", str(patch)]))
         else:
             print("None survived.")
