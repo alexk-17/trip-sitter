@@ -122,6 +122,7 @@ to explain the change, where it fits and how to test it. A long shot gets its ow
   **600 s on claude, 450 s on codex**, plus **240 s** when you add `--variants`. Claude runs took 152–397 s
   and Codex runs 138–265 s, and swarm builds, tests and comparison added up to about 90 s. `--budget-seconds N`
   overrides the whole number.
+  We measured the 450 s Codex default on one repo. We haven't tested its reliability on the rerun repos yet. The rerun used the old 300 s budget.
 
 ### Swarm mode
 
@@ -200,12 +201,12 @@ Three pitches produced four builds. All passed, and the smallest patch won on eq
 We ran real evals. Trip lost the big one twice.
 
 <p align="center">
-  <img src="docs/benchmarks/scoreboard.png" width="100%" alt="Scoreboard. Coding ideas: lost, 0 of 160 blind picks went to trip. Rejudge, first pick: inconclusive, 28–6 v plain and 32–4 v plain-x5, control failed. Rejudge, whole list: inconclusive, 1–38 and 0–39, control failed. Coding by dose: lost, 7 of 74 picks went to trip, old runner 0 of 20. First idea builds: tie, 3/3 v 3/3. Sitter fact-check: flagged 7 of 8 false premises, 2 kept. AUT originality: won, 3.799 v 3.277. AUT by dose: won at dose 5, +0.297 against a 0.211 spread. DAT: no difference. DAT by dose: no difference. NoveltyBench: inconclusive. Coding rerun on 8 new problems: coming next.">
+  <img src="docs/benchmarks/scoreboard.png" width="100%" alt="Scoreboard. Coding ideas: lost, 0 of 160 blind picks went to trip. Rejudge, first pick: inconclusive, 28–6 v plain and 32–4 v plain-x5, control failed. Rejudge, whole list: inconclusive, 1–38 and 0–39, control failed. Coding by dose: lost, 7 of 74 picks went to trip, old runner 0 of 20. First idea builds: tie, 3/3 v 3/3. Sitter fact-check: flagged 7 of 8 false premises, 2 kept. AUT originality: won, 3.799 v 3.277. AUT by dose: won at dose 5, +0.297 against a 0.211 spread. DAT: no difference. DAT by dose: no difference. NoveltyBench: inconclusive. Coding rerun v plain-x18, 8 wins, 2 ties and 8 losses. Trip finished 18 of 40 sets.">
 </p>
 
 | Test | Verdict | What happened |
 |---|---|---|
-| Coding ideas, blinded judge | **Lost** | 0 of 160. Plain, plain-x2, plain-x5 and microdose each beat trip 40 times out of 40, on all eight repos. [Chart](docs/benchmarks/coding-head-to-head.png) |
+| Coding ideas, blinded judge | **Lost** | 0 of 160. Plain, plain-x2, plain-x5 and microdose each beat trip 40 times out of 40, on all eight repos. [Chart](docs/benchmarks/coding-head-to-head.png) · [Rerun](#coding-rerun) |
 | Coding ideas by dose | **Lost** | 63 of 74 against fresh plain at the loop's median calls. Doses 1, 3, 5 and adaptive won 7 between them and tied 4. Dose 5 won none of 18. The old runner lost 20 of 20 under the same judge |
 | Same ideas rejudged, first pick only | Inconclusive | Trip's first pick beat plain's 28–6 (31 of 40 points) and plain-x5's 32–4 (34 of 40). The plain-vs-plain control check failed |
 | Same ideas rejudged, whole lists in a neutral voice | Inconclusive | Still lost 38 of 40 to plain and 39 of 40 to plain-x5. The control check failed here too |
@@ -216,7 +217,8 @@ We ran real evals. Trip lost the big one twice.
 | DAT | No difference | 89.38 v 89.85, inside the 5.34 spread |
 | DAT by dose | No difference | No arm cleared the 5.34 spread. Dose 3 came closest at +4.47. Dose 1 lost a run and is inconclusive |
 | NoveltyBench | Inconclusive | 5.55 v 3.70, but only 4 of the 5 required baseline runs finished |
-| Coding rerun on 8 new problems | Coming next | Still running. No numbers yet |
+| Coding rerun, new trip v old trip | **Won** | New trip beat old trip 17–1. Selection, presentation and the call budget changed together, so we can't tell which change did it |
+| Coding rerun, 8 new repos | No measurable difference | On the 18 of 40 sets trip finished, it tied call-matched plain-x18 8–2–8 (wins, ties, losses). Single-call plain led 10–7 with one tie. Microdose led 15–3. The frozen rule leaves all three comparisons unresolved because the 95% Elo intervals overlap. [Chart](docs/benchmarks/coding-rerun.png) |
 
 **More novel, less useful.** The first run lost on repetition: the judge cited it in 160 of 160 trip
 verdicts, and trip kept pitching [one trick three ways](docs/benchmarks/why-it-lost.png). After a fix for
@@ -240,12 +242,27 @@ still under fresh plain's 0.920, and the lists still lost. That runner also loop
 doesn't get sole credit. Second, the Sitter now reads the repo and hands every psychonaut a fact sheet
 ([e40e013](https://github.com/alexk-17/trip-sitter/commit/e40e013)), writes keepers up as plain engineering
 proposals and keeps the wildcard out of the top three
-([3102fe7](https://github.com/alexk-17/trip-sitter/commit/3102fe7)). No eval has measured the second fix yet.
+([3102fe7](https://github.com/alexk-17/trip-sitter/commit/3102fe7)).
 
-**Coming next.** The coding eval is rerunning on 8 new problems with both fixes in. No numbers yet. Until it
-reports, both losses stand.
+### Coding rerun
 
-**Small print.** The first coding eval tested the old single-round runner with one judge model, and the
+[The rerun](evals/coding-v2/RESULTS.md) tested both fixes together. Plain-x18 matched the pilots' 19 calls.
+Completed trips took a median of 14. We didn't match token budgets. Across all attempts, trip used
+**at least 24.8M tokens** vs 7.7M for plain-x18 and about 1.9M for microdose.
+
+<p align="center">
+  <img src="docs/benchmarks/coding-rerun.png" width="100%" alt="18 of 40 trip sets finished. Wins, ties and losses for trip against plain-x18 were 8–2–8, against old trip 17–0–1, against plain 7–1–10 and against microdose 3–0–15. Old trip against plain went 0–0–40.">
+</p>
+
+- Preferences for trip cover only the sets it finished.
+- 46 of 66 trip attempts timed out under the old 300 s budget.
+- Wording distance didn't improve (0.761 vs the 0.778 baseline).
+- We can't confirm the 45M generation cap. We recorded at least 41.2M tokens and 46 calls returned no usage.
+- The noise-floor control passed.
+
+### Benchmark notes
+
+The first coding eval tested the old single-round runner with one judge model, and the
 blinding was imperfect: trip's theatrical titles can give it away. Both rejudge queues are formally
 inconclusive, because only 1 of 3 and 2 of 4 plain-vs-plain controls repeated their winner. The judge there
 was a fresh Sonnet subagent per pair. The dose eval ran two psychonauts instead of the default four, on four
@@ -255,7 +272,8 @@ creativity tests used a five-call adaptation of trip, not the runner. Trip neede
 and won one. Wording distance counts shared vocabulary, not shared ideas.
 
 Method, limits and every number: [coding results](evals/coding/RESULTS.md),
-[rejudge results](evals/rejudge/RESULTS.md), [dose results](evals/dose/RESULTS.md) and
+[coding rerun](evals/coding-v2/RESULTS.md), [rejudge results](evals/rejudge/RESULTS.md),
+[dose results](evals/dose/RESULTS.md) and
 [creativity results](evals/creativity/RESULTS.md). Raw outputs: [coding ideas](evals/coding/results/ideas),
 [judge verdicts](evals/coding/judge/verdicts), [rejudge verdicts](evals/rejudge),
 [dose outputs](evals/dose/results) and [creativity generations](evals/creativity/results).

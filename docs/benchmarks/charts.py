@@ -38,14 +38,12 @@ def text(x, y, body, size=28, fill=TEXT, weight=400, anchor="start", spacing=0):
             f'text-anchor="{anchor}" letter-spacing="{spacing}">{escape(str(body))}</text>')
 
 
-def pill(x, y, label, color, width=None, dashed=False, anchor="start", size=22):
+def pill(x, y, label, color, width=None, anchor="start", size=22):
     width = width or len(label) * 17 + 40
     if anchor == "end":
         x -= width
-    dash = ' stroke-dasharray="7 6"' if dashed else ""
-    opacity = 0 if dashed else .16
     return (f'<rect x="{x}" y="{y - size}" width="{width}" height="{size * 2}" rx="{size}" fill="{color}" '
-            f'fill-opacity="{opacity}" stroke="{color}" stroke-width="2"{dash}/>'
+            f'fill-opacity=".16" stroke="{color}" stroke-width="2"/>'
             + text(x + width / 2, y + size * 4 / 11, label, size, color, 700, "middle", 1.5))
 
 
@@ -99,6 +97,29 @@ def head_to_head(coding):
                  "Ranked idea lists for real repos. The judge saw no arm names.",
                  f"n = {total}: {trips} trip lists × {len(arms)} opponents · one judge model · evals/coding",
                  body, ("LOST", BAD))
+
+
+def coding_rerun(scores, trip):
+    pairs = ("trip vs plain-x18", "trip vs trip-old", "trip vs plain", "trip vs microdose", "trip-old vs plain")
+    columns = (("win", "WON", TRIP, 896), ("tie", "TIED", MUTED, 996), ("loss", "LOST", BAD, 1106))
+    body = [text(LEFT, 228, "FIRST ARM VS SECOND", 22, FAINT, 600, spacing=1.5),
+            text(394, 228, "ONE MARK PER COMPARISON", 22, FAINT, 600, spacing=1.5)]
+    for _, label, color, x in columns:
+        body.append(text(x, 228, label, 22, color, 600, "middle", 1.5))
+    for row, pair in enumerate(pairs):
+        y = 274 + row * 70
+        body.append(text(LEFT, y + 10, pair, 29, TEXT, 600))
+        start = 394
+        for key, _, color, x in columns:
+            count = scores["direct"][pair].get(key, 0)
+            body.append(text(x, y + 11, count, 32, color, 700, "middle"))
+            for _ in range(count):
+                body.append(f'<rect x="{start}" y="{y - 22}" width="9" height="44" rx="3" fill="{color}"/>')
+                start += 11
+    return frame("Trip tied plain-x18 on completed sets.",
+                 f'Coding rerun · {trip["completed"]} of {trip["slots"]} trip sets finished. Scores are for the first arm.',
+                 "95% Elo intervals overlap for trip vs plain-x18, plain and microdose · evals/coding-v2",
+                 body)
 
 
 def why(coding, dose):
@@ -333,7 +354,7 @@ def aut_dose(dose):
                  body)
 
 
-def scoreboard(coding, creativity, dose, rejudge):
+def scoreboard(coding, creativity, dose, rejudge, scores, trip):
     judge = coding["judge"]["against_trip"]
     lost = sum(c.get("win", 0) for c in judge.values())
     total = sum(sum(c.values()) for c in judge.values())
@@ -342,6 +363,7 @@ def scoreboard(coding, creativity, dose, rejudge):
     guard = coding["guardrail"]["stats"]
     doses = dose["coding"]["judge"]["arms"]["plain-xN"]
     old = dose["coding"]["historical_judge"]["arms"]["old-trip"]["preference"]
+    rerun = scores["direct"]["trip vs plain-x18"]
 
     def versus(test, digits):
         data = creativity[test]
@@ -390,20 +412,20 @@ def scoreboard(coding, creativity, dose, rejudge):
         (*versus("dat", 2)[:2], "DAT", versus("dat", 2)[2]),
         (*by_dose("dat", "dat", 2)[:2], "DAT by dose", by_dose("dat", "dat", 2)[2]),
         (*versus("noveltybench", 2)[:2], "NoveltyBench", versus("noveltybench", 2)[2]),
-        ("COMING NEXT", FAINT, "Coding rerun, 8 new problems", "still running · no numbers yet"),
+        (*VERDICTS[scores["decisions"]["trip vs plain-x18"]], "Coding rerun v plain-x18",
+         f'{rerun["win"]} wins · {rerun["tie"]} ties · {rerun["loss"]} losses · {trip["completed"]} of {trip["slots"]} finished'),
     ]
     body = []
     for index, (label, color, name, detail) in enumerate(rows):
         y = 214 + index * 34
-        pending = label == "COMING NEXT"
         if index:
             body.append(f'<line x1="{LEFT}" y1="{y - 17}" x2="{RIGHT}" y2="{y - 17}" stroke="{LINE}"/>')
-        body.append(pill(LEFT, y, label, color, 204, dashed=pending, size=14))
-        body.append(text(LEFT + 224, y + 8, name, 24, FAINT if pending else TEXT, 600))
-        body.append(text(RIGHT, y + 8, detail, 22, FAINT if pending else MUTED, anchor="end"))
+        body.append(pill(LEFT, y, label, color, 204, size=14))
+        body.append(text(LEFT + 224, y + 8, name, 24, TEXT, 600))
+        body.append(text(RIGHT, y + 8, detail, 22, MUTED, anchor="end"))
     return frame("Real evals. Trip lost the big one twice.",
                  "Trip first, baseline second. Spread = gap between repeat plain runs.",
-                 "Raw outputs and method: evals/coding, evals/rejudge, evals/dose, evals/creativity",
+                 "Raw outputs and methods in evals/ · coding, rejudge, dose, coding-v2, creativity",
                  body)
 
 
@@ -415,12 +437,15 @@ def main():
     if not chrome:
         parser.error("pass --chrome or set CHROME to a headless-capable Chrome")
     coding = load("evals/coding/results/summary.json")
+    scores = load("evals/coding-v2/results/scores.json")
+    trip = load("evals/coding-v2/results/costs.json")["generation"]["trip"]
     creativity = load("evals/creativity/results/summary.json")
     dose = load("evals/dose/results/summary.json")
     rejudge = json.loads(subprocess.run([sys.executable, "-B", str(ROOT / "evals/rejudge/analyze.py")], check=True,
                                         capture_output=True, text=True).stdout)
     charts = {
-        "scoreboard": scoreboard(coding, creativity, dose, rejudge),
+        "scoreboard": scoreboard(coding, creativity, dose, rejudge, scores, trip),
+        "coding-rerun": coding_rerun(scores, trip),
         "coding-head-to-head": head_to_head(coding),
         "why-it-lost": why(coding, dose),
         "first-pick-vs-list": first_pick(rejudge),
