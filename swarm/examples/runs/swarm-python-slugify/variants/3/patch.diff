@@ -1,0 +1,47 @@
+diff --git a/slugify/__main__.py b/slugify/__main__.py
+index fde2a86..ae3f1bd 100644
+--- a/slugify/__main__.py
++++ b/slugify/__main__.py
+@@ -24,6 +24,8 @@ def parse_args(argv: list[str]) -> argparse.Namespace:
+                         help="Do not convert HTML hexadecimal to unicode")
+     parser.add_argument("--max-length", type=int, default=0,
+                         help="Output string length, 0 for no limit")
++    parser.add_argument("--loss", choices=("preview",), default=argparse.SUPPRESS,
++                        help="Show the suffix removed by --max-length or the first difference on stderr")
+     parser.add_argument("--word-boundary", action='store_true', default=False,
+                         help="Truncate to complete word even if length ends up shorter than --max_length")
+     parser.add_argument("--save-order", action='store_true', default=False,
+@@ -96,6 +98,17 @@ def slugify_params(args: argparse.Namespace) -> dict[str, Any]:
+     return params
+ 
+ 
++def _loss_preview(unlimited: str, final: str) -> str | None:
++    if unlimited == final:
++        return None
++    if unlimited.startswith(final):
++        return f"Removed: {unlimited[len(final):]}"
++    for position, (before, after) in enumerate(zip(unlimited, final), start=1):
++        if before != after:
++            return f"First difference at character {position}"
++    return f"First difference at character {len(unlimited) + 1}"
++
++
+ def main(argv: list[str] | None = None) -> None:
+     """ Run this program """
+     if argv is None:
+@@ -103,7 +116,14 @@ def main(argv: list[str] | None = None) -> None:
+     args = parse_args(argv)
+     params = slugify_params(args)
+     try:
+-        print(slugify(**params))
++        final = slugify(**params)
++        preview = None
++        if getattr(args, 'loss', None) == 'preview':
++            unlimited = slugify(**dict(params, max_length=0))
++            preview = _loss_preview(unlimited, final)
++        print(final)
++        if preview is not None:
++            print(preview, file=sys.stderr)
+     except KeyboardInterrupt:
+         sys.exit(-1)
+ 

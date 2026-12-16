@@ -2,8 +2,11 @@ import argparse
 import asyncio
 import json
 import math
+import shlex
+import sys
 from functools import partial
 from pathlib import Path
+from tempfile import TemporaryDirectory
 
 from .backends import invoke
 from .pipeline import run
@@ -106,6 +109,26 @@ def markdown(report):
         lines += ["No keeper survived.", ""]
     else:
         lines += ["Time ran out before the experiment.", ""]
+    if "comparison" in report:
+        comparison = report["comparison"]
+        winner = comparison.get("winner")
+        result = f"Variant {winner}" if winner else "None survived."
+        if "winner" not in comparison:
+            result = "Comparison incomplete."
+        lines += ["## Variant comparison", "", f"**{result}**", "",
+                  f"Tests · `{comparison['test_cmd'] or 'no command detected'}`", ""]
+        for row in comparison["variants"]:
+            number = row["id"]
+            lines += [f"### {number}. {row['title']} · Pitch #{row['pitch']}", "",
+                      row["proposal"], "", row["approach"], ""]
+            if "tests" in row:
+                lines += [f"[Tests {row['tests']}](variants/{number}/test.log) · "
+                          f"[Patch](variants/{number}/patch.diff) · {row['bytes']} bytes", ""]
+            if "reason" in row:
+                label = "Winner" if number == winner else "Cause of death"
+                lines += [f"Matches proposal · {'yes' if row['matches'] else 'no'} · "
+                          f"Boundary crossing · {row['crossing'] or 'none'}", "",
+                          f"**{label}** — {row['reason']}", ""]
     return "\n".join(lines)
 
 
@@ -124,9 +147,22 @@ def main(argv=None):
     parser.add_argument("--max-rounds", type=int, choices=range(1, 4), default=3)
     parser.add_argument("--boundary", action="append", default=[], help="hard limit (repeatable)")
     parser.add_argument("--backend", choices=["claude", "codex"], default="codex")
-    parser.add_argument("--budget-seconds", type=float, default=300)
+    parser.add_argument("--budget-seconds", type=float, default=300,
+                        help="whole trip including builds, tests and comparison (default 300)")
+    parser.add_argument("--variants", nargs="?", type=int, choices=range(1, 5), const=4, default=0,
+                        help="build and compare 1–4 scratch patches without applying them "
+                             "(flag alone builds 4, off by default)")
+    parser.add_argument("--test-cmd", help="shell command for each variant in Linux bubblewrap "
+                        "(auto-detect by default, 60s cap)")
     parser.add_argument("--out", type=Path, default=Path("trip-out"))
+    argv = list(sys.argv[1:] if argv is None else argv)
+    if "--variants" in argv:
+        index = argv.index("--variants") + 1
+        if index < len(argv) and not argv[index].startswith("-") and not argv[index].isdecimal():
+            argv.insert(index, "4")
     args = parser.parse_args(argv)
+    if args.test_cmd is not None and (not args.variants or not args.test_cmd.strip()):
+        parser.error("--test-cmd requires --variants and a non-empty test command")
     if any(not b.strip() or b.splitlines() != [b] for b in args.boundary):
         parser.error("--boundary needs one non-empty line")
     if not args.repo.is_dir():
@@ -141,13 +177,24 @@ def main(argv=None):
         report = asyncio.run(run(problem.strip(), args.repo, args.psychonauts,
                                  partial(invoke, args.backend), args.budget_seconds,
                                  dose=args.dose, max_rounds=args.max_rounds,
-                                 boundaries=args.boundary))
+                                 boundaries=args.boundary, variants=args.variants,
+                                 test_cmd=args.test_cmd, out=args.out))
         args.out.mkdir(parents=True, exist_ok=True)
-        (args.out / "trip-report.json").write_text(
-            json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-        (args.out / "trip-report.md").write_text(markdown(report), encoding="utf-8")
+        with TemporaryDirectory(dir=args.out) as directory:
+            for file, body in (("trip-report.json", json.dumps(report, ensure_ascii=False, indent=2) + "\n"),
+                               ("trip-report.md", markdown(report))):
+                source_file = Path(directory) / file
+                source_file.write_text(body, encoding="utf-8")
+                source_file.replace(args.out / file)
     except (ValueError, OSError) as error:
         parser.exit(1, f"trip: {error}\n")
     if report["status"] == "partial":
         parser.exit(1, f"Timed out during {report['stopped_at']}. Partial report in {args.out}\n")
     print(args.out / "trip-report.md")
+    if args.variants:
+        winner = report["comparison"]["winner"]
+        if winner:
+            patch = args.out.resolve() / "variants" / str(winner) / "patch.diff"
+            print(f"Winner {winner}. To apply, run " + shlex.join(["git", "-C", str(args.repo), "apply", str(patch)]))
+        else:
+            print("None survived.")

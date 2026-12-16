@@ -1,0 +1,228 @@
+import asyncio
+import io
+import json
+import os
+import shutil
+import subprocess
+import tempfile
+import unittest
+from contextlib import redirect_stdout, redirect_stderr
+from pathlib import Path
+from unittest.mock import patch
+
+from test_trip import Fake
+from trip.backends import command, codex_reply
+from trip.cli import main, markdown
+from trip.pipeline import PROMPTS, run, validate
+from trip.variants import BUILD, candidates, judge
+
+
+class Swarm(Fake):
+    def __init__(self, winner=1, slow=None):
+        super().__init__(slow=slow)
+        self.winner = winner
+        self.scratch = []
+        self.evidence = []
+
+    async def __call__(self, prompt, repo, *, write=False):
+        data = json.loads(prompt.split("Input JSON\n")[1])
+        if write:
+            assert BUILD in prompt
+            assert data["brief"]["fact_sheet"][0]["file"] == "todo.py"
+            assert "local only" in data["brief"]["boundaries"]
+            assert data["candidate"]["proposal"]
+            assert (repo / "todo.py").read_text() == "original"
+            assert not any((repo / path).exists() for path in ("out", ".git", "link"))
+            self.scratch.append(repo)
+            self.active += 1
+            self.peak = max(self.active, self.peak)
+            number = data["candidate"]["id"]
+            (repo / "todo.py").write_text(f"variant {number}")
+            (repo / "added").write_text(str(number))
+            await asyncio.sleep(10 if self.slow == "builder" else 0.03)
+            self.active -= 1
+            return "done"
+        if PROMPTS["compare"] in prompt:
+            self.evidence = data["variants"]
+            if self.slow == "compare":
+                await asyncio.sleep(10)
+            return json.dumps([dict(id=v["id"], matches=True, crossing=None,
+                                    winner=v["id"] == self.winner,
+                                    reason="smallest change" if self.winner == v["id"] else "missed edge case")
+                               for v in reversed(self.evidence)])
+        answer = await super().__call__(prompt, repo)
+        if PROMPTS["sitter"] in prompt:
+            rows = json.loads(answer)
+            rows[1].update(plain_title="Wildcard", plain_summary="Show all tasks.")
+            return json.dumps(rows)
+        return answer
+
+
+class VariantTests(unittest.IsolatedAsyncioTestCase):
+    def setUp(self):
+        temp = tempfile.TemporaryDirectory(dir=Path(__file__).resolve().parent)
+        self.addCleanup(temp.cleanup)
+        self.repo = Path(temp.name)
+        self.out = self.repo / "out"
+        (self.repo / "todo.py").write_text("original")
+        (self.repo / ".git").mkdir()
+        (self.repo / "link").symlink_to(self.repo / "todo.py")
+
+    async def trip(self, backend, count=4, test="echo OK", seconds=5):
+        return await run("go", self.repo, 2, backend, seconds, variants=count,
+                         out=self.out, test_cmd=test)
+
+    async def test_selection(self):
+        report = await self.trip(Swarm(), 0)
+        self.assertNotIn("comparison", report)
+        self.assertFalse(self.out.exists())
+        rows = candidates(report, 4)
+        self.assertEqual([v["pitch"] for v in rows], [4, 3, 4, 4])
+        self.assertEqual(rows[1]["proposal"], "Show all tasks.")
+        report["ideas"].extend([dict(report["ideas"][0], id=n) for n in (2, 1)])
+        self.assertEqual([v["pitch"] for v in candidates(report, 4)], [4, 2, 1, 3])
+        self.assertEqual([v["pitch"] for v in candidates(report, 2)], [4, 2])
+        del report["ideas"][1:]
+        del report["wildcard"]
+        self.assertEqual(len({v["approach"] for v in candidates(report, 4)}), 4)
+        self.assertEqual(candidates({"ideas": []}, 4), [])
+
+    @unittest.skipUnless(shutil.which("bwrap"), "needs bubblewrap")
+    async def test_parallel_copies_and_comparison(self):
+        backend = Swarm()
+        report = await self.trip(backend, test=f"echo stdout; echo stderr >&2; touch generated; "
+                                             f"! touch '{self.repo}/escape' && grep -v '2' todo.py")
+        self.assertEqual(report["comparison"]["winner"], 1)
+        self.assertEqual(report["usage"]["calls"], 12)
+        self.assertEqual(backend.peak, 4)
+        self.assertEqual(len(set(backend.scratch)), 4)
+        self.assertEqual([v["tests"] for v in backend.evidence], ["passed", "failed", "passed", "passed"])
+        for row, scratch in zip(backend.evidence, backend.scratch):
+            self.assertTrue(scratch.is_relative_to(self.out))
+            self.assertFalse(scratch.exists())
+            folder = self.out / "variants" / str(row["id"])
+            self.assertIn("stdout\nstderr", (folder / "test.log").read_text())
+            patch_file = folder / "patch.diff"
+            self.assertEqual(row["bytes"], patch_file.stat().st_size)
+            self.assertIn(f"+variant {row['id']}", row["diff"])
+            self.assertIn("added", row["diff"])
+            self.assertNotIn("generated", row["diff"])
+            subprocess.run(["git", "apply", "--check", str(patch_file)], cwd=self.repo, check=True)
+        self.assertEqual((self.repo / "todo.py").read_text(), "original")
+        self.assertEqual(set(os.listdir(self.repo)), {"todo.py", ".git", "out", "link"})
+        self.assertEqual(markdown(report).count("Cause of death"), 3)
+        self.assertIn("variants/1/patch.diff", markdown(report))
+        del report["comparison"]["variants"][0]["reason"]
+        with self.assertRaises(ValueError):
+            validate(report)
+
+    async def test_none_survived(self):
+        backend = Swarm(winner=None)
+        report = await self.trip(backend, 1, None)
+        self.assertIsNone(report["comparison"]["winner"])
+        self.assertEqual(backend.evidence[0]["tests"], "unavailable")
+        self.assertIn("None survived.", markdown(report).split("## Variant comparison")[1])
+        self.assertIn("--test-cmd", backend.evidence[0]["log"])
+
+    @unittest.skipUnless(shutil.which("bwrap"), "needs bubblewrap")
+    async def test_detect_and_timeout(self):
+        (self.repo / "Makefile").write_text("test:\n\tsleep 10\n")
+        with patch("trip.variants.TEST_SECONDS", 0.1):
+            report = await self.trip(Swarm(None), 1, None)
+        self.assertEqual(report["status"], "complete")
+        self.assertEqual(report["comparison"]["test_cmd"], "make test")
+        self.assertEqual(report["comparison"]["variants"][0]["tests"], "timeout")
+
+    @unittest.skipUnless(shutil.which("bwrap"), "needs bubblewrap")
+    async def test_budget_during_test(self):
+        report = await self.trip(Swarm(None), 1, "echo started; sleep 10", 0.4)
+        self.assertEqual(report["stopped_at"], "variants")
+        self.assertEqual(report["comparison"]["variants"][0]["tests"], "interrupted")
+        self.assertEqual((self.out / "variants/1/test.log").read_text(), "started\n")
+        self.assertNotIn("winner", report["comparison"])
+
+    @unittest.skipUnless(shutil.which("bwrap"), "needs bubblewrap")
+    async def test_builder_timeout_keeps_and_tests_edits(self):
+        with patch("trip.pipeline.CALL_SECONDS", 0.2):
+            report = await self.trip(Swarm(None, "builder"), 1, "grep variant todo.py")
+        row = report["comparison"]["variants"][0]
+        self.assertEqual(row["tests"], "passed")
+        self.assertIn("Builder time limit", row["error"])
+        self.assertIn("variant 1", (self.out / "variants/1/test.log").read_text())
+        self.assertIsNone(report["comparison"]["winner"])
+
+    async def test_partial(self):
+        for slow, phase in [("builder", "variants"), ("compare", "compare")]:
+            with self.subTest(slow=slow):
+                backend = Swarm(None, slow)
+                report = await self.trip(backend, 2, None, 0.35)
+                self.assertEqual(report["status"], "partial")
+                self.assertEqual(report["stopped_at"], phase)
+                self.assertIn("integration", report)
+                self.assertNotIn("winner", report["comparison"])
+                self.assertTrue(all(v["bytes"] for v in report["comparison"]["variants"]))
+                self.assertFalse(any(folder.exists() for folder in backend.scratch))
+
+    def test_ineligible_winner(self):
+        row = dict(id=1, tests="passed", bytes=20)
+        assessment = dict(id=1, winner=True, matches=True, crossing=None, reason="works")
+        for field in [dict(tests="failed"), dict(bytes=0), dict(error="broken")]:
+            with self.assertRaises(ValueError):
+                judge([row | field], [assessment])
+        for field in [dict(matches=False), dict(crossing="network"), dict(id=2)]:
+            with self.assertRaises(ValueError):
+                judge([row], [assessment | field])
+
+    def test_backend_permissions(self):
+        codex = command("codex", True, write=True)
+        self.assertIn("--ignore-user-config", codex)
+        self.assertIn("--ignore-rules", codex)
+        policy = next(a for a in codex if a.startswith("permissions.trip.filesystem"))
+        self.assertIn('":workspace_roots"="write"', policy)
+        self.assertEqual(policy.count('"write"'), 1)
+        claude = command("claude", True, write=True)
+        self.assertIn("--restricted", claude)
+        self.assertIn("Read,Glob,Grep,Edit,Write", claude)
+        events = '{"item":{"type":"file_change"}}\n{"item":{"type":"agent_message","text":"ok"}}'
+        self.assertEqual(codex_reply(events, True, write=True), "ok")
+        with self.assertRaises(ValueError):
+            codex_reply(events, True)
+
+    def test_cli(self):
+        with redirect_stderr(io.StringIO()):
+            for args in [["--variants", "5"], ["--variants", "0"], ["--test-cmd", "true"]]:
+                with self.assertRaises(SystemExit) as stop:
+                    main(["hello", *args])
+                self.assertEqual(stop.exception.code, 2)
+        backend = Swarm(None)
+        with redirect_stdout(io.StringIO()) as output, patch(
+            "trip.cli.invoke", lambda name, *args, **kwargs: backend(*args, **kwargs)
+        ):
+            main(["--variants", "hello", "--repo", str(self.repo), "--out", str(self.out)])
+        self.assertEqual(len(backend.scratch), 4)
+        self.assertIn("None survived", output.getvalue())
+
+    @unittest.skipUnless(shutil.which("bwrap"), "needs bubblewrap")
+    def test_cli_winner(self):
+        backend = Swarm()
+        with redirect_stdout(io.StringIO()) as output, patch(
+            "trip.cli.invoke", lambda name, *args, **kwargs: backend(*args, **kwargs)
+        ):
+            main(["hello", "--repo", str(self.repo), "--out", str(self.out),
+                  "--variants", "1", "--test-cmd", "true"])
+        self.assertIn(f"git -C {self.repo} apply {self.out}/variants/1/patch.diff", output.getvalue())
+        self.assertEqual((self.repo / "todo.py").read_text(), "original")
+
+
+class SwarmExampleTests(unittest.TestCase):
+    def test_saved_run(self):
+        out = Path(__file__).resolve().parents[1] / "examples/runs/swarm-python-slugify"
+        report = json.loads((out / "trip-report.json").read_text(encoding="utf-8"))
+        validate(report)
+        self.assertEqual(markdown(report), (out / "trip-report.md").read_text(encoding="utf-8"))
+        self.assertEqual(report["status"], "complete")
+        self.assertEqual(len(report["comparison"]["variants"]), 4)
+        for row in report["comparison"]["variants"]:
+            folder = out / "variants" / str(row["id"])
+            self.assertEqual((folder / "patch.diff").stat().st_size, row["bytes"])
+            self.assertTrue((folder / "test.log").stat().st_size)

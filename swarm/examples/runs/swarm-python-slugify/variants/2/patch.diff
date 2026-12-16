@@ -1,0 +1,36 @@
+diff --git a/slugify/__main__.py b/slugify/__main__.py
+index fde2a86..d6bab65 100644
+--- a/slugify/__main__.py
++++ b/slugify/__main__.py
+@@ -24,6 +24,8 @@ def parse_args(argv: list[str]) -> argparse.Namespace:
+                         help="Do not convert HTML hexadecimal to unicode")
+     parser.add_argument("--max-length", type=int, default=0,
+                         help="Output string length, 0 for no limit")
++    parser.add_argument("--loss", choices=("count", "preview"), default=argparse.SUPPRESS,
++                        help="Report characters lost to --max-length on stderr")
+     parser.add_argument("--word-boundary", action='store_true', default=False,
+                         help="Truncate to complete word even if length ends up shorter than --max_length")
+     parser.add_argument("--save-order", action='store_true', default=False,
+@@ -103,7 +105,21 @@ def main(argv: list[str] | None = None) -> None:
+     args = parse_args(argv)
+     params = slugify_params(args)
+     try:
+-        print(slugify(**params))
++        slug = slugify(**params)
++        if hasattr(args, 'loss') and args.max_length > 0:
++            unlimited = slugify(**dict(params, max_length=0))
++            if unlimited != slug:
++                if args.loss == 'count':
++                    lost = len(unlimited) - len(slug)
++                    unit = 'character' if lost == 1 else 'characters'
++                    print(f"{lost} {unit} lost", file=sys.stderr)
++                elif unlimited.startswith(slug):
++                    print(f"Removed: {unlimited[len(slug):]}", file=sys.stderr)
++                else:
++                    pairs = enumerate(zip(unlimited, slug), start=1)
++                    first = next((i for i, (a, b) in pairs if a != b), len(unlimited) + 1)
++                    print(f"First difference at character {first}", file=sys.stderr)
++        print(slug)
+     except KeyboardInterrupt:
+         sys.exit(-1)
+ 

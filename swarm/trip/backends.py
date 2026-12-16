@@ -9,9 +9,9 @@ from tempfile import TemporaryDirectory
 PIPE = asyncio.subprocess.PIPE
 
 
-def sitter_sandbox():
+def repo_sandbox(write):
     # --sandbox read-only overrides custom read limits and permits host-wide reads.
-    roots = [":minimal", ":workspace_roots"]
+    roots = [":minimal"]
     executable = shutil.which("codex")
     if executable:
         binary = Path(executable).resolve()
@@ -22,21 +22,29 @@ def sitter_sandbox():
         else:
             roots.append(str(binary))
     filesystem = ", ".join(f'{json.dumps(root, ensure_ascii=False)}="read"' for root in roots)
+    access = "write" if write else "read"
+    filesystem += f', ":workspace_roots"="{access}"'
     return ["-c", 'default_permissions="trip"', "-c", f"permissions.trip.filesystem={{{filesystem}}}"]
 
 
-def command(name, sitter):
+def command(name, sitter, *, write=False):
+    if write and not sitter:
+        raise ValueError('builder requires a scratch directory')
     if name == "claude":
+        tools = "Read,Glob,Grep" if sitter else ""
+        if write:
+            tools += ",Edit,Write"
         return [
             "claude", "-p", "--restricted", "--safe-mode", "--setting-sources", "",
             "--strict-mcp-config",
             "--no-session-persistence", "--permission-mode", "dontAsk",
-            "--tools", "Read,Glob,Grep" if sitter else "",
+            "--tools", tools,
+            *(["--allowedTools", "Edit,Write"] if write else []),
         ]
 
     disabled = ["apps", "plugins", "multi_agent", "image_generation", "view_image",
                 "computer_use", "browser_use", "hooks", "shell_snapshot"]
-    sandbox = sitter_sandbox() if sitter else ["--sandbox", "read-only"]
+    sandbox = repo_sandbox(write) if sitter else ["--sandbox", "read-only"]
     if not sitter:
         disabled.extend(["shell_tool", "code_mode_host", "sleep_tool"])
     return [
@@ -68,7 +76,7 @@ def environment(name, root):
     return env
 
 
-def codex_reply(output, sitter):
+def codex_reply(output, sitter, *, write=False):
     answer = None
     for line in output.splitlines():
         event = json.loads(line)
@@ -80,6 +88,8 @@ def codex_reply(output, sitter):
             raise ValueError(item["message"])
         if kind == "agent_message":
             answer = item["text"]
+        elif write and kind == "file_change":
+            continue
         elif kind and kind != "reasoning" and not (sitter and kind == "command_execution"):
             raise ValueError(f"unexpected tool activity: {kind}")
     if not answer:
@@ -87,28 +97,32 @@ def codex_reply(output, sitter):
     return answer
 
 
-async def invoke(name, prompt, repo):
+async def communicate(child, data=None):
+    try:
+        return await child.communicate(data)
+    except asyncio.CancelledError:
+        try:
+            os.killpg(child.pid, signal.SIGKILL)
+        except ProcessLookupError:
+            pass
+        await child.wait()
+        raise
+
+
+async def invoke(name, prompt, repo, *, write=False):
     sitter = repo is not None
-    with TemporaryDirectory() as directory:
+    with TemporaryDirectory(dir=repo.parent if write else None) as directory:
         root = Path(directory)
         cwd = repo if sitter else root / "empty"
         if not sitter:
             cwd.mkdir()
         child = await asyncio.create_subprocess_exec(
-            *command(name, sitter), cwd=cwd, env=environment(name, root),
+            *command(name, sitter, write=write), cwd=cwd, env=environment(name, root),
             stdin=PIPE, stdout=PIPE, stderr=PIPE, start_new_session=True,
         )
-        try:
-            stdout, stderr = await child.communicate(prompt.encode())
-        except asyncio.CancelledError:
-            try:
-                os.killpg(child.pid, signal.SIGKILL)
-            except ProcessLookupError:
-                pass
-            await child.wait()
-            raise
+        stdout, stderr = await communicate(child, prompt.encode())
     if child.returncode:
         detail = (stderr or stdout).decode(errors="replace").strip().splitlines()
         message = detail[-1][:400] if detail else "no diagnostic"
         raise ValueError(f"{name} exited {child.returncode}: {message}")
-    return codex_reply(stdout, sitter) if name == "codex" else stdout.decode()
+    return codex_reply(stdout, sitter, write=write) if name == "codex" else stdout.decode()

@@ -33,6 +33,7 @@ The trip is a metaphor. The repo check is real.
 | Feedback | Another round? | Each psychonaut gets one line of feedback and its next dose. A boundary crossing is a bad trip and kills the pitch |
 | Bad-trip critic | The fear | When the loop stops, the critic tries to break every survivor. The Sitter ranks what's left |
 | Integration | What survived? | Up to three plain engineering proposals, a separate optional wildcard, the graveyard and the smallest experiment that could prove the winner wrong |
+| Swarm (optional) | Try them out | Up to four builders work in parallel on separate scratch copies. The Sitter compares the tested patches and picks one or buries them all |
 
 ## Install
 
@@ -116,6 +117,39 @@ to explain the change, where it fits and how to test it. A long shot gets its ow
 - `--dose adaptive` is the default. Pick `--dose 1` through `--dose 5` to fix the intensity. You still get the feedback.
 - `--psychonauts 1` through `8` (default 4), `--max-rounds 1` through `3` (default 3).
 - `--backend codex|claude`, `--budget-seconds 300`, `--brief FILE`, `--out DIR`.
+
+### Swarm mode
+
+```sh
+trip "Help users diagnose a truncated slug" --repo ./python-slugify \
+  --variants 4 --test-cmd 'python -m pytest -q tests' --budget-seconds 420
+```
+
+Off by default. Add `--variants` for four builders or `--variants N` for one to four.
+The Sitter sends out keepers in rank order, then the wildcard. Empty slots try different
+implementations of the top keeper. No keeper means no builds.
+
+Each builder gets one plain proposal, the repo facts and the boundaries. It can edit only
+its scratch copy under `--out`. Copies include local changes and skip Git metadata,
+`.env` files, `.venv`, Python caches, external or absolute symlinks and the output directory.
+The runner saves the patch before testing and discards the copy afterwards.
+
+Swarm tests need Linux, Git and [bubblewrap](https://github.com/containers/bubblewrap)
+(`bwrap`). Run on a trusted checkout with dependencies already available. The runner looks
+for an npm test script, a Makefile test target, Go, Cargo or Python tests. Override detection
+with `--test-cmd`. Each command runs in an offline sandbox with the copy writable and
+system tools and the active Python environment mounted read-only. Tests get up to 60 seconds
+each. The same trip budget covers proposals, builds, tests and comparison. If it runs out,
+the report keeps the progress so far.
+
+Open **Variant comparison** in the report for test results, patch sizes, boundary crossings,
+proposal checks and each loser's cause of death. The Sitter sees up to 32,000 bytes per
+patch. Empty or larger patches and variants without passing tests can't win. Every
+`trip-out/variants/<id>/` keeps `patch.diff` and `test.log`. Inspect the winner before
+running the printed `git apply` command. Trip never applies a patch.
+
+[See four real patches for python-slugify](swarm/examples/runs/swarm-python-slugify/trip-report.md#variant-comparison).
+Two passed. The other two changed the CLI defaults even with the new flag off.
 
 ## The skills
 

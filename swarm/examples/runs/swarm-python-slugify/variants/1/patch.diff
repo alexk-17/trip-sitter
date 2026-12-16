@@ -1,0 +1,34 @@
+diff --git a/slugify/__main__.py b/slugify/__main__.py
+index fde2a86..dc53565 100644
+--- a/slugify/__main__.py
++++ b/slugify/__main__.py
+@@ -24,6 +24,8 @@ def parse_args(argv: list[str]) -> argparse.Namespace:
+                         help="Do not convert HTML hexadecimal to unicode")
+     parser.add_argument("--max-length", type=int, default=0,
+                         help="Output string length, 0 for no limit")
++    parser.add_argument("--loss", choices=("preview",),
++                        help="Show the removed suffix or first difference on stderr when --max-length changes the slug")
+     parser.add_argument("--word-boundary", action='store_true', default=False,
+                         help="Truncate to complete word even if length ends up shorter than --max_length")
+     parser.add_argument("--save-order", action='store_true', default=False,
+@@ -103,7 +105,19 @@ def main(argv: list[str] | None = None) -> None:
+     args = parse_args(argv)
+     params = slugify_params(args)
+     try:
+-        print(slugify(**params))
++        slug = slugify(**params)
++        if args.loss == "preview" and args.max_length:
++            unlimited = slugify(**{**params, "max_length": 0})
++            if unlimited != slug:
++                if unlimited.startswith(slug):
++                    print(f"Removed: {unlimited[len(slug):]}", file=sys.stderr)
++                else:
++                    position = next(
++                        (i for i, (a, b) in enumerate(zip(unlimited, slug), 1) if a != b),
++                        len(unlimited) + 1,
++                    )
++                    print(f"First difference at character {position}", file=sys.stderr)
++        print(slug)
+     except KeyboardInterrupt:
+         sys.exit(-1)
+ 

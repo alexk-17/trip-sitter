@@ -4,6 +4,8 @@ from pathlib import Path
 
 from jsonschema import Draft202012Validator, ValidationError
 
+from .variants import COMPARE, build, candidates, detect_tests, judge
+
 DATA = Path(__file__).parent
 OPERATORS = json.loads((DATA / "operators.json").read_text(encoding="utf-8"))
 DOSES = json.loads((DATA / "doses.json").read_text(encoding="utf-8"))
@@ -20,6 +22,7 @@ Dose means instruction intensity. Never suggest substances or real doses.
 Hard boundaries always apply, even when removing constraints."""
 
 PROMPTS = {
+    "compare": COMPARE,
     "brief": """You're the Sitter. Set the vibe for the psychonauts.
 Scout the repo before writing the brief. Read relevant source and tests.
 Give the psychonauts a compact fact_sheet of verified facts, most useful first.
@@ -149,10 +152,9 @@ def rank(cards, decisions, repo):
             raise ValueError("best_id must point directly to a group representative")
         if best != row["id"]:
             row.update(verdict="kill", reason=f"duplicate of #{best}")
-        if row["verdict"] != "keeper":
+        if row["verdict"] == "kill":
             row.pop("plain_title", None)
             row.pop("plain_summary", None)
-        if row["verdict"] == "kill":
             killed.append(card)
         else:
             selected.append(card)
@@ -195,12 +197,31 @@ def steer(rows):
     return 1, "trip more — " + rows[0]["feedback"]
 
 
+async def parallel(jobs):
+    tasks = [asyncio.create_task(job) for job in jobs]
+    try:
+        done, _ = await asyncio.wait(tasks, return_when=asyncio.FIRST_EXCEPTION)
+        for task in done:
+            task.result()
+        return [task.result() for task in tasks]
+    finally:
+        for task in tasks:
+            task.cancel()
+        await asyncio.gather(*tasks, return_exceptions=True)
+
+
 async def run(problem, repo, psychonauts, backend, budget, *, dose="adaptive",
-              max_rounds=3, boundaries=()):
+              max_rounds=3, boundaries=(), variants=0, test_cmd=None, out=Path("trip-out")):
     repo = repo.resolve()
     boundaries = list(boundaries)
     if not 1 <= psychonauts <= len(OPERATORS) or not 1 <= max_rounds <= 3:
         raise ValueError("expected 1–8 psychonauts and 1–3 rounds")
+    if not 0 <= variants <= 4:
+        raise ValueError("expected at most four variants")
+    if variants:
+        out = Path(out).resolve()
+        if repo.is_relative_to(out):
+            raise ValueError("choose a separate output directory for variants")
     adaptive = dose == "adaptive"
     if not adaptive and str(dose) not in DOSES:
         raise ValueError("expected adaptive or a dose of 1–5")
@@ -217,10 +238,12 @@ async def run(problem, repo, psychonauts, backend, budget, *, dose="adaptive",
         instructions = PROMPTS[stage]
         if operator:
             instructions += "\n" + OPERATORS[operator] + "\n" + DOSES[str(data["dose"])]
-        read_repo = stage in ("brief", "check", "sitter")
+        if stage == "sitter" and variants:
+            instructions += "\nInclude plain_title and plain_summary on the wildcard too."
+        read_repo = stage in ("brief", "check", "sitter", "compare")
         if read_repo:
             instructions += "\n" + REPO_READ
-            if stage != "brief":
+            if stage in ("check", "sitter"):
                 instructions += "\n" + REPO_CHECK
         else:
             instructions += "\nNo tools or file access. Work only from this input."
@@ -234,7 +257,14 @@ async def run(problem, repo, psychonauts, backend, budget, *, dose="adaptive",
             raw = await asyncio.wait_for(
                 backend(prompt, repo if read_repo else None), min(CALL_SECONDS, remaining))
             try:
-                return parse_reply(raw, stage)
+                result = parse_reply(raw, stage)
+                if stage == "sitter" and variants:
+                    for row in result:
+                        if row["verdict"] == "wildcard" and not {"plain_title", "plain_summary"} <= row.keys():
+                            raise ValueError("wildcard needs a plain proposal")
+                if stage == "compare":
+                    return judge(report["comparison"]["variants"], result)
+                return result
             except ValueError as error:
                 if attempt:
                     raise ValueError(f"{operator or stage}: {error}") from error
@@ -263,8 +293,9 @@ async def run(problem, repo, psychonauts, backend, budget, *, dose="adaptive",
         if adaptive:
             doses.update({name: int(level) for name, level in brief["starting_doses"].items()})
         brief["starting_doses"] = doses.copy()
-        brief["boundaries"] = list(dict.fromkeys([*boundaries, *brief["boundaries"],
-                                                 "Keep private data private. Never run proposed code."]))
+        isolation = ("Only the runner may run tests in isolated scratch copies. Keep private data private."
+                     if variants else "Keep private data private. Never run proposed code.")
+        brief["boundaries"] = list(dict.fromkeys([*boundaries, *brief["boundaries"], isolation]))
         report["brief"] = brief
         context = {"problem": problem, "brief": brief}
 
@@ -274,13 +305,9 @@ async def run(problem, repo, psychonauts, backend, budget, *, dose="adaptive",
             start = len(cards)
             previous = [{"title": c["idea"]["title"], "pitch": " ".join(c["idea"]["pitch"].split())}
                         for c in cards]
-            tasks = [asyncio.create_task(pitch(i, name)) for i, name in enumerate(doses)]
             try:
-                await asyncio.gather(*tasks)
+                await parallel(pitch(i, name) for i, name in enumerate(doses))
             finally:
-                for task in tasks:
-                    task.cancel()
-                await asyncio.gather(*tasks, return_exceptions=True)
                 cards.sort(key=lambda card: card["id"])
 
             phase = "check"
@@ -323,6 +350,19 @@ async def run(problem, repo, psychonauts, backend, budget, *, dose="adaptive",
         if cards:
             phase = "integration"
             report["integration"] = await ask(phase, {**context, "winner": cards[0]})
+        if variants:
+            phase = "variants"
+            rows = candidates(report, variants)
+            command = test_cmd or detect_tests(repo)
+            comparison = report["comparison"] = {"variants": rows, "test_cmd": command}
+            if rows:
+                batch = parallel(build(row, context, repo, out, backend, usage, command, CALL_SECONDS)
+                                 for row in rows)
+                evidence = await asyncio.wait_for(batch, deadline - asyncio.get_running_loop().time())
+                phase = "compare"
+                comparison["winner"] = await ask(phase, {**context, "variants": evidence, "test_cmd": command})
+            else:
+                comparison["winner"] = None
         report["status"] = "complete"
     except asyncio.TimeoutError:
         report["stopped_at"] = phase

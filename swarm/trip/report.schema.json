@@ -48,6 +48,16 @@
       }
     },
     "integration": {"$ref": "#/$defs/integration"},
+    "comparison": {
+      "type": "object", "additionalProperties": false, "required": ["variants", "test_cmd"],
+      "properties": {
+        "winner": {"anyOf": [{"$ref": "#/$defs/variantId"}, {"type": "null"}]},
+        "test_cmd": {"anyOf": [{"$ref": "#/$defs/text"}, {"type": "null"}]},
+        "variants": {"type": "array", "maxItems": 4, "items": {"$ref": "#/$defs/variant"}}
+      },
+      "if": {"required": ["winner"]},
+      "then": {"properties": {"variants": {"items": {"required": ["bytes", "tests", "reason", "matches", "crossing"]}}}}
+    },
     "stopped_at": {"$ref": "#/$defs/text"}
   },
   "dependentSchemas": {
@@ -105,6 +115,7 @@
     "required": ["brief"],
     "not": {"required": ["stopped_at"]},
     "properties": {
+      "comparison": {"required": ["winner"]},
       "stop_reason": {"not": {"const": "time_budget"}},
       "rounds_used": {"minimum": 1},
       "dose_paths": {"additionalProperties": {"minItems": 1, "items": {"required": ["steer"]}}},
@@ -147,6 +158,39 @@
     "text": {"type": "string", "pattern": "\\S"},
     "line": {"type": "string", "pattern": "^[^\\r\\n]*\\S[^\\r\\n]*$"},
     "score": {"type": "integer", "minimum": 1, "maximum": 5},
+    "variantId": {"type": "integer", "minimum": 1, "maximum": 4},
+    "variantAssessment": {
+      "type": "object", "required": ["id", "matches", "crossing", "reason"],
+      "properties": {
+        "id": {"$ref": "#/$defs/variantId"},
+        "matches": {"type": "boolean"},
+        "crossing": {"anyOf": [{"$ref": "#/$defs/line"}, {"type": "null"}]},
+        "reason": {"$ref": "#/$defs/line"}
+      }
+    },
+    "compare": {
+      "type": "array", "maxItems": 4,
+      "items": {
+        "$ref": "#/$defs/variantAssessment", "unevaluatedProperties": false,
+        "required": ["winner"], "properties": {"winner": {"type": "boolean"}}
+      }
+    },
+    "variant": {
+      "type": "object", "unevaluatedProperties": false,
+      "required": ["id", "pitch", "title", "proposal", "approach"],
+      "properties": {
+        "id": {"$ref": "#/$defs/variantId"},
+        "pitch": {"$ref": "#/$defs/id"},
+        "title": {"$ref": "#/$defs/line"},
+        "proposal": {"$ref": "#/$defs/line"},
+        "approach": {"$ref": "#/$defs/line"},
+        "tests": {"enum": ["passed", "failed", "timeout", "unavailable", "not run", "interrupted"]},
+        "bytes": {"type": "integer", "minimum": 0},
+        "error": {"type": "string"}
+      },
+      "if": {"required": ["reason"]},
+      "then": {"$ref": "#/$defs/variantAssessment"}
+    },
     "id": {"type": "integer", "minimum": 1},
     "wildcard": {"properties": {"decision": {"properties": {"verdict": {"const": "wildcard"}}}}},
     "keeper": {"properties": {"decision": {"properties": {"verdict": {"const": "keeper"}}}}},

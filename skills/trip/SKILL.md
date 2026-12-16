@@ -19,6 +19,14 @@ user's dose, round and time limits. Defaults are four psychonauts, adaptive
 dose, three rounds and five minutes total. Show failures and partial results.
 Don't spend the budget twice.
 
+If the user asks for swarm mode, add `--variants` for four parallel builds or
+`--variants N` for one to four. Leave it off for a normal trip. Pass the user's
+`--test-cmd` if supplied. Otherwise let the runner detect the repo's tests.
+Use the runner for builds on a trusted checkout with Git and Linux bubblewrap.
+Each builder edits only its scratch copy under `--out`. Tests run offline for
+up to 60 seconds each within the same trip budget. If the runner lacks swarm
+mode, say so and stop before building.
+
 If it's missing or unrelated, use your own isolated parallel subagents.
 If you can't isolate them, say so and stop.
 
@@ -78,4 +86,11 @@ once with evidence, scores and risks.
 - **Integration** Give the smallest experiment that could disprove the
   winner, with input, baseline and kill condition. No winner? Say so.
 
-Stop at the report. Nobody gave the ant colony deploy keys.
+For swarm mode, show the variant comparison. The runner takes ranked keepers,
+then the wildcard, then distinct implementations of the first keeper. Include
+test results, diff sizes, boundary crossings, whether each proposal was met
+and why each loser died. Point to each `variants/<id>/patch.diff` and `test.log`.
+Show the winner's apply command, or say none survived. If the budget ran out,
+show the partial results without declaring a winner.
+
+Stop at the report. Never apply a patch. Nobody gave the ant colony deploy keys.
