@@ -39,7 +39,7 @@ Otherwise use the instructions below. Keep all real constraints throughout.
 
 ### trip
 
-Hallucinate in parallel. Default to four psychonauts and five minutes total or
+Hallucinate in parallel. Default to four psychonauts and the runner's default time budget (see `trip --help`) or
 the user's smaller budget. Stop unfinished work at the deadline and disclose
 gaps. Keep private data and repo contents out of prompts.
 Check `command -v trip`. If present, read `trip --help` and run the Trip Sitter

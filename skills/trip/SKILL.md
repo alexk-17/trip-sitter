@@ -17,7 +17,7 @@ Sitter CLI once. Pass the problem as data, never executable shell text.
 Use the requested repo, pass `--backend claude` when you are Claude Code
 (the default is codex when it is installed), repeat `--boundary` for hard limits and honor the
 user's dose, round and time limits. Defaults are four psychonauts, adaptive
-dose, three rounds and five minutes total. Show failures and partial results.
+dose, three rounds and the runner's default time budget (`trip --help` states it per backend). Show failures and partial results.
 Don't spend the budget twice.
 
 If the user asks for swarm mode, add `--variants` for four parallel builds or

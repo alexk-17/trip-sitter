@@ -13,6 +13,10 @@ from .backends import invoke
 from .pipeline import run
 
 
+BUDGET_SECONDS = {"claude": 600, "codex": 450}
+VARIANT_SECONDS = 240
+
+
 def no_suite_ran(comparison):
     states = {row.get("tests") for row in comparison["variants"]}
     return "unavailable" in states and not states & {"passed", "failed", "timeout"}
@@ -159,8 +163,10 @@ def main(argv=None):
     parser.add_argument("--boundary", action="append", default=[], help="hard limit (repeatable)")
     parser.add_argument("--backend", choices=["claude", "codex"],
                         help="default: codex when it is on PATH, otherwise claude")
-    parser.add_argument("--budget-seconds", type=float, default=300,
-                        help="whole trip including builds, tests and comparison (default 300)")
+    parser.add_argument("--budget-seconds", type=float,
+                        help="whole trip including builds, tests and comparison. Default for the loop: "
+                             f"{BUDGET_SECONDS['claude']} on claude, {BUDGET_SECONDS['codex']} on codex, "
+                             f"plus {VARIANT_SECONDS} with --variants")
     parser.add_argument("--variants", nargs="?", type=int, choices=range(1, 5), const=4, default=0,
                         help="build and compare 1–4 scratch patches without applying them "
                              "(flag alone builds 4, off by default)")
@@ -181,6 +187,8 @@ def main(argv=None):
         parser.error("--boundary needs one non-empty line")
     if not args.repo.is_dir():
         parser.error("--repo needs an existing directory")
+    if args.budget_seconds is None:
+        args.budget_seconds = BUDGET_SECONDS[args.backend] + (VARIANT_SECONDS if args.variants else 0)
     if not math.isfinite(args.budget_seconds) or args.budget_seconds <= 0:
         parser.error("--budget-seconds must be positive and finite")
 

@@ -690,6 +690,33 @@ class CliTests(unittest.TestCase):
                           "--out", directory])
             self.assertEqual(set(seen), {expected}, found)
 
+    def test_default_budget_fits_the_measured_run_on_each_backend(self):
+        for backend, variants, expected in (("claude", [], 600), ("codex", [], 450),
+                                            ("claude", ["--variants", "2"], 840),
+                                            ("codex", ["--variants", "2"], 690)):
+            seen = []
+
+            async def fake_run(problem, repo, psychonauts, call, budget, **kwargs):
+                seen.append(budget)
+                return {"status": "complete", "usage": {}, "problem": problem, "ideas": [],
+                        "dose_mode": "adaptive", "dose_paths": {}, "rounds_used": 0, "bad_trips": [],
+                        "stop_reason": "max_rounds", "graveyard": [],
+                        "comparison": {"variants": [], "test_cmd": None, "distinct_pitches": 0, "winner": None}}
+
+            with self.subTest(backend=backend, variants=variants), tempfile.TemporaryDirectory() as directory, \
+                    redirect_stdout(io.StringIO()), patch("trip.cli.run", fake_run):
+                main(["problem", "--repo", str(REPO), "--backend", backend, *variants, "--out", directory])
+                main(["problem", "--repo", str(REPO), "--backend", backend, *variants,
+                      "--budget-seconds", "77", "--out", directory])
+            self.assertEqual(seen, [expected, 77])
+
+    def test_help_states_the_defaults(self):
+        out = io.StringIO()
+        with redirect_stdout(out), self.assertRaises(SystemExit):
+            main(["--help"])
+        text = " ".join(out.getvalue().split())
+        self.assertIn("600 on claude, 450 on codex, plus 240 with --variants", text)
+
     def test_bad_args(self):
         for args in [["--brief", "also"], ["--explorers", "9"], ["--budget-seconds", "nan"],
                      ["--psychonauts", "0"], ["--dose", "6"], ["--dose", "0"],
