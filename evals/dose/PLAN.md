@@ -20,7 +20,7 @@ Send only AUT object and use pairs to OCSAI2. Compare median originality against
 
 ## Replay
 
-Use a clean checkout without dose results or judge files, Python 3.12, jsonschema 4.18+, authenticated Codex CLI 0.177.1 and Git with the coding eval prerequisites. Set TRIP_CACHE to an absolute disk cache outside the checkout. The earlier coding runner Git object from bench.py must be available. From evals/dose run the following with the environment activated.
+Use a clean checkout without dose results or judge files, Python 3.12, jsonschema 4.18+, authenticated Codex CLI 0.177.1 and Git with the coding eval prerequisites. Set TRIP_CACHE to an absolute disk cache outside the checkout. The harness loads the measured loop from Git at `e402e3c` and the coding helpers also need `c691fe6`. From evals/dose run the following with the environment activated.
 
 ```sh
 python -m unittest

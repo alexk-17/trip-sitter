@@ -3,7 +3,7 @@ import json
 from collections import Counter
 from statistics import mean, median
 
-from generate import MODEL, EFFORT, ARMS, DOSES, HERE, OUT, PLAIN, PROJECTS, matched, read, save, tokens
+from generate import MODEL, EFFORT, ARMS, DOSES, HERE, OUT, PLAIN, PROJECTS, RUNNER, matched, read, save, tokens
 from analyze import costs, distinctness
 import decode
 
@@ -128,7 +128,7 @@ if __name__ == "__main__":
     summary = {test: summarize(test) for test in ("coding", "aut", "dat")}
     paths = [p for test in summary for base in (OUT, OUT / "failures")
              for p in (base / test).glob("*.json")]
-    summary["metadata"] = dict(runner="e402e3c92ae8842e208c8de5d431a5de435e0a4f", model=MODEL, effort=EFFORT,
+    summary["metadata"] = dict(runner=RUNNER, model=MODEL, effort=EFFORT,
                                **costs(map(read, paths)))
     decode.attach(summary["coding"])
     summary["coding"]["published_reference_only"] = references()

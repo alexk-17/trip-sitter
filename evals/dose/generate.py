@@ -4,6 +4,7 @@ import json
 import os
 import random
 import signal
+import subprocess
 import sys
 from pathlib import Path
 from statistics import median
@@ -13,9 +14,21 @@ import tasks
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
-sys.path[:0] = [str(ROOT), str(HERE.parent / "coding")]
-from swarm.trip import backends, pipeline
+sys.path.insert(0, str(HERE.parent / "coding"))
 from bench import CACHE, EFFORT, FORMAT, MODEL, PROJECTS, READ, check_public, checkout, read, save, slot
+
+RUNNER = "e402e3c92ae8842e208c8de5d431a5de435e0a4f"
+with TemporaryDirectory(dir=CACHE) as snapshot:
+    package = Path(snapshot) / "dose_trip"
+    package.mkdir()
+    for filename in ("__init__.py", "backends.py", "pipeline.py", "operators.json", "doses.json", "report.schema.json"):
+        data = subprocess.check_output(["git", "show", f"{RUNNER}:swarm/trip/{filename}"], cwd=ROOT)
+        (package / filename).write_bytes(data)
+    sys.path.insert(0, snapshot)
+    try:
+        from dose_trip import backends, pipeline
+    finally:
+        sys.path.pop(0)
 
 OUT = HERE / "results"
 PROJECTS = dict(list(PROJECTS.items())[:4])
