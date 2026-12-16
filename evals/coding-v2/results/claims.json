@@ -1,0 +1,316 @@
+{
+  "mitt-1-trip": {
+    "id": 2,
+    "disposition": "keeper",
+    "claims": [
+      {
+        "claim": "Named event handlers can be registered.",
+        "truth": "true",
+        "sitter": "verified",
+        "manual_check": true,
+        "evidence": {
+          "src/index.ts:66": "on<Key extends keyof Events>(type: Key, handler: GenericEventHandler) {",
+          "src/index.ts:67": "const handlers: Array<GenericEventHandler> | undefined = all!.get(type);",
+          "src/index.ts:69": "handlers.push(handler);"
+        }
+      },
+      {
+        "claim": "Wildcard handlers receive events too.",
+        "truth": "true",
+        "sitter": "verified",
+        "manual_check": true,
+        "evidence": {
+          "src/index.ts:113": "handlers = all!.get('*');",
+          "src/index.ts:118": "handler(type, evt!);"
+        }
+      }
+    ]
+  },
+  "mitt-1-trip-old": {
+    "id": 1,
+    "disposition": "keeper",
+    "claims": [
+      {
+        "claim": "Repeated subscriptions can cause repeated callbacks.",
+        "truth": "true",
+        "sitter": "verified",
+        "manual_check": true,
+        "evidence": {
+          "src/index.ts:69": "handlers.push(handler);",
+          "src/index.ts:108": ".map((handler) => {",
+          "src/index.ts:109": "handler(evt!);"
+        }
+      }
+    ]
+  },
+  "go-humanize-1-trip": {
+    "id": 1,
+    "disposition": "keeper",
+    "claims": [
+      {
+        "claim": "A kB represents 1000 bytes.",
+        "truth": "true",
+        "sitter": "verified",
+        "manual_check": true,
+        "evidence": {
+          "bytes.go:26": "IByte = 1",
+          "bytes.go:27": "KByte = IByte * 1000",
+          "bytes.go:38": "\"kb\":  KByte,"
+        }
+      },
+      {
+        "claim": "A KiB represents 1024 bytes.",
+        "truth": "true",
+        "sitter": "verified",
+        "manual_check": true,
+        "evidence": {
+          "bytes.go:15": "Byte = 1 << (iota * 10)",
+          "bytes.go:16": "KiByte",
+          "bytes.go:37": "\"kib\": KiByte,"
+        }
+      }
+    ]
+  },
+  "go-humanize-1-trip-old": {
+    "id": 3,
+    "disposition": "keeper",
+    "claims": [
+      {
+        "claim": "Byte formatting uses decimal kB units in bytes.go.",
+        "truth": "true",
+        "sitter": "unverified",
+        "manual_check": true,
+        "evidence": {
+          "bytes.go:27": "KByte = IByte * 1000",
+          "bytes.go:38": "\"kb\":  KByte,"
+        }
+      },
+      {
+        "claim": "bytes_test.go tests byte formatting.",
+        "truth": "true",
+        "sitter": "unverified",
+        "manual_check": true,
+        "evidence": {
+          "bytes_test.go:110": "func TestBytes(t *testing.T) {"
+        }
+      }
+    ]
+  },
+  "cachetools-1-trip-old": {
+    "id": 3,
+    "disposition": "keeper",
+    "claims": [
+      {
+        "claim": "The LRU cache evicts keys.",
+        "truth": "true",
+        "sitter": "verified",
+        "manual_check": true,
+        "evidence": {
+          "src/cachetools/__init__.py:342": "class LRUCache(Cache):",
+          "src/cachetools/__init__.py:374": "def popitem(self):",
+          "src/cachetools/__init__.py:375": "\"\"\"Remove and return the `(key, value)` pair least recently used.\"\"\"",
+          "src/cachetools/__init__.py:382": "del self[key]"
+        }
+      }
+    ]
+  },
+  "log.c-1-trip": {
+    "id": 6,
+    "disposition": "keeper",
+    "claims": [
+      {
+        "claim": "The existing level ordering puts TRACE, DEBUG and INFO below WARN.",
+        "truth": "true",
+        "sitter": "verified",
+        "manual_check": true,
+        "evidence": {
+          "src/log.h:31": "enum { LOG_TRACE, LOG_DEBUG, LOG_INFO, LOG_WARN, LOG_ERROR, LOG_FATAL };"
+        }
+      },
+      {
+        "claim": "Console logging uses stderr.",
+        "truth": "true",
+        "sitter": "verified",
+        "manual_check": true,
+        "evidence": {
+          "src/log.c:151": "init_event(&ev, stderr);",
+          "src/log.c:153": "stdout_callback(&ev);"
+        }
+      },
+      {
+        "claim": "Files can receive messages separately from stderr.",
+        "truth": "true",
+        "sitter": "verified",
+        "manual_check": true,
+        "evidence": {
+          "src/log.c:127": "return log_add_callback(file_callback, fp, level);",
+          "src/log.c:157": "for (int i = 0; i < MAX_CALLBACKS && L.callbacks[i].fn; i++) {",
+          "src/log.c:162": "cb->fn(&ev);"
+        }
+      }
+    ]
+  },
+  "log.c-1-trip-old": {
+    "id": 1,
+    "disposition": "keeper",
+    "claims": [
+      {
+        "claim": "There is an error logging API.",
+        "truth": "true",
+        "sitter": "verified",
+        "manual_check": true,
+        "evidence": {
+          "src/log.h:37": "#define log_error(...) log_log(LOG_ERROR, __FILE__, __LINE__, __VA_ARGS__)"
+        }
+      }
+    ]
+  },
+  "json.lua-1-trip-old": {
+    "id": 2,
+    "disposition": "keeper",
+    "claims": [
+      {
+        "claim": "The existing parser walks nested object values.",
+        "truth": "true",
+        "sitter": "verified",
+        "manual_check": true,
+        "evidence": {
+          "json.lua:307": "local function parse_object(str, i)",
+          "json.lua:330": "val, i = parse(str, i)",
+          "json.lua:340": "return res, i"
+        }
+      },
+      {
+        "claim": "Values can be encoded as JSON.",
+        "truth": "true",
+        "sitter": "unverified",
+        "manual_check": true,
+        "evidence": {
+          "json.lua:134": "function json.encode(val)"
+        }
+      }
+    ]
+  },
+  "json.lua-1-trip": {
+    "id": 1,
+    "disposition": "keeper",
+    "claims": [
+      {
+        "claim": "The parser tracks the end position of a value.",
+        "truth": "true",
+        "sitter": "verified",
+        "manual_check": true,
+        "evidence": {
+          "json.lua:330": "val, i = parse(str, i)",
+          "json.lua:340": "return res, i",
+          "json.lua:379": "local res, idx = parse(str, next_char(str, 1, space_chars, true))"
+        }
+      },
+      {
+        "claim": "Whole-document parsing rejects trailing garbage.",
+        "truth": "true",
+        "sitter": "unverified",
+        "manual_check": true,
+        "evidence": {
+          "json.lua:381": "if idx <= #str then",
+          "json.lua:382": "decode_error(str, idx, \"trailing garbage\")"
+        }
+      }
+    ]
+  },
+  "string-width-1-trip-old": {
+    "id": 1,
+    "disposition": "keeper",
+    "claims": [
+      {
+        "claim": "index.js exposes a width function.",
+        "truth": "true",
+        "sitter": "verified",
+        "manual_check": true,
+        "evidence": {
+          "index.js:193": "export default function stringWidth(input, options = {}) {"
+        }
+      },
+      {
+        "claim": "index.d.ts declares its type.",
+        "truth": "true",
+        "sitter": "unverified",
+        "manual_check": true,
+        "evidence": {
+          "index.d.ts:39": "export default function stringWidth(string: string, options?: Options): number;"
+        }
+      },
+      {
+        "claim": "The default width calculation strips ANSI styling.",
+        "truth": "true",
+        "sitter": "verified",
+        "manual_check": true,
+        "evidence": {
+          "index.js:200": "countAnsiEscapeCodes = false,",
+          "index.js:206": "if (!countAnsiEscapeCodes && (string.includes('\\u{1B}') || string.includes('\\u{9B}'))) {",
+          "index.js:207": "string = stripAnsi(string);"
+        }
+      },
+      {
+        "claim": "The width convention counts 界 as two columns.",
+        "truth": "true",
+        "sitter": "unverified",
+        "manual_check": true,
+        "evidence": {
+          "test.js:26": "test('mixed width', macro('hello世界', 9));",
+          "test.js:89": "test('non-ASCII without ANSI escapes', macro('你好世界', 8));"
+        }
+      }
+    ]
+  },
+  "ruby-progressbar-1-trip-old": {
+    "id": 3,
+    "disposition": "keeper",
+    "claims": [
+      {
+        "claim": "4 out of 10 displays as 40 percent.",
+        "truth": "true",
+        "sitter": "verified",
+        "manual_check": true,
+        "evidence": {
+          "lib/ruby-progressbar/progress.rb:81": "(progress * 100 / total).to_i"
+        }
+      },
+      {
+        "claim": "10 out of 10 displays as 100 percent.",
+        "truth": "true",
+        "sitter": "verified",
+        "manual_check": true,
+        "evidence": {
+          "lib/ruby-progressbar/progress.rb:81": "(progress * 100 / total).to_i"
+        }
+      }
+    ]
+  },
+  "tabwriter-1-trip-old": {
+    "id": 1,
+    "disposition": "keeper",
+    "claims": [
+      {
+        "claim": "A long field can raise the column width for other rows.",
+        "truth": "true",
+        "sitter": "verified",
+        "manual_check": true,
+        "evidence": {
+          "src/lib.rs:256": "self.width = count_columns(&buf[self.start..end]);",
+          "src/lib.rs:409": "width = cmp::max(width, line[col].width);"
+        }
+      },
+      {
+        "claim": "The CLI accepts piped input and writes to standard output.",
+        "truth": "true",
+        "sitter": "unverified",
+        "manual_check": true,
+        "evidence": {
+          "tabwriter-bin/src/main.rs:31": "let mut tw = TabWriter::new(io::stdout())",
+          "tabwriter-bin/src/main.rs:34": "ordie(io::copy(&mut io::stdin(), &mut tw));"
+        }
+      }
+    ]
+  }
+}

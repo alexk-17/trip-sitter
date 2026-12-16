@@ -1,0 +1,35 @@
+{
+  "project": "cachetools",
+  "block": 2,
+  "arm": "microdose",
+  "attempt": 1,
+  "model": "gpt-6.3-astra",
+  "effort": "high",
+  "calls": [
+    {
+      "access": "read",
+      "usage": {
+        "input_tokens": 53775,
+        "cached_input_tokens": 43163,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 445,
+        "reasoning_output_tokens": 46
+      },
+      "seconds": 18.87
+    }
+  ],
+  "ideas": [
+    {
+      "title": "Versioned cache keys",
+      "pitch": "Add a key helper that includes shared per-record revision counters. Bump one counter to refresh every dependent view on demand, without scans or clocks."
+    },
+    {
+      "title": "Selective invalidation",
+      "pitch": "Add Cache.invalidate(predicate) to snapshot matching keys and delete them through existing eviction bookkeeping. Keep unrelated entries warm."
+    },
+    {
+      "title": "Dependency tags",
+      "pitch": "Add a tagged cache that maps each dependency to its cached keys. Invalidating one tag removes affected views without scanning the cache."
+    }
+  ]
+}

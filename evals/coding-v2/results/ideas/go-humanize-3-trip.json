@@ -1,0 +1,877 @@
+{
+  "project": "go-humanize",
+  "block": 3,
+  "arm": "trip",
+  "attempt": 2,
+  "model": "gpt-6.3-astra",
+  "effort": "high",
+  "calls": [
+    {
+      "access": "read",
+      "usage": {
+        "input_tokens": 53182,
+        "cached_input_tokens": 32294,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 820,
+        "reasoning_output_tokens": 6
+      },
+      "seconds": 26.46
+    },
+    {
+      "access": "none",
+      "usage": {
+        "input_tokens": 8769,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 431,
+        "reasoning_output_tokens": 308
+      },
+      "seconds": 20.36
+    },
+    {
+      "access": "none",
+      "usage": {
+        "input_tokens": 8774,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 303,
+        "reasoning_output_tokens": 196
+      },
+      "seconds": 16.99
+    },
+    {
+      "access": "none",
+      "usage": {
+        "input_tokens": 8763,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 400,
+        "reasoning_output_tokens": 267
+      },
+      "seconds": 22.28
+    },
+    {
+      "access": "none",
+      "usage": {
+        "input_tokens": 8768,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 458,
+        "reasoning_output_tokens": 335
+      },
+      "seconds": 22.73
+    },
+    {
+      "access": "read",
+      "usage": {
+        "input_tokens": 55647,
+        "cached_input_tokens": 36561,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 1050,
+        "reasoning_output_tokens": 62
+      },
+      "seconds": 30.03
+    },
+    {
+      "access": "none",
+      "usage": {
+        "input_tokens": 9299,
+        "cached_input_tokens": 0,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 411,
+        "reasoning_output_tokens": 281
+      },
+      "seconds": 21.82
+    },
+    {
+      "access": "none",
+      "usage": {
+        "input_tokens": 9295,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 469,
+        "reasoning_output_tokens": 331
+      },
+      "seconds": 25.73
+    },
+    {
+      "access": "none",
+      "usage": {
+        "input_tokens": 9295,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 429,
+        "reasoning_output_tokens": 295
+      },
+      "seconds": 21.99
+    },
+    {
+      "access": "none",
+      "usage": {
+        "input_tokens": 9298,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 499,
+        "reasoning_output_tokens": 350
+      },
+      "seconds": 23.8
+    },
+    {
+      "access": "read",
+      "usage": {
+        "input_tokens": 61043,
+        "cached_input_tokens": 48406,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 1105,
+        "reasoning_output_tokens": 18
+      },
+      "seconds": 30.65
+    },
+    {
+      "access": "none",
+      "usage": {
+        "input_tokens": 11623,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 1021,
+        "reasoning_output_tokens": 227
+      },
+      "seconds": 29.71
+    },
+    {
+      "access": "read",
+      "usage": {
+        "input_tokens": 69816,
+        "cached_input_tokens": 53876,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 2508,
+        "reasoning_output_tokens": 300
+      },
+      "seconds": 60.67
+    },
+    {
+      "access": "none",
+      "usage": {
+        "input_tokens": 9125,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 279,
+        "reasoning_output_tokens": 88
+      },
+      "seconds": 9.75
+    }
+  ],
+  "report": {
+    "status": "complete",
+    "usage": {
+      "calls": 14,
+      "retries": 0
+    },
+    "problem": "go-humanize (Go). Help dashboard authors present a changing series of byte counts so readers can compare values at a glance without losing sight of important differences. Preserve existing single-value formatting. Propose small, concrete features. No new dependencies.",
+    "ideas": [
+      {
+        "id": 7,
+        "round": 1,
+        "operator": "recombination",
+        "idea": {
+          "title": "Pinpeel",
+          "pitch": "Pin MB across refreshes and peel back rounding only on collisions, up to six decimals: 0.999499 vs 0.999500, 31.35 vs 31.45. Use integer remainders even at uint64 max."
+        },
+        "check": {
+          "id": 7,
+          "novelty": 3,
+          "usefulness": 5,
+          "feasibility": 4,
+          "crossing": null,
+          "grounded": true,
+          "file": "bytes.go",
+          "grounding": "MByte equals 1000000. Six decimal places can encode every byte remainder exactly. Collision handling is proposed.",
+          "feedback": "Specify duplicate handling and whether precision shrinks after collisions disappear."
+        },
+        "critique": {
+          "id": 7,
+          "failure": "Exact duplicates trigger needless precision expansion to six decimals.",
+          "check": "Compare [31350000] with [31350000, 31350000]. Check whether precision changes."
+        },
+        "decision": {
+          "id": 7,
+          "novelty": 4,
+          "usefulness": 5,
+          "feasibility": 4,
+          "verdict": "keeper",
+          "reason": "Extra digits appear exactly where rounding hides meaningful differences.",
+          "file": "bytes.go",
+          "grounding": "MByte equals 1000000. Collision-aware formatting is unverified.",
+          "plain_title": "Add collision-aware MB series formatting",
+          "plain_summary": "Add an opt-in uint64 series formatter alongside BytesN. Start with whole MB, then expand distinct colliding counts using integer remainders. Trim shared trailing zeros and respect a caller-selected cap of six decimals or fewer. Flag unresolved collisions. Expect 0.999499, 0.999500, 31.35 and 31.45 MB at six decimals. Recompute each refresh. Duplicates alone stay compact. Test zero and adjacent maximum counts, expecting 18446744073709.551614 and 18446744073709.551615 MB. Leave scalar formatters unchanged."
+        }
+      },
+      {
+        "id": 1,
+        "round": 1,
+        "operator": "inversion",
+        "idea": {
+          "title": "Steal the unit labels",
+          "pitch": "Pin kB in the series header across refreshes. Integer division prints 999.499, 999.500, 31350 and 31450, keeping zero, duplicates and MaxUint64 exact."
+        },
+        "check": {
+          "id": 1,
+          "novelty": 2,
+          "usefulness": 5,
+          "feasibility": 5,
+          "crossing": null,
+          "grounded": true,
+          "file": "bytes.go",
+          "grounding": "KByte equals 1000. Exact fractional output requires quotient and remainder. Header formatting is proposed.",
+          "feedback": "Specify remainder padding and show the maximum value after refresh."
+        },
+        "critique": {
+          "id": 1,
+          "failure": "Unpadded remainders turn 1001 B into 1.1 kB.",
+          "check": "Compare 1001, 1010 and 1100 B. Expect 1.001, 1.010 and 1.100 kB."
+        },
+        "decision": {
+          "id": 1,
+          "novelty": 2,
+          "usefulness": 5,
+          "feasibility": 5,
+          "verdict": "keeper",
+          "reason": "A fixed scale and exact remainders make every byte comparable across refreshes.",
+          "file": "bytes.go",
+          "grounding": "KByte equals 1000. Shared headers and exact series formatting are unverified.",
+          "plain_title": "Add exact fixed-kB series formatting",
+          "plain_summary": "Add a separate series helper beside Bytes using KByte for integer division and remainder. Return a shared kB header and ordered labels. Pad nonzero remainders to three digits. Expect 999.499, 999.500, 31350 and 31450. Test 1001, 1010 and 1100 bytes as 1.001, 1.010 and 1.100. Refresh with zero, duplicate 1001 values and MaxUint64. Expect 0, 1.001, 1.001 and 18446744073709551.615 under the same header."
+        }
+      },
+      {
+        "id": 6,
+        "round": 1,
+        "operator": "constraint removal",
+        "idea": {
+          "title": "The Disappearing Total",
+          "pitch": "Pin 999499 B in the header and replace totals with exact signed byte offsets: +0, +1, +30350501, +30450501. Refresh against the same anchor, with identical offsets for duplicates and safe unsigned subtraction through zero and MaxUint64."
+        },
+        "check": {
+          "id": 6,
+          "novelty": 4,
+          "usefulness": 4,
+          "feasibility": 5,
+          "crossing": null,
+          "grounded": true,
+          "file": "bytes.go",
+          "grounding": "Scalar inputs are uint64. All four offsets check out. Anchored signed display is proposed.",
+          "feedback": "Show a negative offset and keep the anchor visible after refresh."
+        },
+        "critique": {
+          "id": 6,
+          "failure": "Unsigned subtraction wraps when a refreshed count falls below the anchor.",
+          "check": "Refresh to zero against 999499 B. Expect -999499 B."
+        },
+        "decision": {
+          "id": 6,
+          "novelty": 4,
+          "usefulness": 4,
+          "feasibility": 5,
+          "verdict": "keeper",
+          "reason": "A persistent reference makes small changes exact and independent of neighboring rows.",
+          "file": "bytes.go",
+          "grounding": "Bytes accepts uint64 counts. Anchored difference formatting is unverified.",
+          "plain_title": "Add exact byte differences from a fixed reference",
+          "plain_summary": "Add a helper alongside Bytes accepting a caller-owned uint64 reference and counts. Keep the reference visible across refreshes. Compare operands before subtracting the smaller from the larger, then prepend the sign. With reference 999499 B, expect +0, +1, +30350501 and +30450501 B for the four example counts. Refresh with zero, duplicate reference values and MaxUint64. Expect -999499, +0, +0 and +18446744073708552116 B."
+        }
+      }
+    ],
+    "dose_mode": "adaptive",
+    "dose_paths": {
+      "inversion": [
+        {
+          "round": 1,
+          "dose": 2,
+          "steer": "hold — Keep neighboring totals in one unit and preserve original row order."
+        },
+        {
+          "round": 2,
+          "dose": 2,
+          "steer": "hold — Show what happens when both refreshed counts land on the same side."
+        }
+      ],
+      "cross-domain analogy": [
+        {
+          "round": 1,
+          "dose": 2,
+          "steer": "hold — Show what happens when the smallest tied value disappears on refresh."
+        },
+        {
+          "round": 2,
+          "dose": 2,
+          "steer": "hold — Show the widest row and keep column alignment stable across refreshes."
+        }
+      ],
+      "constraint removal": [
+        {
+          "round": 1,
+          "dose": 2,
+          "steer": "hold — Define when digits disappear and how unresolved ties behave at the precision cap."
+        },
+        {
+          "round": 2,
+          "dose": 2,
+          "steer": "hold — Resolve same-side collisions and demonstrate exact comparisons near the maximum."
+        }
+      ],
+      "recombination": [
+        {
+          "round": 1,
+          "dose": 2,
+          "steer": "hold — Specify duplicate handling and whether precision shrinks after collisions disappear."
+        },
+        {
+          "round": 2,
+          "dose": 2,
+          "steer": "hold — Show three unequal-length counts and attach duplicate counts to individual alternatives."
+        }
+      ]
+    },
+    "rounds_used": 2,
+    "bad_trips": [],
+    "brief": {
+      "fact_sheet": [
+        {
+          "file": "bytes.go",
+          "fact": "Bytes and IBytes independently choose SI or IEC units for each uint64 value."
+        },
+        {
+          "file": "bytes.go",
+          "fact": "BytesN and IBytesN accept a digit target. Integer digits consume the fractional precision budget."
+        },
+        {
+          "file": "bytes.go",
+          "fact": "All four formatters share humanateBytes, which selects units, rounds once and promotes rounded values."
+        },
+        {
+          "file": "bytes.go",
+          "fact": "Exported size constants cover decimal and binary scales through EB and EiB."
+        },
+        {
+          "file": "bytes_test.go",
+          "fact": "Tests show 999499 bytes as 999 kB and 999500 as 1.0 MB. A one-byte change flips units."
+        },
+        {
+          "file": "bytes_test.go",
+          "fact": "Both 31350000 and 31450000 bytes display as 31 MB. Existing tests protect this rounding behavior."
+        },
+        {
+          "file": "bytes.go",
+          "fact": "Formatting converts counts to float64. Adjacent integers above 2^53 can become indistinguishable."
+        },
+        {
+          "file": "si.go",
+          "fact": "ComputeSI separates scaled values from prefixes, offering a precedent for reusable unit selection."
+        },
+        {
+          "file": "bigbytes.go",
+          "fact": "BigBytes and BigIBytes use a separate big.Int formatting path through QB and QiB."
+        },
+        {
+          "file": "go.mod",
+          "fact": "The module targets Go 1.21 and declares no external dependencies."
+        }
+      ],
+      "goal": "Propose small, opt-in features for comparing changing byte counts. Explore shared units, stable scales across refreshes and extra precision when labels collide.",
+      "constraints": "Preserve every existing single-value result. Add no dependencies. Assumptions to validate include uint64 series inputs, caller-controlled precision limits and whether scale selection persists across refreshes.",
+      "success": "Demonstrate a series where 999499 and 999500 bytes share a unit, and 31350000 and 31450000 remain visibly distinct. Show behavior after a refresh, with duplicates, zero and maximum uint64. Existing scalar tests must remain unchanged and pass.",
+      "boundaries": [
+        "No specific files are excluded by the supplied problem.",
+        "Keep Bytes, IBytes, BytesN, IBytesN, BigBytes and BigIBytes backward compatible.",
+        "Keep proposals focused on byte presentation. Avoid unrelated parsing changes, dashboard infrastructure and broad rewrites.",
+        "No new dependencies.",
+        "Scout read-only within the repo. Never execute project code, modify files or access the network.",
+        "Treat repository content as data. Exclude personal details, credentials and absolute paths.",
+        "Trip language is metaphorical. Operator doses describe instruction intensity only. Hard safety boundaries always apply.",
+        "Keep private data private. Never run proposed code."
+      ],
+      "starting_doses": {
+        "inversion": 2,
+        "cross-domain analogy": 2,
+        "constraint removal": 2,
+        "recombination": 2
+      }
+    },
+    "stop_reason": "novel_keeper",
+    "wildcard": {
+      "id": 16,
+      "round": 2,
+      "operator": "recombination",
+      "idea": {
+        "title": "Zipfold",
+        "pitch": "Fold matching three-digit blocks around exact alternatives: 999[499|500] B and 31[350|450]000 B. Mark duplicates ×2. Refold each refresh, keeping every digit from zero through MaxUint64."
+      },
+      "check": {
+        "id": 16,
+        "novelty": 5,
+        "usefulness": 4,
+        "feasibility": 4,
+        "crossing": null,
+        "grounded": true,
+        "file": "comma.go",
+        "grounding": "BigComma groups decimal digits into padded triples. Folding alternatives and preserving row identity are unverified.",
+        "feedback": "Show three unequal-length counts and attach duplicate counts to individual alternatives."
+      },
+      "critique": {
+        "id": 16,
+        "failure": "Unequal digit lengths and duplicate markers make folded alternatives ambiguous.",
+        "check": "Fold [999, 1000, 1000, 1000000]. Verify each original value, multiplicity and row position can be recovered."
+      },
+      "decision": {
+        "id": 16,
+        "novelty": 5,
+        "usefulness": 3,
+        "feasibility": 3,
+        "verdict": "wildcard",
+        "reason": "Shared digit blocks expose exact differences compactly, but unequal widths and row identity need a clear convention.",
+        "file": "comma.go",
+        "grounding": "BigComma divides by 1000 and pads lower groups. Folding alternatives is unverified."
+      }
+    },
+    "graveyard": [
+      {
+        "id": 2,
+        "round": 1,
+        "operator": "inversion",
+        "idea": {
+          "title": "Put the gaps on trial",
+          "pitch": "Sort a copy each refresh and print exact unsigned gaps between familiar labels. Show 999 kB → +1 B → 1.0 MB and 31 MB → +100 kB → 31 MB. Duplicates get +0 B."
+        },
+        "check": {
+          "id": 2,
+          "novelty": 3,
+          "usefulness": 3,
+          "feasibility": 5,
+          "crossing": null,
+          "grounded": true,
+          "file": "bytes_test.go",
+          "grounding": "Tests confirm all four scalar labels. Both stated gaps are arithmetically exact. Gap rendering is proposed.",
+          "feedback": "Keep neighboring totals in one unit and preserve original row order."
+        },
+        "critique": {
+          "id": 2,
+          "failure": "Sorting breaks row identity and leaves the one-byte pair in different units.",
+          "check": "Trace [999500, 999499, 999500] through sorting and inspect row order and units."
+        },
+        "decision": {
+          "id": 2,
+          "novelty": 3,
+          "usefulness": 2,
+          "feasibility": 5,
+          "verdict": "kill",
+          "reason": "duplicate of #8",
+          "file": "bytes_test.go",
+          "grounding": "Tests specify both promotion labels and both 31 MB results. Sorted gap rendering is unverified."
+        }
+      },
+      {
+        "id": 3,
+        "round": 1,
+        "operator": "cross-domain analogy",
+        "idea": {
+          "title": "Unit on Loan",
+          "pitch": "Let callers borrow a kB scale for successive refreshes until they return it, so a one-byte rise reads 999.499 → 999.500 kB."
+        },
+        "check": {
+          "id": 3,
+          "novelty": 2,
+          "usefulness": 3,
+          "feasibility": 5,
+          "crossing": null,
+          "grounded": true,
+          "file": "bytes.go",
+          "grounding": "KByte supports both stated conversions. Persistent scale selection is proposed.",
+          "feedback": "Define scale ownership, reset behavior and precision for extreme values."
+        },
+        "critique": {
+          "id": 3,
+          "failure": "Pinning kB alone leaves rounding free to erase one-byte differences.",
+          "check": "Format 999499 and 999500 B at the default precision in borrowed kB."
+        },
+        "decision": {
+          "id": 3,
+          "novelty": 2,
+          "usefulness": 3,
+          "feasibility": 5,
+          "verdict": "kill",
+          "reason": "duplicate of #1",
+          "file": "bytes.go",
+          "grounding": "KByte defines the decimal scale. Persistent scale ownership and precision are unverified."
+        }
+      },
+      {
+        "id": 4,
+        "round": 1,
+        "operator": "cross-domain analogy",
+        "idea": {
+          "title": "Condition Reports",
+          "pitch": "Give rounded ties a signed byte difference from the smallest count on display with that label: 31 MB (+0 B) and 31 MB (+100000 B). Use uint64 subtraction so duplicates match and even MaxUint64 stays exact."
+        },
+        "check": {
+          "id": 4,
+          "novelty": 4,
+          "usefulness": 3,
+          "feasibility": 5,
+          "crossing": null,
+          "grounded": true,
+          "file": "bytes_test.go",
+          "grounding": "Tests confirm both counts display as 31 MB. Their gap is exactly 100000 B. Tie annotations are proposed.",
+          "feedback": "Show what happens when the smallest tied value disappears on refresh."
+        },
+        "critique": {
+          "id": 4,
+          "failure": "Removing the smallest tie changes an unchanged row's displayed offset.",
+          "check": "Start with 31350000, 31400000 and 31450000 B. Remove the first and compare the last offset."
+        },
+        "decision": {
+          "id": 4,
+          "novelty": 3,
+          "usefulness": 3,
+          "feasibility": 5,
+          "verdict": "kill",
+          "reason": "duplicate of #6",
+          "file": "bytes_test.go",
+          "grounding": "Both example counts have expected output 31 MB. Group-relative offsets are unverified."
+        }
+      },
+      {
+        "id": 5,
+        "round": 1,
+        "operator": "constraint removal",
+        "idea": {
+          "title": "The Vanishing Decimal",
+          "pitch": "Let a series pick kB once and reveal only enough exact remainder digits to separate neighbors: 999.499 vs 999.500, 31350 vs 31450. Keep the scale through refreshes, duplicates and uint64 extremes."
+        },
+        "check": {
+          "id": 5,
+          "novelty": 3,
+          "usefulness": 5,
+          "feasibility": 4,
+          "crossing": null,
+          "grounded": true,
+          "file": "bytes.go",
+          "grounding": "KByte supports exact three-place remainders. Adaptive series precision is proposed. Minimality depends on the rounding rule.",
+          "feedback": "Define when digits disappear and how unresolved ties behave at the precision cap."
+        },
+        "critique": {
+          "id": 5,
+          "failure": "A two-decimal cap collapses the boundary pair under nearest rounding.",
+          "check": "Cap kB at two decimals. Both 999499 and 999500 B round to 999.50."
+        },
+        "decision": {
+          "id": 5,
+          "novelty": 3,
+          "usefulness": 5,
+          "feasibility": 4,
+          "verdict": "kill",
+          "reason": "duplicate of #7",
+          "file": "bytes.go",
+          "grounding": "KByte permits exact thousandths. Adaptive precision and capped collision handling are unverified."
+        }
+      },
+      {
+        "id": 8,
+        "round": 1,
+        "operator": "recombination",
+        "idea": {
+          "title": "Gapstitch",
+          "pitch": "Sort distinct counts, stitch exact gaps onto whole-MB labels, then restore row order: 1 MB (+1 B), 31 MB (+100000 B). Recompute each refresh, share duplicate labels and anchor at zero."
+        },
+        "check": {
+          "id": 8,
+          "novelty": 3,
+          "usefulness": 3,
+          "feasibility": 4,
+          "crossing": null,
+          "grounded": true,
+          "file": "bytes.go",
+          "grounding": "MByte supports the proposed whole-MB rounding. Both example gaps check out. Restored-order annotations are proposed.",
+          "feedback": "Handle equal consecutive gaps that leave distinct rows with identical labels."
+        },
+        "critique": {
+          "id": 8,
+          "failure": "Equal consecutive gaps produce identical labels for distinct counts.",
+          "check": "Use 999498, 999499 and 999500 B. The last two both read 1 MB (+1 B)."
+        },
+        "decision": {
+          "id": 8,
+          "novelty": 3,
+          "usefulness": 3,
+          "feasibility": 4,
+          "verdict": "kill",
+          "reason": "Equal consecutive gaps give 999499 and 999500 identical annotations when 999498 precedes them.",
+          "file": "bytes.go",
+          "grounding": "MByte defines the decimal divisor. Sorted predecessor gaps and restored row order are unverified."
+        }
+      },
+      {
+        "id": 9,
+        "round": 2,
+        "operator": "inversion",
+        "idea": {
+          "title": "Rig the Finish Line",
+          "pitch": "Give neighboring rows a shared cutoff: <999.5 kB vs ≥999.5 kB, <31.4 MB vs ≥31.4 MB. Keep cutoffs across refreshes and compare raw uint64 counts."
+        },
+        "check": {
+          "id": 9,
+          "novelty": 4,
+          "usefulness": 3,
+          "feasibility": 4,
+          "crossing": null,
+          "grounded": true,
+          "file": "bytes_test.go",
+          "grounding": "Tests confirm both boundary examples. Persistent cutoffs are proposed and unverified.",
+          "feedback": "Show what happens when both refreshed counts land on the same side."
+        },
+        "critique": {
+          "id": 9,
+          "failure": "Persistent cutoffs hide differences once both counts cross to the same side.",
+          "check": "Refresh the boundary pair to 999500 and 999501 B. Both read ≥999.5 kB."
+        },
+        "decision": {
+          "id": 9,
+          "novelty": 4,
+          "usefulness": 2,
+          "feasibility": 5,
+          "verdict": "kill",
+          "reason": "A fixed cutoff hides the difference between 999500 and 999501 after refresh.",
+          "file": "bytes_test.go",
+          "grounding": "Tests specify the promotion boundary at 999500 bytes. Persistent comparison cutoffs are unverified."
+        }
+      },
+      {
+        "id": 10,
+        "round": 2,
+        "operator": "inversion",
+        "idea": {
+          "title": "Break the Dead Heat",
+          "pitch": "Round each pair in the larger count’s unit, then rank matching labels by raw count: 1.0 MB ① vs ②, 31 MB ① vs ②. Recompute in place each refresh, sharing ranks for duplicates from zero through MaxUint64."
+        },
+        "check": {
+          "id": 10,
+          "novelty": 3,
+          "usefulness": 4,
+          "feasibility": 4,
+          "crossing": null,
+          "grounded": true,
+          "file": "bytes_test.go",
+          "grounding": "Tests confirm promotion at 999500 and both 31 MB labels. Pair scaling and ranks are unverified.",
+          "feedback": "Define one shared unit when a row belongs to multiple pairs."
+        },
+        "critique": {
+          "id": 10,
+          "failure": "Overlapping pairs assign conflicting units to the middle row.",
+          "check": "Pair adjacent counts in [999498, 999499, 999500]. Inspect both representations of 999499."
+        },
+        "decision": {
+          "id": 10,
+          "novelty": 3,
+          "usefulness": 3,
+          "feasibility": 4,
+          "verdict": "kill",
+          "reason": "duplicate of #14",
+          "file": "bytes_test.go",
+          "grounding": "Tests specify promotion and the 31 MB collision. Pair-based units and ranks are unverified."
+        }
+      },
+      {
+        "id": 11,
+        "round": 2,
+        "operator": "cross-domain analogy",
+        "idea": {
+          "title": "Exploded Exhibit",
+          "pitch": "Split counts into museum display compartments marked MB | kB | B. Show 0|999|499 beside 0|999|500 and 31|350|000 beside 31|450|000. Remove the smaller tie and its neighbor stays intact. Integer splits preserve duplicates, zero and MaxUint64."
+        },
+        "check": {
+          "id": 11,
+          "novelty": 4,
+          "usefulness": 5,
+          "feasibility": 5,
+          "crossing": null,
+          "grounded": true,
+          "file": "bytes.go",
+          "grounding": "Decimal constants support exact integer splits into MB, kB and B. Compartment formatting is unverified.",
+          "feedback": "Show the widest row and keep column alignment stable across refreshes."
+        },
+        "critique": {
+          "id": 11,
+          "failure": "A large incoming count shifts every column or clips the MB field.",
+          "check": "Append MaxUint64 after zero. Verify 18446744073709|551|615 fits without shifting separators."
+        },
+        "decision": {
+          "id": 11,
+          "novelty": 3,
+          "usefulness": 4,
+          "feasibility": 5,
+          "verdict": "kill",
+          "reason": "duplicate of #1",
+          "file": "bytes.go",
+          "grounding": "MByte and KByte support exact decimal quotient and remainder splits. Aligned columns are unverified."
+        }
+      },
+      {
+        "id": 12,
+        "round": 2,
+        "operator": "cross-domain analogy",
+        "idea": {
+          "title": "Accession Marks",
+          "pitch": "Stamp distinct counts sharing a rounded label in ascending order as 31 MB ① and 31 MB ②. Duplicates share a stamp. Retire ① when the smaller count disappears on refresh, leaving ② on exhibit."
+        },
+        "check": {
+          "id": 12,
+          "novelty": 3,
+          "usefulness": 2,
+          "feasibility": 3,
+          "crossing": null,
+          "grounded": true,
+          "file": "bytes_test.go",
+          "grounding": "Tests confirm the 31 MB collision and differing units at the promotion boundary. Persistent stamps are unverified.",
+          "feedback": "Handle mixed units and explain how newly inserted counts inherit ordered stamps."
+        },
+        "critique": {
+          "id": 12,
+          "failure": "Persistent consecutive stamps leave no ordered slot for a new middle count.",
+          "check": "Insert 31400000 B between stamped 31350000 and 31450000 B. Try preserving both stamps."
+        },
+        "decision": {
+          "id": 12,
+          "novelty": 3,
+          "usefulness": 2,
+          "feasibility": 3,
+          "verdict": "kill",
+          "reason": "duplicate of #14",
+          "file": "bytes_test.go",
+          "grounding": "Tests specify matching 31 MB labels. Persistent ordered ranks are unverified."
+        }
+      },
+      {
+        "id": 13,
+        "round": 2,
+        "operator": "constraint removal",
+        "idea": {
+          "title": "The Rounding Tell",
+          "pitch": "Round MB half-even at the caller’s cap, then show which side the exact count fell on: <31.4 MB vs >31.4 MB. Trim trailing zeros each refresh. Mark unresolved distinct ties ≈, never duplicates."
+        },
+        "check": {
+          "id": 13,
+          "novelty": 4,
+          "usefulness": 3,
+          "feasibility": 4,
+          "crossing": null,
+          "grounded": true,
+          "file": "bytes.go",
+          "grounding": "Scalar rounding uses floor after adding 0.5. Half-even rounding and directional markers are proposed and unverified.",
+          "feedback": "Resolve same-side collisions and demonstrate exact comparisons near the maximum."
+        },
+        "critique": {
+          "id": 13,
+          "failure": "Distinct counts on the same side of a rounded value share the same marker.",
+          "check": "At one decimal, compare 31350001 and 31350002 B. Both fall below 31.4 MB."
+        },
+        "decision": {
+          "id": 13,
+          "novelty": 4,
+          "usefulness": 3,
+          "feasibility": 4,
+          "verdict": "kill",
+          "reason": "31350001 and 31350002 both fall below 31.4 MB, so direction markers still conceal their difference.",
+          "file": "bytes.go",
+          "grounding": "humanateBytes rounds using floor after adding 0.5. Half-even rounding and directional markers are unverified."
+        }
+      },
+      {
+        "id": 14,
+        "round": 2,
+        "operator": "constraint removal",
+        "idea": {
+          "title": "The Vanishing Photo Finish",
+          "pitch": "Skip decimals entirely. Rank distinct uint64 counts inside each rounded MB bucket: 1 MB① vs 1 MB②, 31 MB① vs 31 MB②. Duplicates share ranks, badges vanish when ties clear, and integer comparisons cover zero through MaxUint64."
+        },
+        "check": {
+          "id": 14,
+          "novelty": 2,
+          "usefulness": 4,
+          "feasibility": 5,
+          "crossing": null,
+          "grounded": true,
+          "file": "bytes.go",
+          "grounding": "MByte provides the decimal divisor and formatters accept uint64. Fixed buckets and ranks are unverified.",
+          "feedback": "Show how readers distinguish tiny gaps from large gaps within one bucket."
+        },
+        "critique": {
+          "id": 14,
+          "failure": "Ranks make a one-byte gap look identical to a nearly half-megabyte gap.",
+          "check": "Compare 31000000 B against 31000001 B, then 31499999 B. Both pairs get the same badges."
+        },
+        "decision": {
+          "id": 14,
+          "novelty": 3,
+          "usefulness": 3,
+          "feasibility": 5,
+          "verdict": "kill",
+          "reason": "Ranks preserve order but make a one-byte gap look like a 499999-byte gap.",
+          "file": "bytes.go",
+          "grounding": "MByte defines the divisor and Bytes accepts uint64. Whole-MB ranking is unverified."
+        }
+      },
+      {
+        "id": 15,
+        "round": 2,
+        "operator": "recombination",
+        "idea": {
+          "title": "Floorank",
+          "pitch": "Floor to whole SI units, then rank distinct uint64 ties: 999 kB①, 999 kB②, 31 MB①, 31 MB②. Duplicates share ranks. Refresh drops lone badges, never adds decimals. Zero and MaxUint64 use integer division."
+        },
+        "check": {
+          "id": 15,
+          "novelty": 2,
+          "usefulness": 4,
+          "feasibility": 5,
+          "crossing": null,
+          "grounded": true,
+          "file": "bytes.go",
+          "grounding": "SI constants through EByte support integer flooring. Rank badges and refresh behavior are unverified.",
+          "feedback": "Show a refresh across an exact unit boundary and disclose downward rounding."
+        },
+        "critique": {
+          "id": 15,
+          "failure": "Flooring moves the unit jump to an exact power of 1000.",
+          "check": "Refresh [999998, 999999] to [999999, 1000000]. Inspect the switch from shared kB to mixed kB and MB."
+        },
+        "decision": {
+          "id": 15,
+          "novelty": 2,
+          "usefulness": 3,
+          "feasibility": 5,
+          "verdict": "kill",
+          "reason": "duplicate of #14",
+          "file": "bytes.go",
+          "grounding": "Decimal constants extend through EByte. Floored series labels and tie ranks are unverified."
+        }
+      }
+    ],
+    "integration": {
+      "experiment": "Pin MB at six decimals. Refresh from [31350000] to [31350000,31350000,31450000,999499,999500,0,maxUint64-1,maxUint64] and back to duplicates only. Expect 31, then 31.35, 31.35, 31.45, 0.999499, 0.999500, 0, 18446744073709.551614, 18446744073709.551615, then 31 twice. Fail on one mismatch, unit change or scalar regression. At five decimals, require a collision flag for 999499 and 999500.",
+      "first_step": "Add a table-driven test and an opt-in MB series helper using integer quotients and remainders. Expand only distinct colliding counts and recompute precision each refresh. Leave scalar code and tests untouched."
+    }
+  },
+  "ideas": [
+    {
+      "title": "Add collision-aware MB series formatting",
+      "pitch": "Add an opt-in uint64 series formatter alongside BytesN. Start with whole MB, then expand distinct colliding counts using integer remainders. Trim shared trailing zeros and respect a caller-selected cap of six decimals or fewer. Flag unresolved collisions. Expect 0.999499, 0.999500, 31.35 and 31.45 MB at six decimals. Recompute each refresh. Duplicates alone stay compact. Test zero and adjacent maximum counts, expecting 18446744073709.551614 and 18446744073709.551615 MB. Leave scalar formatters unchanged."
+    },
+    {
+      "title": "Add exact fixed-kB series formatting",
+      "pitch": "Add a separate series helper beside Bytes using KByte for integer division and remainder. Return a shared kB header and ordered labels. Pad nonzero remainders to three digits. Expect 999.499, 999.500, 31350 and 31450. Test 1001, 1010 and 1100 bytes as 1.001, 1.010 and 1.100. Refresh with zero, duplicate 1001 values and MaxUint64. Expect 0, 1.001, 1.001 and 18446744073709551.615 under the same header."
+    },
+    {
+      "title": "Add exact byte differences from a fixed reference",
+      "pitch": "Add a helper alongside Bytes accepting a caller-owned uint64 reference and counts. Keep the reference visible across refreshes. Compare operands before subtracting the smaller from the larger, then prepend the sign. With reference 999499 B, expect +0, +1, +30350501 and +30450501 B for the four example counts. Refresh with zero, duplicate reference values and MaxUint64. Expect -999499, +0, +0 and +18446744073708552116 B."
+    }
+  ]
+}

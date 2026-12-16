@@ -1,0 +1,35 @@
+{
+  "project": "log.c",
+  "block": 1,
+  "arm": "microdose",
+  "attempt": 1,
+  "model": "gpt-6.3-astra",
+  "effort": "high",
+  "calls": [
+    {
+      "access": "read",
+      "usage": {
+        "input_tokens": 30373,
+        "cached_input_tokens": 26096,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 314,
+        "reasoning_output_tokens": 43
+      },
+      "seconds": 15.94
+    }
+  ],
+  "ideas": [
+    {
+      "title": "Give warnings their own lane",
+      "pitch": "Use log_set_level(LOG_WARN) and log_add_fp(fp, LOG_TRACE). Keep alerts visible on stderr and full history on disk with existing APIs."
+    },
+    {
+      "title": "Thin the routine flood",
+      "pitch": "Add an opt-in stderr sampler. Show every 100th routine message with a skipped count. Always print WARN and above. One fixed counter suffices."
+    },
+    {
+      "title": "Replay the lead-up",
+      "pitch": "Keep eight 256-byte routine messages in a ring buffer. Dump them before each ERROR or FATAL so operators see what went wrong without constant scrolling."
+    }
+  ]
+}

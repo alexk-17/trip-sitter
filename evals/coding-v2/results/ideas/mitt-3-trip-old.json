@@ -1,0 +1,197 @@
+{
+  "project": "mitt",
+  "block": 3,
+  "arm": "trip-old",
+  "attempt": 1,
+  "model": "gpt-6.3-astra",
+  "effort": "high",
+  "calls": [
+    {
+      "access": "none",
+      "usage": {
+        "input_tokens": 8047,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 254,
+        "reasoning_output_tokens": 169
+      },
+      "seconds": 14.33
+    },
+    {
+      "access": "none",
+      "usage": {
+        "input_tokens": 8145,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 265,
+        "reasoning_output_tokens": 99
+      },
+      "seconds": 15.12
+    },
+    {
+      "access": "none",
+      "usage": {
+        "input_tokens": 8150,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 388,
+        "reasoning_output_tokens": 229
+      },
+      "seconds": 22.79
+    },
+    {
+      "access": "none",
+      "usage": {
+        "input_tokens": 8478,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 292,
+        "reasoning_output_tokens": 72
+      },
+      "seconds": 9.18
+    },
+    {
+      "access": "read",
+      "usage": {
+        "input_tokens": 44998,
+        "cached_input_tokens": 36928,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 635,
+        "reasoning_output_tokens": 15
+      },
+      "seconds": 22.02
+    },
+    {
+      "access": "none",
+      "usage": {
+        "input_tokens": 8324,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 201,
+        "reasoning_output_tokens": 115
+      },
+      "seconds": 11.24
+    }
+  ],
+  "report": {
+    "status": "complete",
+    "problem": "mitt (TypeScript). Help teams using a shared event bus keep subscriptions under control as UI components mount and disappear. Keep the emitter independent of any UI framework. Propose small, concrete features. No new dependencies.",
+    "ideas": [
+      {
+        "id": 1,
+        "operator": "inversion",
+        "idea": {
+          "title": "The One-Wire Cut",
+          "pitch": "I'd make two panels share a callback, then trick you into unplugging the wrong one. Add bus.listen(type, fn) returning an idempotent disposer. Give each registration a unique wrapper so cleanup cuts exactly one wire. Leave on and off untouched."
+        },
+        "critique": {
+          "id": 1,
+          "failure": "A single-argument wrapper drops the payload for wildcard listeners.",
+          "check": "Call listen('*', fn), emit one event, and assert fn receives both type and payload."
+        },
+        "decision": {
+          "id": 1,
+          "novelty": 4,
+          "usefulness": 5,
+          "feasibility": 5,
+          "verdict": "keeper",
+          "reason": "Unique wrappers isolate subscriptions. Forward both wildcard arguments and preserve on/off.",
+          "file": "src/index.ts",
+          "grounding": "off removes by handler identity. Wildcards receive type and payload. Proposed listen behavior is unverified."
+        }
+      },
+      {
+        "id": 2,
+        "operator": "inversion",
+        "idea": {
+          "title": "The Choir of Dead Tabs",
+          "pitch": "I'd mount and bury 100 tabs in your first minute. One click makes every corpse sing. Give each tab a bus.group() that collects disposers through group.listen(). Calling group.dispose() drains the set, seals the group and ignores repeat calls. Test 100 cycles, then emit once. Only the living sing, once each."
+        },
+        "critique": {
+          "id": 2,
+          "failure": "A late group.listen() registers a listener after disposal, leaving it stranded.",
+          "check": "Dispose a group, attempt another subscription, then emit. Expect zero calls."
+        },
+        "decision": {
+          "id": 2,
+          "novelty": 4,
+          "usefulness": 5,
+          "feasibility": 4,
+          "verdict": "keeper",
+          "reason": "A sealed group handles repeated teardown and prevents late subscriptions from leaking.",
+          "file": "src/index.ts",
+          "grounding": "The emitter exposes no group API. Group disposal and 100-cycle results are unverified."
+        }
+      },
+      {
+        "id": 4,
+        "operator": "cross-domain analogy",
+        "idea": {
+          "title": "The Choir of 100 Dead Components",
+          "pitch": "I’d exhibit 100 wax mouths wired to one bell. Add mitt.group() with on() and dispose(). Each mount gets a registrar’s return checklist of cleanup functions. Disposal runs and clears the list. After 100 mount/unmount cycles, ring once. Every living mouth sings once. The dead stay silent."
+        },
+        "critique": {
+          "id": 4,
+          "failure": "Group disposal clears every listener for an event, including another component's.",
+          "check": "Subscribe two groups to the same event, dispose one, then emit. Only the surviving group should fire once."
+        },
+        "decision": {
+          "id": 4,
+          "novelty": 3,
+          "usefulness": 4,
+          "feasibility": 4,
+          "verdict": "wildcard",
+          "reason": "A familiar group.on API merits a trial, but needs explicit disposal guards and isolation tests.",
+          "file": "test/index_test.ts",
+          "grounding": "Tests specify that off(type) removes every listener for that type. Cross-group isolation is unverified."
+        }
+      },
+      {
+        "id": 3,
+        "operator": "cross-domain analogy",
+        "idea": {
+          "title": "The Gallery of Identical Twins",
+          "pitch": "I’d hang two identical prints with separate loan tags. Add mitt.listen(type, fn) returning a cleanup function. Give each registration a unique wrapper so removing one leaves its twin intact. Returning the same tag twice does nothing."
+        },
+        "critique": {
+          "id": 3,
+          "failure": "Calling one disposer twice removes both registrations of the same callback.",
+          "check": "Register the same callback twice, call the first disposer twice, then emit. Expect one call."
+        },
+        "decision": {
+          "id": 3,
+          "novelty": 2,
+          "usefulness": 4,
+          "feasibility": 5,
+          "verdict": "kill",
+          "reason": "Duplicates the first keeper. Retain its double-disposal regression test.",
+          "file": "test/index_test.ts",
+          "grounding": "Tests cover duplicate registrations and first-match removal. Disposer idempotence is unverified."
+        }
+      }
+    ],
+    "brief": {
+      "goal": "Propose two small TypeScript features for mitt: per-subscription cleanup and grouped teardown for UI components.",
+      "constraints": "Stay framework-independent. Add no dependencies. Assume existing APIs remain compatible. Scope proposals to src, test and README.md.",
+      "success": "After 100 mount/unmount cycles, one emit calls each active listener once and no removed listeners. Repeated teardown is harmless."
+    },
+    "integration": {
+      "experiment": "Register wildcard listeners A then B. For 100 cycles, register A again and dispose it twice. Emit ('tick', 7) once. Fail on any throw or any trace other than A('tick', 7) then B('tick', 7).",
+      "first_step": "Commit one failing TypeScript regression test covering shared callback identity, repeated disposal and wildcard payload forwarding."
+    }
+  },
+  "ideas": [
+    {
+      "title": "The One-Wire Cut",
+      "pitch": "I'd make two panels share a callback, then trick you into unplugging the wrong one. Add bus.listen(type, fn) returning an idempotent disposer. Give each registration a unique wrapper so cleanup cuts exactly one wire. Leave on and off untouched."
+    },
+    {
+      "title": "The Choir of Dead Tabs",
+      "pitch": "I'd mount and bury 100 tabs in your first minute. One click makes every corpse sing. Give each tab a bus.group() that collects disposers through group.listen(). Calling group.dispose() drains the set, seals the group and ignores repeat calls. Test 100 cycles, then emit once. Only the living sing, once each."
+    },
+    {
+      "title": "The Choir of 100 Dead Components",
+      "pitch": "I’d exhibit 100 wax mouths wired to one bell. Add mitt.group() with on() and dispose(). Each mount gets a registrar’s return checklist of cleanup functions. Disposal runs and clears the list. After 100 mount/unmount cycles, ring once. Every living mouth sings once. The dead stay silent."
+    }
+  ]
+}

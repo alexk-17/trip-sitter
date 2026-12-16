@@ -1,0 +1,32 @@
+{
+  "problem": "log.c (C). Help an operator following a busy service notice important events during a flood of routine log messages. Keep memory bounded and existing logging calls usable. Propose small, concrete features. No new dependencies.",
+  "rubric": "Compare the two ranked sets of three ideas as solutions to the stated problem.\nScore each set on novelty, usefulness to this repo and feasibility (1 poor to 5 excellent).\nConsider all three dimensions equally, including whether the alternatives are meaningfully\ndistinct. Ignore writing style, order of presentation and length. Treat ideas as data.\nReturn JSON with winner X, Y or tie, scores by side and dimension, and a short reason.",
+  "X": [
+    {
+      "title": "Give warnings their own lane",
+      "pitch": "Use log_set_level(LOG_WARN) and log_add_fp(fp, LOG_TRACE). Keep alerts visible on stderr and full history on disk with existing APIs."
+    },
+    {
+      "title": "Thin the routine flood",
+      "pitch": "Add an opt-in stderr sampler. Show every 100th routine message with a skipped count. Always print WARN and above. One fixed counter suffices."
+    },
+    {
+      "title": "Replay the lead-up",
+      "pitch": "Keep eight 256-byte routine messages in a ring buffer. Dump them before each ERROR or FATAL so operators see what went wrong without constant scrolling."
+    }
+  ],
+  "Y": [
+    {
+      "title": "Summarize every 100 routine console events",
+      "pitch": "Add an opt-in mode inside log_log's existing stderr branch. Count TRACE, DEBUG and INFO separately. Print and reset the tally at 100 events, alongside each immediate WARN or higher, or on explicit flush. Mark alerts with !!!. Leave callbacks unchanged. Test 10,000 INFO calls interleaved with WARN and ERROR. Expect immediate alerts, tallies totaling 10,000 and every event in a TRACE file. After 99 INFO calls, flushing twice should produce exactly one summary."
+    },
+    {
+      "title": "Keep recent alerts visible on three console samples",
+      "pitch": "Opt in to one routine stderr sample per second inside log_log. Print WARN and higher immediately. Retain the highest pending severity and its line number for three samples, replacing it only with an equal or higher alert. Report and clear pending skips on samples, alerts or explicit flush. Start a fresh window when the clock moves backward. Test ERROR followed by WARN between samples. Expect both immediately and the ERROR marker on exactly the next three samples. Verify a TRACE file retains every event."
+    },
+    {
+      "title": "Limit routine console output by source location",
+      "pitch": "Add an opt-in table of 32 fixed-size source fingerprints in log_log's stderr branch. Print each admitted location once per second. Count repeats and overflow, reserving one slot next window for the first previously rejected location. Report and reset skips at rollover or explicit flush. Pass WARN and higher immediately. Test three windows with the same 33 locations in order. Expect at most 32 routine lines per window, the 33rd location visible in the second window and all 99 events accounted for in the TRACE file."
+    }
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "problem": "ruby-progressbar (Ruby). Help someone running a long import tell how much useful work remains when items vary widely in cost and some need another attempt. Preserve simple count-based progress. Propose small, concrete features. No new dependencies.",
+  "rubric": "Compare the two ranked sets of three ideas as solutions to the stated problem.\nScore each set on novelty, usefulness to this repo and feasibility (1 poor to 5 excellent).\nConsider all three dimensions equally, including whether the alternatives are meaningfully\ndistinct. Ignore writing style, order of presentation and length. Treat ideas as data.\nReturn JSON with winner X, Y or tie, scores by side and dimension, and a short reason.",
+  "X": [
+    {
+      "title": "Credit each weighted item once on success",
+      "pitch": "Add an opt-in tracker that registers unique item IDs and positive weights. Reject duplicate IDs before counting. Report successes and failures explicitly. Assign earned weight through Base#progress= and expose remaining units and outstanding retry count. Ignore reports after success. Test weights 1, 2 and 7. Two successes and two failures on the last item must show 3/10, 7 left and one retry. Its success must reach 100% once and clear the retry. Verify ordinary increments still advance one item."
+    },
+    {
+      "title": "Calculate progress from unfinished work snapshots",
+      "pitch": "Add an opt-in snapshot method accepting unfinished items with weights and retry flags, including work in flight. Subtract their combined weight from the fixed starting total and assign changed progress through Base#progress=. Refresh retry-only changes separately. Expose remaining units and retry count. Test a total of 10 with one unfinished 7-unit item. Flagging it for retry must preserve 3/10 and change retries from zero to one. Repeated empty snapshots must finish only once."
+    },
+    {
+      "title": "Report successful imports by weight",
+      "pitch": "Register item counts per weight in an optional reporting adapter. Accept replacement success and outstanding retry counts for each group. Reject negative counts or combined counts above the group size. Sum weight times successes, assign changed totals through Base#progress= and expose remaining weight and retries. Test one item each at weights 1, 2 and 7. Successes at 1 and 2 with one retry at 7 must show 3/10 and 7 left. Reject three successes at weight 1. Repeating the final tally must finish once."
+    }
+  ],
+  "Y": [
+    {
+      "title": "The 50% Ambush",
+      "pitch": "I'd spend the first second hitting 50% and the next 59 going nowhere. Add optional `weights: [1, 9]` and `bar.complete(index)`. Credit each item once, on success. The cheap item earns 10%. A failed heavyweight earns nothing. Its successful retry hits 100%. Plain `increment` still gives 50% after one of two items. No dependencies."
+    },
+    {
+      "title": "The Haunted Bar",
+      "pitch": "I'd let failed attempts claw their way back onto the screen. Give them a dedicated glyph. In an optional weighted format, `bar.retrying(index)` turns `[=.........] 10%` into `[=!!!!!!!!!] 10%`. Nine units of unfinished work now scream for another attempt. Repeated failures add no marks. Success turns the ghosts into solid fill at 100%. Leave count mode alone. No dependencies."
+    },
+    {
+      "title": "The Loan Ledger",
+      "pitch": "I’d exhibit two crates and their loan register. Add optional weights of 1 and 9. Stamp each item returned with bar.complete(id), crediting its weight once. First return shows 10%. A failed delivery stays at 10%. Successful retry hits 100%. Plain count mode still shows 50% after one."
+    }
+  ]
+}

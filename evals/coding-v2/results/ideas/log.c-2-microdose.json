@@ -1,0 +1,35 @@
+{
+  "project": "log.c",
+  "block": 2,
+  "arm": "microdose",
+  "attempt": 1,
+  "model": "gpt-6.3-astra",
+  "effort": "high",
+  "calls": [
+    {
+      "access": "read",
+      "usage": {
+        "input_tokens": 30274,
+        "cached_input_tokens": 18312,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 358,
+        "reasoning_output_tokens": 50
+      },
+      "seconds": 44.78
+    }
+  ],
+  "ideas": [
+    {
+      "title": "Throttle routine chatter",
+      "pitch": "Cap TRACE through INFO on stderr at 10 lines per second. Count skipped messages and print a summary. WARN and above pass immediately, and file logs stay intact."
+    },
+    {
+      "title": "Show the lead-up",
+      "pitch": "Keep the last eight routine messages in a ring of 256-byte slots. Print them before each WARN or higher, then clear the ring. Operators get context without constant scrolling."
+    },
+    {
+      "title": "Keep errors in sight",
+      "pitch": "Save the latest ERROR or FATAL in a 256-byte buffer. Repeat it as a marked reminder every 100 routine lines, up to three times, so a burst can't bury it instantly."
+    }
+  ]
+}

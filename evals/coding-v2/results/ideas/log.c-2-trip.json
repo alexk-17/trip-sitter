@@ -1,0 +1,870 @@
+{
+  "project": "log.c",
+  "block": 2,
+  "arm": "trip",
+  "attempt": 2,
+  "model": "gpt-6.3-astra",
+  "effort": "high",
+  "calls": [
+    {
+      "access": "read",
+      "usage": {
+        "input_tokens": 39875,
+        "cached_input_tokens": 27739,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 839,
+        "reasoning_output_tokens": 6
+      },
+      "seconds": 26.13
+    },
+    {
+      "access": "none",
+      "usage": {
+        "input_tokens": 8669,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 275,
+        "reasoning_output_tokens": 190
+      },
+      "seconds": 15.14
+    },
+    {
+      "access": "none",
+      "usage": {
+        "input_tokens": 8674,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 305,
+        "reasoning_output_tokens": 209
+      },
+      "seconds": 19.75
+    },
+    {
+      "access": "none",
+      "usage": {
+        "input_tokens": 8666,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 270,
+        "reasoning_output_tokens": 186
+      },
+      "seconds": 14.02
+    },
+    {
+      "access": "none",
+      "usage": {
+        "input_tokens": 8671,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 250,
+        "reasoning_output_tokens": 150
+      },
+      "seconds": 14.11
+    },
+    {
+      "access": "read",
+      "usage": {
+        "input_tokens": 33184,
+        "cached_input_tokens": 28029,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 1089,
+        "reasoning_output_tokens": 77
+      },
+      "seconds": 37.21
+    },
+    {
+      "access": "none",
+      "usage": {
+        "input_tokens": 9066,
+        "cached_input_tokens": 0,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 559,
+        "reasoning_output_tokens": 441
+      },
+      "seconds": 23.16
+    },
+    {
+      "access": "none",
+      "usage": {
+        "input_tokens": 9064,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 521,
+        "reasoning_output_tokens": 416
+      },
+      "seconds": 23.9
+    },
+    {
+      "access": "none",
+      "usage": {
+        "input_tokens": 9066,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 320,
+        "reasoning_output_tokens": 171
+      },
+      "seconds": 15.5
+    },
+    {
+      "access": "none",
+      "usage": {
+        "input_tokens": 9069,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 317,
+        "reasoning_output_tokens": 219
+      },
+      "seconds": 16.68
+    },
+    {
+      "access": "read",
+      "usage": {
+        "input_tokens": 34983,
+        "cached_input_tokens": 28982,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 1091,
+        "reasoning_output_tokens": 85
+      },
+      "seconds": 28.9
+    },
+    {
+      "access": "none",
+      "usage": {
+        "input_tokens": 11138,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 696,
+        "reasoning_output_tokens": 57
+      },
+      "seconds": 22.3
+    },
+    {
+      "access": "read",
+      "usage": {
+        "input_tokens": 41854,
+        "cached_input_tokens": 33813,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 2373,
+        "reasoning_output_tokens": 259
+      },
+      "seconds": 55.13
+    },
+    {
+      "access": "none",
+      "usage": {
+        "input_tokens": 9005,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 133,
+        "reasoning_output_tokens": 51
+      },
+      "seconds": 6.63
+    }
+  ],
+  "report": {
+    "status": "complete",
+    "usage": {
+      "calls": 14,
+      "retries": 0
+    },
+    "problem": "log.c (C). Help an operator following a busy service notice important events during a flood of routine log messages. Keep memory bounded and existing logging calls usable. Propose small, concrete features. No new dependencies.",
+    "ideas": [
+      {
+        "id": 8,
+        "round": 1,
+        "operator": "recombination",
+        "idea": {
+          "title": "Doublepluck",
+          "pitch": "On opt-in stderr, print routine repeats from the same source line at counts 1, 2, 4, 8… with skipped totals. Use one saturating counter and let every eligible WARN+ straight through."
+        },
+        "check": {
+          "id": 8,
+          "novelty": 3,
+          "usefulness": 5,
+          "feasibility": 5,
+          "crossing": null,
+          "grounded": true,
+          "file": "src/log.h",
+          "grounding": "Logging macros supply filename and line automatically. Exponential sampling and flood results are unverified.",
+          "feedback": "Key repeats by file and line. Preserve the routine streak across urgent events."
+        },
+        "critique": {
+          "id": 8,
+          "failure": "Alternating source lines reset the counter and defeat sampling.",
+          "check": "Alternate two INFO locations for 16 events. Count full lines printed."
+        },
+        "decision": {
+          "id": 8,
+          "novelty": 3,
+          "usefulness": 5,
+          "feasibility": 5,
+          "verdict": "keeper",
+          "reason": "Cuts 100,000 same-source events to 17 samples while retaining occasional updates.",
+          "file": "src/log.c",
+          "grounding": "log_log receives file and line and dispatches stderr separately. Sampling and predicted counts are unverified.",
+          "plain_title": "Sample repeated source lines at powers of two",
+          "plain_summary": "Add opt-in sampling inside log_log's eligible stderr branch. Track one bounded filename copy, line and saturating counter. Pass oversized filenames through. Print routine occurrences 1, 2, 4, 8 and onward with skipped totals. Reset on a different routine source. Flush eligible WARN and above immediately without resetting the streak. Leave callbacks and existing macros unchanged. Test 100,000 INFO calls from one line with interspersed alerts. Expect 17 routine samples and every eligible alert. Alternating two sources should expose the sampling limitation."
+        }
+      },
+      {
+        "id": 10,
+        "round": 2,
+        "operator": "inversion",
+        "idea": {
+          "title": "The Paper Shredder",
+          "pitch": "On opt-in stderr, shred every 1,024 eligible routine lines into one TRACE/DEBUG/INFO tally. Flush eligible WARN+ instantly. Use saturating counters and report leftover skips on the first eligible event after two quiet seconds."
+        },
+        "check": {
+          "id": 10,
+          "novelty": 2,
+          "usefulness": 5,
+          "feasibility": 5,
+          "crossing": null,
+          "grounded": true,
+          "file": "src/log.c",
+          "grounding": "The stderr branch checks eligibility before dispatch. Batch counters and timed summaries are proposed and unverified.",
+          "feedback": "Show how operators recover the final partial tally when traffic stops."
+        },
+        "critique": {
+          "id": 10,
+          "failure": "The final partial tally disappears when traffic stops permanently.",
+          "check": "Trace 1,023 INFO events followed by silence and shutdown. Identify what emits the tally."
+        },
+        "decision": {
+          "id": 10,
+          "novelty": 2,
+          "usefulness": 5,
+          "feasibility": 5,
+          "verdict": "keeper",
+          "reason": "Preserves exact routine volumes even when hundreds of sources alternate.",
+          "file": "src/log.c",
+          "grounding": "log_log checks stderr eligibility before independent callback dispatch. Aggregation and partial flushing are unverified.",
+          "plain_title": "Summarize routine events in batches of 1,024",
+          "plain_summary": "Add an opt-in stderr mode in log_log that replaces eligible routine messages with three severity counters. Print and clear each completed batch. Flush eligible WARN and above immediately without splitting batches. Report partial counts on the next eligible event after two idle seconds or through a new explicit summary flush function for shutdown. Respect quiet mode and clear pending counts when filtering changes. Keep callbacks and logging calls unchanged. Test 100,000 INFO events with mixed alerts and a final explicit flush. Expect 97 full summaries, one remainder of 672 and every eligible alert."
+        }
+      },
+      {
+        "id": 3,
+        "round": 1,
+        "operator": "cross-domain analogy",
+        "idea": {
+          "title": "Light Exposure Budget",
+          "pitch": "Borrow a museum’s fragile-print rule: give routine stderr messages one display slot per second, while every eligible WARN or higher goes straight on exhibit."
+        },
+        "check": {
+          "id": 3,
+          "novelty": 2,
+          "usefulness": 5,
+          "feasibility": 5,
+          "crossing": null,
+          "grounded": true,
+          "file": "src/log.c",
+          "grounding": "Stderr has an independent eligibility check and second-resolution time access. Sampling results are unverified.",
+          "feedback": "Specify second boundaries, clock rollback behavior and a skipped-event count."
+        },
+        "critique": {
+          "id": 3,
+          "failure": "A periodic heartbeat can claim every slot and hide all other routine events.",
+          "check": "Schedule a heartbeat first and a distinct INFO second for five consecutive seconds."
+        },
+        "decision": {
+          "id": 3,
+          "novelty": 2,
+          "usefulness": 5,
+          "feasibility": 5,
+          "verdict": "keeper",
+          "reason": "Bounds routine output across unrelated sources with minimal state, though periodic traffic can monopolize samples.",
+          "file": "src/log.c",
+          "grounding": "init_event reads time(NULL) and log_log independently filters stderr. Timed sampling and its results are unverified.",
+          "plain_title": "Limit routine stderr output to one event per second",
+          "plain_summary": "Add opt-in sampling inside log_log's eligible stderr branch. Store the last sampled wall-clock second and a saturating skipped count. Print the first eligible routine event in each new second with the previous skipped total. Restart sampling on clock rollback. Flush eligible WARN and above immediately without consuming a slot. Preserve callbacks and existing calls. Test five consecutive seconds with 20,000 INFO events each and interspersed alerts. Expect five routine samples and every eligible alert. Put a heartbeat first each second to verify the selection bias."
+        }
+      }
+    ],
+    "dose_mode": "adaptive",
+    "dose_paths": {
+      "inversion": [
+        {
+          "round": 1,
+          "dose": 2,
+          "steer": "hold — Report skipped totals on the next eligible event after a lull. Saturate the counter."
+        },
+        {
+          "round": 2,
+          "dose": 2,
+          "steer": "hold — Reset the peak after a lull so routine visibility recovers."
+        }
+      ],
+      "cross-domain analogy": [
+        {
+          "round": 1,
+          "dose": 2,
+          "steer": "hold — Retain only eligible metadata and expire stale context after each reveal."
+        },
+        {
+          "round": 2,
+          "dose": 2,
+          "steer": "hold — Specify bounded filename matching and what happens before the first alert."
+        }
+      ],
+      "constraint removal": [
+        {
+          "round": 1,
+          "dose": 2,
+          "steer": "trip more — Define safe truncation and prevent embedded newlines from breaking the single row."
+        },
+        {
+          "round": 2,
+          "dose": 3,
+          "steer": "hold — Reset the card periodically so saturation cannot silence routine updates forever."
+        }
+      ],
+      "recombination": [
+        {
+          "round": 1,
+          "dose": 2,
+          "steer": "hold — Key repeats by file and line. Preserve the routine streak across urgent events."
+        },
+        {
+          "round": 2,
+          "dose": 2,
+          "steer": "hold — Separate alerts from unfinished dot rows and reduce output for long streaks."
+        }
+      ]
+    },
+    "rounds_used": 2,
+    "bad_trips": [],
+    "brief": {
+      "fact_sheet": [
+        {
+          "file": "src/log.c",
+          "fact": "log_log dispatches to stderr first, then eligible callbacks. Every qualifying event gets through."
+        },
+        {
+          "file": "src/log.h",
+          "fact": "Six printf-style macros span TRACE through FATAL and capture source file and line automatically."
+        },
+        {
+          "file": "src/log.c",
+          "fact": "log_set_level and log_set_quiet control stderr independently of files and callbacks."
+        },
+        {
+          "file": "src/log.h",
+          "fact": "log_Event exposes severity, source location, time, format, arguments and callback data."
+        },
+        {
+          "file": "src/log.c",
+          "fact": "log_add_callback and log_add_fp share 32 fixed slots with individual severity thresholds."
+        },
+        {
+          "file": "src/log.c",
+          "fact": "Both built-in outputs flush every message. LOG_USE_COLOR adds severity colors to stderr."
+        },
+        {
+          "file": "src/log.c",
+          "fact": "An optional lock surrounds dispatch. Each destination receives a fresh variadic argument list."
+        },
+        {
+          "file": "src/log.c",
+          "fact": "No repeat suppression, rate limiting, event history or flood summaries exist."
+        },
+        {
+          "file": "README.md",
+          "fact": "The library targets C99 and ships as two source files. The repo contains usage examples but no test suite."
+        }
+      ],
+      "goal": "Propose small, concrete features that help operators spot important events amid routine log floods.",
+      "constraints": "Keep memory bounded, preserve existing logging calls and add no dependencies. Assumption: WARN and above deserve immediate visibility, with stderr as the primary operator view.",
+      "success": "Feed 100,000 repetitive INFO events interspersed with WARN, ERROR and FATAL events. Demonstrate visibly reduced routine noise, immediate visibility of every eligible important event, fixed memory bounds and unchanged existing call sites.",
+      "boundaries": [
+        "Proposal only. Do not change files or run project code.",
+        "Read only repository files. No network access.",
+        "No specific repository files are excluded.",
+        "Preserve existing logging macros and public API compatibility.",
+        "No new dependencies or unbounded buffers, queues or tracking tables.",
+        "Respect configured severity thresholds and quiet mode.",
+        "Keep scope to small logging features.",
+        "Treat trip language as metaphor and doses as instruction intensity only.",
+        "Exclude personal details, credentials and absolute paths.",
+        "Keep private data private. Never run proposed code."
+      ],
+      "starting_doses": {
+        "inversion": 2,
+        "cross-domain analogy": 2,
+        "constraint removal": 2,
+        "recombination": 2
+      }
+    },
+    "stop_reason": "novel_keeper",
+    "wildcard": {
+      "id": 13,
+      "round": 2,
+      "operator": "constraint removal",
+      "idea": {
+        "title": "The Punch Card",
+        "pitch": "Opt in to a 256-bit stderr card. Each eligible routine source hashes to one hole and prints only on first punch. Cap previews at 48 printable ASCII columns, replacing controls and non-ASCII bytes with dots and reserving three columns for ... on overflow. Collisions hide routine lines. Eligible WARN+ flush immediately."
+      },
+      "check": {
+        "id": 13,
+        "novelty": 4,
+        "usefulness": 4,
+        "feasibility": 4,
+        "crossing": null,
+        "grounded": true,
+        "file": "src/log.c",
+        "grounding": "Stderr formatting receives source locations and variadic arguments. Hashing and bounded sanitized previews are proposed and unverified.",
+        "feedback": "Reset the card periodically so saturation cannot silence routine updates forever."
+      },
+      "critique": {
+        "id": 13,
+        "failure": "Without a reset, a saturated card permanently hides even new routine sources.",
+        "check": "Start with all 256 bits set. Trace an unseen INFO location and check for any recovery path."
+      },
+      "decision": {
+        "id": 13,
+        "novelty": 4,
+        "usefulness": 4,
+        "feasibility": 4,
+        "verdict": "wildcard",
+        "reason": "A 32-byte bitmap favors source diversity. Reset every 4,096 routine events to recover from saturation. Collisions still hide distinct sources.",
+        "file": "src/log.c",
+        "grounding": "The stderr formatter receives source coordinates and variadic arguments. Hashing, preview sanitization and reset behavior are unverified."
+      }
+    },
+    "graveyard": [
+      {
+        "id": 2,
+        "round": 1,
+        "operator": "inversion",
+        "idea": {
+          "title": "The Noise Fuse",
+          "pitch": "Eight routine stderr lines in one second trip a mute until a two-second lull. Count skipped lines, report on recovery and flush eligible WARN+ immediately."
+        },
+        "check": {
+          "id": 2,
+          "novelty": 3,
+          "usefulness": 5,
+          "feasibility": 4,
+          "crossing": null,
+          "grounded": true,
+          "file": "src/log.c",
+          "grounding": "Dispatch checks stderr eligibility and uses time(NULL). Fuse behavior and recovery timing are unverified.",
+          "feedback": "Report skipped totals on the next eligible event after a lull. Saturate the counter."
+        },
+        "critique": {
+          "id": 2,
+          "failure": "A burst across a clock boundary can evade the fuse.",
+          "check": "Place seven INFO events on each side of a second boundary. Count visible lines."
+        },
+        "decision": {
+          "id": 2,
+          "novelty": 3,
+          "usefulness": 4,
+          "feasibility": 4,
+          "verdict": "kill",
+          "reason": "Second boundaries can split a burst below the trigger, and sustained traffic can postpone recovery indefinitely.",
+          "file": "src/log.c",
+          "grounding": "init_event reads wall-clock time. Burst detection and recovery behavior are unverified."
+        }
+      },
+      {
+        "id": 4,
+        "round": 1,
+        "operator": "cross-domain analogy",
+        "idea": {
+          "title": "The Verso Label",
+          "pitch": "Keep routine stderr messages backstage in one fixed-size record; print each eligible WARN or higher immediately, then reveal the preceding routine event’s severity and source line like an inscription on the back of a painting."
+        },
+        "check": {
+          "id": 4,
+          "novelty": 4,
+          "usefulness": 4,
+          "feasibility": 5,
+          "crossing": null,
+          "grounded": true,
+          "file": "src/log.h",
+          "grounding": "log_Event exposes severity, filename and line. Retained context and its diagnostic value are unverified.",
+          "feedback": "Retain only eligible metadata and expire stale context after each reveal."
+        },
+        "critique": {
+          "id": 4,
+          "failure": "Unrelated traffic overwrites useful context just before an alert.",
+          "check": "Trace a relevant INFO, an unrelated heartbeat and a WARN. Inspect the revealed source."
+        },
+        "decision": {
+          "id": 4,
+          "novelty": 4,
+          "usefulness": 3,
+          "feasibility": 5,
+          "verdict": "kill",
+          "reason": "One unrelated heartbeat can replace the only useful context before an alert.",
+          "file": "src/log.h",
+          "grounding": "log_Event exposes severity, file and line. Retained context and diagnostic relevance are unverified."
+        }
+      },
+      {
+        "id": 5,
+        "round": 1,
+        "operator": "constraint removal",
+        "idea": {
+          "title": "The Vanishing Line",
+          "pitch": "On opted-in terminals, overwrite one fixed-width stderr row with routine updates. Eligible WARN+ events erase it and print immediately in full."
+        },
+        "check": {
+          "id": 5,
+          "novelty": 1,
+          "usefulness": 4,
+          "feasibility": 4,
+          "crossing": null,
+          "grounded": true,
+          "file": "src/log.c",
+          "grounding": "Stderr formatting already supports optional ANSI colors and immediate flushing. Row erasure behavior is unverified.",
+          "feedback": "Define safe truncation and prevent embedded newlines from breaking the single row."
+        },
+        "critique": {
+          "id": 5,
+          "failure": "A narrow terminal wraps the live row and leaves fragments above alerts.",
+          "check": "Model an 80-column update on a 40-column terminal followed by ERROR. Check for leftover rows."
+        },
+        "decision": {
+          "id": 5,
+          "novelty": 2,
+          "usefulness": 3,
+          "feasibility": 3,
+          "verdict": "kill",
+          "reason": "duplicate of #7",
+          "file": "src/log.c",
+          "grounding": "Optional ANSI severity colors exist. Terminal width handling and row erasure are unverified."
+        }
+      },
+      {
+        "id": 6,
+        "round": 1,
+        "operator": "constraint removal",
+        "idea": {
+          "title": "Silence Opens the Gate",
+          "pitch": "Print one eligible routine stderr event, then let each routine arrival restart a two-second silence timer. Eligible WARN+ events bypass the gate immediately."
+        },
+        "check": {
+          "id": 6,
+          "novelty": 2,
+          "usefulness": 4,
+          "feasibility": 5,
+          "crossing": null,
+          "grounded": true,
+          "file": "src/log.c",
+          "grounding": "Dispatch separates stderr from callbacks and reads wall-clock time. Silence gating is unverified.",
+          "feedback": "Expose suppressed volume so sustained floods cannot disappear indefinitely."
+        },
+        "critique": {
+          "id": 6,
+          "failure": "Steady traffic hides every routine event after the first indefinitely.",
+          "check": "Trace one INFO per second for a minute. Count visible events and suppression reports."
+        },
+        "decision": {
+          "id": 6,
+          "novelty": 2,
+          "usefulness": 3,
+          "feasibility": 5,
+          "verdict": "kill",
+          "reason": "duplicate of #2",
+          "file": "src/log.c",
+          "grounding": "Stderr has an independent eligibility check. Silence-based suppression is unverified."
+        }
+      },
+      {
+        "id": 7,
+        "round": 1,
+        "operator": "recombination",
+        "idea": {
+          "title": "Scrollpark",
+          "pitch": "On opt-in terminal stderr, overwrite one fixed-width row with the latest routine event and a running count. Clear it and print every eligible WARN+ immediately."
+        },
+        "check": {
+          "id": 7,
+          "novelty": 2,
+          "usefulness": 4,
+          "feasibility": 4,
+          "crossing": null,
+          "grounded": true,
+          "file": "src/log.c",
+          "grounding": "Stderr has dedicated formatting and per-event flushing. Live row updates and counter behavior are unverified.",
+          "feedback": "Throttle redraws, saturate the count and define when it resets."
+        },
+        "critique": {
+          "id": 7,
+          "failure": "Redrawing and flushing every event keeps stderr busy enough to delay alerts.",
+          "check": "Count planned redraws and flushes for 100,000 INFO events followed by WARN."
+        },
+        "decision": {
+          "id": 7,
+          "novelty": 3,
+          "usefulness": 4,
+          "feasibility": 3,
+          "verdict": "kill",
+          "reason": "Per-event redraws preserve the output bottleneck, and narrow terminals can leave wrapped fragments.",
+          "file": "src/log.c",
+          "grounding": "stdout_callback formats and flushes every dispatched event. Redraw throttling and terminal behavior are unverified."
+        }
+      },
+      {
+        "id": 9,
+        "round": 2,
+        "operator": "inversion",
+        "idea": {
+          "title": "Stuck Volume Knob",
+          "pitch": "On opt-in stderr, print only rising routine severity highs between alerts. Flush every eligible WARN+ instantly and reset the high. Report the saturating skipped count on the first eligible event after two quiet seconds."
+        },
+        "check": {
+          "id": 9,
+          "novelty": 4,
+          "usefulness": 4,
+          "feasibility": 5,
+          "crossing": null,
+          "grounded": true,
+          "file": "src/log.c",
+          "grounding": "Severity filtering, timestamps and immediate stderr flushing exist. Peak tracking and recovery reports are proposed and unverified.",
+          "feedback": "Reset the peak after a lull so routine visibility recovers."
+        },
+        "critique": {
+          "id": 9,
+          "failure": "An early INFO peak can suppress routine output even after a long lull.",
+          "check": "Trace INFO, three quiet seconds and another INFO. Check whether the second message appears."
+        },
+        "decision": {
+          "id": 9,
+          "novelty": 4,
+          "usefulness": 3,
+          "feasibility": 5,
+          "verdict": "kill",
+          "reason": "An early INFO suppresses every subsequent routine update until an alert or lull resets the peak.",
+          "file": "src/log.c",
+          "grounding": "Severity filtering and immediate stderr flushing exist. Peak tracking and recovery are unverified."
+        }
+      },
+      {
+        "id": 11,
+        "round": 2,
+        "operator": "cross-domain analogy",
+        "idea": {
+          "title": "The Group Label",
+          "pitch": "Give every 1,024 eligible routine stderr events one shared label tallying TRACE, DEBUG and INFO. Flush every eligible WARN+ immediately, then exhibit and clear any partial tally."
+        },
+        "check": {
+          "id": 11,
+          "novelty": 2,
+          "usefulness": 5,
+          "feasibility": 5,
+          "crossing": null,
+          "grounded": true,
+          "file": "src/log.c",
+          "grounding": "Eligible stderr messages flush individually before callbacks. Alert-triggered partial tallies are proposed and unverified.",
+          "feedback": "Make aggregation opt-in and explicitly replace routine lines with tallies."
+        },
+        "critique": {
+          "id": 11,
+          "failure": "Frequent alerts turn partial tallies into one extra line per alert.",
+          "check": "Alternate INFO and WARN for ten pairs. Compare stderr line counts with ordinary logging."
+        },
+        "decision": {
+          "id": 11,
+          "novelty": 2,
+          "usefulness": 4,
+          "feasibility": 5,
+          "verdict": "kill",
+          "reason": "duplicate of #10",
+          "file": "src/log.c",
+          "grounding": "Stderr dispatch precedes callbacks. Alert-triggered partial summaries are unverified."
+        }
+      },
+      {
+        "id": 12,
+        "round": 2,
+        "operator": "cross-domain analogy",
+        "idea": {
+          "title": "The Loan Ticket",
+          "pitch": "Flush each eligible WARN+ immediately and issue its source file a single ticket to exhibit the next eligible routine stderr line. Keep one ticket, expiring on use, replacement or 32 eligible events."
+        },
+        "check": {
+          "id": 12,
+          "novelty": 5,
+          "usefulness": 4,
+          "feasibility": 4,
+          "crossing": null,
+          "grounded": true,
+          "file": "src/log.h",
+          "grounding": "Events expose source filenames and severity. Ticket matching, expiry and filename retention are proposed and unverified.",
+          "feedback": "Specify bounded filename matching and what happens before the first alert."
+        },
+        "critique": {
+          "id": 12,
+          "failure": "A second alert replaces the first file's ticket before its recovery message arrives.",
+          "check": "Trace WARN from file A, ERROR from file B and recovery INFO from file A."
+        },
+        "decision": {
+          "id": 12,
+          "novelty": 5,
+          "usefulness": 3,
+          "feasibility": 4,
+          "verdict": "kill",
+          "reason": "A second alert cancels the first source's recovery opportunity, and shared filenames offer weak correlation.",
+          "file": "src/log.h",
+          "grounding": "Events expose filename and severity. Recovery matching and expiration are unverified."
+        }
+      },
+      {
+        "id": 14,
+        "round": 2,
+        "operator": "constraint removal",
+        "idea": {
+          "title": "The Seismograph",
+          "pitch": "Opt in to read stderr in strips. Every 32 eligible routine events become one glyph for their highest severity. Print 32 glyphs per line from a fixed buffer, so message text can’t break the row. Every eligible WARN+ prints and flushes immediately, even mid-strip."
+        },
+        "check": {
+          "id": 14,
+          "novelty": 5,
+          "usefulness": 4,
+          "feasibility": 4,
+          "crossing": null,
+          "grounded": true,
+          "file": "src/log.c",
+          "grounding": "Ordered severity labels and immediate stderr flushing exist. Glyph aggregation and mid-strip handling are proposed and unverified.",
+          "feedback": "Define the glyph legend and preserve alert ordering across partial strips."
+        },
+        "critique": {
+          "id": 14,
+          "failure": "Buffered glyphs can appear after an alert and reverse the apparent event order.",
+          "check": "Trace 32 INFO events, one WARN and 992 DEBUG events. Locate the INFO glyph relative to WARN."
+        },
+        "decision": {
+          "id": 14,
+          "novelty": 4,
+          "usefulness": 3,
+          "feasibility": 4,
+          "verdict": "kill",
+          "reason": "duplicate of #10",
+          "file": "src/log.c",
+          "grounding": "Severity labels and immediate flushing exist. Buffered severity summaries and their ordering are unverified."
+        }
+      },
+      {
+        "id": 15,
+        "round": 2,
+        "operator": "recombination",
+        "idea": {
+          "title": "Dotstitch",
+          "pitch": "On opt-in stderr, print the first routine line, then stitch same-file-and-line repeats into rows of 64 dots. Flush eligible WARN+ immediately without breaking the streak."
+        },
+        "check": {
+          "id": 15,
+          "novelty": 3,
+          "usefulness": 3,
+          "feasibility": 5,
+          "crossing": null,
+          "grounded": true,
+          "file": "src/log.h",
+          "grounding": "Logging macros capture file and line automatically. Repeat detection and dot rendering are proposed and unverified.",
+          "feedback": "Separate alerts from unfinished dot rows and reduce output for long streaks."
+        },
+        "critique": {
+          "id": 15,
+          "failure": "Long streaks still scroll alerts offscreen under thousands of dot rows.",
+          "check": "Calculate the rows produced by 100,000 identical INFO events after one ERROR."
+        },
+        "decision": {
+          "id": 15,
+          "novelty": 3,
+          "usefulness": 3,
+          "feasibility": 5,
+          "verdict": "kill",
+          "reason": "duplicate of #8",
+          "file": "src/log.h",
+          "grounding": "Logging macros capture source file and line. Repeat detection and dot rendering are unverified."
+        }
+      },
+      {
+        "id": 16,
+        "round": 2,
+        "operator": "recombination",
+        "idea": {
+          "title": "Peakpluck",
+          "pitch": "On opt-in stderr, print the first routine event per file-and-line streak, then only new severity highs. Keep one source key and peak. Flush eligible WARN+ immediately without changing either."
+        },
+        "check": {
+          "id": 16,
+          "novelty": 3,
+          "usefulness": 5,
+          "feasibility": 5,
+          "crossing": null,
+          "grounded": true,
+          "file": "src/log.h",
+          "grounding": "Events carry source locations and ordered severity levels. Streak tracking and peak suppression are proposed and unverified.",
+          "feedback": "Add a bounded skipped count and address alternating routine sources."
+        },
+        "critique": {
+          "id": 16,
+          "failure": "A changing INFO value at one source stays invisible after the first sample.",
+          "check": "Trace three INFO calls from one line with queue depths 1, 100 and 10,000. Check which values survive."
+        },
+        "decision": {
+          "id": 16,
+          "novelty": 3,
+          "usefulness": 3,
+          "feasibility": 5,
+          "verdict": "kill",
+          "reason": "duplicate of #9",
+          "file": "src/log.h",
+          "grounding": "Events carry source coordinates and ordered severity levels. Source-specific peak suppression is unverified."
+        }
+      },
+      {
+        "id": 1,
+        "round": 1,
+        "operator": "inversion",
+        "idea": {
+          "title": "Vanishing Ink",
+          "pitch": "Let routine messages overwrite one fixed-width stderr row. Every eligible WARN+ steals the row, prints permanently and flushes immediately."
+        },
+        "check": {
+          "id": 1,
+          "novelty": 2,
+          "usefulness": 3,
+          "feasibility": 3,
+          "crossing": null,
+          "grounded": false,
+          "file": "src/log.c",
+          "grounding": "Stderr writes and flushes each event. Reliable row replacement on arbitrary stderr destinations is unverified.",
+          "feedback": "Require terminal opt-in and handle wrapping, control characters and redirected output."
+        },
+        "decision": {
+          "id": 1,
+          "novelty": 2,
+          "usefulness": 3,
+          "feasibility": 3,
+          "file": "src/log.c",
+          "grounding": "Stderr writes and flushes each event. Reliable row replacement on arbitrary stderr destinations is unverified.",
+          "verdict": "kill",
+          "reason": "Unverified premise."
+        }
+      }
+    ],
+    "integration": {
+      "experiment": "Alternate two INFO source lines for 16 calls. Insert one WARN midway. Fail if stderr prints more than 8 INFO lines or delays the WARN. The single-counter design predicts 16 INFO lines.",
+      "first_step": "Add a dependency-free C99 regression fixture with two alternating INFO call sites, one WARN and captured stderr. Assert the failure threshold before implementing sampling."
+    }
+  },
+  "ideas": [
+    {
+      "title": "Sample repeated source lines at powers of two",
+      "pitch": "Add opt-in sampling inside log_log's eligible stderr branch. Track one bounded filename copy, line and saturating counter. Pass oversized filenames through. Print routine occurrences 1, 2, 4, 8 and onward with skipped totals. Reset on a different routine source. Flush eligible WARN and above immediately without resetting the streak. Leave callbacks and existing macros unchanged. Test 100,000 INFO calls from one line with interspersed alerts. Expect 17 routine samples and every eligible alert. Alternating two sources should expose the sampling limitation."
+    },
+    {
+      "title": "Summarize routine events in batches of 1,024",
+      "pitch": "Add an opt-in stderr mode in log_log that replaces eligible routine messages with three severity counters. Print and clear each completed batch. Flush eligible WARN and above immediately without splitting batches. Report partial counts on the next eligible event after two idle seconds or through a new explicit summary flush function for shutdown. Respect quiet mode and clear pending counts when filtering changes. Keep callbacks and logging calls unchanged. Test 100,000 INFO events with mixed alerts and a final explicit flush. Expect 97 full summaries, one remainder of 672 and every eligible alert."
+    },
+    {
+      "title": "Limit routine stderr output to one event per second",
+      "pitch": "Add opt-in sampling inside log_log's eligible stderr branch. Store the last sampled wall-clock second and a saturating skipped count. Print the first eligible routine event in each new second with the previous skipped total. Restart sampling on clock rollback. Flush eligible WARN and above immediately without consuming a slot. Preserve callbacks and existing calls. Test five consecutive seconds with 20,000 INFO events each and interspersed alerts. Expect five routine samples and every eligible alert. Put a heartbeat first each second to verify the selection bias."
+    }
+  ]
+}

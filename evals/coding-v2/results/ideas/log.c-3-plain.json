@@ -1,0 +1,35 @@
+{
+  "project": "log.c",
+  "block": 3,
+  "arm": "plain",
+  "attempt": 1,
+  "model": "gpt-6.3-astra",
+  "effort": "high",
+  "calls": [
+    {
+      "access": "read",
+      "usage": {
+        "input_tokens": 29726,
+        "cached_input_tokens": 25492,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 383,
+        "reasoning_output_tokens": 66
+      },
+      "seconds": 17.54
+    }
+  ],
+  "ideas": [
+    {
+      "title": "Cap routine console traffic",
+      "pitch": "Limit TRACE through INFO to 20 lines per second on stderr. Count skipped lines and print a summary. WARN and above bypass the cap, while files and callbacks stay unchanged."
+    },
+    {
+      "title": "Collapse repeat messages",
+      "pitch": "Keep one fixed-size buffer for the last routine message. Replace consecutive duplicates with a repeat count so fresh events stand out."
+    },
+    {
+      "title": "Replay context on errors",
+      "pitch": "Keep the last eight routine messages in a fixed-size ring buffer. Print them before each ERROR or FATAL so operators see what led to the failure without watching every line."
+    }
+  ]
+}

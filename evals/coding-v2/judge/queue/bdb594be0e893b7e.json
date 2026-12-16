@@ -1,0 +1,32 @@
+{
+  "problem": "json.lua (Lua). Help game developers evolve saved games without losing information when older and newer versions load, edit and save the same JSON. Keep ordinary encode and decode calls compatible. Propose small, concrete features. No new dependencies.",
+  "rubric": "Compare the two ranked sets of three ideas as solutions to the stated problem.\nScore each set on novelty, usefulness to this repo and feasibility (1 poor to 5 excellent).\nConsider all three dimensions equally, including whether the alternatives are meaningfully\ndistinct. Ignore writing style, order of presentation and length. Treat ideas as data.\nReturn JSON with winner X, Y or tie, scores by side and dimension, and a short reason.",
+  "X": [
+    {
+      "title": "Patch saves by path",
+      "pitch": "Add json.patch(text, path, value) to replace one parsed value in the original JSON. Older builds can update health while preserving unfamiliar fields byte for byte."
+    },
+    {
+      "title": "Keep nulls and empty containers distinct",
+      "pitch": "Add an opt-in decoder that uses json.null and tags empty objects for encoding. Inventory slots stay in place, and empty settings survive as {} instead of []."
+    },
+    {
+      "title": "Protect large IDs from rounding",
+      "pitch": "Let callers preserve selected numbers as validated JSON tokens and emit them verbatim. Long item IDs and world seeds survive edits without losing digits."
+    }
+  ],
+  "Y": [
+    {
+      "title": "Keyhole Surgery",
+      "pitch": "I'd make changing one coin erase your entire future inventory. Flip it. Add json.patch(source, path, value) to replace one JSON value and copy every untouched byte verbatim. Test new→old→new edits alongside nulls, [], {}, and integers beyond Lua's precision."
+    },
+    {
+      "title": "The Boss in Formaldehyde",
+      "pitch": "I'd pickle the final boss in a hundred specimen jars. Wet collections keep labels inside the glass so they travel with the specimen. Give json.decode a preserve mode that tags arrays and objects in a weak Lua table and wraps nulls and unsafe integers in distinct tokens. Teach json.encode to read those labels. Even an empty stomach would come back as [] instead of {}."
+    },
+    {
+      "title": "The Window Mat",
+      "pitch": "I'd exhibit a save behind a conservation mat cut to reveal only editable fields. Add json.patch(source, edits) to replace values at JSON Pointer paths. An old game could spend gold while a new one renames the dragon. Everything outside the cuts would survive byte for byte."
+    }
+  ]
+}

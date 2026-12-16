@@ -1,0 +1,35 @@
+{
+  "project": "json.lua",
+  "block": 3,
+  "arm": "microdose",
+  "attempt": 1,
+  "model": "gpt-6.3-astra",
+  "effort": "high",
+  "calls": [
+    {
+      "access": "read",
+      "usage": {
+        "input_tokens": 46517,
+        "cached_input_tokens": 38947,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 345,
+        "reasoning_output_tokens": 34
+      },
+      "seconds": 18.51
+    }
+  ],
+  "ideas": [
+    {
+      "title": "Edit one field, preserve the rest",
+      "pitch": "Add json.replace(text, path, value). Use parser offsets to splice in the encoded value, keeping unfamiliar fields and large IDs byte-for-byte intact."
+    },
+    {
+      "title": "Keep empty inventory slots",
+      "pitch": "Add opt-in decoding with a json.null sentinel that encodes back to null. Preserve array positions and distinguish cleared fields from missing ones."
+    },
+    {
+      "title": "Remember empty object shapes",
+      "pitch": "Tag decoded objects in an opt-in mode. Let the encoder recognize the tag so empty quest maps survive as {} instead of becoming []."
+    }
+  ]
+}

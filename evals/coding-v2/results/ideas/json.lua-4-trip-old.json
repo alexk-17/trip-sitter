@@ -1,0 +1,197 @@
+{
+  "project": "json.lua",
+  "block": 4,
+  "arm": "trip-old",
+  "attempt": 1,
+  "model": "gpt-6.3-astra",
+  "effort": "high",
+  "calls": [
+    {
+      "access": "none",
+      "usage": {
+        "input_tokens": 8040,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 154,
+        "reasoning_output_tokens": 25
+      },
+      "seconds": 8.02
+    },
+    {
+      "access": "none",
+      "usage": {
+        "input_tokens": 8190,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 484,
+        "reasoning_output_tokens": 308
+      },
+      "seconds": 24.99
+    },
+    {
+      "access": "none",
+      "usage": {
+        "input_tokens": 8195,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 388,
+        "reasoning_output_tokens": 232
+      },
+      "seconds": 20.62
+    },
+    {
+      "access": "none",
+      "usage": {
+        "input_tokens": 8545,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 351,
+        "reasoning_output_tokens": 141
+      },
+      "seconds": 14.48
+    },
+    {
+      "access": "read",
+      "usage": {
+        "input_tokens": 70468,
+        "cached_input_tokens": 53335,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 761,
+        "reasoning_output_tokens": 33
+      },
+      "seconds": 29.68
+    },
+    {
+      "access": "none",
+      "usage": {
+        "input_tokens": 8393,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 147,
+        "reasoning_output_tokens": 41
+      },
+      "seconds": 7.82
+    }
+  ],
+  "report": {
+    "status": "complete",
+    "problem": "json.lua (Lua). Help game developers evolve saved games without losing information when older and newer versions load, edit and save the same JSON. Keep ordinary encode and decode calls compatible. Propose small, concrete features. No new dependencies.",
+    "ideas": [
+      {
+        "id": 1,
+        "operator": "inversion",
+        "idea": {
+          "title": "The Null Resurrection",
+          "pitch": "I erase your boss's null respawn timer. Missing means instant. Enjoy fighting him forever. Give json.decode(text, {preserve=true}) a json.null sentinel and private array/object markers. Teach encode to honor them, even for empty tables. Leave ordinary calls untouched."
+        },
+        "critique": {
+          "id": 1,
+          "failure": "The encoder treats json.null as an empty table and writes [] instead of null.",
+          "check": "Preserve-decode [null,1,null], edit 1 to 2, and assert the output is [null,2,null]."
+        },
+        "decision": {
+          "id": 1,
+          "novelty": 3,
+          "usefulness": 5,
+          "feasibility": 5,
+          "verdict": "keeper",
+          "reason": "Fixes both structural losses with minimal API change. Check sentinel identity before encoding tables.",
+          "file": "json.lua",
+          "grounding": "Null decodes to nil and empty tables encode as []. Preserve mode, compatibility and overhead are unverified."
+        }
+      },
+      {
+        "id": 2,
+        "operator": "inversion",
+        "idea": {
+          "title": "Save File Taxidermy",
+          "pitch": "I embalm your entire save and let you move one coin. Make that a feature. Add json.edit(text, {'hero','gold'}, callback). Let the callback edit the decoded tree in place, then splice only the selected value into the original JSON. Every unknown field survives byte for byte. Test both proposals with cross-version saves and bench the overhead. No dependencies."
+        },
+        "critique": {
+          "id": 2,
+          "failure": "The splice locator misses escaped keys that decode to the requested path.",
+          "check": "Edit hero.gold in {\"hero\":{\"\\u0067old\":1}} and verify only the digit changes."
+        },
+        "decision": {
+          "id": 2,
+          "novelty": 5,
+          "usefulness": 5,
+          "feasibility": 3,
+          "verdict": "wildcard",
+          "reason": "A targeted splice could preserve untouched numbers exactly. Match decoded keys and restrict edits to the selected value.",
+          "file": "json.lua",
+          "grounding": "The parser decodes escaped keys and returns token end positions. Path tracking, byte preservation and overhead are unverified."
+        }
+      },
+      {
+        "id": 3,
+        "operator": "cross-domain analogy",
+        "idea": {
+          "title": "The Loan Condition Report",
+          "pitch": "Exhibit a save on loan between two game versions. Borrow the registrar’s condition report. Opt-in json.decode(text, {preserve=true}) gives null a sentinel and tags arrays and objects with metatables. Edit HP in place. json.encode honors the tags and carries unknown fields home intact."
+        },
+        "critique": {
+          "id": 3,
+          "failure": "Re-encoding rounds an unknown high-precision number despite preserving every table tag.",
+          "check": "Edit HP beside 1.2345678901234567 and compare the unknown number before and after the round trip."
+        },
+        "decision": {
+          "id": 3,
+          "novelty": 2,
+          "usefulness": 4,
+          "feasibility": 5,
+          "verdict": "kill",
+          "reason": "Duplicates the keeper's mechanism and overpromises preservation of unknown numbers.",
+          "file": "json.lua",
+          "grounding": "Numbers pass through tonumber and encode with %.14g. Metatable support and lossless numeric round trips are unverified."
+        }
+      },
+      {
+        "id": 4,
+        "operator": "cross-domain analogy",
+        "idea": {
+          "title": "The Flayed Save",
+          "pitch": "Hang a boss’s original JSON skin beside its playable skeleton. Borrow the conservator’s trick of painting repairs on a removable overlay. json.lend(text) would return a tree and a patch closure. Edit HP in place, then call patch('boss','hp') to replace just that value in the original text. Even the whitespace survives elsewhere."
+        },
+        "critique": {
+          "id": 4,
+          "failure": "A second patch starts from the original text and silently undoes the first edit.",
+          "check": "Patch boss.hp, then boss.gold using the same closure. Decode the second result and verify both edits survive."
+        },
+        "decision": {
+          "id": 4,
+          "novelty": 4,
+          "usefulness": 4,
+          "feasibility": 2,
+          "verdict": "kill",
+          "reason": "A reusable patch closure adds offset bookkeeping and risks undoing earlier edits.",
+          "file": "json.lua",
+          "grounding": "Decode returns only the parsed value and retains no source spans. Cumulative patch behavior and whitespace preservation are unverified."
+        }
+      }
+    ],
+    "brief": {
+      "goal": "Propose small json.lua features that preserve save data across game versions. Explore opt-in JSON null and array/object markers plus edits that retain unknown fields.",
+      "constraints": "Keep ordinary encode and decode calls compatible. Add no dependencies. Assume games edit the decoded tree in place. Scope proposals to json.lua, README.md and test. Use bench to check overhead.",
+      "success": "A newer game saves unknown fields, nulls, empty arrays and empty objects. An older game edits one known field and resaves. The newer game reads the edit with every other value and JSON type intact. Existing tests still pass."
+    },
+    "integration": {
+      "experiment": "Decode [null,1,null,{\"future\":[[],{}]}] with preserve=true, set index 2 to 2, then encode. Fail on any difference from [null,2,null,{\"future\":[[],{}]}] or any existing test regression. Compare default-call overhead with bench.",
+      "first_step": "Add a failing round-trip test for [null,1,null] → [null,2,null]. Implement json.null and check its identity before encoding tables."
+    }
+  },
+  "ideas": [
+    {
+      "title": "The Null Resurrection",
+      "pitch": "I erase your boss's null respawn timer. Missing means instant. Enjoy fighting him forever. Give json.decode(text, {preserve=true}) a json.null sentinel and private array/object markers. Teach encode to honor them, even for empty tables. Leave ordinary calls untouched."
+    },
+    {
+      "title": "Save File Taxidermy",
+      "pitch": "I embalm your entire save and let you move one coin. Make that a feature. Add json.edit(text, {'hero','gold'}, callback). Let the callback edit the decoded tree in place, then splice only the selected value into the original JSON. Every unknown field survives byte for byte. Test both proposals with cross-version saves and bench the overhead. No dependencies."
+    },
+    {
+      "title": "The Loan Condition Report",
+      "pitch": "Exhibit a save on loan between two game versions. Borrow the registrar’s condition report. Opt-in json.decode(text, {preserve=true}) gives null a sentinel and tags arrays and objects with metatables. Edit HP in place. json.encode honors the tags and carries unknown fields home intact."
+    }
+  ]
+}

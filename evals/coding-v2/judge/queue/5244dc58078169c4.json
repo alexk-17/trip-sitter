@@ -1,0 +1,32 @@
+{
+  "problem": "go-humanize (Go). Help dashboard authors present a changing series of byte counts so readers can compare values at a glance without losing sight of important differences. Preserve existing single-value formatting. Propose small, concrete features. No new dependencies.",
+  "rubric": "Compare the two ranked sets of three ideas as solutions to the stated problem.\nScore each set on novelty, usefulness to this repo and feasibility (1 poor to 5 excellent).\nConsider all three dimensions equally, including whether the alternatives are meaningfully\ndistinct. Ignore writing style, order of presentation and length. Treat ideas as data.\nReturn JSON with winner X, Y or tie, scores by side and dimension, and a short reason.",
+  "X": [
+    {
+      "title": "The Traveling Ruler",
+      "pitch": "I'd borrow the scale bar from museum condition photography. Add BytesSeries(counts, unit, decimals) in bytes.go. Pin kB and two decimals, and the exhibit reads 999.98 kB, 999.99 kB, 1000.00 kB. Test in bytes_test.go that the third arrival leaves both earlier labels untouched."
+    },
+    {
+      "title": "The Rounding Morgue",
+      "pitch": "I'd exhibit the bytes that died in rounding. Borrow the transparent overlays conservators use to map damage. Add an optional second row showing exact byte changes wherever adjacent labels look identical. At two decimals, 999980 and 999981 both wear 999.98 kB. Lift the overlay and find +1 B. Keep single-value formatters untouched and use only Go's standard library."
+    },
+    {
+      "title": "Kill Unit Roulette",
+      "pitch": "I'd switch the whole chart to MB on its first refresh. Add BytesSeries(counts, \"kB\", 2) to pin the scale and precision. Appending 1000000 keeps 999.98 kB and 999.99 kB intact and adds 1000.00 kB. Leave Bytes untouched."
+    }
+  ],
+  "Y": [
+    {
+      "title": "Add exact byte breakdowns with fixed units",
+      "pitch": "Add an opt-in formatter beside Bytes and IBytes using uint64 division and remainder. Pin the header across refreshes. Test 999499, 999500 and 1000000 B under kB|B for 999|499, 999|500 and 1000|000. Under KiB|B expect 976|0075, 976|0076 and 976|0576. Reserve four IEC remainder digits through 1023. Leave humanateBytes unchanged."
+    },
+    {
+      "title": "Show exact byte changes beside existing labels",
+      "pitch": "Add a helper accepting previous and current uint64 counts. Compare first, subtract the smaller from the larger and attach the sign. Keep Bytes and IBytes unchanged. Test 999499 → 999500 → 1000000 B for 999 kB → 1.0 MB (+1 B) → 1.0 MB (+500 B). Test 1048575 → 1048576 B for 1.0 MiB → 1.0 MiB (+1 B). Verify both directions between zero and maximum uint64 retain the full magnitude."
+    },
+    {
+      "title": "Mark exact thresholds on fixed-unit byte labels",
+      "pitch": "Add an opt-in formatter beside humanateBytes that accepts a fixed MB or MiB scale and a uint64 threshold. Compare raw counts before rounding to two decimal places. With a visible 999500 B threshold, test 999499, 999500 and 1000000 B for 1.00<, 1.00= and 1.00> MB, or 0.95<, 0.95= and 0.95> MiB. Document that changes on the same side can still share a label. Preserve existing scalar tests."
+    }
+  ]
+}

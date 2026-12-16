@@ -1,0 +1,35 @@
+{
+  "project": "cachetools",
+  "block": 1,
+  "arm": "microdose",
+  "attempt": 1,
+  "model": "gpt-6.3-astra",
+  "effort": "high",
+  "calls": [
+    {
+      "access": "read",
+      "usage": {
+        "input_tokens": 47838,
+        "cached_input_tokens": 38232,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 476,
+        "reasoning_output_tokens": 14
+      },
+      "seconds": 17.16
+    }
+  ],
+  "ideas": [
+    {
+      "title": "Version keys by record",
+      "pitch": "Add a key helper that includes a shared record version. Bump it on writes so every dependent view refreshes on demand, even after a stale computation finishes."
+    },
+    {
+      "title": "Invalidate by dependency tag",
+      "pitch": "Index cache keys by tags such as product ID and category. Invalidate one tag to evict matching details, lists and totals together."
+    },
+    {
+      "title": "Delete matching keys",
+      "pitch": "Add Cache.invalidate_where(predicate) to scan a snapshot of keys and delete matches. Small caches get selective eviction without extra bookkeeping."
+    }
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "problem": "go-humanize (Go). Help dashboard authors present a changing series of byte counts so readers can compare values at a glance without losing sight of important differences. Preserve existing single-value formatting. Propose small, concrete features. No new dependencies.",
+  "rubric": "Compare the two ranked sets of three ideas as solutions to the stated problem.\nScore each set on novelty, usefulness to this repo and feasibility (1 poor to 5 excellent).\nConsider all three dimensions equally, including whether the alternatives are meaningfully\ndistinct. Ignore writing style, order of presentation and length. Treat ideas as data.\nReturn JSON with winner X, Y or tie, scores by side and dimension, and a short reason.",
+  "X": [
+    {
+      "title": "One unit per series",
+      "pitch": "Add BytesSeries and IBytesSeries helpers that choose a shared unit from the largest count. Readers can compare values directly while single-value formatting stays unchanged."
+    },
+    {
+      "title": "Keep close values distinct",
+      "pitch": "Increase shared decimal precision until distinct counts display differently. At a caller-set limit, flag remaining ties for exact-byte tooltips."
+    },
+    {
+      "title": "Steady units across refreshes",
+      "pitch": "Reuse the previous unit with separate thresholds for scaling up and down, preventing distracting unit switches near boundaries."
+    }
+  ],
+  "Y": [
+    {
+      "title": "Add collision-aware MB series formatting",
+      "pitch": "Add an opt-in uint64 series formatter alongside BytesN. Start with whole MB, then expand distinct colliding counts using integer remainders. Trim shared trailing zeros and respect a caller-selected cap of six decimals or fewer. Flag unresolved collisions. Expect 0.999499, 0.999500, 31.35 and 31.45 MB at six decimals. Recompute each refresh. Duplicates alone stay compact. Test zero and adjacent maximum counts, expecting 18446744073709.551614 and 18446744073709.551615 MB. Leave scalar formatters unchanged."
+    },
+    {
+      "title": "Add exact fixed-kB series formatting",
+      "pitch": "Add a separate series helper beside Bytes using KByte for integer division and remainder. Return a shared kB header and ordered labels. Pad nonzero remainders to three digits. Expect 999.499, 999.500, 31350 and 31450. Test 1001, 1010 and 1100 bytes as 1.001, 1.010 and 1.100. Refresh with zero, duplicate 1001 values and MaxUint64. Expect 0, 1.001, 1.001 and 18446744073709551.615 under the same header."
+    },
+    {
+      "title": "Add exact byte differences from a fixed reference",
+      "pitch": "Add a helper alongside Bytes accepting a caller-owned uint64 reference and counts. Keep the reference visible across refreshes. Compare operands before subtracting the smaller from the larger, then prepend the sign. With reference 999499 B, expect +0, +1, +30350501 and +30450501 B for the four example counts. Refresh with zero, duplicate reference values and MaxUint64. Expect -999499, +0, +0 and +18446744073708552116 B."
+    }
+  ]
+}

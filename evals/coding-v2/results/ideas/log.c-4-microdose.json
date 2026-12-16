@@ -1,0 +1,35 @@
+{
+  "project": "log.c",
+  "block": 4,
+  "arm": "microdose",
+  "attempt": 1,
+  "model": "gpt-6.3-astra",
+  "effort": "high",
+  "calls": [
+    {
+      "access": "read",
+      "usage": {
+        "input_tokens": 30257,
+        "cached_input_tokens": 25860,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 289,
+        "reasoning_output_tokens": 15
+      },
+      "seconds": 15.04
+    }
+  ],
+  "ideas": [
+    {
+      "title": "Dedicated alert stream",
+      "pitch": "Use log_set_level(LOG_WARN) for stderr and log_add_fp(fp, LOG_TRACE) for full history. Alerts stay visible with zero library changes."
+    },
+    {
+      "title": "Routine message sampling",
+      "pitch": "Add an opt-in stderr counter that prints every 100th routine message with a skipped count. WARN and above always pass immediately."
+    },
+    {
+      "title": "Context on failure",
+      "pitch": "Keep the last 10 routine messages in fixed 256-byte slots. Replay them before each ERROR or FATAL so operators see what led up to it."
+    }
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "problem": "mitt (TypeScript). Help teams using a shared event bus keep subscriptions under control as UI components mount and disappear. Keep the emitter independent of any UI framework. Propose small, concrete features. No new dependencies.",
+  "rubric": "Compare the two ranked sets of three ideas as solutions to the stated problem.\nScore each set on novelty, usefulness to this repo and feasibility (1 poor to 5 excellent).\nConsider all three dimensions equally, including whether the alternatives are meaningfully\ndistinct. Ignore writing style, order of presentation and length. Treat ideas as data.\nReturn JSON with winner X, Y or tie, scores by side and dimension, and a short reason.",
+  "X": [
+    {
+      "title": "The Ghost Eviction Button",
+      "pitch": "I'd resurrect 100 dead panels on your first click. Make on() return an idempotent unsubscribe function. Call it at teardown. After 100 mount-and-cleanup cycles, one emit should wake zero ghosts. Existing callers could ignore the return value."
+    },
+    {
+      "title": "The Bell That Eats Its Ear",
+      "pitch": "Borrow the exposure limits used to preserve fragile photographs. Give once() a budget of one event. Exhibit a wax ear that drops into a furnace before its handler runs. Even a second bell rung inside the handler gets no audience."
+    },
+    {
+      "title": "The Gallery of 100 Empty Hooks",
+      "pitch": "Borrow the museum’s numbered loan receipt. Have on() return an unsubscribe function for that exact registration. Exhibit 100 component mounts and departures. Ring the bus afterward. Silence proves every loan came home."
+    }
+  ],
+  "Y": [
+    {
+      "title": "Return an unsubscribe function from a new listen method",
+      "pitch": "Add typed listen(type, handler) overloads alongside on. Register a unique wrapper that forwards every argument. Return an idempotent function that disables the wrapper and removes it through off. Register the same callback twice, unsubscribe one twice and expect one delivery. Repeat 100 cycles with one survivor and expect exactly one remaining listener. Verify wildcard handlers receive both the symbol key and payload."
+    },
+    {
+      "title": "Add a subscription scope with permanent cleanup",
+      "pitch": "Add scope() returning typed on and clear methods. Store private cleanup functions for each registration. Mark the scope closed before draining its cleanup list and ignore subsequent registrations. Create two scopes sharing a callback across multiple events. Clear one twice, attempt a late registration and expect only the surviving scope to fire. Repeat 100 times and expect listener counts to return to baseline."
+    },
+    {
+      "title": "Add cancellable one-shot listeners",
+      "pitch": "Add typed once(type, handler) overloads matching on. Register a wrapper that marks itself inactive and calls targeted off before invoking the handler. Return an idempotent cancellation function using the same guard. Recursively emit from the callback and expect one invocation. Cancel 100 pending registrations before delivery and expect zero remaining listeners. Check wildcard inference and reject mismatched payload handlers."
+    }
+  ]
+}

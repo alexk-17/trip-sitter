@@ -1,0 +1,197 @@
+{
+  "project": "mitt",
+  "block": 2,
+  "arm": "trip-old",
+  "attempt": 1,
+  "model": "gpt-6.3-astra",
+  "effort": "high",
+  "calls": [
+    {
+      "access": "none",
+      "usage": {
+        "input_tokens": 8044,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 124,
+        "reasoning_output_tokens": 18
+      },
+      "seconds": 6.82
+    },
+    {
+      "access": "none",
+      "usage": {
+        "input_tokens": 8168,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 256,
+        "reasoning_output_tokens": 109
+      },
+      "seconds": 11.53
+    },
+    {
+      "access": "none",
+      "usage": {
+        "input_tokens": 8170,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 220,
+        "reasoning_output_tokens": 84
+      },
+      "seconds": 11.36
+    },
+    {
+      "access": "none",
+      "usage": {
+        "input_tokens": 8453,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 316,
+        "reasoning_output_tokens": 100
+      },
+      "seconds": 9.35
+    },
+    {
+      "access": "read",
+      "usage": {
+        "input_tokens": 44950,
+        "cached_input_tokens": 36901,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 694,
+        "reasoning_output_tokens": 52
+      },
+      "seconds": 22.86
+    },
+    {
+      "access": "none",
+      "usage": {
+        "input_tokens": 8352,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 210,
+        "reasoning_output_tokens": 135
+      },
+      "seconds": 8.02
+    }
+  ],
+  "report": {
+    "status": "complete",
+    "problem": "mitt (TypeScript). Help teams using a shared event bus keep subscriptions under control as UI components mount and disappear. Keep the emitter independent of any UI framework. Propose small, concrete features. No new dependencies.",
+    "ideas": [
+      {
+        "id": 1,
+        "operator": "inversion",
+        "idea": {
+          "title": "The Ghost Eviction Button",
+          "pitch": "I'd resurrect 100 dead panels on your first click. Make on() return an idempotent unsubscribe function. Call it at teardown. After 100 mount-and-cleanup cycles, one emit should wake zero ghosts. Existing callers could ignore the return value."
+        },
+        "critique": {
+          "id": 1,
+          "failure": "Calling unsubscribe twice removes another subscription sharing the same handler.",
+          "check": "Subscribe the same handler twice. Call the first cleanup twice, then emit. Expect one call."
+        },
+        "decision": {
+          "id": 1,
+          "novelty": 2,
+          "usefulness": 5,
+          "feasibility": 5,
+          "verdict": "keeper",
+          "reason": "An idempotent cleanup function makes component teardown simple and repeatable.",
+          "file": "src/index.ts",
+          "grounding": "Both on() overloads return void. off() removes the first match. Cleanup safety and 100-cycle results are unverified."
+        }
+      },
+      {
+        "id": 4,
+        "operator": "cross-domain analogy",
+        "idea": {
+          "title": "The Bell That Eats Its Ear",
+          "pitch": "Borrow the exposure limits used to preserve fragile photographs. Give once() a budget of one event. Exhibit a wax ear that drops into a furnace before its handler runs. Even a second bell rung inside the handler gets no audience."
+        },
+        "critique": {
+          "id": 4,
+          "failure": "A nested emit consumes once(), but the outer dispatch snapshot invokes it again.",
+          "check": "Register a listener that re-emits once before the once() listener. Emit and expect one once() call."
+        },
+        "decision": {
+          "id": 4,
+          "novelty": 4,
+          "usefulness": 5,
+          "feasibility": 5,
+          "verdict": "keeper",
+          "reason": "A fired flag plus self-removal protects once() against nested dispatch.",
+          "file": "src/index.ts",
+          "grounding": "emit() copies handler arrays with slice(), so removed handlers can survive in an outer snapshot. once() is absent. Results are unverified."
+        }
+      },
+      {
+        "id": 3,
+        "operator": "cross-domain analogy",
+        "idea": {
+          "title": "The Gallery of 100 Empty Hooks",
+          "pitch": "Borrow the museum’s numbered loan receipt. Have on() return an unsubscribe function for that exact registration. Exhibit 100 component mounts and departures. Ring the bus afterward. Silence proves every loan came home."
+        },
+        "critique": {
+          "id": 3,
+          "failure": "Cleanup removes the first matching handler instead of the exact registration.",
+          "check": "Register A, B, A. Unsubscribe the last A. Emit and expect A, B in that order."
+        },
+        "decision": {
+          "id": 3,
+          "novelty": 4,
+          "usefulness": 4,
+          "feasibility": 3,
+          "verdict": "wildcard",
+          "reason": "Exact registration cleanup preserves listener order but complicates handler identity.",
+          "file": "test/index_test.ts",
+          "grounding": "Tests expect duplicate registrations to retain original handler references. Exact cleanup and the A-B-A ordering check are unverified."
+        }
+      },
+      {
+        "id": 2,
+        "operator": "inversion",
+        "idea": {
+          "title": "The Cannibal Welcome Bell",
+          "pitch": "I'd make the welcome bell ring itself until the stack collapses. Add once(type, handler) that removes itself before calling the handler. Even a recursive emit couldn't bring it back. Two emits, one invocation. No framework hooks or dependencies."
+        },
+        "critique": {
+          "id": 2,
+          "failure": "once() removes the original handler instead of its registered wrapper.",
+          "check": "Emit twice and assert the handler runs exactly once."
+        },
+        "decision": {
+          "id": 2,
+          "novelty": 2,
+          "usefulness": 4,
+          "feasibility": 5,
+          "verdict": "kill",
+          "reason": "Self-removal alone leaves a double-call bug when an earlier listener re-emits.",
+          "file": "src/index.ts",
+          "grounding": "emit() iterates a snapshot, while off() changes the live array. The proposed once() wrapper and two-emit result are unverified."
+        }
+      }
+    ],
+    "brief": {
+      "goal": "Help mitt users prevent stale subscriptions on shared event buses. Propose an unsubscribe function returned by on() and a once() listener.",
+      "constraints": "Keep mitt framework-independent. Add no dependencies. Assume existing on(), off() and emit() calls must keep working. Scope changes to src, test and README.md.",
+      "success": "TypeScript checks and existing tests pass. After 100 subscribe–unsubscribe cycles, emitting fires no stale handlers. A once() handler fires exactly once across two emits."
+    },
+    "integration": {
+      "experiment": "Subscribe the same handler twice. Run the first cleanup twice, then emit. Fail unless the handler fires exactly once. Run the second cleanup and emit again. Fail on any additional call.",
+      "first_step": "Add the duplicate-handler regression test. Update both on() overloads to return a cleanup that calls off() at most once."
+    }
+  },
+  "ideas": [
+    {
+      "title": "The Ghost Eviction Button",
+      "pitch": "I'd resurrect 100 dead panels on your first click. Make on() return an idempotent unsubscribe function. Call it at teardown. After 100 mount-and-cleanup cycles, one emit should wake zero ghosts. Existing callers could ignore the return value."
+    },
+    {
+      "title": "The Bell That Eats Its Ear",
+      "pitch": "Borrow the exposure limits used to preserve fragile photographs. Give once() a budget of one event. Exhibit a wax ear that drops into a furnace before its handler runs. Even a second bell rung inside the handler gets no audience."
+    },
+    {
+      "title": "The Gallery of 100 Empty Hooks",
+      "pitch": "Borrow the museum’s numbered loan receipt. Have on() return an unsubscribe function for that exact registration. Exhibit 100 component mounts and departures. Ring the bus afterward. Silence proves every loan came home."
+    }
+  ]
+}

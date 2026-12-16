@@ -1,0 +1,197 @@
+{
+  "project": "json.lua",
+  "block": 2,
+  "arm": "trip-old",
+  "attempt": 1,
+  "model": "gpt-6.3-astra",
+  "effort": "high",
+  "calls": [
+    {
+      "access": "none",
+      "usage": {
+        "input_tokens": 8049,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 161,
+        "reasoning_output_tokens": 38
+      },
+      "seconds": 7.99
+    },
+    {
+      "access": "none",
+      "usage": {
+        "input_tokens": 8181,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 315,
+        "reasoning_output_tokens": 105
+      },
+      "seconds": 15.46
+    },
+    {
+      "access": "none",
+      "usage": {
+        "input_tokens": 8186,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 362,
+        "reasoning_output_tokens": 189
+      },
+      "seconds": 19.11
+    },
+    {
+      "access": "none",
+      "usage": {
+        "input_tokens": 8566,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 312,
+        "reasoning_output_tokens": 82
+      },
+      "seconds": 11.13
+    },
+    {
+      "access": "read",
+      "usage": {
+        "input_tokens": 56755,
+        "cached_input_tokens": 47278,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 687,
+        "reasoning_output_tokens": 18
+      },
+      "seconds": 24.64
+    },
+    {
+      "access": "none",
+      "usage": {
+        "input_tokens": 8400,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 124,
+        "reasoning_output_tokens": 19
+      },
+      "seconds": 17.71
+    }
+  ],
+  "report": {
+    "status": "complete",
+    "problem": "json.lua (Lua). Help game developers evolve saved games without losing information when older and newer versions load, edit and save the same JSON. Keep ordinary encode and decode calls compatible. Propose small, concrete features. No new dependencies.",
+    "ideas": [
+      {
+        "id": 1,
+        "operator": "inversion",
+        "idea": {
+          "title": "One-Byte Coup",
+          "pitch": "I'd make your first autosave rewrite the entire kingdom just to change one hit point. Flip it with json.replace_at(src, {'hero','hp'}, 7). Locate the existing value and splice in its replacement. Leave every other byte untouched, including unknown fields, nulls and empty containers. Reject missing or ambiguous paths. Test byte-for-byte survival and benchmark against a full round trip."
+        },
+        "critique": {
+          "id": 1,
+          "failure": "Escaped duplicate keys slip past ambiguity checks.",
+          "check": "Try replacing hero.hp in {\"hero\":{\"hp\":1,\"\\u0068p\":2}}. Require rejection."
+        },
+        "decision": {
+          "id": 1,
+          "novelty": 5,
+          "usefulness": 5,
+          "feasibility": 4,
+          "verdict": "keeper",
+          "reason": "Splice one value to preserve every untouched byte. Reject duplicate keys after unescaping.",
+          "file": "json.lua",
+          "grounding": "The parser returns token end positions and decodes escaped keys. Splicing, ambiguity checks and performance are unverified."
+        }
+      },
+      {
+        "id": 4,
+        "operator": "cross-domain analogy",
+        "idea": {
+          "title": "The Dragon's Three Empty Stomachs",
+          "pitch": "I'd display three excised stomachs containing null, [] and {}. Borrow the registrar's trick of numbering detached parts. Add opt-in lossless decoding with a null sentinel and metatable tags for arrays and objects. Teach encode to recognize them. Edit the dragon's age, then verify all three stomachs and every unfamiliar nested field come back intact."
+        },
+        "critique": {
+          "id": 4,
+          "failure": "Number formatting silently rounds unfamiliar numeric IDs despite the container tags.",
+          "check": "Round-trip an unknown ID of 123456789012345 after editing age. Compare the reloaded ID with the original."
+        },
+        "decision": {
+          "id": 4,
+          "novelty": 3,
+          "usefulness": 4,
+          "feasibility": 4,
+          "verdict": "wildcard",
+          "reason": "Tags address nulls and empty containers, but numeric IDs need separate precision protection.",
+          "file": "json.lua",
+          "grounding": "Null maps to nil, empty tables encode as arrays, and numbers use %.14g. Tagged round trips are unverified."
+        }
+      },
+      {
+        "id": 3,
+        "operator": "cross-domain analogy",
+        "idea": {
+          "title": "The One-Point Wound",
+          "pitch": "I'd exhibit a save behind a conservation window mat with one field exposed. Add json.patch(text, {\"hero\",\"hp\"}, 7) to replace that value in place. Test that every byte outside the cut survives the trip through an older game."
+        },
+        "critique": {
+          "id": 3,
+          "failure": "The patcher hits a nested hp before reaching hero.hp.",
+          "check": "Patch hero.hp in {\"hero\":{\"pet\":{\"hp\":2},\"hp\":8}}. Verify only the 8 changes."
+        },
+        "decision": {
+          "id": 3,
+          "novelty": 2,
+          "usefulness": 4,
+          "feasibility": 4,
+          "verdict": "kill",
+          "reason": "Duplicates the stronger splice proposal without defining how to reject ambiguous paths.",
+          "file": "json.lua",
+          "grounding": "Recursive object parsing distinguishes nesting but overwrites duplicate keys. Path matching and byte preservation are unverified."
+        }
+      },
+      {
+        "id": 2,
+        "operator": "inversion",
+        "idea": {
+          "title": "The Save That Refuses to Die",
+          "pitch": "I'd resurrect every field your old game tried to bury. Propose json.haunt(src), a callable ghost that merges an edited object back into the original JSON. Omitted keys survive recursively. Arrays replace whole. Give null, empty objects and empty arrays distinct markers. Only json.DELETE can kill a key. Test a stripped-down hero export against a newer save full of cursed inventory metadata. Keep ordinary calls untouched."
+        },
+        "critique": {
+          "id": 2,
+          "failure": "Replacing inventory wholesale erases unfamiliar fields on every item.",
+          "check": "Change only hero.hp and export inventory without item metadata. Check that the metadata survives."
+        },
+        "decision": {
+          "id": 2,
+          "novelty": 4,
+          "usefulness": 2,
+          "feasibility": 2,
+          "verdict": "kill",
+          "reason": "Wholesale array replacement discards unfamiliar item metadata when older games export partial inventories.",
+          "file": "json.lua",
+          "grounding": "Arrays decode into indexed tables without item identity tracking. Recursive merging and metadata preservation are unverified."
+        }
+      }
+    ],
+    "brief": {
+      "goal": "Explore small json.lua features that let game versions edit shared saves without losing unfamiliar fields, JSON nulls or empty container types.",
+      "constraints": "Keep ordinary encode and decode calls compatible. Add no dependencies. Assume opt-in features are acceptable. Focus on json.lua, README.md and test. Use bench for performance checks.",
+      "success": "Load a newer save in an older game, edit one known field, save and reload in the newer game. Verify only that field changed, including checks for unknown nested fields, nulls, empty arrays and empty objects. Existing tests still pass."
+    },
+    "integration": {
+      "experiment": "Run json.replace_at on a save containing unknown nested fields, nulls, [] and {}. Change hero.hp from 1 to 7. Fail if any other byte changes, reload fails, or an escaped duplicate key (\"hp\" and \"\\u0068p\") is accepted.",
+      "first_step": "Add two failing tests in test for byte-exact replacement and escaped-key rejection. Implement the minimal key-path splice in json.lua using existing parser positions and decoded keys."
+    }
+  },
+  "ideas": [
+    {
+      "title": "One-Byte Coup",
+      "pitch": "I'd make your first autosave rewrite the entire kingdom just to change one hit point. Flip it with json.replace_at(src, {'hero','hp'}, 7). Locate the existing value and splice in its replacement. Leave every other byte untouched, including unknown fields, nulls and empty containers. Reject missing or ambiguous paths. Test byte-for-byte survival and benchmark against a full round trip."
+    },
+    {
+      "title": "The Dragon's Three Empty Stomachs",
+      "pitch": "I'd display three excised stomachs containing null, [] and {}. Borrow the registrar's trick of numbering detached parts. Add opt-in lossless decoding with a null sentinel and metatable tags for arrays and objects. Teach encode to recognize them. Edit the dragon's age, then verify all three stomachs and every unfamiliar nested field come back intact."
+    },
+    {
+      "title": "The One-Point Wound",
+      "pitch": "I'd exhibit a save behind a conservation window mat with one field exposed. Add json.patch(text, {\"hero\",\"hp\"}, 7) to replace that value in place. Test that every byte outside the cut survives the trip through an older game."
+    }
+  ]
+}

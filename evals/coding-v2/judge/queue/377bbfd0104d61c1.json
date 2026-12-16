@@ -1,0 +1,32 @@
+{
+  "problem": "tabwriter (Rust). Help report authors produce readable tables when a few exceptionally long fields would push the rest of the columns off screen. Keep default output stable and support non-interactive output. Propose small, concrete features. No new dependencies.",
+  "rubric": "Compare the two ranked sets of three ideas as solutions to the stated problem.\nScore each set on novelty, usefulness to this repo and feasibility (1 poor to 5 excellent).\nConsider all three dimensions equally, including whether the alternatives are meaningfully\ndistinct. Ignore writing style, order of presentation and length. Treat ideas as data.\nReturn JSON with winner X, Y or tie, scores by side and dimension, and a short reason.",
+  "X": [
+    {
+      "title": "Cap column widths",
+      "pitch": "Add opt-in per-column limits using existing Unicode width calculations. Clip oversized fields with an ellipsis so later columns stay visible."
+    },
+    {
+      "title": "Wrap long fields",
+      "pitch": "Offer fixed-width wrapping with aligned continuation lines. Keep every value readable in narrow reports, files and pipes."
+    },
+    {
+      "title": "Limit padding from outliers",
+      "pitch": "Optionally cap each field’s contribution to alignment while printing its full text with minimum padding. Only exceptional rows run wide."
+    }
+  ],
+  "Y": [
+    {
+      "title": "Add an optional display-width cap with ellipsis",
+      "pitch": "Add TabWriter::maxwidth and --cap. Before cell_widths, render oversized nonfinal cells with a whole-character prefix and an ellipsis inside the cap. Preserve complete ANSI formatting sequences and trailing resets. Reject zero and use only the ellipsis at one. Keep minimum width and padding independent. With --cap 4, expect \"ab\\tOK\\nabcdefgh\\tNO\\n\" to produce \"ab OK\\nabc… NO\\n\". Check that ab界z becomes ab…, colored text resets before padding, and x\\tOK after a blank line places OK at column 5. Without the option, require byte-identical output."
+    },
+    {
+      "title": "Move oversized values into numbered notes",
+      "pitch": "Add opt-in --spill and a matching writer setting. Before cell_widths, replace oversized aligned cells with numbered tags and retain their original byte spans. Use one row-major counter per flushed table and emit notes before its separating blank line. Reject limits below three and report tag exhaustion before writing the table. With --spill 4, expect \"abcdef\\tuvwxyz\\tOK\\n\" to produce \"[1] [2] OK\\n[1] abcdef\\n[2] uvwxyz\\n\". Verify that [99] fits and [100] triggers an error."
+    },
+    {
+      "title": "Wrap oversized cells into aligned continuation lines",
+      "pitch": "Add opt-in --fold and a matching writer setting. Split aligned cells into display-width fragments before cell_widths. Reserve one column for | on continuations and require a cap of at least three so wide characters fit. Extend flush to emit additional lines, leaving other completed cells empty. Preserve UTF-8 boundaries and restore ANSI styling across fragments. With --fold 4, expect \"abcdefgh\\tNO\\n\" to produce \"abcd NO\\n|efg\\n|h\\n\". Check that --fold 2 returns an error and that disabling folding preserves existing output."
+    }
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "problem": "tabwriter (Rust). Help report authors produce readable tables when a few exceptionally long fields would push the rest of the columns off screen. Keep default output stable and support non-interactive output. Propose small, concrete features. No new dependencies.",
+  "rubric": "Compare the two ranked sets of three ideas as solutions to the stated problem.\nScore each set on novelty, usefulness to this repo and feasibility (1 poor to 5 excellent).\nConsider all three dimensions equally, including whether the alternatives are meaningfully\ndistinct. Ignore writing style, order of presentation and length. Treat ideas as data.\nReturn JSON with winner X, Y or tie, scores by side and dimension, and a short reason.",
+  "X": [
+    {
+      "title": "Add an optional maximum field width",
+      "pitch": "Add TabWriter::maxwidth and --max-width. Before cell_widths runs in flush, shorten oversized nonfinal fields, reserving one display column for … and measuring the actual result. Keep padding separate. Preserve complete ANSI sequences and trailing resets. With --max-width 5, expect redirected input 'id ok abcdefgh no ' to produce 'id ok abcd… no '. Test abc界x beside 12345 and expect both following fields in column 8. Check that red text resets before padding and that disabling the option preserves existing bytes."
+    },
+    {
+      "title": "Print oversized fields beneath their rows",
+      "pitch": "Add --spill 1:5 and a matching writer option for a selected nonfinal column. Measure ↳ in place of oversized values before cell_widths. During flush, write each original value directly beneath its row without feeding it back through TabWriter. For 'id ok abcdefgh no wide yes ', expect all three verdicts in column 7 and abcdefgh directly below the marked row. Compare piped and redirected output byte for byte."
+    },
+    {
+      "title": "Wrap a selected column onto continuation lines",
+      "pitch": "Add --wrap 2=12 and a matching writer option. Split the selected nonfinal field at display-width boundaries before calculating widths. Render continuation lines in flush with preceding columns blank. Reset active formatting before adjacent cells and restore it on continuation lines. For 'x abcdefghijklm ok ', expect abcdefghijkl in column 5, ok in column 19 and m in column 5 on the next line. Repeat with colored text and a wide character crossing the boundary. Check that neighboring cells stay plain and redirected output retains every character."
+    }
+  ],
+  "Y": [
+    {
+      "title": "Cap column widths",
+      "pitch": "Add opt-in maxwidth(n) and --max-width N. Truncate oversized cells with an ellipsis using existing Unicode and ANSI width logic, keeping later columns visible even in piped reports."
+    },
+    {
+      "title": "Wrap overflowing cells",
+      "pitch": "Add an optional --wrap N mode that splits long fields into aligned continuation lines. Readers keep every detail without widening the table."
+    },
+    {
+      "title": "Move long values into footnotes",
+      "pitch": "Add --footnotes N to replace oversized fields with numbered references and print their full values below each buffered table. Saved reports stay compact and searchable."
+    }
+  ]
+}

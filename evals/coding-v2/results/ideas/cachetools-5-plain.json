@@ -1,0 +1,35 @@
+{
+  "project": "cachetools",
+  "block": 5,
+  "arm": "plain",
+  "attempt": 1,
+  "model": "gpt-6.3-astra",
+  "effort": "high",
+  "calls": [
+    {
+      "access": "read",
+      "usage": {
+        "input_tokens": 51890,
+        "cached_input_tokens": 45672,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 564,
+        "reasoning_output_tokens": 53
+      },
+      "seconds": 22.4
+    }
+  ],
+  "ideas": [
+    {
+      "title": "Invalidate related views by tag",
+      "pitch": "Let cached functions tag entries with record or collection IDs. invalidate_tag() removes every matching view while keeping unrelated results warm."
+    },
+    {
+      "title": "Version shared cache keys",
+      "pitch": "Add a key helper that includes a shared revision counter per data group. Bump it after writes so affected views refresh on demand without scanning caches."
+    },
+    {
+      "title": "Invalidate individual calls",
+      "pitch": "Add cache_invalidate(*args, **kwargs) to cached functions and methods. Reuse their key builder and lock so applications can safely evict known affected calls."
+    }
+  ]
+}

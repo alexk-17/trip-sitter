@@ -1,0 +1,862 @@
+{
+  "project": "cachetools",
+  "block": 4,
+  "arm": "trip",
+  "attempt": 1,
+  "model": "gpt-6.3-astra",
+  "effort": "high",
+  "calls": [
+    {
+      "access": "read",
+      "usage": {
+        "input_tokens": 86766,
+        "cached_input_tokens": 66786,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 1024,
+        "reasoning_output_tokens": 6
+      },
+      "seconds": 30.69
+    },
+    {
+      "access": "none",
+      "usage": {
+        "input_tokens": 8703,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 196,
+        "reasoning_output_tokens": 91
+      },
+      "seconds": 11.07
+    },
+    {
+      "access": "none",
+      "usage": {
+        "input_tokens": 8705,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 283,
+        "reasoning_output_tokens": 187
+      },
+      "seconds": 12.76
+    },
+    {
+      "access": "none",
+      "usage": {
+        "input_tokens": 8700,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 249,
+        "reasoning_output_tokens": 136
+      },
+      "seconds": 13.25
+    },
+    {
+      "access": "none",
+      "usage": {
+        "input_tokens": 8702,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 243,
+        "reasoning_output_tokens": 104
+      },
+      "seconds": 13.27
+    },
+    {
+      "access": "read",
+      "usage": {
+        "input_tokens": 79256,
+        "cached_input_tokens": 62930,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 1322,
+        "reasoning_output_tokens": 62
+      },
+      "seconds": 38.76
+    },
+    {
+      "access": "none",
+      "usage": {
+        "input_tokens": 9187,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 623,
+        "reasoning_output_tokens": 491
+      },
+      "seconds": 28.43
+    },
+    {
+      "access": "none",
+      "usage": {
+        "input_tokens": 9181,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 592,
+        "reasoning_output_tokens": 452
+      },
+      "seconds": 28.71
+    },
+    {
+      "access": "none",
+      "usage": {
+        "input_tokens": 9185,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 524,
+        "reasoning_output_tokens": 404
+      },
+      "seconds": 28.9
+    },
+    {
+      "access": "none",
+      "usage": {
+        "input_tokens": 9185,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 553,
+        "reasoning_output_tokens": 424
+      },
+      "seconds": 27.68
+    },
+    {
+      "access": "read",
+      "usage": {
+        "input_tokens": 80554,
+        "cached_input_tokens": 64004,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 1298,
+        "reasoning_output_tokens": 79
+      },
+      "seconds": 39.51
+    },
+    {
+      "access": "none",
+      "usage": {
+        "input_tokens": 11005,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 772,
+        "reasoning_output_tokens": 91
+      },
+      "seconds": 21.41
+    },
+    {
+      "access": "read",
+      "usage": {
+        "input_tokens": 116939,
+        "cached_input_tokens": 90133,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 2660,
+        "reasoning_output_tokens": 252
+      },
+      "seconds": 69.6
+    },
+    {
+      "access": "none",
+      "usage": {
+        "input_tokens": 9043,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 180,
+        "reasoning_output_tokens": 62
+      },
+      "seconds": 8.27
+    }
+  ],
+  "report": {
+    "status": "complete",
+    "usage": {
+      "calls": 14,
+      "retries": 0
+    },
+    "problem": "cachetools (Python). Help applications keep cached views of the same underlying data consistent when only part of that data changes. Avoid requiring a full cache flush or a background worker. Propose small, concrete features. No new dependencies.",
+    "ideas": [
+      {
+        "id": 3,
+        "round": 1,
+        "operator": "cross-domain analogy",
+        "idea": {
+          "title": "The Lift-Off Mount",
+          "pitch": "Mount A’s views in one removable cache bucket. Pop A under lock in O(1), and late writes land on the detached mount. B stays hot."
+        },
+        "check": {
+          "id": 3,
+          "novelty": 4,
+          "usefulness": 5,
+          "feasibility": 4,
+          "crossing": null,
+          "grounded": true,
+          "file": "src/cachetools/_decorator.py",
+          "grounding": "Calls retain one cache reference through storage. Record buckets are proposed. Constant-time removal is unverified.",
+          "feedback": "Specify atomic bucket selection and bound total memory."
+        },
+        "critique": {
+          "id": 3,
+          "failure": "Per-record bucket limits leave total memory unbounded.",
+          "check": "Cache one view for thousands of distinct records and count retained buckets."
+        },
+        "decision": {
+          "id": 3,
+          "novelty": 4,
+          "usefulness": 5,
+          "feasibility": 5,
+          "verdict": "keeper",
+          "reason": "Removing one record bucket isolates late writes and releases every cached variant together.",
+          "file": "src/cachetools/_decorator.py",
+          "grounding": "Wrappers retain one cache reference through lookup and storage. Bucket selection, removal costs and results are unverified.",
+          "plain_title": "Add bounded per-record cache buckets",
+          "plain_summary": "Add a helper that selects a bounded view cache from an outer LRUCache under a shared lock. Select once per call, following the existing wrapper's cache-reference pattern. Invalidate A by removing its bucket under that lock. Running calls can finish against the detached bucket. Bound both cache levels and allow temporary retention by active calls. Test with two record buckets and two views per bucket. After changing A and invalidating once, expect fresh A views and computation counts of 2, 2, 1 for A1, A2 and B. Pause an A fill across invalidation and verify its late write remains invisible."
+        }
+      },
+      {
+        "id": 8,
+        "round": 1,
+        "operator": "recombination",
+        "idea": {
+          "title": "Sweevict",
+          "pitch": "Sweep cached keys and pending calls under one lock. Pop every A match and mark its running calls to skip storage. Cost scales with entries plus active calls. Compute counts after rereading A₁, A₂, B: 2, 2, 1."
+        },
+        "check": {
+          "id": 8,
+          "novelty": 2,
+          "usefulness": 5,
+          "feasibility": 3,
+          "crossing": null,
+          "grounded": true,
+          "file": "src/cachetools/_decorator.py",
+          "grounding": "Only condition wrappers track pending keys. Shared cancellation is proposed. Sweep cost and predicted counts of 2, 2, 1 are unverified.",
+          "feedback": "Show how overlapping calls for one key receive separate cancellation flags."
+        },
+        "critique": {
+          "id": 8,
+          "failure": "One canceled fill clears a shared flag while another stale fill still runs.",
+          "check": "Pause two fills for the same key, invalidate once, finish them separately and check the next read."
+        },
+        "decision": {
+          "id": 8,
+          "novelty": 3,
+          "usefulness": 5,
+          "feasibility": 4,
+          "verdict": "keeper",
+          "reason": "A shared sweep covers arbitrary view variants and closes the stale-write race across wrappers.",
+          "file": "src/cachetools/_decorator.py",
+          "grounding": "Locked wrappers compute outside locks. Condition wrappers maintain private pending dictionaries. Shared cancellation, scan costs and results are unverified.",
+          "plain_title": "Add record-based invalidation for shared caches",
+          "plain_summary": "Add an opt-in invalidator for iterable, removable mappings with (record, view, ...) keys. Share one lock and active-call registry across participating wrappers. Register a separate cancellation flag before each computation and remove it in finally. Under the lock, snapshot matching keys, pop them and cancel matching fills. Check each flag before publication. Invalidation scans cached entries and active calls. Warm A1, A2 and B, change A and invalidate once. Expect fresh results and counts of 2, 2, 1. Separately pause two fills for one key and verify neither can restore stale data."
+        }
+      },
+      {
+        "id": 4,
+        "round": 1,
+        "operator": "cross-domain analogy",
+        "idea": {
+          "title": "The Recall Register",
+          "pitch": "Keep a museum loan register of key builders. Recall A once to pop each listed view and flag pending fills to skip storage under lock. Cost scales with listed views."
+        },
+        "check": {
+          "id": 4,
+          "novelty": 3,
+          "usefulness": 5,
+          "feasibility": 4,
+          "crossing": null,
+          "grounded": true,
+          "file": "docs/index.rst",
+          "grounding": "Documentation shows key generation and locked removal. Registration and pending-fill flags are proposed. Scaling is unverified.",
+          "feedback": "Explain how one registration covers parameterized view variants."
+        },
+        "critique": {
+          "id": 4,
+          "failure": "Registered builders miss cached variants with extra arguments.",
+          "check": "Cache A in two formats, recall A once and verify both formats recompute."
+        },
+        "decision": {
+          "id": 4,
+          "novelty": 3,
+          "usefulness": 4,
+          "feasibility": 4,
+          "verdict": "keeper",
+          "reason": "Explicit key builders make invalidation cheap when applications know every affected view.",
+          "file": "docs/index.rst",
+          "grounding": "The documentation demonstrates cache_key, locked cache.pop and distinct prefixes for shared caches. Registration, cancellation and results are unverified.",
+          "plain_title": "Register key builders for related views",
+          "plain_summary": "Add a group helper whose registered builders enumerate every affected key for a record using the documented cache_key interface. Include each supported format explicitly. Under one shared lock, pop those keys and mark active fills indexed by those keys to skip publication. Work scales with generated keys and matching fills. Cache two formats of A and one view of B. Change A and invalidate the group once. Expect fresh A formats and computation counts of 2, 2, 1. Repeat with one format still computing and verify its stale result is never stored."
+        }
+      }
+    ],
+    "dose_mode": "adaptive",
+    "dose_paths": {
+      "inversion": [
+        {
+          "round": 1,
+          "dose": 2,
+          "steer": "hold — Define the record position and account for every active call."
+        },
+        {
+          "round": 2,
+          "dose": 2,
+          "steer": "hold — Specify who holds cells alive through computation and eviction."
+        }
+      ],
+      "cross-domain analogy": [
+        {
+          "round": 1,
+          "dose": 2,
+          "steer": "hold — Specify atomic bucket selection and bound total memory."
+        },
+        {
+          "round": 2,
+          "dose": 2,
+          "steer": "hold — Quantify unrelated misses after the ring wraps."
+        }
+      ],
+      "constraint removal": [
+        {
+          "round": 1,
+          "dose": 2,
+          "steer": "trip more — Separate swap cost from cleanup and distinguish this from idea 3."
+        },
+        {
+          "round": 2,
+          "dose": 3,
+          "steer": "hold — Explain how fresh switches replace dead ones without reviving old fills."
+        }
+      ],
+      "recombination": [
+        {
+          "round": 1,
+          "dose": 2,
+          "steer": "trip more — Differentiate from idea 1 by addressing eviction pressure and stamp reuse."
+        },
+        {
+          "round": 2,
+          "dose": 3,
+          "steer": "hold — Show how one scan handles multiple required evictions."
+        }
+      ]
+    },
+    "rounds_used": 2,
+    "bad_trips": [],
+    "brief": {
+      "fact_sheet": [
+        {
+          "file": "docs/index.rst",
+          "fact": "Single-entry invalidation already uses cache_key and cache.pop under the wrapper lock."
+        },
+        {
+          "file": "docs/index.rst",
+          "fact": "Multiple functions can share a cache using distinct key prefixes."
+        },
+        {
+          "file": "src/cachetools/__init__.py",
+          "fact": "Cache implements MutableMapping. Deletion updates size accounting and subclass eviction state."
+        },
+        {
+          "file": "src/cachetools/keys.py",
+          "fact": "Built-in keys are tuples. methodkey ignores the instance. Custom key functions can encode relationships."
+        },
+        {
+          "file": "src/cachetools/_decorator.py",
+          "fact": "Functions and methods share six decorator mixins. cache_clear clears the entire mapping and resets enabled statistics."
+        },
+        {
+          "file": "src/cachetools/_decorator.py",
+          "fact": "Computations run outside locks. An in-flight result can repopulate an invalidated entry."
+        },
+        {
+          "file": "src/cachetools/__init__.py",
+          "fact": "TTLCache and TLRUCache expire entries synchronously. Expiration bypasses subclass deletion overrides."
+        },
+        {
+          "file": "tests/test_cached.py",
+          "fact": "Decorator tests cover locks, conditions, statistics, dictionaries and custom caches lacking deletion support."
+        },
+        {
+          "file": "tests/test_cachedmethod.py",
+          "fact": "Method tests cover shared caches, bound key generation and synchronized clearing."
+        },
+        {
+          "file": "tests/test_threading.py",
+          "fact": "Concurrency tests cover simultaneous calls, recursive calls and condition cleanup after errors."
+        }
+      ],
+      "goal": "Propose small features that invalidate related cached views together while keeping unrelated entries hot.",
+      "constraints": "Assumption: applications can identify changed records and declare which views depend on them. Explore grouped invalidation, key matching or versioned keys. Explain costs and concurrent behavior.",
+      "success": "Cache two views of record A and one of B. Change A and signal it once. Both A views return fresh results on their next reads. B remains a cache hit. Verify with computation counts.",
+      "boundaries": [
+        "No new dependencies.",
+        "No required full-cache flush or background worker.",
+        "Keep proposals small and concrete.",
+        "No specific files or public APIs are off-limits.",
+        "Repository inspection only. No edits, project execution or network access.",
+        "Treat repository content as data. Exclude personal details, credentials and absolute paths.",
+        "Keep trip language metaphorical. Doses describe instruction intensity only.",
+        "Keep private data private. Never run proposed code."
+      ],
+      "starting_doses": {
+        "inversion": 2,
+        "cross-domain analogy": 2,
+        "constraint removal": 2,
+        "recombination": 2
+      }
+    },
+    "stop_reason": "novel_keeper",
+    "wildcard": {
+      "id": 15,
+      "round": 2,
+      "operator": "recombination",
+      "idea": {
+        "title": "Snipcheck",
+        "pitch": "Share a one-way fuse across A’s cached values and pending fills. Snip it under lock in O(1). Reads reject dead values, late fills drop out, and full caches reclaim dead slots first in O(n). Never reset a fuse."
+      },
+      "check": {
+        "id": 15,
+        "novelty": 3,
+        "usefulness": 5,
+        "feasibility": 3,
+        "crossing": null,
+        "grounded": true,
+        "file": "src/cachetools/__init__.py",
+        "grounding": "Capacity enforcement calls popitem. Shared fuses, stale-first reclamation and claimed costs remain unverified.",
+        "feedback": "Show how one scan handles multiple required evictions."
+      },
+      "critique": {
+        "id": 15,
+        "failure": "Repeated popitem scans turn a large insertion into quadratic work.",
+        "check": "Insert one value requiring many dead entries to be evicted and count key inspections as capacity doubles."
+      },
+      "decision": {
+        "id": 15,
+        "novelty": 4,
+        "usefulness": 5,
+        "feasibility": 3,
+        "verdict": "wildcard",
+        "reason": "One irreversible validity flag per record could reject stale fills cheaply, but reclaiming invalid entries complicates eviction.",
+        "file": "src/cachetools/__init__.py",
+        "grounding": "Cache.__setitem__ can call popitem repeatedly to free capacity. Shared flags, single-pass reclamation and performance are unverified."
+      }
+    },
+    "graveyard": [
+      {
+        "id": 1,
+        "round": 1,
+        "operator": "inversion",
+        "idea": {
+          "title": "Lose the Keys",
+          "pitch": "Give each record a generation in its tuple keys. Bump A once under lock and even late writes land in yesterday's generation. O(1) signal, old entries linger until eviction."
+        },
+        "check": {
+          "id": 1,
+          "novelty": 2,
+          "usefulness": 4,
+          "feasibility": 5,
+          "crossing": null,
+          "grounded": true,
+          "file": "src/cachetools/_decorator.py",
+          "grounding": "Wrappers reuse the original key for storage. Generation tracking is proposed. Constant-time signaling is unverified.",
+          "feedback": "Synchronize generation reads and test whether stale entries evict B."
+        },
+        "critique": {
+          "id": 1,
+          "failure": "Old A generations consume capacity and evict B.",
+          "check": "Fill a three-entry LRU cache with B, A1, A2. Bump A, refill both views and check B's computation count."
+        },
+        "decision": {
+          "id": 1,
+          "novelty": 2,
+          "usefulness": 3,
+          "feasibility": 5,
+          "verdict": "kill",
+          "reason": "Old generations consume capacity and can evict B during an otherwise routine refresh.",
+          "file": "src/cachetools/__init__.py",
+          "grounding": "LRUCache evicts the least recently used key when capacity requires removal. Generation tracking and predicted counts are unverified."
+        }
+      },
+      {
+        "id": 2,
+        "round": 1,
+        "operator": "inversion",
+        "idea": {
+          "title": "Collateral Damage",
+          "pitch": "Let one pop take every matching view with it. Under the shared lock, scan tuple keys for A, delete matches and cancel matching pending writes. O(n) sweep, B stays hot."
+        },
+        "check": {
+          "id": 2,
+          "novelty": 3,
+          "usefulness": 5,
+          "feasibility": 3,
+          "crossing": null,
+          "grounded": true,
+          "file": "src/cachetools/_decorator.py",
+          "grounding": "Condition wrappers track pending keys privately. Cancellation is proposed. Sweep cost including pending calls is unverified.",
+          "feedback": "Define the record position and account for every active call."
+        },
+        "critique": {
+          "id": 2,
+          "failure": "A sweep misses pending writes hidden inside another wrapper.",
+          "check": "Pause A2's first fill, invalidate A through A1, then resume A2 and check its next read."
+        },
+        "decision": {
+          "id": 2,
+          "novelty": 3,
+          "usefulness": 5,
+          "feasibility": 3,
+          "verdict": "kill",
+          "reason": "duplicate of #8",
+          "file": "src/cachetools/_decorator.py",
+          "grounding": "Condition wrappers keep pending keys privately. Cross-wrapper cancellation and sweep costs are unverified."
+        }
+      },
+      {
+        "id": 7,
+        "round": 1,
+        "operator": "recombination",
+        "idea": {
+          "title": "Stamplice",
+          "pitch": "Splice a shared record stamp into each view key. Change A by swapping its stamp under lock in O(1). Late writes land on old keys, which occupy space until eviction. Compute counts after rereading A₁, A₂, B: 2, 2, 1."
+        },
+        "check": {
+          "id": 7,
+          "novelty": 1,
+          "usefulness": 4,
+          "feasibility": 5,
+          "crossing": null,
+          "grounded": true,
+          "file": "src/cachetools/keys.py",
+          "grounding": "Key builders return tuples that can include stamps. Constant-time signaling and predicted counts of 2, 2, 1 are unverified.",
+          "feedback": "Differentiate from idea 1 by addressing eviction pressure and stamp reuse."
+        },
+        "critique": {
+          "id": 7,
+          "failure": "Reusing a discarded stamp makes old A entries reachable again.",
+          "check": "Keep an old A entry cached, discard its stamp metadata, recreate the initial stamp and read A."
+        },
+        "decision": {
+          "id": 7,
+          "novelty": 2,
+          "usefulness": 3,
+          "feasibility": 5,
+          "verdict": "kill",
+          "reason": "duplicate of #1",
+          "file": "src/cachetools/keys.py",
+          "grounding": "Built-in key functions return tuples. Stamp allocation, reuse prevention and predicted counts are unverified."
+        }
+      },
+      {
+        "id": 9,
+        "round": 2,
+        "operator": "inversion",
+        "idea": {
+          "title": "Poison the Answers",
+          "pitch": "For (record, view) keys, weakly track one result cell per fill before computing. Poison all A cells under lock in O(A cells). Reads reject poisoned cells and late fills cannot publish. Counts 2, 2, 1."
+        },
+        "check": {
+          "id": 9,
+          "novelty": 4,
+          "usefulness": 5,
+          "feasibility": 3,
+          "crossing": null,
+          "grounded": true,
+          "file": "src/cachetools/_decorator.py",
+          "grounding": "Pending calls are tracked before computation. Weak cell tracking, invalidation cost and counts remain unverified.",
+          "feedback": "Specify who holds cells alive through computation and eviction."
+        },
+        "critique": {
+          "id": 9,
+          "failure": "Weak tracking loses pending cells before invalidation can poison them.",
+          "check": "Pause a fill, force garbage collection, invalidate A and verify the resumed fill cannot publish."
+        },
+        "decision": {
+          "id": 9,
+          "novelty": 4,
+          "usefulness": 4,
+          "feasibility": 2,
+          "verdict": "kill",
+          "reason": "Weak registries and per-fill cells add lifetime bookkeeping without solving stale-entry capacity pressure.",
+          "file": "src/cachetools/_decorator.py",
+          "grounding": "Condition wrappers register pending keys before computation. Weakly tracked result cells, their lifetimes and results are unverified."
+        }
+      },
+      {
+        "id": 10,
+        "round": 2,
+        "operator": "inversion",
+        "idea": {
+          "title": "Mandatory Miss",
+          "pitch": "Use (record, slot) keys and a dirty bit per numbered view. Hold A’s lock through every fill. One signal waits for active fills and sets all A bits in one integer operation. Each successful refill clears its bit. Counts 2, 2, 1."
+        },
+        "check": {
+          "id": 10,
+          "novelty": 3,
+          "usefulness": 5,
+          "feasibility": 4,
+          "crossing": null,
+          "grounded": true,
+          "file": "src/cachetools/keys.py",
+          "grounding": "Tuple keys support record and slot pairs. Dirty bits, record locks and counts remain unverified.",
+          "feedback": "Bound the slot count and explain recursive fills."
+        },
+        "critique": {
+          "id": 10,
+          "failure": "Nested views deadlock when they reacquire A's non-reentrant lock.",
+          "check": "Have A1 call A2 during a miss and check completion with a short timeout."
+        },
+        "decision": {
+          "id": 10,
+          "novelty": 3,
+          "usefulness": 3,
+          "feasibility": 3,
+          "verdict": "kill",
+          "reason": "Fixed view slots and locks held through computation restrict variants and risk recursive deadlock.",
+          "file": "src/cachetools/_decorator.py",
+          "grounding": "Locked wrappers release their locks before computation. Condition wrappers explicitly handle recursion. Dirty masks and record locking are unverified."
+        }
+      },
+      {
+        "id": 11,
+        "round": 2,
+        "operator": "cross-domain analogy",
+        "idea": {
+          "title": "The Window Mat",
+          "pitch": "Give each record a hinged display mat with one validity bit per view. Under one lock, select the mat, clear A’s bits on change and serialize refills. O(1) signal, fixed record and view limits. Slow fills block readers."
+        },
+        "check": {
+          "id": 11,
+          "novelty": 2,
+          "usefulness": 4,
+          "feasibility": 4,
+          "crossing": null,
+          "grounded": true,
+          "file": "src/cachetools/_decorator.py",
+          "grounding": "Locked wrappers currently compute outside locks. Serialized refills, validity masks and constant-time signaling remain unverified.",
+          "feedback": "Show how slot reuse prevents stale views crossing records."
+        },
+        "critique": {
+          "id": 11,
+          "failure": "Reassigned slots retain validity bits from their previous record.",
+          "check": "Use one record slot, fill both A views, then request B1 and verify it computes B's value."
+        },
+        "decision": {
+          "id": 11,
+          "novelty": 3,
+          "usefulness": 3,
+          "feasibility": 3,
+          "verdict": "kill",
+          "reason": "duplicate of #10",
+          "file": "src/cachetools/_decorator.py",
+          "grounding": "Existing locked wrappers compute outside the lock. Validity masks, slot reassignment and serialized refills are unverified."
+        }
+      },
+      {
+        "id": 12,
+        "round": 2,
+        "operator": "cross-domain analogy",
+        "idea": {
+          "title": "The Movement Ledger",
+          "pitch": "Log A’s move once in a fixed ring. Under lock, each cached view checks moves since its fill before serving or committing. Missing history forces a miss. O(ring size) checks, one cursor per bounded cache slot. A₁, A₂, B compute 2, 2, 1."
+        },
+        "check": {
+          "id": 12,
+          "novelty": 5,
+          "usefulness": 4,
+          "feasibility": 3,
+          "crossing": null,
+          "grounded": true,
+          "file": "src/cachetools/_decorator.py",
+          "grounding": "Locked wrappers separate lookup and publication. Ring checks, cursor storage, costs and counts remain unverified.",
+          "feedback": "Quantify unrelated misses after the ring wraps."
+        },
+        "critique": {
+          "id": 12,
+          "failure": "Ring overflow forces unrelated B views to recompute.",
+          "check": "Warm B, signal A one more time than the ring capacity and check B's computation count."
+        },
+        "decision": {
+          "id": 12,
+          "novelty": 5,
+          "usefulness": 2,
+          "feasibility": 3,
+          "verdict": "kill",
+          "reason": "A burst of changes to A can erase history needed to keep unrelated B hot.",
+          "file": "src/cachetools/_decorator.py",
+          "grounding": "Locked wrappers separate lookup from publication. Ring history, cursor checks, overflow behavior and results are unverified."
+        }
+      },
+      {
+        "id": 13,
+        "round": 2,
+        "operator": "constraint removal",
+        "idea": {
+          "title": "Cut the Fuse",
+          "pitch": "Give A’s cached values and pending fills one shared kill switch. Flip it under lock in O(1). Reads reject dead values, late fills skip storage, and each reread replaces one corpse. Compute counts stay 2, 2, 1."
+        },
+        "check": {
+          "id": 13,
+          "novelty": 3,
+          "usefulness": 5,
+          "feasibility": 4,
+          "crossing": null,
+          "grounded": true,
+          "file": "src/cachetools/_decorator.py",
+          "grounding": "Locked fills publish through setdefault. Shared switches, stale replacement, signaling cost and counts remain unverified.",
+          "feedback": "Explain how fresh switches replace dead ones without reviving old fills."
+        },
+        "critique": {
+          "id": 13,
+          "failure": "Existing setdefault publication preserves a dead entry over its fresh replacement.",
+          "check": "Invalidate warm A, read it twice and verify both reads return fresh data with one refill."
+        },
+        "decision": {
+          "id": 13,
+          "novelty": 4,
+          "usefulness": 4,
+          "feasibility": 3,
+          "verdict": "kill",
+          "reason": "duplicate of #15",
+          "file": "src/cachetools/_decorator.py",
+          "grounding": "Locked wrappers publish through setdefault, which favors existing entries. Shared validity flags and stale replacement are unverified."
+        }
+      },
+      {
+        "id": 14,
+        "round": 2,
+        "operator": "constraint removal",
+        "idea": {
+          "title": "Opening Night",
+          "pitch": "Register two view functions and hand their decorator A’s new row. Under A’s lock, recompute both views and overwrite their ordinary cache slots before releasing readers. Two computations upfront, zero cleanup, B stays hot."
+        },
+        "check": {
+          "id": 14,
+          "novelty": 4,
+          "usefulness": 5,
+          "feasibility": 4,
+          "crossing": null,
+          "grounded": true,
+          "file": "src/cachetools/__init__.py",
+          "grounding": "Existing keys support replacement. Eager refresh, zero cleanup and B retention remain unverified. Larger replacements can trigger eviction.",
+          "feedback": "Define what readers see if the second refresh fails."
+        },
+        "critique": {
+          "id": 14,
+          "failure": "A failed second refresh leaves readers with mismatched A versions.",
+          "check": "Make A2 raise after A1 updates, then inspect both cached versions."
+        },
+        "decision": {
+          "id": 14,
+          "novelty": 4,
+          "usefulness": 3,
+          "feasibility": 3,
+          "verdict": "kill",
+          "reason": "Eager refresh charges every write for all views and leaves partial failures unresolved.",
+          "file": "src/cachetools/__init__.py",
+          "grounding": "Cache supports replacement and can evict entries when replacements grow. Atomic multi-view refresh and failure recovery are unverified."
+        }
+      },
+      {
+        "id": 5,
+        "round": 1,
+        "operator": "constraint removal",
+        "idea": {
+          "title": "The Trapdoor Cache",
+          "pitch": "Give each record a shared bucket of prefixed view keys. Swap A’s bucket under lock in O(1). In-flight writes land in the old bucket, which Python reclaims when callers let go."
+        },
+        "check": {
+          "id": 5,
+          "novelty": 2,
+          "usefulness": 5,
+          "feasibility": 4,
+          "crossing": null,
+          "grounded": false,
+          "file": "src/cachetools/_decorator.py",
+          "grounding": "Calls retain their cache reference. Bucket swapping is proposed. Reclamation timing and constant-time total cost are unverified.",
+          "feedback": "Separate swap cost from cleanup and distinguish this from idea 3."
+        },
+        "decision": {
+          "id": 5,
+          "novelty": 2,
+          "usefulness": 5,
+          "feasibility": 4,
+          "file": "src/cachetools/_decorator.py",
+          "grounding": "Calls retain their cache reference. Bucket swapping is proposed. Reclamation timing and constant-time total cost are unverified.",
+          "verdict": "kill",
+          "reason": "Unverified premise."
+        }
+      },
+      {
+        "id": 6,
+        "round": 1,
+        "operator": "constraint removal",
+        "idea": {
+          "title": "The Vanishing Hit",
+          "pitch": "Publish A’s changed fields once under lock. Each view compares its saved field values on read and again before storing. Stale hits become misses, late writes vanish, and checks cost O(fields watched)."
+        },
+        "check": {
+          "id": 6,
+          "novelty": 4,
+          "usefulness": 4,
+          "feasibility": 3,
+          "crossing": null,
+          "grounded": false,
+          "file": "src/cachetools/_decorator.py",
+          "grounding": "Computation occurs outside locks. Field snapshots are proposed. Late-write rejection after values change back is unverified.",
+          "feedback": "Use field revisions to catch changes that revert during computation."
+        },
+        "decision": {
+          "id": 6,
+          "novelty": 4,
+          "usefulness": 4,
+          "feasibility": 3,
+          "file": "src/cachetools/_decorator.py",
+          "grounding": "Computation occurs outside locks. Field snapshots are proposed. Late-write rejection after values change back is unverified.",
+          "verdict": "kill",
+          "reason": "Unverified premise."
+        }
+      },
+      {
+        "id": 16,
+        "round": 2,
+        "operator": "recombination",
+        "idea": {
+          "title": "Writerehearse",
+          "pitch": "Make saving A replay its still-cached calls in place under a per-record gate. Eviction forgets the replay, failed refreshes drop their slots, and concurrent A reads wait. Pay one computation per live view, with no stamps or extra slots."
+        },
+        "check": {
+          "id": 16,
+          "novelty": 3,
+          "usefulness": 4,
+          "feasibility": 2,
+          "crossing": null,
+          "grounded": false,
+          "file": "src/cachetools/keys.py",
+          "grounding": "Method keys discard the instance. General call reconstruction, replay cleanup and computation costs remain unverified.",
+          "feedback": "Specify where replay arguments live and how they receive fresh data."
+        },
+        "decision": {
+          "id": 16,
+          "novelty": 3,
+          "usefulness": 4,
+          "feasibility": 2,
+          "file": "src/cachetools/keys.py",
+          "grounding": "Method keys discard the instance. General call reconstruction, replay cleanup and computation costs remain unverified.",
+          "verdict": "kill",
+          "reason": "Unverified premise."
+        }
+      }
+    ],
+    "integration": {
+      "experiment": "Use two LRU buckets with two slots each. Warm A1 and B. Pause A2 after it reads old data. Change A, invalidate once, then finish A2. Read all three views. Fail if either A view is stale, computation counts differ from (2, 2, 1), or adding C leaves more than two attached buckets.",
+      "first_step": "Add one regression test in tests/test_threading.py using events and computation counters. Prototype locked bucket selection and removal locally. Keep one bucket reference per call through storage."
+    }
+  },
+  "ideas": [
+    {
+      "title": "Add bounded per-record cache buckets",
+      "pitch": "Add a helper that selects a bounded view cache from an outer LRUCache under a shared lock. Select once per call, following the existing wrapper's cache-reference pattern. Invalidate A by removing its bucket under that lock. Running calls can finish against the detached bucket. Bound both cache levels and allow temporary retention by active calls. Test with two record buckets and two views per bucket. After changing A and invalidating once, expect fresh A views and computation counts of 2, 2, 1 for A1, A2 and B. Pause an A fill across invalidation and verify its late write remains invisible."
+    },
+    {
+      "title": "Add record-based invalidation for shared caches",
+      "pitch": "Add an opt-in invalidator for iterable, removable mappings with (record, view, ...) keys. Share one lock and active-call registry across participating wrappers. Register a separate cancellation flag before each computation and remove it in finally. Under the lock, snapshot matching keys, pop them and cancel matching fills. Check each flag before publication. Invalidation scans cached entries and active calls. Warm A1, A2 and B, change A and invalidate once. Expect fresh results and counts of 2, 2, 1. Separately pause two fills for one key and verify neither can restore stale data."
+    },
+    {
+      "title": "Register key builders for related views",
+      "pitch": "Add a group helper whose registered builders enumerate every affected key for a record using the documented cache_key interface. Include each supported format explicitly. Under one shared lock, pop those keys and mark active fills indexed by those keys to skip publication. Work scales with generated keys and matching fills. Cache two formats of A and one view of B. Change A and invalidate the group once. Expect fresh A formats and computation counts of 2, 2, 1. Repeat with one format still computing and verify its stale result is never stored."
+    }
+  ]
+}
