@@ -39,3 +39,7 @@ One of the first four adaptive attempts failed schema validation on a multiline 
 A second adaptive failure on malformed JSON triggered the stop at two failures in eleven attempts. Keep it and resume with `python generate.py --replace inih-3-adaptive`. Count any further adaptive failures without replacing or stopping for them. The ten-attempt threshold still applies to the other arms. Keep the same token cap.
 
 After two more format or capture failures on inih in dose 1, complete the remaining planned attempts. Stop only for a backend outage or the token cap. Make no further replacements. Show per-project availability and failures for every arm.
+
+## Historical comparison
+
+The coding loop uses two psychonauts to follow the prior coding design. The runner defaults to four, limiting generalization. As an additional comparison, pair the original single-round trip triples from these four pins against the same fresh matched plain runs. Use the same rubric, randomized sides and 15% swaps (seed 2375, 20 primary pairs plus three reversals). Share the plain controls. Stage this supplemental queue separately to keep the initial queue fixed. Historical trip used six calls, so a difference cannot isolate dose or runner version.

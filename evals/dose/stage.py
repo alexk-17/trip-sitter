@@ -20,13 +20,29 @@ def schedule():
                 yield f"{rng.getrandbits(64):016x}", dict(project=name, X=y, Y=x, control=control, reverse_of=code)
 
 
-def stage():
+def historical():
+    rng = random.Random(2375)
+    slots = [(name, b) for name in PROJECTS for b in BLOCKS]
+    swaps = rng.sample(slots, 3)
+    for name, b in slots:
+        x, y = [dict(arm=a, block=b) for a in rng.sample(["old-trip", PLAIN], 2)]
+        code = f"{rng.getrandbits(64):016x}"
+        yield code, dict(project=name, X=x, Y=y, control=False, reverse_of=None)
+        if (name, b) in swaps:
+            yield f"{rng.getrandbits(64):016x}", dict(project=name, X=y, Y=x, control=False, reverse_of=code)
+
+
+def stage(folder, pairs):
     key = {}
-    for code, pair in schedule():
+    for code, pair in pairs.items():
         name = pair["project"]
         item = dict(problem=problem(name), rubric=RUBRIC)
         for side in ("X", "Y"):
             path = path_for(name, **pair[side])
+            if pair[side]["arm"] == "old-trip":
+                source = HERE.parent / "coding/results/ideas" / f"{name}-{pair[side]['block']}-trip.json"
+                item[side] = read(source)["ideas"]
+                continue
             if not path.exists() or read(path)["status"] != "complete":
                 break
             item[side] = read(path)["ideas"]
@@ -34,12 +50,13 @@ def stage():
                 raise ValueError(path)
         else:
             key[code] = pair
-            save(JUDGE / "queue" / f"{code}.json", item)
-    if {p.stem for p in (JUDGE / "queue").glob("*.json")} != key.keys():
+            save(folder / "queue" / f"{code}.json", item)
+    if {p.stem for p in (folder / "queue").glob("*.json")} != key.keys():
         raise ValueError("stale queue")
-    save(JUDGE / "key.json", key)
-    print(len(key), "of", len(dict(schedule())))
+    save(folder / "key.json", key)
+    print(len(key), "of", len(pairs))
 
 
 if __name__ == "__main__":
-    stage()
+    stage(JUDGE, dict(schedule()))
+    stage(JUDGE / "historical", dict(historical()))
