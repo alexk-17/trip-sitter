@@ -32,7 +32,7 @@ class Swarm(Fake):
             assert BUILD in prompt
             assert data["brief"]["fact_sheet"][0]["file"] == "todo.py"
             assert "local only" in data["brief"]["boundaries"]
-            assert data["candidate"]["proposal"] == f"Implement only {data['candidate']['title']}."
+            assert data["candidate"]["proposal"].startswith(("Implement only", "Add a flag."))
             assert (repo / "todo.py").read_text() == "original"
             assert not any((repo / path).exists() for path in ("out", ".git", "link"))
             self.scratch.append(repo)
@@ -212,6 +212,20 @@ class VariantTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(judge([row, smaller]), 2)
         self.assertIn("10 more patch bytes", row["reason"])
         self.assertEqual(judge([row, smaller | dict(fit=4)]), 1)
+
+    async def test_a_proposal_with_line_breaks_is_flattened_not_rejected(self):
+        class Wrapped(Swarm):
+            async def __call__(self, prompt, repo, *, write=False):
+                answer = await super().__call__(prompt, repo, write=write)
+                if PROMPTS["proposal"] in prompt:
+                    row = json.loads(answer)
+                    row["plain_summary"] = "Add a flag.\n\nTest an empty list.\n"
+                    return json.dumps(row)
+                return answer
+
+        report = await self.trip(Wrapped(winner=1), 1, None)
+        self.assertEqual(report["usage"]["retries"], 0)
+        self.assertEqual(report["comparison"]["variants"][0]["proposal"], "Add a flag. Test an empty list.")
 
     def test_infrastructure_failures_are_not_test_failures(self):
         cases = [

@@ -113,12 +113,11 @@ def check_ids(entries, ids):
 
 def parse_reply(raw, stage, ids=None):
     value, _ = json.JSONDecoder().raw_decode(raw.lstrip())
-    if isinstance(value, list):
-        for row in value:
-            if isinstance(row, dict):
-                for field in ("reason", "feedback", "crossing", "title", "plain_title", "plain_summary"):
-                    if isinstance(row.get(field), str):
-                        row[field] = " ".join(row[field].split())
+    for row in value if isinstance(value, list) else [value]:
+        if isinstance(row, dict):
+            for field in ("reason", "feedback", "crossing", "title", "plain_title", "plain_summary"):
+                if isinstance(row.get(field), str):
+                    row[field] = " ".join(row[field].split())
     validate(value, stage)
     if ids is not None:
         check_ids(value, ids)
