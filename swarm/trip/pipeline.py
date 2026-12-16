@@ -1,4 +1,5 @@
 import asyncio
+import copy
 import json
 from pathlib import Path
 
@@ -102,6 +103,10 @@ def validate(value, stage=None):
 
 
 class IdError(ValueError):
+    pass
+
+
+class RuleError(ValueError):
     pass
 
 
@@ -246,7 +251,7 @@ async def run(problem, repo, psychonauts, backend, budget, *, dose="adaptive",
               "rounds_used": 0, "bad_trips": []}
     deadline = asyncio.get_running_loop().time() + budget
 
-    async def ask(stage, data, operator=None, ids=None):
+    async def ask(stage, data, operator=None, ids=None, verify=None):
         instructions = PROMPTS[stage]
         if operator:
             instructions += "\n" + OPERATORS[operator] + "\n" + DOSES[str(data["dose"])]
@@ -267,13 +272,22 @@ async def run(problem, repo, psychonauts, backend, budget, *, dose="adaptive",
             raw = await asyncio.wait_for(
                 backend(prompt, repo if read_repo else None), min(CALL_SECONDS, remaining))
             try:
-                return parse_reply(raw, stage, ids)
+                value = parse_reply(raw, stage, ids)
+                if verify:
+                    try:
+                        verify(copy.deepcopy(value))
+                    except ValueError as error:
+                        raise RuleError(str(error)) from error
+                return value
             except ValueError as error:
                 if attempt:
                     raise ValueError(f"{operator or stage}: {error}") from error
                 if isinstance(error, IdError):
                     prompt = (f"Your last reply did not list each idea id exactly once. Expected ids {sorted(ids)}. "
                               "Reply again with exactly one entry per id, no repeats, no extras.\n" + prompt)
+                elif isinstance(error, RuleError):
+                    prompt = (f"Your last reply broke a rule: {str(error)[:240]}. Reply again with the same JSON shape "
+                              "and fix that.\n" + prompt)
                 else:
                     prompt = "Your last reply was malformed. Follow the JSON shape exactly.\n" + prompt
 
@@ -318,8 +332,9 @@ async def run(problem, repo, psychonauts, backend, budget, *, dose="adaptive",
                 cards.sort(key=lambda card: card["id"])
 
             phase = "check"
-            rows = await ask(phase, {**context, "ideas": cards[start:], "previous": previous},
-                             ids=[c["id"] for c in cards[start:]])
+            fresh = cards[start:]
+            rows = await ask(phase, {**context, "ideas": fresh, "previous": previous},
+                             ids=[c["id"] for c in fresh], verify=lambda rows: assess(fresh, rows, repo))
             current = assess(cards[start:], rows, repo)
             cards[start:] = current
             report["bad_trips"].extend(c["id"] for c in current if c["check"]["crossing"])
@@ -350,7 +365,8 @@ async def run(problem, repo, psychonauts, backend, budget, *, dose="adaptive",
             cards[:] = survivors + buried
             phase = "sitter"
             decisions = await ask(phase, {**context, "ideas": survivors},
-                                  ids=[c["id"] for c in survivors])
+                                  ids=[c["id"] for c in survivors],
+                                  verify=lambda rows, pool=survivors: rank(pool, rows, repo))
             survivors, wildcard, killed = rank(survivors, decisions, repo)
             if wildcard:
                 report["wildcard"] = wildcard

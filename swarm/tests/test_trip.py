@@ -478,6 +478,58 @@ class PipelineTests(unittest.IsolatedAsyncioTestCase):
         report = await run("weird", REPO, 2, late, 0.1)
         self.assertEqual(report["stopped_at"], "check")
 
+    async def test_unrankable_sitter_reply_gets_one_corrective_retry(self):
+        fake = Fake()
+        seen = []
+
+        async def reorder(prompt, repo):
+            text = await fake(prompt, repo)
+            if PROMPTS["sitter"] in prompt:
+                seen.append(prompt)
+                if len(seen) == 1:
+                    rows = json.loads(text)
+                    rows[0]["verdict"] = "wildcard"
+                    rows[1].update(verdict="keeper", plain_title="Late keeper", plain_summary="Filter todo.py.")
+                    return json.dumps(rows)
+            return text
+
+        report = await run("weird", REPO, 2, reorder, 5)
+        self.assertEqual(report["status"], "complete")
+        self.assertEqual(report["usage"]["retries"], 1)
+        self.assertIn("broke a rule", seen[1].split("Input JSON")[0])
+        self.assertIn("ranked keepers", seen[1].split("Input JSON")[0])
+        self.assertNotIn("broke a rule", seen[0])
+
+    async def test_unrankable_sitter_reply_twice_still_fails(self):
+        def always(stage, rows):
+            if stage == "sitter":
+                rows[0]["verdict"] = "wildcard"
+                rows[1].update(verdict="keeper", plain_title="Late keeper", plain_summary="Filter todo.py.")
+
+        fake = Fake(change=always)
+        with self.assertRaisesRegex(ValueError, "sitter: expected up to three ranked keepers"):
+            await run("weird", REPO, 2, fake, 5)
+        self.assertEqual(sum(1 for stage, *_ in fake.calls if stage == "sitter"), 2)
+
+    async def test_ungrounded_check_file_gets_one_corrective_retry(self):
+        fake = Fake()
+        seen = []
+
+        async def fantasy(prompt, repo):
+            text = await fake(prompt, repo)
+            if PROMPTS["check"] in prompt:
+                seen.append(prompt)
+                if len(seen) == 1:
+                    rows = json.loads(text)
+                    rows[0]["file"] = "fantasy.py"
+                    return json.dumps(rows)
+            return text
+
+        report = await run("weird", REPO, 1, fantasy, 5, max_rounds=1)
+        self.assertEqual(report["status"], "complete")
+        self.assertEqual(report["usage"]["retries"], 1)
+        self.assertIn("real repo file", seen[1].split("Input JSON")[0])
+
     async def test_bad_sitter(self):
         for field, value, error in [
             ("novelty", 6, "novelty"), ("usefulness", True, "usefulness"),
