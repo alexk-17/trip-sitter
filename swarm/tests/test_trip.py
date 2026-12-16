@@ -12,7 +12,7 @@ from unittest.mock import Mock, patch
 
 from jsonschema import Draft202012Validator
 
-from trip.backends import codex_reply, invoke
+from trip.backends import codex_reply, environment, invoke
 from trip.cli import main, markdown
 from trip.pipeline import DOSES, FACT_SHEET_CHARS, OPERATORS, PROMPTS, SCHEMA, run, validate
 
@@ -610,6 +610,27 @@ class BackendTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(args[args.index("--setting-sources") + 1], "")
         self.assertEqual(args[args.index("--permission-mode") + 1], "dontAsk")
         self.assertEqual(args[args.index("--tools") + 1], "Read,Glob,Grep" if sitter else "")
+
+    def test_claude_keeps_the_provider_variables_it_needs_and_codex_gets_none(self):
+        provider = {
+            "ANTHROPIC_BASE_URL": "https://gateway.invalid", "ANTHROPIC_MODEL": "m",
+            "CLAUDE_CODE_USE_BEDROCK": "1", "CLAUDE_CODE_USE_VERTEX": "1",
+            "AWS_PROFILE": "p", "AWS_REGION": "r", "AWS_SECRET_ACCESS_KEY": "s",
+            "ANTHROPIC_VERTEX_PROJECT_ID": "v", "CLOUD_ML_REGION": "c",
+            "GOOGLE_APPLICATION_CREDENTIALS": "/creds.json",
+        }
+        with tempfile.TemporaryDirectory() as directory, \
+                patch.dict(os.environ, {**provider, "UNRELATED_SECRET": "x", "AWSOME": "x",
+                                        "ANTHROPIC_VERTEX": "x", "CODEX_HOME": directory}):
+            (Path(directory) / "auth.json").write_text("{}")
+            claude = environment("claude", Path(directory))
+            self.assertEqual({k: v for k, v in claude.items() if k in provider}, provider)
+            self.assertNotIn("UNRELATED_SECRET", claude)
+            self.assertNotIn("AWSOME", claude)
+            self.assertNotIn("ANTHROPIC_VERTEX", claude)
+            root = Path(directory) / "codex-root"
+            root.mkdir()
+            self.assertFalse(set(provider) & set(environment("codex", root)))
 
     async def test_codex_start_failure_cleans_up(self):
         with tempfile.TemporaryDirectory() as directory:

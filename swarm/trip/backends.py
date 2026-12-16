@@ -65,7 +65,10 @@ def environment(name, root):
         "HTTP_PROXY", "HTTPS_PROXY", "ALL_PROXY", "NO_PROXY"})
     if name == "claude":
         keep.update({"HOME", "USERPROFILE", "CLAUDE_CONFIG_DIR", "CLAUDE_CODE_OAUTH_TOKEN",
-                     "ANTHROPIC_API_KEY", "ANTHROPIC_AUTH_TOKEN"})
+                     "ANTHROPIC_API_KEY", "ANTHROPIC_AUTH_TOKEN", "ANTHROPIC_BASE_URL", "ANTHROPIC_MODEL",
+                     "CLAUDE_CODE_USE_BEDROCK", "CLAUDE_CODE_USE_VERTEX", "CLOUD_ML_REGION",
+                     "GOOGLE_APPLICATION_CREDENTIALS"})
+        keep.update(key for key in os.environ if key.startswith(("AWS_", "ANTHROPIC_VERTEX_")))
     env = {key: os.environ[key] for key in keep if key in os.environ}
     if name == "codex":
         source = Path(os.environ.get("CODEX_HOME") or Path.home() / ".codex")
