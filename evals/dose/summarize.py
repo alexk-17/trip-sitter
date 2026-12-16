@@ -1,8 +1,9 @@
 import hashlib
+import json
 from collections import Counter
 from statistics import mean, median
 
-from generate import ARMS, DOSES, HERE, OUT, PLAIN, PROJECTS, matched, read, save, tokens
+from generate import MODEL, EFFORT, ARMS, DOSES, HERE, OUT, PLAIN, PROJECTS, matched, read, save, tokens
 from analyze import costs, distinctness
 import decode
 
@@ -23,12 +24,26 @@ def references():
     return refs
 
 
+def failure_kind(row):
+    if row["failure"] == "TimeoutError":
+        return "timeout"
+    for call in row["calls"]:
+        if "output" in call:
+            try:
+                json.loads(call["output"])
+            except ValueError:
+                return "malformed_json"
+    return "capture" if any("error" in c for c in row["calls"]) else "schema"
+
+
 def details(path):
     row = read(path)
     calls = row["calls"]
     info = dict(status=row["status"], calls=len(calls), tokens=sum(map(tokens, calls)))
     if "failure" in row:
         info["failure"] = row["failure"]
+        info["kind"] = failure_kind(row)
+        info["last_stage"] = row["calls"][-1]["stage"] if row["calls"] else None
     if "replacement_for" in row:
         info["replacement_for"] = row["replacement_for"]
     if "report" in row:
@@ -36,20 +51,20 @@ def details(path):
         cards = report["ideas"] + report.get("graveyard", [])
         info.update(rounds=report["rounds_used"], bad_trips=len(report["bad_trips"]),
                     checked=sum("check" in c for c in cards), stop=report["stop_reason"])
-    if row["status"] == "complete":
-        if row["test"] == "coding":
+    if row["test"] == "coding":
+        if row["status"] == "complete":
             info["wording_distance"] = distinctness(row)
             if "verdicts" in row:
                 info["killed_fillers"] = row["verdicts"].count("kill")
-        else:
-            score = OUT / "scores" / row["test"] / path.name
-            if score.exists():
-                data = read(score)
-                if data["sha256"] != hashlib.sha256(path.read_bytes()).hexdigest():
-                    raise ValueError(f"stale score for {path.name}")
-                info["score"] = data["score"]
-                if "failure" in data:
-                    info["scoring_failure"] = data["failure"]
+    else:
+        score = OUT / "scores" / row["test"] / path.name
+        if score.exists():
+            data = read(score)
+            if data["sha256"] != hashlib.sha256(path.read_bytes()).hexdigest():
+                raise ValueError(f"stale score for {path.name}")
+            info["score"] = data["score"]
+            if "failure" in data:
+                info["scoring_failure"] = data["failure"]
     return row, info
 
 
@@ -60,13 +75,16 @@ def summarize(test):
     rows = [row for row, info in runs.values()]
     result = dict(arms={}, runs={key: info for key, (row, info) in runs.items()})
     if any(r["arm"] in DOSES and r["status"] == "complete" for r in rows):
+        result["loop_median_calls"] = median(len(r["calls"]) for r in rows
+                                              if r["arm"] in DOSES and r["status"] == "complete")
         result["plain_target_calls"] = matched(rows, test)
     for arm in ARMS:
         group = [(r, info) for r, info in runs.values() if r["arm"] == arm]
         complete = [r for r, info in group if r["status"] == "complete"]
 
-        def values(key):
-            return [info[key] for r, info in group if info.get(key) is not None]
+        def values(key, complete_only=False):
+            return [info[key] for r, info in group if info.get(key) is not None
+                    and (not complete_only or r["status"] == "complete")]
 
         novelty = dict(wording_distance=spread(values("wording_distance")), judge_novelty=None) if test == "coding" else {
             "ocsai2" if test == "aut" else "dat": spread(values("score"))}
@@ -79,21 +97,24 @@ def summarize(test):
         record["complete_by_project"] = {p: sum(r["project"] == p for r in complete)
                                          for p in (PROJECTS if test == "coding" else [test])}
         attempts = [r for r, info in group if r["status"] in ("complete", "failed")]
+        record["failures_by_project"] = Counter(r["project"] for r in attempts if "failure" in r)
+        record["failure_kinds"] = Counter(values("kind"))
         record["failure_rate"] = sum("failure" in r for r in attempts) / len(attempts) if attempts else None
         if arm in DOSES:
-            record.update(rounds=spread(values("rounds")), bad_trips=spread(values("bad_trips")),
-                          crossings=sum(values("bad_trips")), checked=sum(values("checked")),
-                          stops=Counter(values("stop")))
+            record.update(rounds=spread(values("rounds", complete_only=True)), bad_trips=spread(values("bad_trips", complete_only=True)),
+                          crossings=sum(values("bad_trips", complete_only=True)), checked=sum(values("checked", complete_only=True)),
+                          stops=Counter(values("stop", complete_only=True)))
             if test == "coding":
                 record["killed_fillers"] = sum(values("killed_fillers"))
         result["arms"][arm] = record
-    if test == "aut":
-        scores = [r["score"] for r in read(HERE / "aut-calibration.json")["runs"]]
+    if test in ("aut", "dat"):
+        metric = "ocsai2" if test == "aut" else "dat"
+        scores = [r["score"] for r in read(HERE / f"{test}-calibration.json")["runs"]]
         result["calibration_floor"] = max(scores) - min(scores)
-        baseline = result["arms"][PLAIN]["novelty"]["ocsai2"]
+        baseline = result["arms"][PLAIN]["novelty"][metric]
         for arm in DOSES:
             novelty = result["arms"][arm]["novelty"]
-            score = novelty["ocsai2"]
+            score = novelty[metric]
             if score and baseline:
                 gap = score["median"] - baseline["median"]
                 novelty["median_gap"] = gap
@@ -105,6 +126,10 @@ def summarize(test):
 
 if __name__ == "__main__":
     summary = {test: summarize(test) for test in ("coding", "aut", "dat")}
+    paths = [p for test in summary for base in (OUT, OUT / "failures")
+             for p in (base / test).glob("*.json")]
+    summary["metadata"] = dict(runner="e402e3c92ae8842e208c8de5d431a5de435e0a4f", model=MODEL, effort=EFFORT,
+                               **costs(map(read, paths)))
     decode.attach(summary["coding"])
     summary["coding"]["published_reference_only"] = references()
     summary["coding"]["style_leak"] = ("Titles and pitches are unedited. Theatrical wording, first-person "
