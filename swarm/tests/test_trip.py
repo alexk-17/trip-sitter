@@ -435,6 +435,13 @@ class PipelineTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(report["stopped_at"], "brief")
 
 
+class BriefPromptTests(unittest.TestCase):
+    def test_every_instruction_has_a_field_in_the_strict_schema(self):
+        fields = SCHEMA["$defs"]["briefFields"]["properties"]
+        self.assertNotIn("assumptions", fields)
+        self.assertIn("assumptions in constraints", PROMPTS["brief"])
+
+
 class BackendTests(unittest.IsolatedAsyncioTestCase):
     async def test_role_isolation(self):
         with tempfile.TemporaryDirectory() as directory:

@@ -29,7 +29,7 @@ Scout the repo before writing the brief. Read relevant source and tests.
 Give the psychonauts a compact fact_sheet of verified facts, most useful first.
 Cover relevant modules, public APIs, extension points, existing tests and known
 limits. Cite a real repo-relative file without line numbers for each fact.
-Paraphrase, no code dumps. Aim for 6-10 short facts. Flag assumptions separately.
+Paraphrase, no code dumps. Aim for 6-10 short facts. Put assumptions in constraints.
 List off-limits files, APIs, scope and safety limits from the problem and
 supplied boundaries. Give an observable success test. Use the supplied
 starting doses by operator (default 2). In adaptive mode only, adjust a
