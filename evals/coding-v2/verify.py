@@ -8,7 +8,11 @@ from stage import build, counts
 
 def group(rows):
     good = [r for r in rows if "failure" not in r]
-    return dict(completed=len(good), attempts=len(rows), replacements=sum(r["attempt"] > 1 for r in rows),
+    slots = sum(r["attempt"] == 1 for r in rows)
+    first = sum(r["attempt"] == 1 for r in good)
+    return dict(slots=slots, first_pass=first, completed=len(good), missing_slots=slots-len(good),
+                attempts=len(rows), replacements=len(rows)-slots, recovered=len(good)-first,
+                timeout_stages=Counter(r.get("detail", "unknown") for r in rows if r.get("failure") == "TimeoutError"),
                 failures=Counter(r["failure"] for r in rows if "failure" in r),
                 product_failures=sum(r["failure"] not in TRANSIENT for r in rows if "failure" in r),
                 successes_only=costs(good), **costs(rows))
@@ -132,6 +136,7 @@ def main():
         if arm.startswith("trip"):
             stats["sitter"] = checks(good)
         if arm == "trip":
+            stats["by_project"] = Counter(r["project"] for r in good)
             stats["rounds"] = Counter(r["report"]["rounds_used"] for r in good)
             stats["schema_retries"] = sum(bool(c.get("schema_retry")) for r in runs for c in r["calls"])
         result["generation"][arm] = stats

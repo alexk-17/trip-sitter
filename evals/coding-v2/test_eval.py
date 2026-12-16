@@ -5,6 +5,7 @@ from unittest.mock import patch
 
 import experiment
 from score import compare, fit
+from verify import group
 from stage import counts, matchups, schedule
 
 OPTIONS = ["plain", "microdose", "plain-x13", "trip-old", "trip"]
@@ -67,6 +68,26 @@ class Tests(unittest.TestCase):
         with patch("experiment.read", side_effect=[dict(calls=[{}]*9), dict(calls=[{}]*14)]), \
                 patch("experiment.records", return_value=[]):
             self.assertEqual(experiment.freeze()["pools"], 11)
+
+    def test_failures(self):
+        rows = [dict(attempt=1, calls=[], failure="ShortList"),
+                dict(attempt=1, calls=[{}], failure="TimeoutError", detail="sitter"),
+                dict(attempt=2, calls=[dict(usage=dict(input_tokens=5, cached_input_tokens=3,
+                                                      output_tokens=2, reasoning_output_tokens=1))])]
+        result = group(rows)
+        self.assertEqual(result["first_pass"], 0)
+        self.assertEqual(result["missing_slots"], 1)
+        self.assertEqual(result["recovered"], 1)
+        self.assertEqual(result["product_failures"], 1)
+        self.assertEqual(result["tokens"], 7)
+        self.assertEqual(result["missing_usage"], 1)
+
+    def test_disconnected(self):
+        pairs = schedule(OPTIONS)
+        project = next(iter(experiment.PROJECTS))
+        pairs = {k: v for k, v in pairs.items() if v["project"] != project or
+                 "trip" not in (v["X"]["arm"], v["Y"]["arm"])}
+        self.assertEqual(compare(pairs, fake(pairs), OPTIONS)["withheld"], "disconnected project")
 
     def test_no_wildcard(self):
         def card(i):
