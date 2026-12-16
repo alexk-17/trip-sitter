@@ -6,11 +6,10 @@ import os
 import re
 import shutil
 import subprocess
+import sys
 import tempfile
 from html import escape
-from itertools import combinations
 from pathlib import Path
-from statistics import mean
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent.parent
@@ -26,6 +25,8 @@ VERDICTS = {
     "no measurable difference": ("NO DIFFERENCE", MUTED),
     "inconclusive": ("INCONCLUSIVE", WARN),
 }
+DOSES = {"dose-1": "dose 1", "dose-3": "dose 3", "dose-5": "dose 5", "adaptive": "adaptive",
+         "plain-xN": "fresh plain"}
 
 
 def load(path):
@@ -37,15 +38,15 @@ def text(x, y, body, size=28, fill=TEXT, weight=400, anchor="start", spacing=0):
             f'text-anchor="{anchor}" letter-spacing="{spacing}">{escape(str(body))}</text>')
 
 
-def pill(x, y, label, color, width=None, dashed=False, anchor="start"):
+def pill(x, y, label, color, width=None, dashed=False, anchor="start", size=22):
     width = width or len(label) * 17 + 40
     if anchor == "end":
         x -= width
     dash = ' stroke-dasharray="7 6"' if dashed else ""
     opacity = 0 if dashed else .16
-    return (f'<rect x="{x}" y="{y - 22}" width="{width}" height="44" rx="22" fill="{color}" '
+    return (f'<rect x="{x}" y="{y - size}" width="{width}" height="{size * 2}" rx="{size}" fill="{color}" '
             f'fill-opacity="{opacity}" stroke="{color}" stroke-width="2"{dash}/>'
-            + text(x + width / 2, y + 8, label, 22, color, 700, "middle", 1.5))
+            + text(x + width / 2, y + size * 4 / 11, label, size, color, 700, "middle", 1.5))
 
 
 def frame(title, sub, foot, body, verdict=None):
@@ -100,7 +101,7 @@ def head_to_head(coding):
                  body, ("LOST", BAD))
 
 
-def why(coding, run):
+def why(coding, dose):
     stats = coding["judge"]["diagnostics"]
     others = [arm for arm in stats if arm != "trip"]
 
@@ -146,17 +147,19 @@ def why(coding, run):
                      anchor="end"))
     body.append(f'<circle cx="{at(mine):.1f}" cy="472" r="12" fill="{TRIP}"/>')
     body.append(text(at(mine) + 22, 482, f"trip {mine:.3f}", 27, TEXT, 600))
-    words = [set(re.findall("[a-z0-9]+", (i["idea"]["title"] + " " + i["idea"]["pitch"]).lower()))
-             for i in run["ideas"][:3]]
-    fixed = mean(1 - len(a & b) / len(a | b) for a, b in combinations(words, 2))
-    body.append(f'<circle cx="{at(fixed):.1f}" cy="534" r="11" fill="none" stroke="{TRIP}" stroke-width="3" '
-                f'stroke-dasharray="5 4"/>')
-    body.append(text(at(fixed) - 22, 544, f"after the fix, one run, not a result: {fixed:.2f}", 27, MUTED,
-                     anchor="end"))
+    loops = {arm: stats["novelty"]["wording_distance"] for arm, stats in dose["coding"]["arms"].items()
+             if arm != "plain-xN"}
+    fixed = [spread["mean"] for spread in loops.values()]
+    for value in fixed:
+        body.append(f'<circle cx="{at(value):.1f}" cy="534" r="10" fill="{BG}" stroke="{TRIP}" stroke-width="3"/>')
+    body.append(text(at(max(fixed)) + 22, 544, f"after the first fix: {min(fixed):.3f} to {max(fixed):.3f}", 27,
+                     MUTED))
+    runs = [spread["n"] for spread in loops.values()]
+    repos = len(dose["coding"]["judge"]["arms"]["plain-xN"]["by_project"])
     return frame("It lost on repetition, not novelty.",
                  f"Medians over the same {verdicts} verdicts. One trick, pitched three ways.",
-                 f"n = {lists} lists per arm, trip's judged {verdicts // lists} times each · no per-list spread published "
-                 "· evals/coding",
+                 f"n = {lists} lists per arm · after the fix: {len(loops)} dose arms, {min(runs)} to {max(runs)} lists, "
+                 f"{repos} repos · evals/coding, evals/dose",
                  body)
 
 
@@ -204,13 +207,141 @@ def originality(creativity):
                  body, VERDICTS[aut["vs_plain-xN"]["verdict"]])
 
 
-def scoreboard(coding, creativity):
+def dose_coding(dose):
+    judge = dose["coding"]["judge"]
+    arms = judge["arms"]
+    plain = arms["plain-xN"]
+    panels = (("novelty", 250), ("usefulness", 600))
+
+    def at(x0, value):
+        return x0 + (value - 1) / 4 * 300
+
+    body = [text(RIGHT, 226, "PICKS WON", 22, FAINT, 600, "end", 1.5)]
+    for field, x0 in panels:
+        body.append(text(x0, 226, f"{field.upper()}, MEAN OF 5", 22, FAINT, 600, spacing=1.5))
+        for step in range(1, 6):
+            body.append(f'<line x1="{at(x0, step):.1f}" y1="244" x2="{at(x0, step):.1f}" y2="572" stroke="{LINE}"/>')
+            body.append(text(at(x0, step), 602, step, 24, FAINT, anchor="middle"))
+        base = at(x0, plain["means"][field])
+        body.append(f'<line x1="{base:.1f}" y1="244" x2="{base:.1f}" y2="572" stroke="{OTHER}" stroke-width="2" '
+                    f'stroke-dasharray="6 6"/>')
+    for row, (arm, name) in enumerate(DOSES.items()):
+        y = 280 + row * 65
+        stats = arms[arm]
+        color = OTHER if stats is plain else TRIP
+        body.append(text(LEFT, y + 10, name, 30, TEXT, 600))
+        for field, x0 in panels:
+            x, base = at(x0, stats["means"][field]), at(x0, plain["means"][field])
+            body.append(f'<line x1="{base:.1f}" y1="{y}" x2="{x:.1f}" y2="{y}" stroke="{color}" stroke-width="6" '
+                        f'stroke-opacity=".45"/>')
+            body.append(f'<circle cx="{x:.1f}" cy="{y}" r="11" fill="{color}" stroke="{BG}" stroke-width="2"/>')
+            body.append(text(x - 22 if x < base else x + 22, y + 10, f'{stats["means"][field]:.2f}', 28, TEXT, 700,
+                             "end" if x < base else "start"))
+        picks = stats["preference"]
+        body.append(text(RIGHT, y + 10, f'{picks["wins"]} of {picks["n"]}', 28, MUTED if stats is plain else TEXT,
+                         600, "end"))
+    lists = [stats["preference"]["n"] for stats in arms.values() if stats is not plain]
+    return frame("Every dose: more novel, less useful.",
+                 f'Trip lost {plain["preference"]["wins"]} of {judge["primary"]} blind picks to fresh plain, before the '
+                 "repo fact sheet.",
+                 f'n = {judge["primary"]}: {min(lists)} to {max(lists)} lists per dose arm · {len(plain["by_project"])} '
+                 "repos, 2 psychonauts · no spread published · evals/dose",
+                 body, ("LOST", BAD))
+
+
+def first_pick(rejudge):
+    cell, gap, x0 = 13, 3, 250
+    body = []
+    for index, (name, label) in enumerate((("A", "First pick only, original voice"),
+                                           ("B", "Whole list of three, voice neutralised"))):
+        queue = rejudge["queues"][name]
+        control = queue["position"]["control"]
+        top = 232 + index * 170
+        body.append(text(LEFT, top, label, 26, MUTED))
+        body.append(text(RIGHT, top, f'control {"passed" if queue["noise_check_passed"] else "failed"}: '
+                         f'{control["repeat_winner"]} of {control["decisive_first"]} plain pairs repeated', 24, WARN,
+                         anchor="end"))
+        for row, (arm, score) in enumerate(queue["trip_against"].items()):
+            y = top + 20 + row * 60
+            body.append(text(LEFT, y + 34, f"v {arm}", 30, TEXT, 600))
+            marks = [TRIP] * score["wins"] + [IDLE] * score["ties"] + [BAD] * score["losses"]
+            for step, color in enumerate(marks):
+                body.append(f'<rect x="{x0 + step * (cell + gap)}" y="{y}" width="{cell}" height="48" rx="3" '
+                            f'fill="{color}"/>')
+            body.append(text(RIGHT, y + 34, f'{score["wins"]} won, {score["losses"]} lost', 28, TEXT, 600, "end"))
+    y = 590
+    for x, color, label in ((LEFT, TRIP, "judge picked trip"), (330, IDLE, "tie"), (430, BAD, "picked the other")):
+        body.append(f'<rect x="{x}" y="{y - 22}" width="{cell}" height="28" rx="3" fill="{color}"/>')
+        body.append(text(x + 26, y, label, 26, MUTED))
+    pairs = {sum(score[k] for k in ("wins", "ties", "losses")) for queue in rejudge["queues"].values()
+             for score in queue["trip_against"].values()}
+    if len(pairs) != 1:
+        raise ValueError("rejudge rows differ in size")
+    return frame("First pick wins. The full list loses.",
+                 "The ideas from the 160 losses, rejudged blind by a fresh judge per pair.",
+                 f"n = {pairs.pop()} per row · both queues inconclusive: the plain-vs-plain controls failed · "
+                 "evals/rejudge",
+                 body, VERDICTS["inconclusive"])
+
+
+def aut_dose(dose):
+    aut = dose["aut"]
+    low, high, x0, x1 = 3.0, 4.0, 270, 700
+
+    def at(value):
+        return x0 + (value - low) / (high - low) * (x1 - x0)
+
+    body = []
+    for step in range(6):
+        value = low + step * .2
+        body.append(f'<line x1="{at(value):.1f}" y1="244" x2="{at(value):.1f}" y2="572" stroke="{LINE}"/>')
+        body.append(text(at(value), 602, f"{value:.1f}", 24, FAINT, anchor="middle"))
+    base = aut["arms"]["plain-xN"]["novelty"]["ocsai2"]["median"]
+    floor = aut["calibration_floor"]
+    body.append(f'<rect x="{at(base):.1f}" y="244" width="{at(base + floor) - at(base):.1f}" height="328" '
+                f'fill="{TEXT}" fill-opacity=".08"/>')
+    body.append(text(x0, 226, f"shaded: plain median + {floor:.3f} spread", 24, MUTED))
+    for x, label in ((750, "MEDIAN"), (860, "MIN TO MAX"), (RIGHT, "GAP")):
+        body.append(text(x, 226, label, 22, FAINT, 600, "end" if x == RIGHT else "start", 1.5))
+    for row, (arm, name) in enumerate(DOSES.items()):
+        y = 280 + row * 65
+        stats = aut["arms"][arm]["novelty"]
+        scores = stats["ocsai2"]
+        color = OTHER if arm == "plain-xN" else TRIP
+        body.append(text(LEFT, y + 10, name, 30, TEXT, 600))
+        body.append(f'<line x1="{at(scores["range"][0]):.1f}" y1="{y}" x2="{at(scores["range"][1]):.1f}" y2="{y}" '
+                    f'stroke="{color}" stroke-width="6" stroke-linecap="round" stroke-opacity=".55"/>')
+        for key, run in aut["runs"].items():
+            if key.endswith(arm) and run.get("score") is not None:
+                body.append(f'<circle cx="{at(run["score"]):.1f}" cy="{y}" r="5" fill="{color}"/>')
+        body.append(f'<circle cx="{at(scores["median"]):.1f}" cy="{y}" r="12" fill="{color}" stroke="{BG}" '
+                    f'stroke-width="3"/>')
+        body.append(text(750, y + 10, f'{scores["median"]:.3f}', 28, TEXT, 700))
+        body.append(text(860, y + 10, f'{scores["range"][0]:.3f} to {scores["range"][1]:.3f}', 24, MUTED))
+        if "median_gap" in stats:
+            won = stats["comparison"] == "better"
+            body.append(text(RIGHT, y + 10, f'{stats["median_gap"]:+.3f}'.replace("-", "−"), 28,
+                             GOOD if won else MUTED, 700 if won else 400, "end"))
+    better = [DOSES[arm] for arm, stats in aut["arms"].items() if stats["novelty"].get("comparison") == "better"]
+    runs = {stats["novelty"]["ocsai2"]["n"] for stats in aut["arms"].values()}
+    if len(better) != 1 or len(runs) != 1:
+        raise ValueError("the AUT dose chart expects one winning arm and equal runs")
+    n = runs.pop()
+    return frame(f"Only {better[0]} beat plain on originality.",
+                 f"Alternate Uses Test, scored 1 to 5. Big dot = median of {n} runs, bar = min to max.",
+                 f"n = {n} runs per arm · plain at the loop's median calls · dose 5 always ran one round · evals/dose",
+                 body)
+
+
+def scoreboard(coding, creativity, dose, rejudge):
     judge = coding["judge"]["against_trip"]
     lost = sum(c.get("win", 0) for c in judge.values())
     total = sum(sum(c.values()) for c in judge.values())
     builds = coding["builds"]
     built = [f'{builds[arm]["passed"]}/{builds[arm]["attempts"]}' for arm in ("trip", "plain")]
     guard = coding["guardrail"]["stats"]
+    doses = dose["coding"]["judge"]["arms"]["plain-xN"]
+    old = dose["coding"]["historical_judge"]["arms"]["old-trip"]["preference"]
 
     def versus(test, digits):
         data = creativity[test]
@@ -220,31 +351,59 @@ def scoreboard(coding, creativity):
         return (*VERDICTS[data["vs_plain-xN"]["verdict"]],
                 f'{data["trip"]["median"]:.{digits}f} v {ran["median"]:.{digits}f} · {spread}')
 
+    def requeue(name):
+        queue = rejudge["queues"][name]
+        verdicts = {score["conclusion"] for score in queue["trip_against"].values()}
+        if verdicts != {"inconclusive"}:
+            raise ValueError("the scoreboard expects inconclusive rejudge queues")
+        detail = " · ".join(f'{score["wins"]}–{score["losses"]} v {arm}' for arm, score in queue["trip_against"].items())
+        return (*VERDICTS["inconclusive"], detail + ("" if queue["noise_check_passed"] else " · control failed"))
+
+    def by_dose(test, metric, digits):
+        data = dose[test]
+        loops = {arm: stats["novelty"] for arm, stats in data["arms"].items() if arm != "plain-xN"}
+        better = [arm for arm, stats in loops.items() if stats["comparison"] == "better"]
+        best = max(loops, key=lambda arm: loops[arm]["median_gap"])
+        runs = sorted({stats[metric]["n"] for stats in loops.values()})
+        detail = (f'{loops[best]["median_gap"]:+.{digits}f} at {DOSES[best]} · spread '
+                  f'{data["calibration_floor"]:.{digits}f} · n={" to ".join(map(str, runs))}')
+        if better:
+            return f"WON AT {DOSES[better[0]].upper()}", GOOD, detail.replace(" · n=", " · other arms inside it · n=")
+        return "NO DIFFERENCE", MUTED, "best " + detail
+
     rows = [
         ("LOST" if lost > total - lost else "WON", BAD if lost > total - lost else GOOD, "Coding ideas",
          f"{total - lost} of {total} blind picks went to trip"),
+        (*requeue("A")[:2], "Rejudge: first pick", requeue("A")[2]),
+        (*requeue("B")[:2], "Rejudge: whole list", requeue("B")[2]),
+        ("LOST" if doses["preference"]["wins"] > doses["preference"]["losses"] else "WON",
+         BAD if doses["preference"]["wins"] > doses["preference"]["losses"] else GOOD, "Coding by dose",
+         f'{doses["preference"]["losses"]} of {doses["preference"]["n"]} picks went to trip · old runner '
+         f'{old["wins"]} of {old["n"]}'),
         ("TIE" if built[0] == built[1] else "SPLIT", MUTED, "First idea builds",
          f'{built[0]} v {built[1]} · n={builds["trip"]["attempts"]}, too few'),
         ("NO BASELINE", MUTED, "Sitter fact-check",
          f'flagged {guard["caught"]["total"]} of {guard["false"]["total"]} false premises · '
          f'{guard["leaked"]["total"]} kept'),
         (*versus("aut", 3)[:2], "AUT originality", versus("aut", 3)[2]),
+        (*by_dose("aut", "ocsai2", 3)[:2], "AUT by dose", by_dose("aut", "ocsai2", 3)[2]),
         (*versus("dat", 2)[:2], "DAT", versus("dat", 2)[2]),
+        (*by_dose("dat", "dat", 2)[:2], "DAT by dose", by_dose("dat", "dat", 2)[2]),
         (*versus("noveltybench", 2)[:2], "NoveltyBench", versus("noveltybench", 2)[2]),
-        ("COMING NEXT", FAINT, "Dose 1 / 3 / 5 / adaptive", "still running · no numbers yet"),
+        ("COMING NEXT", FAINT, "Coding rerun, 8 new problems", "still running · no numbers yet"),
     ]
     body = []
     for index, (label, color, name, detail) in enumerate(rows):
-        y = 232 + index * 58
+        y = 214 + index * 34
         pending = label == "COMING NEXT"
         if index:
-            body.append(f'<line x1="{LEFT}" y1="{y - 29}" x2="{RIGHT}" y2="{y - 29}" stroke="{LINE}"/>')
-        body.append(pill(LEFT, y, label, color, 262, dashed=pending))
-        body.append(text(LEFT + 286, y + 10, name, 29, FAINT if pending else TEXT, 600))
-        body.append(text(RIGHT, y + 10, detail, 26, FAINT if pending else MUTED, anchor="end"))
-    return frame("Real evals. Trip lost the big one.",
+            body.append(f'<line x1="{LEFT}" y1="{y - 17}" x2="{RIGHT}" y2="{y - 17}" stroke="{LINE}"/>')
+        body.append(pill(LEFT, y, label, color, 204, dashed=pending, size=14))
+        body.append(text(LEFT + 224, y + 8, name, 24, FAINT if pending else TEXT, 600))
+        body.append(text(RIGHT, y + 8, detail, 22, FAINT if pending else MUTED, anchor="end"))
+    return frame("Real evals. Trip lost the big one twice.",
                  "Trip first, baseline second. Spread = gap between repeat plain runs.",
-                 "Raw outputs and method: evals/coding and evals/creativity",
+                 "Raw outputs and method: evals/coding, evals/rejudge, evals/dose, evals/creativity",
                  body)
 
 
@@ -257,12 +416,17 @@ def main():
         parser.error("pass --chrome or set CHROME to a headless-capable Chrome")
     coding = load("evals/coding/results/summary.json")
     creativity = load("evals/creativity/results/summary.json")
-    run = load("swarm/examples/runs/loop-schedule/trip-report.json")
+    dose = load("evals/dose/results/summary.json")
+    rejudge = json.loads(subprocess.run([sys.executable, "-B", str(ROOT / "evals/rejudge/analyze.py")], check=True,
+                                        capture_output=True, text=True).stdout)
     charts = {
-        "scoreboard": scoreboard(coding, creativity),
+        "scoreboard": scoreboard(coding, creativity, dose, rejudge),
         "coding-head-to-head": head_to_head(coding),
-        "why-it-lost": why(coding, run),
+        "why-it-lost": why(coding, dose),
+        "first-pick-vs-list": first_pick(rejudge),
+        "dose-coding": dose_coding(dose),
         "aut-originality": originality(creativity),
+        "aut-by-dose": aut_dose(dose),
     }
     page = HERE / "index.html"
     html = page.read_text() if page.exists() else None
