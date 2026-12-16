@@ -426,6 +426,58 @@ class PipelineTests(unittest.IsolatedAsyncioTestCase):
         with self.assertRaisesRegex(ValueError, "brief"):
             await run("weird", REPO, 1, preamble, 5)
 
+    async def test_wrong_id_list_gets_one_counted_repair_in_every_id_stage(self):
+        for stage in ("check", "critic", "sitter"):
+            fake = Fake()
+            prompts = []
+            broken = []
+
+            async def reply(prompt, repo):
+                text = await fake(prompt, repo)
+                if PROMPTS[stage] in prompt:
+                    prompts.append(prompt)
+                    if not broken:
+                        broken.append(1)
+                        value = json.loads(text)
+                        value[0]["id"] = value[1]["id"]
+                        return json.dumps(value)
+                return text
+
+            with self.subTest(stage=stage):
+                report = await run("weird", REPO, 2, reply, 5)
+                self.assertEqual(report["status"], "complete")
+                self.assertEqual(report["usage"], {"calls": len(fake.calls), "retries": 1})
+                self.assertEqual(len(prompts), 2)
+                self.assertIn("exactly once", prompts[1].split("Input JSON")[0])
+                self.assertIn("[1, 2, 3, 4]", prompts[1].split("Input JSON")[0])
+                self.assertNotIn("exactly once", prompts[0].split("Input JSON")[0])
+
+    async def test_second_wrong_id_list_still_fails(self):
+        def omit(stage, rows):
+            if stage == "check":
+                rows.pop()
+
+        fake = Fake(change=omit)
+        with self.assertRaisesRegex(ValueError, "check: expected every idea id exactly once"):
+            await run("weird", REPO, 2, fake, 5)
+        self.assertEqual(sum(1 for stage, *_ in fake.calls if stage == "check"), 2)
+
+    async def test_id_repair_respects_the_time_budget(self):
+        fake = Fake()
+        clock = {"slow": False}
+
+        async def late(prompt, repo):
+            text = await fake(prompt, repo)
+            if PROMPTS["check"] in prompt:
+                clock["slow"] = not clock["slow"]
+                if clock["slow"]:
+                    await asyncio.sleep(0.2)
+                    return json.dumps(json.loads(text)[:1])
+            return text
+
+        report = await run("weird", REPO, 2, late, 0.1)
+        self.assertEqual(report["stopped_at"], "check")
+
     async def test_bad_sitter(self):
         for field, value, error in [
             ("novelty", 6, "novelty"), ("usefulness", True, "usefulness"),

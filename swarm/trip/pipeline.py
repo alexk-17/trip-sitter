@@ -101,7 +101,17 @@ def validate(value, stage=None):
         raise ValueError(f"{error.json_path}: {error.message[:240]}") from error
 
 
-def parse_reply(raw, stage):
+class IdError(ValueError):
+    pass
+
+
+def check_ids(entries, ids):
+    seen = sorted(row["id"] for row in entries)
+    if seen != sorted(ids):
+        raise IdError(f"expected every idea id exactly once (wanted {sorted(ids)}, got {seen})")
+
+
+def parse_reply(raw, stage, ids=None):
     value, _ = json.JSONDecoder().raw_decode(raw.lstrip())
     if isinstance(value, list):
         for row in value:
@@ -110,6 +120,8 @@ def parse_reply(raw, stage):
                     if isinstance(row.get(field), str):
                         row[field] = " ".join(row[field].split())
     validate(value, stage)
+    if ids is not None:
+        check_ids(value, ids)
     return value
 
 
@@ -235,7 +247,7 @@ async def run(problem, repo, psychonauts, backend, budget, *, dose="adaptive",
               "rounds_used": 0, "bad_trips": []}
     deadline = asyncio.get_running_loop().time() + budget
 
-    async def ask(stage, data, operator=None):
+    async def ask(stage, data, operator=None, ids=None):
         instructions = PROMPTS[stage]
         if operator:
             instructions += "\n" + OPERATORS[operator] + "\n" + DOSES[str(data["dose"])]
@@ -256,11 +268,15 @@ async def run(problem, repo, psychonauts, backend, budget, *, dose="adaptive",
             raw = await asyncio.wait_for(
                 backend(prompt, repo if read_repo else None), min(CALL_SECONDS, remaining))
             try:
-                return parse_reply(raw, stage)
+                return parse_reply(raw, stage, ids)
             except ValueError as error:
                 if attempt:
                     raise ValueError(f"{operator or stage}: {error}") from error
-                prompt = "Your last reply was malformed. Follow the JSON shape exactly.\n" + prompt
+                if isinstance(error, IdError):
+                    prompt = (f"Your last reply did not list each idea id exactly once. Expected ids {sorted(ids)}. "
+                              "Reply again with exactly one entry per id, no repeats, no extras.\n" + prompt)
+                else:
+                    prompt = "Your last reply was malformed. Follow the JSON shape exactly.\n" + prompt
 
     async def pitch(index, name):
         data = {**context, "dose": doses[name]}
@@ -303,7 +319,8 @@ async def run(problem, repo, psychonauts, backend, budget, *, dose="adaptive",
                 cards.sort(key=lambda card: card["id"])
 
             phase = "check"
-            rows = await ask(phase, {**context, "ideas": cards[start:], "previous": previous})
+            rows = await ask(phase, {**context, "ideas": cards[start:], "previous": previous},
+                             ids=[c["id"] for c in cards[start:]])
             current = assess(cards[start:], rows, repo)
             cards[start:] = current
             report["bad_trips"].extend(c["id"] for c in current if c["check"]["crossing"])
@@ -328,11 +345,13 @@ async def run(problem, repo, psychonauts, backend, budget, *, dose="adaptive",
         buried = [c for c in cards if "decision" in c]
         if survivors:
             phase = "critic"
-            critiques = await ask(phase, {**context, "ideas": survivors})
+            critiques = await ask(phase, {**context, "ideas": survivors},
+                                  ids=[c["id"] for c in survivors])
             survivors = attach(survivors, critiques, "critique")
             cards[:] = survivors + buried
             phase = "sitter"
-            decisions = await ask(phase, {**context, "ideas": survivors})
+            decisions = await ask(phase, {**context, "ideas": survivors},
+                                  ids=[c["id"] for c in survivors])
             survivors, wildcard, killed = rank(survivors, decisions, repo)
             if wildcard:
                 report["wildcard"] = wildcard
