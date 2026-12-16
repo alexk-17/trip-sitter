@@ -571,6 +571,17 @@ class CliTests(unittest.TestCase):
                 self.assertEqual(report["brief"]["starting_doses"], {"inversion": 3})
                 self.assertEqual(report["brief"]["boundaries"][:2], ["one", "two"])
 
+    def test_default_backend_follows_what_is_installed(self):
+        for found, expected in (({"codex", "claude"}, "codex"), ({"claude"}, "claude"),
+                                ({"codex"}, "codex"), (set(), "codex")):
+            seen = []
+            with tempfile.TemporaryDirectory() as directory, redirect_stdout(io.StringIO()):
+                with patch("trip.cli.shutil.which", lambda name: name if name in found else None), \
+                        patch("trip.cli.invoke", lambda backend, prompt, repo: seen.append(backend) or Fake()(prompt, repo)):
+                    main(["problem", "--repo", str(REPO), "--psychonauts", "1", "--max-rounds", "1",
+                          "--out", directory])
+            self.assertEqual(set(seen), {expected}, found)
+
     def test_bad_args(self):
         for args in [["--brief", "also"], ["--explorers", "9"], ["--budget-seconds", "nan"],
                      ["--psychonauts", "0"], ["--dose", "6"], ["--dose", "0"],

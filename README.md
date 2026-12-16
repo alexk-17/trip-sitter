@@ -44,6 +44,7 @@ Clone this repo, then pick a surface. Or both.
 ```sh
 ./install.sh --dry-run   # list what it would write
 ./install.sh             # copy 8 skills; refuses to overwrite a file that differs
+./install.sh --target DIR  # one project only, e.g. my-app/.claude/skills
 ```
 
 No skills folder? Paste [agents-md/AGENTS.md](agents-md/AGENTS.md) into your own `AGENTS.md`.
@@ -116,7 +117,7 @@ to explain the change, where it fits and how to test it. A long shot gets its ow
 
 - `--dose adaptive` is the default. Pick `--dose 1` through `--dose 5` to fix the intensity. You still get the feedback.
 - `--psychonauts 1` through `8` (default 4), `--max-rounds 1` through `3` (default 3).
-- `--backend codex|claude`, `--budget-seconds 300`, `--brief FILE`, `--out DIR`.
+- `--backend codex|claude` (default: codex when it's on your `PATH`, otherwise claude), `--budget-seconds 300`, `--brief FILE`, `--out DIR`.
 
 ### Swarm mode
 

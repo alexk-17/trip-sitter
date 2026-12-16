@@ -3,6 +3,7 @@ import asyncio
 import json
 import math
 import shlex
+import shutil
 import sys
 from functools import partial
 from pathlib import Path
@@ -147,7 +148,8 @@ def main(argv=None):
                         default="adaptive", help="adapt from 2 or hold a fixed instruction intensity")
     parser.add_argument("--max-rounds", type=int, choices=range(1, 4), default=3)
     parser.add_argument("--boundary", action="append", default=[], help="hard limit (repeatable)")
-    parser.add_argument("--backend", choices=["claude", "codex"], default="codex")
+    parser.add_argument("--backend", choices=["claude", "codex"],
+                        help="default: codex when it is on PATH, otherwise claude")
     parser.add_argument("--budget-seconds", type=float, default=300,
                         help="whole trip including builds, tests and comparison (default 300)")
     parser.add_argument("--variants", nargs="?", type=int, choices=range(1, 5), const=4, default=0,
@@ -162,6 +164,8 @@ def main(argv=None):
         if index < len(argv) and not argv[index].startswith("-") and not argv[index].isdecimal():
             argv.insert(index, "4")
     args = parser.parse_args(argv)
+    if args.backend is None:
+        args.backend = "claude" if not shutil.which("codex") and shutil.which("claude") else "codex"
     if args.test_cmd is not None and (not args.variants or not args.test_cmd.strip()):
         parser.error("--test-cmd requires --variants and a non-empty test command")
     if any(not b.strip() or b.splitlines() != [b] for b in args.boundary):
