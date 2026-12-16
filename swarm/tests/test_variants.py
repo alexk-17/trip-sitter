@@ -11,7 +11,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 from test_trip import Fake
-from trip.backends import command, codex_reply
+from trip.backends import command, codex_reply, environment
 from trip.cli import main, markdown
 from trip.pipeline import PROMPTS, run, validate
 from trip.variants import BUILD, candidates, judge
@@ -214,6 +214,15 @@ class VariantTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(codex_reply(events, True, write=True), "ok")
         with self.assertRaises(ValueError):
             codex_reply(events, True)
+
+    def test_backend_environment_keeps_proxy_but_not_secrets(self):
+        proxy = {"HTTPS_PROXY": "http://proxy.invalid:3128", "no_proxy": "localhost"}
+        with patch.dict(os.environ, proxy | {"GITHUB_TOKEN": "secret"}), \
+                tempfile.TemporaryDirectory() as root:
+            env = environment("claude", Path(root))
+        self.assertEqual(env["HTTPS_PROXY"], proxy["HTTPS_PROXY"])
+        self.assertEqual(env["no_proxy"], "localhost")
+        self.assertNotIn("GITHUB_TOKEN", env)
 
     def test_cli(self):
         with redirect_stderr(io.StringIO()):

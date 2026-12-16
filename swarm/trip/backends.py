@@ -61,6 +61,8 @@ def command(name, sitter, *, write=False):
 
 def environment(name, root):
     keep = {"PATH", "LANG", "TMPDIR", "TEMP", "TMP", "SYSTEMROOT", "SSL_CERT_FILE", "SSL_CERT_DIR"}
+    keep.update(key for key in os.environ if key.upper() in {
+        "HTTP_PROXY", "HTTPS_PROXY", "ALL_PROXY", "NO_PROXY"})
     if name == "claude":
         keep.update({"HOME", "USERPROFILE", "CLAUDE_CONFIG_DIR", "CLAUDE_CODE_OAUTH_TOKEN",
                      "ANTHROPIC_API_KEY", "ANTHROPIC_AUTH_TOKEN"})
