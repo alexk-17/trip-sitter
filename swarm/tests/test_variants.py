@@ -229,7 +229,7 @@ class VariantTests(unittest.IsolatedAsyncioTestCase):
 
     def test_infrastructure_failures_are_not_test_failures(self):
         cases = [
-            (1, "bwrap: No permissions to create new namespace\n", "unavailable"),
+            (1, "bwrap: No permissions to creating new namespace, likely because the kernel does not allow non-privileged user namespaces.\n", "unavailable"),
             (127, "/bin/sh: 1: pytest: not found\n", "unavailable"),
             (126, "/bin/sh: 1: ./run: Permission denied\n", "unavailable"),
             (1, "/repo/.venv/bin/python3: No module named pytest\n", "unavailable"),
@@ -252,20 +252,20 @@ class VariantTests(unittest.IsolatedAsyncioTestCase):
         for field in (dict(tests="failed"), dict(tests="timeout"), dict(matches=False), dict(crossing="x")):
             self.assertIsNone(judge([row | field]), field)
 
-    def test_repo_venv_is_mounted_and_first_on_path(self):
+    def test_repo_venv_is_mounted_at_its_real_path_and_first_on_path(self):
         with tempfile.TemporaryDirectory() as directory:
-            repo = Path(directory)
+            repo = Path(directory).resolve()
             self.assertIsNone(repo_venv(repo))
             (repo / ".venv/bin").mkdir(parents=True)
             (repo / ".venv/bin/python").symlink_to(sys.executable)
-            self.assertEqual(repo_venv(repo), repo / ".venv")
-            args, env = sandbox(repo, "python3 -m pytest", repo / ".venv")
-            self.assertEqual(args[args.index("--ro-bind", args.index(str(repo)) - 2) + 1:][:2][0], str(repo / ".venv"))
-            self.assertIn("/repo/.venv", args)
-            self.assertTrue(env["PATH"].startswith("/repo/.venv/bin:"))
-            self.assertEqual(args[-1], "python3 -m pytest")
+            venv = repo_venv(repo)
+            self.assertEqual(venv, repo / ".venv")
+            args, env = sandbox(repo, "pytest -q", venv)
+            self.assertIn(["--ro-bind", str(venv), str(venv)], [args[i:i + 3] for i in range(len(args))])
+            self.assertTrue(env["PATH"].startswith(f"{venv}/bin:"))
+            self.assertEqual(args[-1], "pytest -q")
             _, plain = sandbox(repo, "python3 -m pytest")
-            self.assertFalse(plain["PATH"].startswith("/repo/.venv"))
+            self.assertNotIn(".venv", plain["PATH"])
 
     @unittest.skipUnless(shutil.which("bwrap"), "needs bubblewrap")
     async def test_tests_run_on_the_repo_own_interpreter(self):
@@ -274,9 +274,12 @@ class VariantTests(unittest.IsolatedAsyncioTestCase):
         scratch = self.repo / "scratch"
         scratch.mkdir()
         log = self.repo / "test.log"
-        status = await check(scratch, "python3 -c 'import sys; print(sys.prefix)'", log, repo_venv(self.repo))
+        script = venv / "bin" / "hello"
+        script.write_text(f"#!{venv}/bin/python\nimport sys\nprint(sys.prefix)\n")
+        script.chmod(0o755)
+        status = await check(scratch, "hello && python3 -c 'import sys; print(sys.prefix)'", log, repo_venv(self.repo))
         self.assertEqual(status, "passed")
-        self.assertEqual(log.read_text().strip(), "/repo/.venv")
+        self.assertEqual(log.read_text().split(), [str(venv.resolve())] * 2)
 
     @unittest.skipUnless(shutil.which("bwrap"), "needs bubblewrap")
     async def test_missing_test_runner_reports_could_not_start(self):

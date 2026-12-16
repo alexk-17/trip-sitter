@@ -146,8 +146,8 @@ Swarm tests need Linux, Git and [bubblewrap](https://github.com/containers/bubbl
 for an npm test script, a Makefile test target, Go, Cargo or Python tests. Override detection
 with `--test-cmd`. Each command runs in an offline sandbox with the copy writable and
 system tools and the active Python environment mounted read-only. A `.venv` or `venv` in the
-target repo is mounted too and comes first on `PATH`, so `python3 -m pytest` uses the repo's own
-interpreter before the system one. Tests get up to 60 seconds each.
+target repo is mounted too and comes first on `PATH`, so `python3 -m pytest` and a bare `pytest` use the
+repo's own interpreter before the system one. Tests get up to 60 seconds each.
 
 If the tests cannot start (no sandbox, no test command, a missing runner such as
 `No module named pytest`, or no tests found), the report says "Tests could not start" and "No test

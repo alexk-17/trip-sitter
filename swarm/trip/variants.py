@@ -88,7 +88,7 @@ def repo_venv(repo):
     for name in (".venv", "venv"):
         interpreter = repo / name / "bin" / "python"
         if interpreter.is_file() and not (repo / name).is_symlink():
-            return repo / name
+            return (repo / name).resolve()
     return None
 
 
@@ -105,8 +105,8 @@ def sandbox(repo, command, venv=None):
             args.extend(["--ro-bind", root, root])
     args += ["--dev", "/dev", "--proc", "/proc", "--bind", str(repo), "/repo"]
     if venv:
-        args += ["--ro-bind", str(venv), "/repo/.venv"]
-        env["PATH"] = "/repo/.venv/bin:" + env["PATH"]
+        args += ["--ro-bind", str(venv), str(venv)]
+        env["PATH"] = f"{venv}/bin:" + env["PATH"]
     return [*args, "--chdir", "/repo", "/bin/sh", "-c", command], env
 
 
