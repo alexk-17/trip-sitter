@@ -44,7 +44,8 @@ the user's smaller budget. Stop unfinished work at the deadline and disclose
 gaps. Keep private data and repo contents out of prompts.
 Check `command -v trip`. If present, read `trip --help` and run the Trip Sitter
 CLI once with its documented input, repository and budget options. Pass the
-problem as data. Pass each hard limit with `--boundary`. Honor the requested
+problem as data. Pass `--backend claude` when you are Claude Code (the default
+is codex when it is installed). Pass each hard limit with `--boundary`. Honor the requested
 `--dose`, `--max-rounds` and `--psychonauts`. Report failures without retrying.
 
 Without that runner, have the Sitter write the set-and-setting brief.

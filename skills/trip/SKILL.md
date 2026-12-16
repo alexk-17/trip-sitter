@@ -14,7 +14,8 @@ psychonaut how hard to push next. The critic gets the survivors.
 
 Check `command -v trip`. If present, read `trip --help` and run the Trip
 Sitter CLI once. Pass the problem as data, never executable shell text.
-Use the requested repo, repeat `--boundary` for hard limits and honor the
+Use the requested repo, pass `--backend claude` when you are Claude Code
+(the default is codex when it is installed), repeat `--boundary` for hard limits and honor the
 user's dose, round and time limits. Defaults are four psychonauts, adaptive
 dose, three rounds and five minutes total. Show failures and partial results.
 Don't spend the budget twice.
