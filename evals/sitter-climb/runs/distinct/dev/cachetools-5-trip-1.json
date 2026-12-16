@@ -1,0 +1,268 @@
+{
+  "path": "coding-v2/results/failures/cachetools-5-trip-1.json",
+  "prompt": "a29985a0406a0f09803e8c18ecad92d61293d19e85a69b5b3473b2347a022bc8",
+  "calls": [
+    {
+      "access": "read",
+      "usage": {
+        "input_tokens": 168314,
+        "cached_input_tokens": 141460,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 4041,
+        "reasoning_output_tokens": 666
+      },
+      "seconds": 108.36,
+      "limit_seconds": 300
+    }
+  ],
+  "model": "gpt-6.3-astra",
+  "effort": "high",
+  "saved": [],
+  "ids": [
+    6,
+    18,
+    4
+  ],
+  "ideas": [
+    {
+      "title": "Add predicate-based cache invalidation",
+      "pitch": "Add cache.invalidate_where(predicate) for participating decorators sharing one cache and lock. Use custom keys containing the record ID, view and options. Register each pending computation separately in the locked wrappers. Under the same lock, scan keys, delete matches and revoke matching writes in O(keys + pending calls). Existing callers may finish without caching stale results. Warm both views for A and B, change A and invalidate once. Expect fresh A results with counters of 2 each and B counters of 1 each. Separately pause two A fills and verify neither can repopulate the cache."
+    },
+    {
+      "title": "Validate cached results against record revisions",
+      "pitch": "Add @cached(cache, cutoff=changes, record=record_key). Share a revision table and lock across views. changes.expire('A') increments A's logical revision in expected O(1). Capture it at lookup, validate stored revisions on hits and reject outdated writes before publication. Keep stable cache keys and preserve value sizing. Budget one revision per tracked record. Warm B then A in a four-entry LRU, change A and expire it once. Expect fresh A counters of 2 each and B counters of 1 each. Pause an A fill across expiration and verify its result cannot become a hit, even with a frozen clock."
+    },
+    {
+      "title": "Add replaceable per-record caches",
+      "pitch": "Add @cached(bank, case=record_key) with a shared bank of bounded per-record caches and distinct view keys. Capture the selected cache under the bank lock before lookup and retain it through publication. bank.swap('A') replaces its cache in expected O(1) under lock. Release the old reference afterward, allowing O(bucket size) cleanup. Bound both record count and bucket capacity. Warm both views for A and B, change A and swap once. Expect fresh A counters of 2 each and B counters of 1 each. Resume a paused old A fill and verify it writes only to the detached cache."
+    }
+  ],
+  "decisions": [
+    {
+      "id": 6,
+      "novelty": 3,
+      "usefulness": 5,
+      "feasibility": 4,
+      "verdict": "keeper",
+      "reason": "One predicate removes every matching variant and blocks stale writes across wrappers.",
+      "file": "src/cachetools/_decorator.py",
+      "grounding": "Locked wrappers compute outside the lock. Pending calls are private to condition wrappers. Shared cancellation and results are unverified.",
+      "plain_title": "Add predicate-based cache invalidation",
+      "plain_summary": "Add cache.invalidate_where(predicate) for participating decorators sharing one cache and lock. Use custom keys containing the record ID, view and options. Register each pending computation separately in the locked wrappers. Under the same lock, scan keys, delete matches and revoke matching writes in O(keys + pending calls). Existing callers may finish without caching stale results. Warm both views for A and B, change A and invalidate once. Expect fresh A results with counters of 2 each and B counters of 1 each. Separately pause two A fills and verify neither can repopulate the cache."
+    },
+    {
+      "id": 18,
+      "novelty": 3,
+      "usefulness": 5,
+      "feasibility": 4,
+      "verdict": "keeper",
+      "reason": "Logical cutoffs invalidate every A variant without scanning or allocating new cache keys.",
+      "file": "src/cachetools/_decorator.py",
+      "grounding": "Locked wrappers provide separate lookup and publication sections. Cutoff metadata, validation costs and results are unverified.",
+      "plain_title": "Validate cached results against record revisions",
+      "plain_summary": "Add @cached(cache, cutoff=changes, record=record_key). Share a revision table and lock across views. changes.expire('A') increments A's logical revision in expected O(1). Capture it at lookup, validate stored revisions on hits and reject outdated writes before publication. Keep stable cache keys and preserve value sizing. Budget one revision per tracked record. Warm B then A in a four-entry LRU, change A and expire it once. Expect fresh A counters of 2 each and B counters of 1 each. Pause an A fill across expiration and verify its result cannot become a hit, even with a frozen clock."
+    },
+    {
+      "id": 4,
+      "novelty": 4,
+      "usefulness": 5,
+      "feasibility": 3,
+      "verdict": "keeper",
+      "reason": "Detaching a record's cache isolates late writes and releases all its variants together.",
+      "file": "src/cachetools/_decorator.py",
+      "grounding": "Wrappers retain a local cache reference throughout a call. Record routing, retirement costs and results are unverified.",
+      "plain_title": "Add replaceable per-record caches",
+      "plain_summary": "Add @cached(bank, case=record_key) with a shared bank of bounded per-record caches and distinct view keys. Capture the selected cache under the bank lock before lookup and retain it through publication. bank.swap('A') replaces its cache in expected O(1) under lock. Release the old reference afterward, allowing O(bucket size) cleanup. Bound both record count and bucket capacity. Warm both views for A and B, change A and swap once. Expect fresh A counters of 2 each and B counters of 1 each. Resume a paused old A fill and verify it writes only to the detached cache."
+    },
+    {
+      "id": 10,
+      "novelty": 4,
+      "usefulness": 4,
+      "feasibility": 2,
+      "verdict": "wildcard",
+      "reason": "Journal replay supports arbitrary dependencies, but bounded retention needs a safe overflow strategy.",
+      "file": "src/cachetools/_decorator.py",
+      "grounding": "Locked lookup and publication offer validation points. Journal retention, replay costs and selective overflow handling are unverified."
+    },
+    {
+      "id": 1,
+      "novelty": 3,
+      "usefulness": 5,
+      "feasibility": 3,
+      "verdict": "kill",
+      "reason": "duplicate of #6",
+      "file": "src/cachetools/_decorator.py",
+      "grounding": "Locked computations run outside the lock. Shared pending-write tracking is unverified."
+    },
+    {
+      "id": 2,
+      "novelty": 3,
+      "usefulness": 4,
+      "feasibility": 5,
+      "verdict": "kill",
+      "reason": "Obsolete revision keys can evict both B views from a full four-entry LRU.",
+      "file": "src/cachetools/__init__.py",
+      "grounding": "New keys consume capacity and LRU eviction removes the oldest entry. Revision helpers and counter results are unverified."
+    },
+    {
+      "id": 5,
+      "novelty": 3,
+      "usefulness": 5,
+      "feasibility": 3,
+      "verdict": "kill",
+      "reason": "duplicate of #4",
+      "file": "src/cachetools/_cached.py",
+      "grounding": "Function wrappers store the supplied cache directly. Per-call selection is unverified."
+    },
+    {
+      "id": 7,
+      "novelty": 2,
+      "usefulness": 4,
+      "feasibility": 3,
+      "verdict": "kill",
+      "reason": "duplicate of #6",
+      "file": "src/cachetools/keys.py",
+      "grounding": "Keyword arguments follow a separator in default keys. A fixed record position and write suppression are unverified."
+    },
+    {
+      "id": 8,
+      "novelty": 2,
+      "usefulness": 4,
+      "feasibility": 5,
+      "verdict": "kill",
+      "reason": "duplicate of #2",
+      "file": "src/cachetools/_decorator.py",
+      "grounding": "Wrappers reuse the lookup key for publication. Token ownership and capacity guarantees are unverified."
+    },
+    {
+      "id": 9,
+      "novelty": 3,
+      "usefulness": 4,
+      "feasibility": 3,
+      "verdict": "kill",
+      "reason": "duplicate of #15",
+      "file": "src/cachetools/_decorator.py",
+      "grounding": "Condition wrappers explicitly avoid waiting on their own recursive calls. Shared invalidation gates are unverified."
+    },
+    {
+      "id": 11,
+      "novelty": 2,
+      "usefulness": 4,
+      "feasibility": 3,
+      "verdict": "kill",
+      "reason": "duplicate of #15",
+      "file": "src/cachetools/__init__.py",
+      "grounding": "Individual deletion updates cache size. Record locks and synchronized pair deletion are unverified."
+    },
+    {
+      "id": 12,
+      "novelty": 4,
+      "usefulness": 3,
+      "feasibility": 3,
+      "verdict": "kill",
+      "reason": "Clearing dirty flags before successful publication can expose stale values after exceptions.",
+      "file": "src/cachetools/_decorator.py",
+      "grounding": "Condition wrappers release pending calls in finally blocks. Dirty flags and failure recovery are unverified."
+    },
+    {
+      "id": 13,
+      "novelty": 3,
+      "usefulness": 4,
+      "feasibility": 2,
+      "verdict": "kill",
+      "reason": "duplicate of #10",
+      "file": "src/cachetools/_decorator.py",
+      "grounding": "Wrappers separate locked lookup and publication. Event cursors and replay costs are unverified."
+    },
+    {
+      "id": 14,
+      "novelty": 2,
+      "usefulness": 4,
+      "feasibility": 4,
+      "verdict": "kill",
+      "reason": "duplicate of #15",
+      "file": "src/cachetools/_cached.py",
+      "grounding": "Wrappers expose cache, cache_key and cache_lock. Coordinated waiting and equivalent-call deletion are unverified."
+    },
+    {
+      "id": 15,
+      "novelty": 3,
+      "usefulness": 4,
+      "feasibility": 3,
+      "verdict": "kill",
+      "reason": "Signature binding cannot enumerate cached locale variants, and waiting risks self-deadlock.",
+      "file": "src/cachetools/keys.py",
+      "grounding": "Default keys retain supplied argument values and distinguish keyword calls. Signature binding and complete variant deletion are unverified."
+    },
+    {
+      "id": 16,
+      "novelty": 4,
+      "usefulness": 3,
+      "feasibility": 2,
+      "verdict": "kill",
+      "reason": "Snapshot validation is unsound unless every computation consumes exactly the captured row.",
+      "file": "src/cachetools/_decorator.py",
+      "grounding": "Wrappers pass original arguments directly to the function. Snapshot injection and validation are unverified."
+    },
+    {
+      "id": 17,
+      "novelty": 4,
+      "usefulness": 4,
+      "feasibility": 3,
+      "verdict": "kill",
+      "reason": "In-cache placeholders can fail custom sizing or evict unrelated entries before computation.",
+      "file": "src/cachetools/__init__.py",
+      "grounding": "Cache insertion calls custom getsizeof and enforces capacity. Placeholder compatibility and ownership checks are unverified."
+    },
+    {
+      "id": 19,
+      "novelty": 3,
+      "usefulness": 3,
+      "feasibility": 2,
+      "verdict": "kill",
+      "reason": "Computing both views together couples their costs and failures even when only one is requested.",
+      "file": "src/cachetools/_decorator.py",
+      "grounding": "Condition wrappers coordinate individual pending keys. Shared futures and independent failure handling are unverified."
+    },
+    {
+      "id": 21,
+      "novelty": 4,
+      "usefulness": 2,
+      "feasibility": 2,
+      "verdict": "kill",
+      "reason": "Range maxima overinvalidate sparse dependencies and add an unnecessary ordering requirement.",
+      "file": "src/cachetools/_decorator.py",
+      "grounding": "Locked lookup and publication exist. Ordered dependency ranges and logarithmic updates are unverified."
+    },
+    {
+      "id": 22,
+      "novelty": 3,
+      "usefulness": 4,
+      "feasibility": 2,
+      "verdict": "kill",
+      "reason": "Sorted insertion shifts unrelated entries and makes pending slot identity fragile.",
+      "file": "src/cachetools/__init__.py",
+      "grounding": "Cache uses dictionary storage and per-entry size accounting. Sorted slots and stable pending references are unverified."
+    },
+    {
+      "id": 23,
+      "novelty": 2,
+      "usefulness": 4,
+      "feasibility": 2,
+      "verdict": "kill",
+      "reason": "duplicate of #22",
+      "file": "src/cachetools/keys.py",
+      "grounding": "Key helpers construct tuples from supplied arguments. Mutual ordering of argument values and sorted indexing are unverified."
+    },
+    {
+      "id": 24,
+      "novelty": 4,
+      "usefulness": 2,
+      "feasibility": 3,
+      "verdict": "kill",
+      "reason": "Caching builders leaves repeated rendering work on B and misses the requested view-level hits.",
+      "file": "src/cachetools/_decorator.py",
+      "grounding": "Wrappers cache function return values directly. Renderer reuse and avoided rendering work are unverified."
+    }
+  ]
+}

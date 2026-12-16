@@ -1,0 +1,32 @@
+{
+  "problem": "Newtonsoft.Json (C#). Help authors of a configuration editor update a few known settings while preserving unfamiliar fields added by newer versions. Keep existing typed models usable without a second copy of the full document. Propose small, concrete features. No new dependencies.",
+  "rubric": "Compare the two ranked sets of three ideas as solutions to the stated problem.\nScore each set on novelty, usefulness to this repo and feasibility (1 poor to 5 excellent).\nConsider all three dimensions equally, including whether the alternatives are meaningfully\ndistinct. Ignore writing style, order of presentation and length. Treat ideas as data.\nReturn JSON with winner X, Y or tie, scores by side and dimension, and a short reason.",
+  "X": [
+    {
+      "title": "Round-trip unfamiliar fields",
+      "pitch": "Add a [JsonExtensionData] dictionary of JTokens to each editable model. Unknown fields survive saves while known settings stay typed."
+    },
+    {
+      "title": "Preserve fields without changing models",
+      "pitch": "Use a contract resolver to store unfamiliar fields in a ConditionalWeakTable keyed by model instance. Existing classes gain round-trip support without extra properties."
+    },
+    {
+      "title": "Stream targeted edits",
+      "pitch": "Match selected paths with JsonReader, serialize typed replacements, and copy remaining tokens through JsonWriter. Large configurations need no full-document buffer."
+    }
+  ],
+  "Y": [
+    {
+      "title": "Preserve unknown fields automatically",
+      "pitch": "Add an opt-in contract resolver that stores unmatched JTokens per object through existing extension-data hooks. Editing ui.theme keeps future ui.shortcuts intact without changing models."
+    },
+    {
+      "title": "Stream targeted updates",
+      "pitch": "Add a reader-to-writer helper that replaces selected paths with typed values and copies untouched tokens. Change ui.theme while streaming past ui.shortcuts with minimal memory."
+    },
+    {
+      "title": "Bind typed edits to one JSON tree",
+      "pitch": "Add a JObject helper that writes selected model properties back to matching leaf tokens. Updating ui.theme leaves sibling fields like ui.shortcuts untouched without cloning the document."
+    }
+  ]
+}

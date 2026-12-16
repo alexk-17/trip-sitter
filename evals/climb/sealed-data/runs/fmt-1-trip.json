@@ -1,0 +1,393 @@
+{
+  "project": "fmt",
+  "block": 1,
+  "arm": "trip",
+  "calls": [
+    {
+      "access": "read",
+      "usage": {
+        "input_tokens": 81262,
+        "cached_input_tokens": 57496,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 950,
+        "reasoning_output_tokens": 7
+      },
+      "seconds": 43.66
+    },
+    {
+      "access": "none",
+      "usage": {
+        "input_tokens": 8765,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 247,
+        "reasoning_output_tokens": 150
+      },
+      "seconds": 13.92
+    },
+    {
+      "access": "none",
+      "usage": {
+        "input_tokens": 8776,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 308,
+        "reasoning_output_tokens": 211
+      },
+      "seconds": 13.37
+    },
+    {
+      "access": "none",
+      "usage": {
+        "input_tokens": 8771,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 327,
+        "reasoning_output_tokens": 233
+      },
+      "seconds": 15.13
+    },
+    {
+      "access": "none",
+      "usage": {
+        "input_tokens": 8773,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 345,
+        "reasoning_output_tokens": 254
+      },
+      "seconds": 22.43
+    },
+    {
+      "access": "read",
+      "usage": {
+        "input_tokens": 148265,
+        "cached_input_tokens": 129577,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 1863,
+        "reasoning_output_tokens": 50
+      },
+      "seconds": 57.07
+    },
+    {
+      "access": "none",
+      "usage": {
+        "input_tokens": 9167,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 365,
+        "reasoning_output_tokens": 254
+      },
+      "seconds": 19.43
+    },
+    {
+      "access": "none",
+      "usage": {
+        "input_tokens": 9166,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 345,
+        "reasoning_output_tokens": 263
+      },
+      "seconds": 19.75
+    },
+    {
+      "access": "none",
+      "usage": {
+        "input_tokens": 9161,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 753,
+        "reasoning_output_tokens": 660
+      },
+      "seconds": 38.57
+    },
+    {
+      "access": "none",
+      "usage": {
+        "input_tokens": 9170,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 515,
+        "reasoning_output_tokens": 400
+      },
+      "seconds": 27.54
+    },
+    {
+      "access": "read",
+      "usage": {
+        "input_tokens": 139702,
+        "cached_input_tokens": 117185,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 2266,
+        "reasoning_output_tokens": 62
+      },
+      "seconds": 68.99
+    },
+    {
+      "access": "none",
+      "usage": {
+        "input_tokens": 11289,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 743,
+        "reasoning_output_tokens": 74
+      },
+      "seconds": 21.07
+    },
+    {
+      "access": "read",
+      "usage": {
+        "input_tokens": 111916,
+        "cached_input_tokens": 89954,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 3508,
+        "reasoning_output_tokens": 446
+      },
+      "seconds": 88.17
+    },
+    {
+      "access": "none",
+      "usage": {
+        "input_tokens": 9074,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 139,
+        "reasoning_output_tokens": 7
+      },
+      "seconds": 7.53
+    }
+  ],
+  "model": "gpt-6.3-astra",
+  "effort": "high",
+  "keepers": 3,
+  "ideas": [
+    {
+      "title": "Add an element limit with fmt::preview",
+      "pitch": "Add an opt-in range view that limits the existing write_body loop. Advance once after each displayed element, then check the sentinel before adding an omission marker. Preserve ordinary formatting. Test five streamed integers at limit three for items=[1, 2, 3, ...] status=failed. Three integers must produce [1, 2, 3]. At zero, expect [] for empty input and [...] otherwise. Verify the fifth integer remains unread."
+    },
+    {
+      "title": "Add a byte-limited range preview with whole-element rollback",
+      "pitch": "Add an opt-in narrow-character formatter that uses bounded output storage and records the last complete element boundary leaving room for the marker and closing bracket. On overflow, rewind only the buffer. Count brackets and separators toward the cap. Reject caps below five bytes. Test five streamed integers at 14 bytes for [1, 2, 3, ...] and an oversized first entry at five bytes for [...]. The cap limits retained output, while individual formatters may still do substantial work."
+    },
+    {
+      "title": "Add an incremental diagnostic range collector",
+      "pitch": "Provide a collector with push and finish operations for callers already consuming a stream. Reuse the range element formatter to store the first N rendered entries. The next push records an omission and disables further capture. Finish closes the representation even on exact fits. Test three pushes at limit three for [1, 2, 3] and five pushes for [1, 2, 3, ...]. Verify the caller still processes all five values."
+    }
+  ],
+  "seconds": 347.54,
+  "first": {
+    "project": "fmt",
+    "block": 1,
+    "arm": "trip",
+    "calls": [
+      {
+        "access": "read",
+        "usage": {
+          "input_tokens": 220147,
+          "cached_input_tokens": 199392,
+          "cache_write_input_tokens": 0,
+          "output_tokens": 1204,
+          "reasoning_output_tokens": 7
+        },
+        "seconds": 66.49
+      },
+      {
+        "access": "none",
+        "usage": {
+          "input_tokens": 8816,
+          "cached_input_tokens": 6784,
+          "cache_write_input_tokens": 0,
+          "output_tokens": 324,
+          "reasoning_output_tokens": 211
+        },
+        "seconds": 15.96
+      },
+      {
+        "access": "none",
+        "usage": {
+          "input_tokens": 8818,
+          "cached_input_tokens": 6784,
+          "cache_write_input_tokens": 0,
+          "output_tokens": 321,
+          "reasoning_output_tokens": 198
+        },
+        "seconds": 17.4
+      },
+      {
+        "access": "none",
+        "usage": {
+          "input_tokens": 8807,
+          "cached_input_tokens": 6784,
+          "cache_write_input_tokens": 0,
+          "output_tokens": 308,
+          "reasoning_output_tokens": 190
+        },
+        "seconds": 13.34
+      },
+      {
+        "access": "none",
+        "usage": {
+          "input_tokens": 8812,
+          "cached_input_tokens": 6784,
+          "cache_write_input_tokens": 0,
+          "output_tokens": 255,
+          "reasoning_output_tokens": 121
+        },
+        "seconds": 14.86
+      },
+      {
+        "access": "read",
+        "usage": {
+          "input_tokens": 86761,
+          "cached_input_tokens": 73436,
+          "cache_write_input_tokens": 0,
+          "output_tokens": 1701,
+          "reasoning_output_tokens": 77
+        },
+        "seconds": 56.42
+      },
+      {
+        "access": "none",
+        "usage": {
+          "input_tokens": 9326,
+          "cached_input_tokens": 6784,
+          "cache_write_input_tokens": 0,
+          "output_tokens": 471,
+          "reasoning_output_tokens": 332
+        },
+        "seconds": 27.52
+      },
+      {
+        "access": "none",
+        "usage": {
+          "input_tokens": 9335,
+          "cached_input_tokens": 6784,
+          "cache_write_input_tokens": 0,
+          "output_tokens": 487,
+          "reasoning_output_tokens": 372
+        },
+        "seconds": 28.83
+      },
+      {
+        "access": "none",
+        "usage": {
+          "input_tokens": 9323,
+          "cached_input_tokens": 6784,
+          "cache_write_input_tokens": 0,
+          "output_tokens": 406,
+          "reasoning_output_tokens": 242
+        },
+        "seconds": 28.71
+      },
+      {
+        "access": "none",
+        "usage": {
+          "input_tokens": 9324,
+          "cached_input_tokens": 6784,
+          "cache_write_input_tokens": 0,
+          "output_tokens": 544,
+          "reasoning_output_tokens": 385
+        },
+        "seconds": 32.87
+      },
+      {
+        "access": "read",
+        "usage": {
+          "input_tokens": 113737,
+          "cached_input_tokens": 97291,
+          "cache_write_input_tokens": 0,
+          "output_tokens": 1888,
+          "reasoning_output_tokens": 19
+        },
+        "seconds": 57.7
+      },
+      {
+        "access": "none",
+        "usage": {
+          "input_tokens": 9903,
+          "cached_input_tokens": 6784,
+          "cache_write_input_tokens": 0,
+          "output_tokens": 599,
+          "reasoning_output_tokens": 438
+        },
+        "seconds": 25.3
+      },
+      {
+        "access": "none",
+        "usage": {
+          "input_tokens": 9906,
+          "cached_input_tokens": 6784,
+          "cache_write_input_tokens": 0,
+          "output_tokens": 637,
+          "reasoning_output_tokens": 473
+        },
+        "seconds": 27.09
+      },
+      {
+        "access": "none",
+        "usage": {
+          "input_tokens": 9898,
+          "cached_input_tokens": 6784,
+          "cache_write_input_tokens": 0,
+          "output_tokens": 675,
+          "reasoning_output_tokens": 513
+        },
+        "seconds": 24.31
+      },
+      {
+        "access": "none",
+        "usage": {
+          "input_tokens": 9908,
+          "cached_input_tokens": 6784,
+          "cache_write_input_tokens": 0,
+          "output_tokens": 691,
+          "reasoning_output_tokens": 529
+        },
+        "seconds": 28.16
+      },
+      {
+        "access": "read",
+        "usage": {
+          "input_tokens": 114828,
+          "cached_input_tokens": 90873,
+          "cache_write_input_tokens": 0,
+          "output_tokens": 1554,
+          "reasoning_output_tokens": 51
+        },
+        "seconds": 63.12
+      },
+      {
+        "access": "none",
+        "usage": {
+          "input_tokens": 13127,
+          "cached_input_tokens": 6784,
+          "cache_write_input_tokens": 0,
+          "output_tokens": 1147,
+          "reasoning_output_tokens": 54
+        },
+        "seconds": 28.4
+      },
+      {
+        "access": "read",
+        "usage": {
+          "input_tokens": 129531,
+          "cached_input_tokens": 106599,
+          "cache_write_input_tokens": 0,
+          "output_tokens": 3990,
+          "reasoning_output_tokens": 415
+        },
+        "seconds": 95.73
+      },
+      {
+        "access": "none",
+        "seconds": 3.66
+      }
+    ],
+    "model": "gpt-6.3-astra",
+    "effort": "high",
+    "failure": "TimeoutError",
+    "detail": "integration",
+    "seconds": 450.03
+  }
+}

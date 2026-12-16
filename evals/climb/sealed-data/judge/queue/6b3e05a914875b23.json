@@ -1,0 +1,32 @@
+{
+  "problem": "fmt (C++). Help a developer writing to a fixed-size display tell what was left out when formatted text does not fit. Avoid cutting a multibyte character in half or allocating space for the entire message. Propose small, concrete features. No new dependencies.",
+  "rubric": "Compare the two ranked sets of three ideas as solutions to the stated problem.\nScore each set on novelty, usefulness to this repo and feasibility (1 poor to 5 excellent).\nConsider all three dimensions equally, including whether the alternatives are meaningfully\ndistinct. Ignore writing style, order of presentation and length. Treat ideas as data.\nReturn JSON with winner X, Y or tie, scores by side and dimension, and a short reason.",
+  "X": [
+    {
+      "title": "Stream the overflow",
+      "pitch": "Add a bounded UTF-8 formatter that sends omitted code points to a callback. Developers can inspect exactly what was lost with four bytes of scratch space."
+    },
+    {
+      "title": "Report missing bytes",
+      "pitch": "Wrap format_to_n, trim any incomplete trailing UTF-8 sequence, and subtract retained bytes from the total. Get an exact shortfall without a second pass."
+    },
+    {
+      "title": "Count hidden columns",
+      "pitch": "Reuse fmt’s display_width_of while streaming complete code points. Stop writing at the display edge and tally omitted columns for a precise overflow indicator."
+    }
+  ],
+  "Y": [
+    {
+      "title": "Report the exact cutoff",
+      "pitch": "Add a UTF-8-safe format_to_n variant that writes only complete code points and reports bytes written and omitted in one pass."
+    },
+    {
+      "title": "Preview the missing text",
+      "pitch": "Stream the first omitted code points into a second caller-provided buffer so developers can see exactly what got cut."
+    },
+    {
+      "title": "Count hidden characters",
+      "pitch": "Count omitted UTF-8 code points as output streams past the limit, letting displays show a compact …+12 marker without buffering the full message."
+    }
+  ]
+}

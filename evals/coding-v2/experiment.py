@@ -91,6 +91,8 @@ async def invoke(cmd, cwd, env, prompt, call):
 
 
 class Session:
+    plain_call_seconds = 120
+
     def __init__(self):
         self.rows = records("pilot") + records("ideas") + records("failures")
         self.tokens = costs(self.rows)["tokens"]
@@ -156,7 +158,7 @@ class Session:
                 prompt = "\n".join([bench.pipeline.RULES, instruction,
                                     bench.READ if cwd else "No tools or file access.",
                                     bench.FORMAT, "Input JSON", json.dumps(data)])
-                raw = await asyncio.wait_for(self.codex(calls, prompt, cwd), 120)
+                raw = await asyncio.wait_for(self.codex(calls, prompt, cwd), self.plain_call_seconds)
                 row["last_reply"] = raw
                 ideas = json.loads(raw)
                 if not isinstance(ideas, list) or len(ideas) != 3:

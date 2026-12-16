@@ -1,0 +1,271 @@
+{
+  "path": "coding-v2/results/failures/log.c-2-trip-1.json",
+  "prompt": "8bf5f2a79c3267deda8e78e68004aaabeda92d1b51974685bb7796a18f5b47ca",
+  "calls": [
+    {
+      "access": "read",
+      "usage": {
+        "input_tokens": 46821,
+        "cached_input_tokens": 29499,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 3211,
+        "reasoning_output_tokens": 267
+      },
+      "seconds": 72.82
+    }
+  ],
+  "model": "gpt-6.3-astra",
+  "effort": "high",
+  "saved": [
+    7,
+    3,
+    12
+  ],
+  "ids": [
+    7,
+    12,
+    3
+  ],
+  "ideas": [
+    {
+      "title": "Add exponential sampling for routine stderr messages",
+      "pitch": "Add an opt-in filter inside log_log after stderr eligibility checks. Print routine events numbered 1, 2, 4, 8 and successive powers of two. Include skipped counts on visible lines. Print WARN and above immediately with pending counts, then reset. Add an explicit flush and reset before counter overflow. Leave callbacks unchanged. Test 4,096 INFO, WARN, 4,096 INFO, ERROR and 1,808 INFO, then flush. Expect both alerts immediately, 37 routine lines and 9,963 accounted omissions. Disabled mode should preserve existing output."
+    },
+    {
+      "title": "Keep the last three routine messages for alert context",
+      "pitch": "Add an opt-in three-slot ring inside the eligible stderr branch of log_log. Render each routine message into a 256-byte slot while its arguments remain valid. Mark truncation and count displaced messages. Print WARN and above first, then replay the buffered messages in order with the omitted count. Clear the ring after replay or explicit flush. Preserve callback delivery. Test 4,000 INFO, WARN, 4,000 INFO, ERROR and 2,000 INFO, then flush. Expect nine replayed messages and 9,991 omissions. Verify quiet mode suppresses replay and disabled mode preserves output."
+    },
+    {
+      "title": "Limit routine stderr output to eight messages per second",
+      "pitch": "Add an opt-in budget after log_log checks stderr eligibility. Retain the current wall-clock second, emitted count and omitted count. Renew the budget whenever the second changes, including backward jumps. Print eligible WARN and above immediately without consuming or renewing the budget. Report omissions after alerts, on window changes, before counter overflow and on explicit flush. Leave callbacks unchanged. Test 10,000 INFO with interleaved WARN and ERROR in one simulated second. Expect eight routine messages, both alerts and 9,992 omissions after flush. A backward clock jump should admit the next INFO. Disabled mode should preserve output."
+    }
+  ],
+  "decisions": [
+    {
+      "id": 7,
+      "novelty": 3,
+      "usefulness": 5,
+      "feasibility": 5,
+      "verdict": "keeper",
+      "reason": "Exponential sampling preserves early context and sharply reduces sustained noise with two counters.",
+      "file": "src/log.c",
+      "grounding": "log_log filters stderr separately before stdout_callback. Sampling, counters and explicit flushing are unverified additions.",
+      "plain_title": "Add exponential sampling for routine stderr messages",
+      "plain_summary": "Add an opt-in filter inside log_log after stderr eligibility checks. Print routine events numbered 1, 2, 4, 8 and successive powers of two. Include skipped counts on visible lines. Print WARN and above immediately with pending counts, then reset. Add an explicit flush and reset before counter overflow. Leave callbacks unchanged. Test 4,096 INFO, WARN, 4,096 INFO, ERROR and 1,808 INFO, then flush. Expect both alerts immediately, 37 routine lines and 9,963 accounted omissions. Disabled mode should preserve existing output."
+    },
+    {
+      "id": 12,
+      "novelty": 3,
+      "usefulness": 5,
+      "feasibility": 4,
+      "verdict": "keeper",
+      "reason": "Three recent messages give alerts useful context while keeping storage strictly bounded.",
+      "file": "src/log.c",
+      "grounding": "log_log supplies live variadic arguments to stderr before va_end. Rendered storage, replay and omission accounting are unverified additions.",
+      "plain_title": "Keep the last three routine messages for alert context",
+      "plain_summary": "Add an opt-in three-slot ring inside the eligible stderr branch of log_log. Render each routine message into a 256-byte slot while its arguments remain valid. Mark truncation and count displaced messages. Print WARN and above first, then replay the buffered messages in order with the omitted count. Clear the ring after replay or explicit flush. Preserve callback delivery. Test 4,000 INFO, WARN, 4,000 INFO, ERROR and 2,000 INFO, then flush. Expect nine replayed messages and 9,991 omissions. Verify quiet mode suppresses replay and disabled mode preserves output."
+    },
+    {
+      "id": 3,
+      "novelty": 2,
+      "usefulness": 5,
+      "feasibility": 5,
+      "verdict": "keeper",
+      "reason": "A fixed time budget keeps fresh routine messages visible throughout a prolonged flood.",
+      "file": "src/log.c",
+      "grounding": "init_event reads time(NULL), and log_log independently filters stderr. Time budgets and omission summaries are unverified additions.",
+      "plain_title": "Limit routine stderr output to eight messages per second",
+      "plain_summary": "Add an opt-in budget after log_log checks stderr eligibility. Retain the current wall-clock second, emitted count and omitted count. Renew the budget whenever the second changes, including backward jumps. Print eligible WARN and above immediately without consuming or renewing the budget. Report omissions after alerts, on window changes, before counter overflow and on explicit flush. Leave callbacks unchanged. Test 10,000 INFO with interleaved WARN and ERROR in one simulated second. Expect eight routine messages, both alerts and 9,992 omissions after flush. A backward clock jump should admit the next INFO. Disabled mode should preserve output."
+    },
+    {
+      "id": 8,
+      "novelty": 4,
+      "usefulness": 4,
+      "feasibility": 3,
+      "verdict": "wildcard",
+      "reason": "Exact severity totals plus an explicitly approximate busy source could reveal flood origins in 64-event batches.",
+      "file": "src/log.h",
+      "grounding": "log_Event exposes level, file and line. Four-slot source estimation, replacement rules and accuracy are unverified."
+    },
+    {
+      "id": 1,
+      "novelty": 3,
+      "usefulness": 4,
+      "feasibility": 3,
+      "verdict": "kill",
+      "reason": "duplicate of #7",
+      "file": "src/log.c",
+      "grounding": "Dispatch uses 32 callback slots and independent thresholds. Per-output sampling and synthetic summaries are unverified."
+    },
+    {
+      "id": 2,
+      "novelty": 4,
+      "usefulness": 3,
+      "feasibility": 3,
+      "verdict": "kill",
+      "reason": "duplicate of #4",
+      "file": "src/log.c",
+      "grounding": "Severity strings and independently filtered callback slots exist. Strip buffering and callback delivery are unverified."
+    },
+    {
+      "id": 4,
+      "novelty": 3,
+      "usefulness": 3,
+      "feasibility": 5,
+      "verdict": "kill",
+      "reason": "Severity initials discard message content and make operators count symbols to recover totals.",
+      "file": "src/log.c",
+      "grounding": "stdout_callback formats severity names for stderr. Strip aggregation and partial flushing are unverified."
+    },
+    {
+      "id": 6,
+      "novelty": 1,
+      "usefulness": 3,
+      "feasibility": 5,
+      "verdict": "kill",
+      "reason": "duplicate of #7",
+      "file": "src/log.c",
+      "grounding": "Stderr eligibility precedes formatting. Ordinal sampling and skipped-event counters are unverified."
+    },
+    {
+      "id": 9,
+      "novelty": 2,
+      "usefulness": 4,
+      "feasibility": 3,
+      "verdict": "kill",
+      "reason": "Matching consecutive source locations hides changing values behind misleading repeat counts.",
+      "file": "src/log.c",
+      "grounding": "log_log receives file, line, severity and variadic arguments separately. Message equivalence and synthetic summaries are unverified."
+    },
+    {
+      "id": 10,
+      "novelty": 2,
+      "usefulness": 3,
+      "feasibility": 4,
+      "verdict": "kill",
+      "reason": "Manual pause can conceal routine context and omission totals throughout an unattended incident.",
+      "file": "src/log.c",
+      "grounding": "Stderr and callbacks have independent eligibility checks. Pause controls and synthetic tallies are unverified."
+    },
+    {
+      "id": 11,
+      "novelty": 3,
+      "usefulness": 4,
+      "feasibility": 4,
+      "verdict": "kill",
+      "reason": "The first 16 locations can monopolize visibility while new sources disappear into overflow totals.",
+      "file": "src/log.c",
+      "grounding": "Dispatch receives source file and line. Bounded location storage, eviction and overflow accounting are unverified."
+    },
+    {
+      "id": 14,
+      "novelty": 2,
+      "usefulness": 5,
+      "feasibility": 4,
+      "verdict": "kill",
+      "reason": "duplicate of #12",
+      "file": "src/log.c",
+      "grounding": "Stderr formatting occurs before va_end. Recent-message storage and replay are unverified."
+    },
+    {
+      "id": 15,
+      "novelty": 3,
+      "usefulness": 3,
+      "feasibility": 4,
+      "verdict": "kill",
+      "reason": "duplicate of #11",
+      "file": "src/log.c",
+      "grounding": "log_log receives source locations. Hashed location tracking and collision accounting are unverified."
+    },
+    {
+      "id": 16,
+      "novelty": 4,
+      "usefulness": 3,
+      "feasibility": 5,
+      "verdict": "kill",
+      "reason": "An initial INFO can silence every subsequent routine message until an alert or manual flush.",
+      "file": "src/log.h",
+      "grounding": "Severity constants increase from LOG_TRACE through LOG_FATAL. Running-maximum filtering and resets are unverified."
+    },
+    {
+      "id": 17,
+      "novelty": 5,
+      "usefulness": 1,
+      "feasibility": 5,
+      "verdict": "kill",
+      "reason": "Character novelty misses meaningful changes, including opposite messages built from familiar letters.",
+      "file": "src/log.h",
+      "grounding": "log_Event exposes the format string. Bitmap filtering and its ability to identify meaningful changes are unverified."
+    },
+    {
+      "id": 18,
+      "novelty": 3,
+      "usefulness": 2,
+      "feasibility": 4,
+      "verdict": "kill",
+      "reason": "Continuous traffic can suppress routine context indefinitely and leave trailing omissions unreported.",
+      "file": "src/log.c",
+      "grounding": "init_event reads wall-clock time. Silence detection and precise elapsed-time guarantees are unverified."
+    },
+    {
+      "id": 19,
+      "novelty": 5,
+      "usefulness": 2,
+      "feasibility": 3,
+      "verdict": "kill",
+      "reason": "A single variable-width field can erase useful shared text across the remaining message.",
+      "file": "src/log.c",
+      "grounding": "Stderr receives live formatting arguments. Positional merging and unequal-length handling are unverified."
+    },
+    {
+      "id": 20,
+      "novelty": 4,
+      "usefulness": 3,
+      "feasibility": 4,
+      "verdict": "kill",
+      "reason": "Consecutive alerts displace pending follow-ups, and a shared filename offers weak evidence of recovery.",
+      "file": "src/log.h",
+      "grounding": "log_Event exposes a filename pointer and severity. Retained filename identity and follow-up relevance are unverified."
+    },
+    {
+      "id": 21,
+      "novelty": 3,
+      "usefulness": 2,
+      "feasibility": 3,
+      "verdict": "kill",
+      "reason": "duplicate of #19",
+      "file": "src/log.c",
+      "grounding": "stdout_callback formats and flushes messages. Character overlays, redraws and summary delivery are unverified."
+    },
+    {
+      "id": 22,
+      "novelty": 5,
+      "usefulness": 2,
+      "feasibility": 2,
+      "verdict": "kill",
+      "reason": "The prediction rule is unspecified, and alternating files could restore full-volume output.",
+      "file": "src/log.h",
+      "grounding": "Events expose source files and line numbers. Prediction behavior, accuracy and suppression rates are unverified."
+    },
+    {
+      "id": 23,
+      "novelty": 3,
+      "usefulness": 3,
+      "feasibility": 4,
+      "verdict": "kill",
+      "reason": "One unrelated message can erase the entire shared prefix and leave only a count.",
+      "file": "src/log.c",
+      "grounding": "Stderr has access to formatting arguments during dispatch. Prefix aggregation and empty-prefix handling are unverified."
+    },
+    {
+      "id": 24,
+      "novelty": 3,
+      "usefulness": 2,
+      "feasibility": 5,
+      "verdict": "kill",
+      "reason": "duplicate of #20",
+      "file": "src/log.c",
+      "grounding": "Stderr filtering is separate from callback thresholds. Alert-triggered admission and omission reporting are unverified."
+    }
+  ]
+}

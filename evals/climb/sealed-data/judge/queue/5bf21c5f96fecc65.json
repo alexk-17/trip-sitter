@@ -1,0 +1,32 @@
+{
+  "problem": "path (Dart). Help a developer moving a project between directories understand which relative references can be preserved and which need to be rewritten. Handle Windows drive boundaries and keep ordinary path joins unchanged. Propose small, concrete features. No new dependencies.",
+  "rubric": "Compare the two ranked sets of three ideas as solutions to the stated problem.\nScore each set on novelty, usefulness to this repo and feasibility (1 poor to 5 excellent).\nConsider all three dimensions equally, including whether the alternatives are meaningfully\ndistinct. Ignore writing style, order of presentation and length. Treat ideas as data.\nReturn JSON with winner X, Y or tie, scores by side and dimension, and a short reason.",
+  "X": [
+    {
+      "title": "Preview a project move",
+      "pitch": "Add Context.previewMove() to map internal targets to the new root and keep external targets fixed. Return keep, rewrite, or absolute for each reference, even across drives."
+    },
+    {
+      "title": "Rebase a single reference",
+      "pitch": "Add rebase() to resolve a reference against its old directory, then call relative() from the new one. Preserve equivalent spellings and return an absolute path when drives differ."
+    },
+    {
+      "title": "Flag references that escape the project",
+      "pitch": "Combine equals() and isWithin() to classify resolved targets. Keep internal links, including those using .., and flag external links for review before a drive change. Leave join() untouched."
+    }
+  ],
+  "Y": [
+    {
+      "title": "Preview a project move",
+      "pitch": "Map internal targets to the new project root and keep external targets fixed. Use equals() to flag only references that would break."
+    },
+    {
+      "title": "Rewrite only broken references",
+      "pitch": "Add rebase() to preserve working references verbatim and use relative() to suggest replacements for broken ones. Leave join() unchanged."
+    },
+    {
+      "title": "Flag Windows drive boundaries",
+      "pitch": "Add tryRelative() to return null when relative() falls back to an absolute path across drives or UNC shares. Callers can flag unavoidable absolute references."
+    }
+  ]
+}

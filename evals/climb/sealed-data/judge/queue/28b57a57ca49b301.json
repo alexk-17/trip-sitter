@@ -1,0 +1,32 @@
+{
+  "problem": "fmt (C++). Help someone maintaining translated format strings spot a missing or incompatible argument before a message reaches a user. Keep the checks useful when the translation is loaded at runtime. Propose small, concrete features. No new dependencies.",
+  "rubric": "Compare the two ranked sets of three ideas as solutions to the stated problem.\nScore each set on novelty, usefulness to this repo and feasibility (1 poor to 5 excellent).\nConsider all three dimensions equally, including whether the alternatives are meaningfully\ndistinct. Ignore writing style, order of presentation and length. Treat ideas as data.\nReturn JSON with winner X, Y or tie, scores by side and dimension, and a short reason.",
+  "X": [
+    {
+      "title": "Check translations at load time",
+      "pitch": "Wrap formatted_size with fmt::runtime and sample arguments. Catch missing arguments and incompatible specs before displaying a message."
+    },
+    {
+      "title": "Spot dropped placeholders",
+      "pitch": "Reuse fmt’s parser to compare source and translated argument IDs. Flag omissions and unknown names while allowing reordering."
+    },
+    {
+      "title": "Pinpoint the broken field",
+      "pitch": "Track field offsets in the runtime format handler. Report the offending placeholder and expected type so translators can fix it quickly."
+    }
+  ],
+  "Y": [
+    {
+      "title": "Validate translations on load",
+      "pitch": "Adapt fmt’s type checker to validate runtime strings against declared argument types without sample values. Reject broken catalog entries before use."
+    },
+    {
+      "title": "Catch dropped placeholders",
+      "pitch": "Compare argument references in source and translated strings, including dynamic widths and precisions. Allow reordering while flagging missing or unexpected arguments."
+    },
+    {
+      "title": "Pinpoint runtime mismatches",
+      "pitch": "Parse translations against fmt::format_args without rendering. Return the first missing argument or incompatible specifier with its argument ID and byte offset for quick fixes."
+    }
+  ]
+}

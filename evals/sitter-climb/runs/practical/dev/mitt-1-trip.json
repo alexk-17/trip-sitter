@@ -1,0 +1,272 @@
+{
+  "path": "coding-v2/results/ideas/mitt-1-trip.json",
+  "prompt": "867cbd74d170c1ff28dae4a7b9de016b3511df1991381cea1f5eca46e21ec406",
+  "calls": [
+    {
+      "access": "read",
+      "usage": {
+        "input_tokens": 66974,
+        "cached_input_tokens": 53662,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 3034,
+        "reasoning_output_tokens": 271
+      },
+      "seconds": 69.2,
+      "limit_seconds": 300
+    }
+  ],
+  "model": "gpt-6.3-astra",
+  "effort": "high",
+  "saved": [
+    2,
+    1,
+    9
+  ],
+  "ids": [
+    2,
+    1,
+    6
+  ],
+  "ideas": [
+    {
+      "title": "Add component-scoped subscription groups",
+      "pitch": "Add group(bus) with typed on and clear methods. Register a fresh forwarding wrapper through bus.on for each subscription. Store each event and wrapper locally. Drain that list through bus.off on clear. Register a surviving shared handler, a marker, then grouped duplicates and wildcards. Repeat mounting and clearing twice per mount. Expect baseline counts and only the surviving shared handler followed by the marker."
+    },
+    {
+      "title": "Return an unsubscribe function from a new listen helper",
+      "pitch": "Add typed listen(bus, type, handler) overloads alongside mitt. Register a unique wrapper through on and return a function that calls off with that wrapper once. Forward both wildcard arguments. Components can collect these functions in an array and drain it on removal. Emit a symbol event with a payload and verify both wildcard arguments. Unsubscribe the last of two shared registrations twice and expect the earlier copy to retain its position."
+    },
+    {
+      "title": "Support subscription cleanup through an abort signal",
+      "pitch": "Add an optional onUntil(bus, signal, type, handler) helper using a minimal signal interface. Skip registration when signal.aborted is true. Otherwise register a unique forwarding wrapper through on and remove it through off on abort. Test an already-aborted signal and expect unchanged counts. Abort a live component with duplicate and wildcard subscriptions twice and expect only the surviving component to receive subsequent events."
+    }
+  ],
+  "decisions": [
+    {
+      "id": 2,
+      "novelty": 3,
+      "usefulness": 5,
+      "feasibility": 5,
+      "verdict": "keeper",
+      "reason": "One cleanup call covers an entire component without disturbing shared callbacks.",
+      "file": "src/index.ts",
+      "grounding": "on appends handlers and off removes one matching identity. Group ownership and cleanup results are unverified.",
+      "plain_title": "Add component-scoped subscription groups",
+      "plain_summary": "Add group(bus) with typed on and clear methods. Register a fresh forwarding wrapper through bus.on for each subscription. Store each event and wrapper locally. Drain that list through bus.off on clear. Register a surviving shared handler, a marker, then grouped duplicates and wildcards. Repeat mounting and clearing twice per mount. Expect baseline counts and only the surviving shared handler followed by the marker."
+    },
+    {
+      "id": 1,
+      "novelty": 2,
+      "usefulness": 5,
+      "feasibility": 5,
+      "verdict": "keeper",
+      "reason": "A dedicated unsubscribe function removes exactly one registration, even when callbacks are shared.",
+      "file": "src/index.ts",
+      "grounding": "on returns void, off matches by identity, and wildcard dispatch passes two arguments. The proposed helper is unverified.",
+      "plain_title": "Return an unsubscribe function from a new listen helper",
+      "plain_summary": "Add typed listen(bus, type, handler) overloads alongside mitt. Register a unique wrapper through on and return a function that calls off with that wrapper once. Forward both wildcard arguments. Components can collect these functions in an array and drain it on removal. Emit a symbol event with a payload and verify both wildcard arguments. Unsubscribe the last of two shared registrations twice and expect the earlier copy to retain its position."
+    },
+    {
+      "id": 6,
+      "novelty": 3,
+      "usefulness": 5,
+      "feasibility": 4,
+      "verdict": "keeper",
+      "reason": "Teams already using cancellation signals can release every subscription with one abort.",
+      "file": "src/index.ts",
+      "grounding": "Named and wildcard handlers support targeted removal. Signal availability, integration and cleanup results are unverified.",
+      "plain_title": "Support subscription cleanup through an abort signal",
+      "plain_summary": "Add an optional onUntil(bus, signal, type, handler) helper using a minimal signal interface. Skip registration when signal.aborted is true. Otherwise register a unique forwarding wrapper through on and remove it through off on abort. Test an already-aborted signal and expect unchanged counts. Abort a live component with duplicate and wildcard subscriptions twice and expect only the surviving component to receive subsequent events."
+    },
+    {
+      "id": 12,
+      "novelty": 4,
+      "usefulness": 4,
+      "feasibility": 3,
+      "verdict": "wildcard",
+      "reason": "One relay per event could simplify fixed batches if teardown preserves pending named calls and removes later wildcards.",
+      "file": "src/index.ts",
+      "grounding": "emit snapshots named handlers before fetching wildcard handlers. Relay ordering and teardown behavior are unverified."
+    },
+    {
+      "id": 3,
+      "novelty": 1,
+      "usefulness": 5,
+      "feasibility": 5,
+      "verdict": "kill",
+      "reason": "duplicate of #1",
+      "file": "test/index_test.ts",
+      "grounding": "Tests require duplicate registration and one-at-a-time removal. Exact-copy unsubscribe behavior is unverified."
+    },
+    {
+      "id": 4,
+      "novelty": 4,
+      "usefulness": 4,
+      "feasibility": 3,
+      "verdict": "kill",
+      "reason": "Tagging wrappers and scanning arrays adds work and risks skipping adjacent matches.",
+      "file": "src/index.ts",
+      "grounding": "all exposes mutable handler arrays. Symbol tagging and selective sweeping are unverified."
+    },
+    {
+      "id": 5,
+      "novelty": 1,
+      "usefulness": 4,
+      "feasibility": 5,
+      "verdict": "kill",
+      "reason": "duplicate of #1",
+      "file": "src/index.ts",
+      "grounding": "off uses handler identity. Automatic retention of unsubscribe functions is unverified."
+    },
+    {
+      "id": 7,
+      "novelty": 1,
+      "usefulness": 5,
+      "feasibility": 5,
+      "verdict": "kill",
+      "reason": "duplicate of #1",
+      "file": "src/index.ts",
+      "grounding": "emit copies handler arrays before invocation. The proposed unsubscribe function is unverified."
+    },
+    {
+      "id": 8,
+      "novelty": 2,
+      "usefulness": 5,
+      "feasibility": 4,
+      "verdict": "kill",
+      "reason": "duplicate of #2",
+      "file": "src/index.ts",
+      "grounding": "Individual wrappers can be removed by identity. Mount registries and record disposal are unverified."
+    },
+    {
+      "id": 9,
+      "novelty": 4,
+      "usefulness": 3,
+      "feasibility": 4,
+      "verdict": "kill",
+      "reason": "Blocking late attachment solves a narrower race while leaving components to manage separate slots.",
+      "file": "src/index.ts",
+      "grounding": "Registration and targeted removal are synchronous. Reservation states and late attachment rejection are unverified."
+    },
+    {
+      "id": 10,
+      "novelty": 4,
+      "usefulness": 4,
+      "feasibility": 2,
+      "verdict": "kill",
+      "reason": "Row reconciliation needs replacement and ordering rules just to remove a component's listeners.",
+      "file": "src/index.ts",
+      "grounding": "on appends handlers and off matches identities. Row migration and reconciliation are unverified."
+    },
+    {
+      "id": 13,
+      "novelty": 3,
+      "usefulness": 2,
+      "feasibility": 4,
+      "verdict": "kill",
+      "reason": "A missed teardown event strands both the subscription and its watcher.",
+      "file": "src/index.ts",
+      "grounding": "Handlers can subscribe to distinct event keys. Teardown matching and watcher disposal are unverified."
+    },
+    {
+      "id": 14,
+      "novelty": 3,
+      "usefulness": 2,
+      "feasibility": 3,
+      "verdict": "kill",
+      "reason": "Cleanup tied to task settlement can leave subscriptions active indefinitely after unmount.",
+      "file": "src/index.ts",
+      "grounding": "off supports individual removal. Task settlement and abort-driven cleanup are unverified."
+    },
+    {
+      "id": 16,
+      "novelty": 2,
+      "usefulness": 4,
+      "feasibility": 3,
+      "verdict": "kill",
+      "reason": "duplicate of #12",
+      "file": "src/index.ts",
+      "grounding": "The handler map stores arrays per event. Dispatcher records and their invalidation are unverified."
+    },
+    {
+      "id": 17,
+      "novelty": 4,
+      "usefulness": 3,
+      "feasibility": 2,
+      "verdict": "kill",
+      "reason": "Coordinating typed slots adds activation rules and duplicate-fill hazards beyond cleanup.",
+      "file": "src/index.ts",
+      "grounding": "The emitter has typed named and wildcard overloads. Staged activation and slot validation are unverified."
+    },
+    {
+      "id": 18,
+      "novelty": 4,
+      "usefulness": 2,
+      "feasibility": 3,
+      "verdict": "kill",
+      "reason": "Exclusive ownership conflicts with independent consumers and requires stale-claim protection.",
+      "file": "src/index.ts",
+      "grounding": "Handler arrays are mutable and accept multiple registrations. Ownership transfer is unverified."
+    },
+    {
+      "id": 19,
+      "novelty": 3,
+      "usefulness": 2,
+      "feasibility": 5,
+      "verdict": "kill",
+      "reason": "Removing every matching callback can erase another component's subscriptions.",
+      "file": "src/index.ts",
+      "grounding": "Handler arrays store function identities without component ownership. Cross-event withdrawal is unverified."
+    },
+    {
+      "id": 20,
+      "novelty": 2,
+      "usefulness": 2,
+      "feasibility": 5,
+      "verdict": "kill",
+      "reason": "Equal counts can conceal a leaked listener replacing the intended survivor.",
+      "file": "src/index.ts",
+      "grounding": "Exposed arrays provide listener counts. Ownership detection from counts is unverified."
+    },
+    {
+      "id": 21,
+      "novelty": 3,
+      "usefulness": 2,
+      "feasibility": 3,
+      "verdict": "kill",
+      "reason": "Renewal timers add lifecycle work and risk delayed cleanup or premature expiry.",
+      "file": "src/index.ts",
+      "grounding": "off removes handlers synchronously by identity. Timer renewal and immediate expiration are unverified."
+    },
+    {
+      "id": 22,
+      "novelty": 3,
+      "usefulness": 3,
+      "feasibility": 3,
+      "verdict": "kill",
+      "reason": "Pruning requires repeated guard checks and can retain the components it should release.",
+      "file": "src/index.ts",
+      "grounding": "Named and wildcard registrations support targeted removal. Guard tracking and release are unverified."
+    },
+    {
+      "id": 23,
+      "novelty": 2,
+      "usefulness": 2,
+      "feasibility": 5,
+      "verdict": "kill",
+      "reason": "duplicate of #19",
+      "file": "src/index.ts",
+      "grounding": "Handler arrays permit identity scans. Bulk removal and ownership isolation are unverified."
+    },
+    {
+      "id": 24,
+      "novelty": 5,
+      "usefulness": 3,
+      "feasibility": 3,
+      "verdict": "kill",
+      "reason": "Replaying setup after conditions change can silently leave subscriptions attached.",
+      "file": "src/index.ts",
+      "grounding": "on and off accept corresponding event and handler pairs. Deterministic setup replay is unverified."
+    }
+  ]
+}

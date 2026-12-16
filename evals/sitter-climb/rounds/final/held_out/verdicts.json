@@ -1,0 +1,478 @@
+{
+  "2db8e1c26ffc4cd6": {
+    "winner": "X",
+    "scores": {
+      "X": {
+        "novelty": 4,
+        "usefulness": 5,
+        "feasibility": 4
+      },
+      "Y": {
+        "novelty": 3,
+        "usefulness": 3,
+        "feasibility": 3
+      }
+    },
+    "reason": "X offers three distinct, complementary features: a split primitive, an ellipsis-aware truncate, and suffix/end-preserving split. These map directly to what CLI authors need (truncate, keep filename endings), and each is small and implementable with existing segmenter and width logic. Y is essentially one feature (fitWidth) with two incremental add-ons (marker, nextBudget), so the ideas are less distinct. Its first idea is overloaded with edge-case detail, such as Kirat Rai handling, and it lacks end-preserving truncation. nextBudget is niche. Y is concrete and well tested, but narrower in usefulness and more complex to build.",
+    "pair_id": "2db8e1c26ffc4cd6"
+  },
+  "7f9b8a18a3e70d5d": {
+    "winner": "Y",
+    "scores": {
+      "X": {
+        "novelty": 3,
+        "usefulness": 3,
+        "feasibility": 4
+      },
+      "Y": {
+        "novelty": 4,
+        "usefulness": 4,
+        "feasibility": 4
+      }
+    },
+    "reason": "Both sets share truncation and wrapping ideas, so the third idea decides. X's receipt label replaces content with a word count, which is of little use to report authors who need to read the data. Y's contrast idea shows the differing part of long identifiers after a shared prefix, which is distinct and useful for reports. Y's tests also cover wide UTF-8 characters and ANSI neighbors. X's truncation is slightly more detailed on ANSI reset handling and validation, but this does not outweigh the weaker third idea.",
+    "pair_id": "7f9b8a18a3e70d5d"
+  },
+  "b340942e3fde1e62": {
+    "winner": "Y",
+    "scores": {
+      "X": {
+        "novelty": 3,
+        "usefulness": 4,
+        "feasibility": 3
+      },
+      "Y": {
+        "novelty": 3,
+        "usefulness": 4,
+        "feasibility": 4
+      }
+    },
+    "reason": "Y offers three distinct, small features (split at a limit, ellipsis truncation, keep-the-ending suffix) that map directly onto how CLI authors fit labels, and each is simple to build with the existing segmenter and width logic. X's three ideas overlap heavily: the marker and nextBudget both build on fitWidth, so they are really variations of one feature. The first idea is also over-specified, with Kirat Rai span mapping and intricate tests, which raises its complexity and risk. X does offer useful extras like nextBudget and a clipped flag, but Y covers more distinct needs, including end-preserving truncation, with lower implementation risk.",
+    "pair_id": "b340942e3fde1e62"
+  },
+  "c1ec738b25a3020f": {
+    "winner": "Y",
+    "scores": {
+      "X": {
+        "novelty": 4,
+        "usefulness": 4,
+        "feasibility": 3
+      },
+      "Y": {
+        "novelty": 4,
+        "usefulness": 4,
+        "feasibility": 4
+      }
+    },
+    "reason": "The two sets share suffix clipping and wrapping, so the difference comes from the third idea and from how well specified each one is. X's contrast idea is clever for identifiers, but it relies on heuristics (shared prefix over oversized fields only, with fallbacks), so it is harder to implement and to reason about, and it can hide information. Y's receipt label is simple, deterministic and distinct from the other two, and it gives a clear signal about field size. Y also specifies input validation (rejecting zero and limits below minwidth) and checks that a red suffix keeps its original reset, which makes its ideas more feasible and robust. X's stated handling of ANSI and wide characters is good, but it leaves out validation. Overall Y is slightly stronger on feasibility with comparable novelty and usefulness.",
+    "pair_id": "c1ec738b25a3020f"
+  },
+  "4efc049c4c89409b": {
+    "winner": "tie",
+    "scores": {
+      "X": {
+        "novelty": 3,
+        "usefulness": 4,
+        "feasibility": 4
+      },
+      "Y": {
+        "novelty": 3,
+        "usefulness": 4,
+        "feasibility": 4
+      }
+    },
+    "reason": "Both sets propose the same three ideas: fitPrefix, prepareLabel and fitMany. They use near-identical mechanisms, such as the segmenter, clusterWidth, escape mapping, closing OSC 8 links and resetting SGR. Their tests are also very similar. X's tests add a tab-retention case and a free-trailing-cluster check. Y's add a Kirat Rai vowel check and a tab-plus-wide-character case. These small differences cancel out, and neither set is more distinct, useful or feasible than the other.",
+    "pair_id": "4efc049c4c89409b"
+  },
+  "153d959c1b84b4d5": {
+    "winner": "X",
+    "scores": {
+      "X": {
+        "novelty": 4,
+        "usefulness": 4,
+        "feasibility": 4
+      },
+      "Y": {
+        "novelty": 3,
+        "usefulness": 4,
+        "feasibility": 4
+      }
+    },
+    "reason": "Both sets propose the same three features (fitPrefix, prepareLabel, fitMany) with near-identical designs, so they are equally distinct and similarly feasible. X is slightly stronger because its tests are more concrete and cover more edge cases: tabs at several budgets, preserving every component of a styled Kirat Rai vowel, and verifying that appended X stays plain and unlinked in all three ideas. Y omits the unlinked-append check for fitMany and has fewer edge-case tests, so it is a bit less thorough.",
+    "pair_id": "153d959c1b84b4d5"
+  },
+  "b2b7a5a73d4db8f6": {
+    "winner": "Y",
+    "scores": {
+      "X": {
+        "novelty": 4,
+        "usefulness": 4,
+        "feasibility": 3
+      },
+      "Y": {
+        "novelty": 3,
+        "usefulness": 4,
+        "feasibility": 4
+      }
+    },
+    "reason": "Both sets share cap and wrap ideas. X's third idea, numbered notes, is more novel and keeps full values in compact output, but it changes the report format and is a bigger feature. Y's table width budget is a practical, non-interactive way to get predictable widths, and it covers both the Rust API and CLI. Y's cap also specifies per-column overrides and fitting the ellipsis inside the cap. Y is slightly more feasible and equally useful, so it wins narrowly despite lower novelty.",
+    "pair_id": "b2b7a5a73d4db8f6"
+  },
+  "5470e9a812b51078": {
+    "winner": "X",
+    "scores": {
+      "X": {
+        "novelty": 4,
+        "usefulness": 5,
+        "feasibility": 4
+      },
+      "Y": {
+        "novelty": 3,
+        "usefulness": 4,
+        "feasibility": 4
+      }
+    },
+    "reason": "The two sets are nearly the same: fitPrefix, a prefix ruler for resizing, and a fit under both ambiguous-width settings. X is more concrete and better specified. Its fitPrefix has the exact nextBudget semantics, a clear test, and a check that subsequent output is plain and unlinked. Its ruler is validated against fitPrefix across every budget of a styled multilingual label, and it keeps index allocation out of stringWidth, which protects the stable width API. Its fitBoth test also checks that following text inherits no styling. Y's ideas are leaner, and its ruler test uses a tab character, which is questionable because string-width ignores control characters, so the expected end and width are less clear. Y also has weaker verification, and fitBoth has no style-leak check. X is more useful and a little more novel through its rigor, while feasibility is about equal.",
+    "pair_id": "5470e9a812b51078"
+  },
+  "500ecaea8511a285": {
+    "winner": "Y",
+    "scores": {
+      "X": {
+        "novelty": 2,
+        "usefulness": 4,
+        "feasibility": 4
+      },
+      "Y": {
+        "novelty": 4,
+        "usefulness": 4,
+        "feasibility": 3
+      }
+    },
+    "reason": "X offers a sensible but overlapping trio: fitWidth, an ellipsis option on the same function, and splitAtWidth. The first two are largely one feature, so the set is only partly distinct, and the ideas are fairly generic. Y gives three distinct APIs for different use cases: a single fit, a reusable fitter for repeated resizing, and a batch fit for multiple budgets. Each comes with concrete handling of edge cases such as OSC 8 links, SGR reset, folded vowels, trailing escapes and complete grapheme spans, plus specific tests. This is more novel and better targeted at multilingual styled labels. Y is somewhat more complex to implement, so its feasibility is a bit lower, but it stays within the existing segmenter and width logic with no new dependencies. Overall Y is stronger.",
+    "pair_id": "500ecaea8511a285"
+  },
+  "23bb26fdd0857560": {
+    "winner": "X",
+    "scores": {
+      "X": {
+        "novelty": 4,
+        "usefulness": 4,
+        "feasibility": 4
+      },
+      "Y": {
+        "novelty": 2,
+        "usefulness": 3,
+        "feasibility": 4
+      }
+    },
+    "reason": "X gives concrete, testable specs (flags, expected column positions, ANSI and wide-character handling, unchanged default bytes), which fits the requirements for stable default output and non-interactive use. Its three ideas (clip, spill below, wrap) are distinct and creative. Y covers similar ground (cap, wrap, footnotes) with distinct ideas, but they are vague, with no verification detail or handling of ANSI and stability, and are more generic. Y's footnote idea is interesting, but the underspecified pitches reduce its usefulness and novelty.",
+    "pair_id": "23bb26fdd0857560"
+  },
+  "b860f7de1484ec0c": {
+    "winner": "Y",
+    "scores": {
+      "X": {
+        "novelty": 3,
+        "usefulness": 4,
+        "feasibility": 4
+      },
+      "Y": {
+        "novelty": 3,
+        "usefulness": 4,
+        "feasibility": 4
+      }
+    },
+    "reason": "The two sets are nearly identical in structure: fitPrefix, a reusable prefix index, and a both-ambiguous-width fit. Y has a slight edge on verification and API clarity. It specifies a fit(columns) method, ties in the binary search, a cross-check of the index against fitPrefix over every budget of a styled multilingual label, keeping index allocation out of stringWidth (which protects the stable API), and tests that following output inherits no styling or link in more than one idea. X's prefixRuler test uses a tab character, which is ambiguous, and its API shape is less defined. Overall scores are close, but Y is somewhat more concrete and safer.",
+    "pair_id": "b860f7de1484ec0c"
+  },
+  "60b67d1445270b17": {
+    "winner": "X",
+    "scores": {
+      "X": {
+        "novelty": 3,
+        "usefulness": 5,
+        "feasibility": 4
+      },
+      "Y": {
+        "novelty": 4,
+        "usefulness": 4,
+        "feasibility": 4
+      }
+    },
+    "reason": "X offers three distinct approaches: per-cell capping, wrapping, and a table-wide width budget. The budget idea directly addresses long fields pushing columns off screen and works in piped output through the API and CLI, though it is more complex to implement. Y's numbered notes are more novel and preserve full values compactly, but Y's first two ideas (cap and wrap) overlap with X's and lack a global fit mechanism. Y's notes feature also changes the output structure, which adds some complexity. Overall X is slightly more useful and complete for the problem.",
+    "pair_id": "60b67d1445270b17"
+  },
+  "2ef53e5ef9a629a0": {
+    "winner": "X",
+    "scores": {
+      "X": {
+        "novelty": 4,
+        "usefulness": 4,
+        "feasibility": 3
+      },
+      "Y": {
+        "novelty": 2,
+        "usefulness": 4,
+        "feasibility": 4
+      }
+    },
+    "reason": "X is more concrete and addresses the problem's hard cases: multilingual graphemes, escape mapping, OSC 8 links, SGR reset and exact test expectations. Its three ideas are related, but each adds a distinct capability: a single fit, a reusable fit for resizing and a batch fit. Y is practical and easy to build, with a useful ellipsis marker and split-with-restyle idea, but it is generic and underspecified on links, escapes and edge cases. Y's three ideas are also meaningfully distinct. X is riskier on feasibility because of its complexity and some overlap, but its depth and specificity make it the stronger set overall.",
+    "pair_id": "2ef53e5ef9a629a0"
+  },
+  "209238e380f67227": {
+    "winner": "Y",
+    "scores": {
+      "X": {
+        "novelty": 3,
+        "usefulness": 4,
+        "feasibility": 4
+      },
+      "Y": {
+        "novelty": 4,
+        "usefulness": 4,
+        "feasibility": 4
+      }
+    },
+    "reason": "Both sets cover clipping, wrapping and moving overflow elsewhere, so they are similar in scope. Y is more concrete: it gives flag names, exact expected outputs, ANSI and wide-character handling, test cases and a disabled-by-default guarantee, which supports stable default output and non-interactive use. Its spill design (a marker in the row with the original directly beneath) is also more distinct and simpler than X's footnote blocks. X is reasonable but vaguer, and its footnote idea needs extra design for block boundaries.",
+    "pair_id": "209238e380f67227"
+  },
+  "b6009326b7cd7037": {
+    "winner": "X",
+    "scores": {
+      "X": {
+        "novelty": 4,
+        "usefulness": 4,
+        "feasibility": 3
+      },
+      "Y": {
+        "novelty": 2,
+        "usefulness": 4,
+        "feasibility": 4
+      }
+    },
+    "reason": "X is more novel and specific: it returns source offsets, remaining columns and a next-budget value, handles the Kirat Rai vowel collapse, and covers the ambiguous-width setting and resize indexing, with concrete tests. Its three ideas are meaningfully distinct, though prefixRuler and fitBoth add some complexity and feasibility risk. Y is simple, feasible and practical (fit, truncate, split), but these are conventional features that overlap heavily, since truncate and split both build on the fit primitive, and they say little about multilingual edge cases.",
+    "pair_id": "b6009326b7cd7037"
+  },
+  "abf998f8851eaeb3": {
+    "winner": "Y",
+    "scores": {
+      "X": {
+        "novelty": 2,
+        "usefulness": 4,
+        "feasibility": 4
+      },
+      "Y": {
+        "novelty": 4,
+        "usefulness": 4,
+        "feasibility": 3
+      }
+    },
+    "reason": "X offers three familiar, overlapping features (fit prefix, truncate, split) that mostly share one core cut-finding routine, so the set is only partly distinct. They are practical and small, and truncateWidth and splitAtWidth directly address styling and wrapping. Y is more repo-specific: it handles UTF-16 offsets, Kirat Rai vowel collapse, OSC 8 links, and clusterWidth reuse, and it adds concrete test cases. Its remaining and nextBudget values and the reusable resize index are more novel, and the two-setting fit addresses ambiguous-width ambiguity. Y is somewhat heavier and less small than requested, and the ruler and fitBoth add scope, so its feasibility is a bit lower. Overall Y is more distinct and better tailored to the problem.",
+    "pair_id": "abf998f8851eaeb3"
+  },
+  "ab2f58b816f1323e": {
+    "winner": "X",
+    "scores": {
+      "X": {
+        "novelty": 3,
+        "usefulness": 5,
+        "feasibility": 5
+      },
+      "Y": {
+        "novelty": 4,
+        "usefulness": 2,
+        "feasibility": 3
+      }
+    },
+    "reason": "X offers three distinct, practical, small features (cap with ellipsis, wrap, outlier exclusion) that directly address long fields pushing columns off screen, keep defaults stable and work in non-interactive output. Y's three ideas are creative but near-duplicates of one mechanism (replace an oversized middle cell with a placeholder, with differing placeholders), and two of them lose data (middle clipping, a width count). Only the defer idea preserves the content, and it adds a confusing row layout. Y also adds complexity such as escape-sequence handling, so it is less useful and less feasible overall.",
+    "pair_id": "ab2f58b816f1323e"
+  },
+  "28b57a57ca49b301": {
+    "winner": "X",
+    "scores": {
+      "X": {
+        "novelty": 4,
+        "usefulness": 5,
+        "feasibility": 4
+      },
+      "Y": {
+        "novelty": 3,
+        "usefulness": 4,
+        "feasibility": 4
+      }
+    },
+    "reason": "X offers three distinct features: a split primitive, an ellipsis-aware truncate helper, and a suffix mode that keeps meaningful endings such as filenames. That covers the problem more fully, including the useful end-preserving case. Y's ideas overlap more: fitWidth with a marker is essentially one feature split into two ideas, and splitAtWidth partly duplicates fitWidth. Y has no end-truncation. Feasibility is similar, though X's suffix mode adds some complexity because it must restore styles.",
+    "pair_id": "28b57a57ca49b301"
+  },
+  "f4ee52fa6439ea07": {
+    "winner": "Y",
+    "scores": {
+      "X": {
+        "novelty": 3,
+        "usefulness": 4,
+        "feasibility": 4
+      },
+      "Y": {
+        "novelty": 4,
+        "usefulness": 4,
+        "feasibility": 4
+      }
+    },
+    "reason": "Both sets propose a styled-prefix fit, ellipsis reservation, and split-with-style-restoration. X's three ideas overlap heavily: fitWidth and splitAtWidth both return a fitted prefix with style closing, and the ellipsis idea is only an option on fitWidth. Y separates the primitives more cleanly (split, truncate with marker, keep-the-end). Its suffix option adds a distinct and practical use case, since CLI authors often need to keep filenames and endings visible. Y is therefore more meaningfully distinct and slightly more novel, with comparable feasibility.",
+    "pair_id": "f4ee52fa6439ea07"
+  },
+  "b45184f16514c0e2": {
+    "winner": "X",
+    "scores": {
+      "X": {
+        "novelty": 4,
+        "usefulness": 3,
+        "feasibility": 3
+      },
+      "Y": {
+        "novelty": 2,
+        "usefulness": 4,
+        "feasibility": 4
+      }
+    },
+    "reason": "X's three ideas (defer, bookend-shorten, replace with width count) are concrete and testable, with specific CLI flags, expected output and byte-identical default checks. They are somewhat distinct, though all three target the same oversized-middle-cell problem by substitution. Their complexity (escape sequence handling, wide characters, minwidth edge cases) lowers feasibility and some are niche. Y's ideas (cap columns, wrap, ignore outliers) are distinct and practical but are the standard, obvious approaches and are underspecified, with no concrete tests or stable-default checks. Y is more feasible and broadly useful, but X is more novel and better specified for the stated problem of small, concrete features, so X edges ahead.",
+    "pair_id": "b45184f16514c0e2"
+  },
+  "6b3e05a914875b23": {
+    "winner": "X",
+    "scores": {
+      "X": {
+        "novelty": 3,
+        "usefulness": 4,
+        "feasibility": 4
+      },
+      "Y": {
+        "novelty": 3,
+        "usefulness": 3,
+        "feasibility": 4
+      }
+    },
+    "reason": "The two sets propose the same three features: clip, spill and wrap. They differ in how specific and testable the pitches are. X is more rigorous. Its clip idea requires ANSI resets and checks that disabled clipping preserves bytes. Its spill example puts all three verdicts in column 7 and checks that ANSI resets precede the next row. Its wrap example specifies exact column positions for the continuation line, a colored-text test and a wide-character test at the boundary. Y's clip idea is comparably solid, with a red-field neighbor check. Y's spill example is weaker: its stated expected output looks muddled, since it puts the substituted marker in the first column, and it has no ANSI handling. Y's wrap idea restores styling on both fragments, but its test details are looser. Overall X is somewhat more useful and carefully specified, with similar novelty and feasibility.",
+    "pair_id": "6b3e05a914875b23"
+  },
+  "04a3ffe0c5d5edc6": {
+    "winner": "tie",
+    "scores": {
+      "X": {
+        "novelty": 3,
+        "usefulness": 4,
+        "feasibility": 4
+      },
+      "Y": {
+        "novelty": 3,
+        "usefulness": 4,
+        "feasibility": 4
+      }
+    },
+    "reason": "The two sets propose the same three features: clip with ellipsis, spill oversized first-column values below the row, and wrap a selected column onto continuation lines. They differ mainly in how concrete the examples are. X gives clearer, checkable examples for clip (including a colored-neighbor test and byte-identical default output) and for spill (all fields start in column 6). Y's spill example is less precise and its wrap example is more detailed, adding a wide-character-at-boundary test and explicit column positions. These differences roughly offset, so the sets are equivalent in novelty, usefulness and feasibility.",
+    "pair_id": "04a3ffe0c5d5edc6"
+  },
+  "09a7d6ae6681ff7d": {
+    "winner": "tie",
+    "scores": {
+      "X": {
+        "novelty": 3,
+        "usefulness": 4,
+        "feasibility": 4
+      },
+      "Y": {
+        "novelty": 3,
+        "usefulness": 4,
+        "feasibility": 4
+      }
+    },
+    "reason": "The two sets are nearly identical: both propose a fitWidth export returning {text, width, clipped}, an optional overflow marker that uses spare columns, and a nextBudget field. Both include the same Kirat Rai vowel-run handling, the same test cases and the same stable-API constraint. X is slightly more explicit about mapping cleaned text back to source spans and about rejecting markers that merge with retained text via the segmenter. Y covers the same ground with equivalent grapheme-boundary checks and the same ambiguous-width setting. Neither set offers meaningfully distinct alternatives within itself, since all three ideas build on fitWidth, and the differences are only in wording. That makes it a tie on all three dimensions.",
+    "pair_id": "09a7d6ae6681ff7d"
+  },
+  "7fd7f3655275c9f4": {
+    "winner": "X",
+    "scores": {
+      "X": {
+        "novelty": 4,
+        "usefulness": 4,
+        "feasibility": 4
+      },
+      "Y": {
+        "novelty": 2,
+        "usefulness": 3,
+        "feasibility": 3
+      }
+    },
+    "reason": "X gives three concrete, distinct features (suffix truncation, wrapping into continuation lines, width labels). Each has a builder and flag, edge-case handling for ANSI and UTF-8, rejection rules, and a testable example that confirms default and redirected output stay unchanged. Y's ideas are generic and overlap: capping and wrapping are basic, and the report-width budget partly duplicates both. They lack detail on ANSI handling, validation, tests or default stability, which makes feasibility less certain, and their novelty is low.",
+    "pair_id": "7fd7f3655275c9f4"
+  },
+  "d3edaab67fa3a95c": {
+    "winner": "tie",
+    "scores": {
+      "X": {
+        "novelty": 4,
+        "usefulness": 4,
+        "feasibility": 4
+      },
+      "Y": {
+        "novelty": 4,
+        "usefulness": 4,
+        "feasibility": 4
+      }
+    },
+    "reason": "The two sets propose the same three ideas (defer to end of row, middle ellipsis, replace with display width) with near-identical mechanisms and the same examples. X adds tests for terminated and unterminated rows, a lone outlier and wide characters, which is a bit more thorough on feasibility. Y adds a clearer fallback marker for the count idea and states explicit expected output, but leaves the unterminated-row case unaddressed, and its expected strings omit trailing newlines. These differences roughly offset, so the sets are equivalent in novelty, usefulness and feasibility.",
+    "pair_id": "d3edaab67fa3a95c"
+  },
+  "ea34f2325db174bf": {
+    "winner": "tie",
+    "scores": {
+      "X": {
+        "novelty": 3,
+        "usefulness": 3,
+        "feasibility": 3
+      },
+      "Y": {
+        "novelty": 3,
+        "usefulness": 3,
+        "feasibility": 4
+      }
+    },
+    "reason": "The two sets propose the same three features (defer to end of row, middle ellipsis, width count) and are meaningfully distinct internally. Differences are minor. Y is slightly more precise about details such as terminated and unterminated rows, trailing newlines in expected output and reserving width independent of neighbors, which helps feasibility. X includes extra tests and slightly vaguer expected outputs missing newlines. Overall the sets are nearly equivalent, with Y marginally more implementable, so the result is a tie on balance.",
+    "pair_id": "ea34f2325db174bf"
+  },
+  "1c0f7b5fe7a7340e": {
+    "winner": "Y",
+    "scores": {
+      "X": {
+        "novelty": 2,
+        "usefulness": 4,
+        "feasibility": 4
+      },
+      "Y": {
+        "novelty": 4,
+        "usefulness": 4,
+        "feasibility": 3
+      }
+    },
+    "reason": "X offers three sensible but generic ideas (cap, wrap, total width budget), and they overlap since all rely on column limits. Its table-width budget also adds complexity without terminal detection. Y gives three more distinct approaches (suffix truncation, wrapping into aligned continuation lines, and width labels) tied to concrete code locations (cell_widths, flush), with edge cases (ANSI, UTF-8, minwidth), default stability and redirected-output tests. The label idea is less useful for readers, and the ANSI handling adds risk, so feasibility is somewhat lower, but Y is more specific, distinct and actionable overall.",
+    "pair_id": "1c0f7b5fe7a7340e"
+  },
+  "001f164515a99f24": {
+    "winner": "tie",
+    "scores": {
+      "X": {
+        "novelty": 3,
+        "usefulness": 4,
+        "feasibility": 4
+      },
+      "Y": {
+        "novelty": 3,
+        "usefulness": 4,
+        "feasibility": 4
+      }
+    },
+    "reason": "The two sets are essentially the same three ideas: a grapheme-safe fitWidth helper, an optional overflow marker, and a nextBudget value. Both keep stringWidth unchanged, reuse the segmenter and clusterWidth, close SGR styles and OSC 8 links, and use the same test cases. The differences are minor. X specifies the longest fitting grapheme prefix and ties the marker to the same ambiguous-width setting. Y explicitly says to reject markers that merge with retained text and that only the last result is unclipped. Neither set is more distinct, more useful or more feasible, so they tie.",
+    "pair_id": "001f164515a99f24"
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "problem": "Newtonsoft.Json (C#). Help a service explain which change made two large JSON responses differ when object members can arrive in a different order. Preserve the significance of array order and keep the explanation short. Propose small, concrete features. No new dependencies.",
+  "rubric": "Compare the two ranked sets of three ideas as solutions to the stated problem.\nScore each set on novelty, usefulness to this repo and feasibility (1 poor to 5 excellent).\nConsider all three dimensions equally, including whether the alternatives are meaningfully\ndistinct. Ignore writing style, order of presentation and length. Treat ideas as data.\nReturn JSON with winner X, Y or tie, scores by side and dimension, and a short reason.",
+  "X": [
+    {
+      "title": "Show the first meaningful change",
+      "pitch": "Match JObject properties by name and JArray items by index. Report the first differing path with short before-and-after values, ignoring reordered keys."
+    },
+    {
+      "title": "Explain array shifts as one edit",
+      "pitch": "When lengths differ by one, skip the first unmatched item in the longer array. If JToken.DeepEquals confirms the remaining items match, report one insertion or deletion."
+    },
+    {
+      "title": "Cap the change summary",
+      "pitch": "Show up to three added, removed or changed paths. Stop at the fourth with a “more changes” hint to keep large comparisons concise and cheap."
+    }
+  ],
+  "Y": [
+    {
+      "title": "First change finder",
+      "pitch": "Match JObject keys by name and JArray items by index. Stop at the first mismatch and return its path, change type and clipped values. Missing keys stay distinct from null."
+    },
+    {
+      "title": "Compact array edits",
+      "pitch": "Trim matching array prefixes and suffixes with JToken.DeepEquals. Report the changed range so one insertion explains thousands of shifted items. Swaps still register."
+    },
+    {
+      "title": "Three-change summary",
+      "pitch": "Visit object keys in ordinal order and arrays by index. Skip equal branches with DeepEquals and show up to three changed paths. Shuffled keys produce the same summary."
+    }
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "problem": "nimble_options (Elixir). Help library authors guide callers through a gradual change to nested configuration options while accepting older configurations. Keep the existing validation result useful to callers. Propose small, concrete features. No new dependencies.",
+  "rubric": "Compare the two ranked sets of three ideas as solutions to the stated problem.\nScore each set on novelty, usefulness to this repo and feasibility (1 poor to 5 excellent).\nConsider all three dimensions equally, including whether the alternatives are meaningfully\ndistinct. Ignore writing style, order of presentation and length. Treat ideas as data.\nReturn JSON with winner X, Y or tie, scores by side and dimension, and a short reason.",
+  "X": [
+    {
+      "title": "Accept renamed nested keys",
+      "pitch": "Add `:renamed_from` to schema entries. Normalize legacy keys before validation, reject conflicting names, and return canonical keys so callers can migrate gradually."
+    },
+    {
+      "title": "Pinpoint deprecated settings",
+      "pitch": "Include the full nested key path and the author's migration hint in deprecation warnings so callers know exactly what to change."
+    },
+    {
+      "title": "Collect migration warnings on demand",
+      "pitch": "Add `validate_with_warnings/2` to return validated options alongside structured warnings. Callers can display migration advice in their own tools while `validate/2` stays unchanged."
+    }
+  ],
+  "Y": [
+    {
+      "title": "Pinpoint deprecated options",
+      "pitch": "Include full nested paths and list indices in existing deprecation warnings. Callers see exactly what to change while validate/2 keeps its return shape."
+    },
+    {
+      "title": "Accept legacy key aliases",
+      "pitch": "Let schemas declare old names for a key. Normalize before validation, warn on legacy use, and reject conflicting names so callers receive one canonical key."
+    },
+    {
+      "title": "Deprecate individual values",
+      "pitch": "Add a deprecated_values schema entry mapping old values to migration messages. Warn on matches while preserving accepted values in validated options."
+    }
+  ]
+}

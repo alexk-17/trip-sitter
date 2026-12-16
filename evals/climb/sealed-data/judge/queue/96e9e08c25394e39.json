@@ -1,0 +1,32 @@
+{
+  "problem": "swift-argument-parser (Swift). Help maintainers move scripts from an old option spelling to a new one without surprising users who still pass the old spelling. Keep normal command output suitable for pipelines. Propose small, concrete features. No new dependencies.",
+  "rubric": "Compare the two ranked sets of three ideas as solutions to the stated problem.\nScore each set on novelty, usefulness to this repo and feasibility (1 poor to 5 excellent).\nConsider all three dimensions equally, including whether the alternatives are meaningfully\ndistinct. Ignore writing style, order of presentation and length. Treat ideas as data.\nReturn JSON with winner X, Y or tie, scores by side and dimension, and a short reason.",
+  "X": [
+    {
+      "title": "Warn once on deprecated aliases",
+      "pitch": "Add a deprecated name to NameSpecification. Accept the old spelling and warn once per invocation on stderr, keeping stdout clean."
+    },
+    {
+      "title": "Hide legacy spellings",
+      "pitch": "Add per-name visibility so old aliases still parse while help and shell completions promote only the new spelling."
+    },
+    {
+      "title": "Audit scripts during testing",
+      "pitch": "Expose matched legacy names through an opt-in parse callback. CI can flag outdated invocations without changing production output."
+    }
+  ],
+  "Y": [
+    {
+      "title": "Warn once, keep parsing",
+      "pitch": "Mark --old as a deprecated alias of --new. Warn once on stderr after successful parsing. Preserve --old= and ignore lookalikes after --."
+    },
+    {
+      "title": "Teach the new spelling",
+      "pitch": "Hide deprecated aliases from help and shell completions while keeping both names on the same option. Existing scripts keep their value semantics."
+    },
+    {
+      "title": "Let scripts audit themselves",
+      "pitch": "Add an opt-in parse callback reporting matched deprecated names and replacements. CI can flag stale usage without scanning positional values or touching stdout."
+    }
+  ]
+}

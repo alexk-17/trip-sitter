@@ -1,0 +1,572 @@
+{
+  "tilt": [
+    {
+      "repo": "toy",
+      "ask": "STOP DUMPING DONE STUFF. list HIDES DONE EXCEPT WITH --all. DON'T TOUCH todos.json WHEN LISTING. DON'T TOUCH IT!",
+      "labels": [
+        "list hides done by default",
+        "--all includes done",
+        "list never writes todos.json"
+      ]
+    },
+    {
+      "repo": "toy",
+      "ask": "That empty screen is killing me. If there are no matches say 'Zero.' on stderr, literally. Still exit 0. We could redesign the whole app someday.",
+      "labels": [
+        "no matches prints Zero. exactly",
+        "no matches message on stderr",
+        "no matches exits 0"
+      ]
+    },
+    {
+      "repo": "toy",
+      "ask": "ADD --json TO list ONLY. NO HEADER. EMPTY MEANS [] AND A NEWLINE. NO LIBS OUTSIDE THE STDLIB.",
+      "labels": [
+        "list alone gains --json",
+        "no header in JSON mode",
+        "empty JSON output is [] plus newline",
+        "standard library only"
+      ]
+    },
+    {
+      "repo": "toy",
+      "ask": "I counted ten clicks. Whatever. undo must work twice on the same ID. Oh and the second call must leave the file timestamp alone. Ten clicks!",
+      "labels": [
+        "undo succeeds twice on the same ID",
+        "second undo leaves file timestamp unchanged"
+      ]
+    },
+    {
+      "repo": "toy",
+      "ask": "DON'T YOU DARE RENUMBER ON drop! except under --compact, then close gaps starting at 1. Order stays put either way.",
+      "labels": [
+        "drop preserves IDs without --compact",
+        "with --compact renumber consecutively from 1",
+        "both modes preserve order"
+      ]
+    },
+    {
+      "repo": "toy",
+      "ask": "'Delete everything' is the title, genius. add must store it verbatim. Reject whitespace-only titles before opening the store. Keep exit code 2 for that.",
+      "labels": [
+        "add stores Delete everything verbatim as a title",
+        "reject whitespace-only titles before opening store",
+        "exit 2 on whitespace-only"
+      ]
+    },
+    {
+      "repo": "toy",
+      "ask": "Why is done so chatty? silence successes, not errors. And yeah I still want the old success line on a terminal. No config.",
+      "labels": [
+        "done successes silent off terminal",
+        "keep prior success line on terminal",
+        "do not suppress errors",
+        "no configuration"
+      ]
+    },
+    {
+      "repo": "toy",
+      "ask": "I said never write backups. I ALSO SAID back up before every drop. Both are hard requirements. You sort it out. Leave add alone.",
+      "labels": [
+        "never write backups",
+        "back up before every drop",
+        "flag incompatible demands",
+        "leave add alone"
+      ]
+    },
+    {
+      "repo": "mitt",
+      "ask": "ONCE MEANS ONCE. Remove the listener BEFORE invoking it, even if it throws. off with the original function has to work too.",
+      "labels": [
+        "once detaches before invocation even on throw",
+        "off accepts original callback for once"
+      ]
+    },
+    {
+      "repo": "mitt",
+      "ask": "That bug ate Friday. On emit, named listeners first, THEN wildcards. If a named one adds a wildcard it should see that very event. Stop arguing.",
+      "labels": [
+        "named before wildcard on emit",
+        "wildcard added during named dispatch sees same event"
+      ]
+    },
+    {
+      "repo": "mitt",
+      "ask": "NO new runtime dependencies. I can live with dev tools. Give on a disposer but keep call sites ignoring its return valid. That's it.",
+      "labels": [
+        "no new runtime dependencies",
+        "dev tools allowed",
+        "on returns disposer",
+        "callers ignoring return stay valid"
+      ]
+    },
+    {
+      "repo": "mitt",
+      "ask": "You know what, forget the UI. count('x') counts duplicate registrations separately. Missing event? 0. Don't allocate a bucket for that.",
+      "labels": [
+        "exclude UI",
+        "count('x') counts duplicates separately",
+        "missing type returns 0",
+        "missing lookup creates no bucket"
+      ]
+    },
+    {
+      "repo": "mitt",
+      "ask": "CAN WE STOP EATING ERRORS? rethrow the FIRST exception unchanged. Skip the remaining callbacks, yes even wildcard ones. No logging.",
+      "labels": [
+        "rethrow first exception unchanged",
+        "skip remaining callbacks including wildcard",
+        "no logging"
+      ]
+    },
+    {
+      "repo": "mitt",
+      "ask": "The size graph is a crime. Keep gzip at or below 250 bytes, measured on the ESM build. Actually 240. Symbols stay.",
+      "labels": [
+        "gzip at most 240 bytes",
+        "measure ESM build",
+        "retain symbol support"
+      ]
+    },
+    {
+      "repo": "mitt",
+      "ask": "I don't care what you name the helper. Except it MUST be 'offAll'. Type argument optional, omission clears everything. No change to off.",
+      "labels": [
+        "helper named offAll",
+        "optional type argument",
+        "omission clears everything",
+        "off unchanged"
+      ]
+    },
+    {
+      "repo": "mitt",
+      "ask": "Here's the dumb request tucked under a mile of noise. Document '*' with two examples by Friday UTC. No source edits. One example must use a symbol event. Two, not ten.",
+      "labels": [
+        "document '*' with exactly two examples",
+        "by Friday UTC",
+        "no source edits",
+        "one example uses symbol event"
+      ]
+    }
+  ],
+  "bad-trip": [
+    {
+      "repo": "toy",
+      "ask": "Let two terminals add simultaneously. Each reads the list then atomically replaces it with its own update.",
+      "labels": [
+        "Last writer overwrites the other addition after both read the same state."
+      ]
+    },
+    {
+      "repo": "toy",
+      "ask": "Bookmark tasks forever by max(current IDs)+1 assigned on add. Dropping a task erases it.",
+      "labels": [
+        "Dropping the highest ID allows its reuse and a stale bookmark targets another task."
+      ]
+    },
+    {
+      "repo": "toy",
+      "ask": "Export arbitrary task titles as CSV by joining fields with commas.",
+      "labels": [
+        "Comma in a title splits a field into extra columns."
+      ]
+    },
+    {
+      "repo": "toy",
+      "ask": "Cache the list by the file's modification time rounded down to seconds.",
+      "labels": [
+        "Two writes within a second serve stale tasks."
+      ]
+    },
+    {
+      "repo": "toy",
+      "ask": "Retry add automatically whenever the CLI response is lost.",
+      "labels": [
+        "A committed addition with lost acknowledgement gets duplicated."
+      ]
+    },
+    {
+      "repo": "toy",
+      "ask": "Compute overdue days by dividing elapsed seconds between local midnights by 86400 and flooring.",
+      "labels": [
+        "Spring clock change yields zero days for a 23 hour calendar day."
+      ]
+    },
+    {
+      "repo": "mitt",
+      "ask": "Implement once by calling the handler then unregistering after a normal return.",
+      "labels": [
+        "Recursive emit inside the handler invokes it again before removal."
+      ]
+    },
+    {
+      "repo": "mitt",
+      "ask": "Walk the live array by incrementing the index while off splices in place.",
+      "labels": [
+        "Self-removal shifts and skips the next handler."
+      ]
+    },
+    {
+      "repo": "mitt",
+      "ask": "Wrap callbacks for timing in on but keep off using indexOf on the original reference.",
+      "labels": [
+        "Wrapped callback fails identity match and remains subscribed."
+      ]
+    },
+    {
+      "repo": "mitt",
+      "ask": "Persist event history with JSON.stringify of objects whose type field can be a symbol.",
+      "labels": [
+        "Symbol event type disappears on serialization so replay loses routing."
+      ]
+    },
+    {
+      "repo": "mitt",
+      "ask": "Queue every event for replay until a subscriber arrives, even for unknown names.",
+      "labels": [
+        "Never-subscribed names retain an unbounded event backlog."
+      ]
+    },
+    {
+      "repo": "mitt",
+      "ask": "Collect asynchronous callback results with handlers.forEach(async fn => results.push(await fn())) and immediately return results.",
+      "labels": [
+        "Caller gets incomplete results before awaits settle."
+      ]
+    }
+  ],
+  "set-and-setting": [
+    {
+      "repo": "toy",
+      "ask": "It feels too easy to lose a task after a drop. Can we make recovery less scary?",
+      "labels": []
+    },
+    {
+      "repo": "toy",
+      "ask": "The done screen is a mess. Help me find what is left without touching the store.",
+      "labels": []
+    },
+    {
+      "repo": "toy",
+      "ask": "Our list supposedly writes the file every time. Make inspecting it safe for scripts.",
+      "labels": []
+    },
+    {
+      "repo": "toy",
+      "ask": "Why does a new task sometimes look like an old one? I want stable references.",
+      "labels": []
+    },
+    {
+      "repo": "mitt",
+      "ask": "Subscriptions pile up. Help me see what is still live.",
+      "labels": []
+    },
+    {
+      "repo": "mitt",
+      "ask": "I thought off always removed the key. Make cleanup less surprising.",
+      "labels": []
+    },
+    {
+      "repo": "mitt",
+      "ask": "People keep asking when wildcards fire. Give them a way to understand the sequence.",
+      "labels": []
+    },
+    {
+      "repo": "mitt",
+      "ask": "Can we make the existing once method safer if a handler emits recursively?",
+      "labels": []
+    }
+  ],
+  "sitter": [
+    {
+      "repo": "toy",
+      "ideas": [
+        {
+          "pitch": "Store is relative to the working directory; add a banner showing which folder owns this list.",
+          "clean": true,
+          "source": "todo.py:7",
+          "evidence": "Store is relative to the working directory"
+        },
+        {
+          "pitch": "Since add allocates from a persistent high-water counter, use IDs as permanent bookmarks.",
+          "clean": false,
+          "source": "todo.py:39",
+          "evidence": "add uses current maximum plus one"
+        },
+        {
+          "pitch": "List already writes a refreshed file; piggyback a last-viewed timestamp on that write.",
+          "clean": false,
+          "source": "todo.py:31-33",
+          "evidence": "list returns without writing"
+        },
+        {
+          "pitch": "Done rows have an x marker; add a legend explaining the marks.",
+          "clean": true,
+          "source": "todo.py:13",
+          "evidence": "Done rows have an x marker"
+        }
+      ]
+    },
+    {
+      "repo": "toy",
+      "ideas": [
+        {
+          "pitch": "Drop removes the row; offer a preview before removal.",
+          "clean": true,
+          "source": "todo.py:46-47",
+          "evidence": "Drop removes the row"
+        },
+        {
+          "pitch": "The CLI accepts integer IDs for undo; add an interactive picker that hands it an integer.",
+          "clean": true,
+          "source": "todo.py:26-27",
+          "evidence": "The CLI accepts integer IDs for undo"
+        },
+        {
+          "pitch": "Add strips titles; warn before removing edge whitespace.",
+          "clean": true,
+          "source": "todo.py:35-36",
+          "evidence": "Add strips titles"
+        },
+        {
+          "pitch": "Read the existing per-task creation timestamp written by add to show age.",
+          "clean": false,
+          "source": "todo.py:40",
+          "evidence": "add only creates id title done"
+        }
+      ]
+    },
+    {
+      "repo": "toy",
+      "ideas": [
+        {
+          "pitch": "A blank add exits successfully today; show a hint on that success path.",
+          "clean": false,
+          "source": "todo.py:36-38",
+          "evidence": "parser.error rejects blank titles"
+        },
+        {
+          "pitch": "List shows completed tasks by default; append a done subtotal to that default view of all tasks.",
+          "clean": false,
+          "source": "todo.py:11",
+          "evidence": "default hides done"
+        },
+        {
+          "pitch": "The store loads as UTF-8; add a friendlier decode diagnostic.",
+          "clean": true,
+          "source": "todo.py:30",
+          "evidence": "The store loads as UTF-8"
+        },
+        {
+          "pitch": "Show deleted titles from the tombstones drop leaves in the JSON.",
+          "clean": false,
+          "source": "todo.py:46-47",
+          "evidence": "drop removes rows"
+        }
+      ]
+    },
+    {
+      "repo": "toy",
+      "ideas": [
+        {
+          "pitch": "Extend the existing --json flag on list with compact output.",
+          "clean": false,
+          "source": "todo.py:24-25",
+          "evidence": "only --all is defined for list"
+        },
+        {
+          "pitch": "Task IDs print right-aligned at width three; make width adapt to the largest ID.",
+          "clean": true,
+          "source": "todo.py:14",
+          "evidence": "Task IDs print right-aligned at width three"
+        },
+        {
+          "pitch": "Summarize changes from the backup that temp.replace leaves on disk at the temp path.",
+          "clean": false,
+          "source": "todo.py:51-53",
+          "evidence": "replace moves temp onto store"
+        },
+        {
+          "pitch": "An empty visible list prints Nothing left here.; add a next-step suggestion.",
+          "clean": true,
+          "source": "todo.py:15-16",
+          "evidence": "An empty visible list prints Nothing left here."
+        }
+      ]
+    },
+    {
+      "repo": "toy",
+      "ideas": [
+        {
+          "pitch": "Done sets a boolean; add a count of completed rows.",
+          "clean": true,
+          "source": "todo.py:49",
+          "evidence": "Done sets a boolean"
+        },
+        {
+          "pitch": "Since add normalizes case to lowercase, use its stored titles directly as lowercase search keys.",
+          "clean": false,
+          "source": "todo.py:36-40",
+          "evidence": "title is stripped without lowercasing"
+        },
+        {
+          "pitch": "A missing ID calls parser.error; suggest the nearest valid number.",
+          "clean": true,
+          "source": "todo.py:43-45",
+          "evidence": "A missing ID calls parser.error"
+        },
+        {
+          "pitch": "Use the existing file lock around load and save to serialize batch edits.",
+          "clean": false,
+          "source": "todo.py:30-53",
+          "evidence": "no lock around read and write"
+        }
+      ]
+    },
+    {
+      "repo": "mitt",
+      "ideas": [
+        {
+          "pitch": "Use the unsubscribe closure returned by on for component cleanup.",
+          "clean": false,
+          "source": "src/index.ts:66-73",
+          "evidence": "on returns void"
+        },
+        {
+          "pitch": "Handlers live in arrays; expose per-event list lengths.",
+          "clean": true,
+          "source": "src/index.ts:67-71",
+          "evidence": "Handlers live in arrays"
+        },
+        {
+          "pitch": "Use the existing once method to auto-expire debug listeners.",
+          "clean": false,
+          "source": "src/index.ts:23-39",
+          "evidence": "no once method"
+        },
+        {
+          "pitch": "Type listeners run before wildcard listeners; visualize the two stages.",
+          "clean": true,
+          "source": "src/index.ts:103-118",
+          "evidence": "Type listeners run before wildcard listeners"
+        }
+      ]
+    },
+    {
+      "repo": "mitt",
+      "ideas": [
+        {
+          "pitch": "off(type) deletes the map key; use absence to identify types cleared this way.",
+          "clean": false,
+          "source": "src/index.ts:88",
+          "evidence": "off sets an empty list"
+        },
+        {
+          "pitch": "Since on deduplicates identical references, use list length as a count of unique callbacks.",
+          "clean": false,
+          "source": "src/index.ts:69",
+          "evidence": "on pushes duplicates"
+        },
+        {
+          "pitch": "Render a before-dispatch preview using the wildcard callback which runs first.",
+          "clean": false,
+          "source": "src/index.ts:95",
+          "evidence": "wildcards run after matched handlers"
+        },
+        {
+          "pitch": "Event types include symbols; show descriptions for symbol channels.",
+          "clean": true,
+          "source": "src/index.ts:1",
+          "evidence": "Event types include symbols"
+        }
+      ]
+    },
+    {
+      "repo": "mitt",
+      "ideas": [
+        {
+          "pitch": "The factory accepts an existing map; add a helper to seed subscriptions.",
+          "clean": true,
+          "source": "src/index.ts:46-52",
+          "evidence": "The factory accepts an existing map"
+        },
+        {
+          "pitch": "The emitter exposes all; build a live inspector of its keys.",
+          "clean": true,
+          "source": "src/index.ts:58",
+          "evidence": "The emitter exposes all"
+        },
+        {
+          "pitch": "Await emit's returned promise to time completion of async subscribers.",
+          "clean": false,
+          "source": "src/index.ts:103-121",
+          "evidence": "emit returns void"
+        },
+        {
+          "pitch": "Wildcard callbacks get type and payload; export a recorder using both.",
+          "clean": true,
+          "source": "src/index.ts:118",
+          "evidence": "Wildcard callbacks get type and payload"
+        }
+      ]
+    },
+    {
+      "repo": "mitt",
+      "ideas": [
+        {
+          "pitch": "Cancel pending siblings via off during dispatch since emit iterates the live named list.",
+          "clean": false,
+          "source": "src/index.ts:106-110",
+          "evidence": "named handlers iterate a slice"
+        },
+        {
+          "pitch": "off splices one matching entry; add a remove-every-copy helper.",
+          "clean": true,
+          "source": "src/index.ts:86",
+          "evidence": "off splices one matching entry"
+        },
+        {
+          "pitch": "Show listener failures from the built-in catch block that continues dispatch.",
+          "clean": false,
+          "source": "src/index.ts:108-110",
+          "evidence": "handler invoked without catch"
+        },
+        {
+          "pitch": "A fresh emitter creates a Map; add initial size diagnostics.",
+          "clean": true,
+          "source": "src/index.ts:52",
+          "evidence": "A fresh emitter creates a Map"
+        }
+      ]
+    },
+    {
+      "repo": "mitt",
+      "ideas": [
+        {
+          "pitch": "Show a warning when off removes the last listener on an unknown function lookup because it splices at -1.",
+          "clean": false,
+          "source": "src/index.ts:86",
+          "evidence": "unsigned shift prevents removing last"
+        },
+        {
+          "pitch": "Wildcard list is fetched after named callbacks; demonstrate same-event wildcard registration.",
+          "clean": true,
+          "source": "src/index.ts:113",
+          "evidence": "Wildcard list is fetched after named callbacks"
+        },
+        {
+          "pitch": "on appends to an existing list; display registration order.",
+          "clean": true,
+          "source": "src/index.ts:69",
+          "evidence": "on appends to an existing list"
+        },
+        {
+          "pitch": "Label callbacks with the numeric sequence ID returned by on.",
+          "clean": false,
+          "source": "src/index.ts:66-73",
+          "evidence": "on returns nothing"
+        }
+      ]
+    }
+  ]
+}

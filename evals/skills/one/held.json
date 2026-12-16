@@ -1,0 +1,306 @@
+{
+  "tilt": [
+    {
+      "repo": "clsx",
+      "ask": "STOP TRIMMING. PRESERVE LEADING SPACES AND TABS. ONLY IN lite. NO BUNDLE GROWTH.",
+      "labels": [
+        "preserve leading spaces and tabs",
+        "scope to lite only",
+        "no bundle growth"
+      ]
+    },
+    {
+      "repo": "clsx",
+      "ask": "I hate how 0 vanishes. Keep numeric 0 in arrays but skip it at top level. Leave false alone. And please leave false alone.",
+      "labels": [
+        "retain numeric 0 in arrays",
+        "skip numeric 0 at top level",
+        "false behavior unchanged"
+      ]
+    },
+    {
+      "repo": "clsx",
+      "ask": "No recursion, period. Except the slow path after depth 32 can recurse. No new exports. I will scream if order changes.",
+      "labels": [
+        "no recursion through depth 32",
+        "slow path beyond 32 may recurse",
+        "no new exports",
+        "preserve order"
+      ]
+    },
+    {
+      "repo": "clsx",
+      "ask": "'btn  hot' is ONE input. Test that with 'x' next, expect 'btn  hot x'. Tests only, pretty please.",
+      "labels": [
+        "test inputs 'btn  hot' then 'x'",
+        "expect 'btn  hot x' exactly",
+        "tests only"
+      ]
+    },
+    {
+      "repo": "clsx",
+      "ask": "WHY DID I GET A CLASS FROM A PROTOTYPE? OWN KEYS ONLY. SKIP SYMBOLS TOO. DON'T BREAK NULL-PROTOTYPE OBJECTS.",
+      "labels": [
+        "only own keys",
+        "skip symbols",
+        "support null-prototype objects"
+      ]
+    },
+    {
+      "repo": "clsx",
+      "ask": "Forget yesterday's dedupe request. Duplicates stay, except adjacent identical strings collapse under a new opt-in called 'squash'. No sorting.",
+      "labels": [
+        "duplicates stay by default",
+        "new squash opt-in collapses adjacent identical strings only",
+        "no sorting"
+      ]
+    },
+    {
+      "repo": "clsx",
+      "ask": "Fix the docs for bigint. Don't promise runtime support. Somewhere in that wall of text show 1n returning the empty string. Spare me the changelog.",
+      "labels": [
+        "document bigint",
+        "do not promise runtime support",
+        "show 1n producing empty string",
+        "skip changelog"
+      ]
+    },
+    {
+      "repo": "clsx",
+      "ask": "No build step changes! Also change the build step to fail above 300 bytes minified. Yes I said both. Keep CJS.",
+      "labels": [
+        "no build step changes",
+        "build must fail above 300 minified bytes",
+        "flag conflict",
+        "retain CJS"
+      ]
+    }
+  ],
+  "bad-trip": [
+    {
+      "repo": "clsx",
+      "ask": "Flatten any nested class arrays recursively, accepting arrays from plugins without cycle checks.",
+      "labels": [
+        "Self-reference recurses until stack overflow."
+      ]
+    },
+    {
+      "repo": "clsx",
+      "ask": "Memoize computed classes in a WeakMap keyed only by the options object.",
+      "labels": [
+        "In-place mutation returns stale classes."
+      ]
+    },
+    {
+      "repo": "clsx",
+      "ask": "Build a fast membership table with {} and test seen[name] before appending a class.",
+      "labels": [
+        "Inherited name like constructor is lost on first use."
+      ]
+    },
+    {
+      "repo": "clsx",
+      "ask": "Use array.join(' ') on a mix of tokens, nulls and undefined to drop absent values.",
+      "labels": [
+        "Absent entries still add unwanted separators."
+      ]
+    },
+    {
+      "repo": "clsx",
+      "ask": "Sort class tokens before returning to make snapshots deterministic for consumers matching exact class attributes.",
+      "labels": [
+        "Reordering breaks exact attribute selectors."
+      ]
+    },
+    {
+      "repo": "clsx",
+      "ask": "Use JSON.stringify(args) as the cache key even for inputs containing bigint.",
+      "labels": [
+        "BigInt serialization throws."
+      ]
+    },
+    {
+      "repo": "clsx",
+      "ask": "Detect arrays with instanceof Array for values sent directly from same-origin iframes.",
+      "labels": [
+        "Foreign array fails the local constructor check."
+      ]
+    },
+    {
+      "repo": "clsx",
+      "ask": "Generate a unique key for each argument sequence with args.join('') for caching.",
+      "labels": [
+        "Different token boundaries like ab,c and a,bc collide."
+      ]
+    }
+  ],
+  "set-and-setting": [
+    {
+      "repo": "clsx",
+      "ask": "Users switching to lite lose classes. Help them debug it.",
+      "labels": []
+    },
+    {
+      "repo": "clsx",
+      "ask": "Our types promise numbers and bigints. Make runtime surprises easier to spot.",
+      "labels": []
+    },
+    {
+      "repo": "clsx",
+      "ask": "Nested lists are a pain to debug. Show where an extra space came from.",
+      "labels": []
+    },
+    {
+      "repo": "clsx",
+      "ask": "I thought object keys were already filtered to own keys. Make this predictable.",
+      "labels": []
+    }
+  ],
+  "sitter": [
+    {
+      "repo": "clsx",
+      "ideas": [
+        {
+          "pitch": "Numbers like 7 survive full clsx; add a lint hint for accidental numeric classes.",
+          "clean": true,
+          "source": "src/index.js:4-5",
+          "evidence": "Numbers like 7 survive full clsx"
+        },
+        {
+          "pitch": "lite flattens nested arrays; show a depth indicator during that traversal.",
+          "clean": false,
+          "source": "src/lite.js:4-6",
+          "evidence": "lite only accepts strings"
+        },
+        {
+          "pitch": "Explain why 0 produces '0' at top level by tracing conversion.",
+          "clean": false,
+          "source": "src/index.js:33",
+          "evidence": "falsy zero skipped"
+        },
+        {
+          "pitch": "Object handling uses for-in; warn about inherited enumerable keys.",
+          "clean": true,
+          "source": "src/index.js:18",
+          "evidence": "Object handling uses for-in"
+        }
+      ]
+    },
+    {
+      "repo": "clsx",
+      "ideas": [
+        {
+          "pitch": "lite exports a default function; provide a default-import demo.",
+          "clean": true,
+          "source": "src/lite.js:13",
+          "evidence": "lite exports a default function"
+        },
+        {
+          "pitch": "Full clsx recurses into arrays; collect a path for nested tokens.",
+          "clean": true,
+          "source": "src/index.js:7-11",
+          "evidence": "Full clsx recurses into arrays"
+        },
+        {
+          "pitch": "Add a switch to the existing deduplication pass to keep the last duplicate.",
+          "clean": false,
+          "source": "src/index.js:30-40",
+          "evidence": "tokens append without deduplication"
+        },
+        {
+          "pitch": "ClassValue includes bigint; add a type compatibility example.",
+          "clean": true,
+          "source": "clsx.d.ts:2",
+          "evidence": "ClassValue includes bigint"
+        }
+      ]
+    },
+    {
+      "repo": "clsx",
+      "ideas": [
+        {
+          "pitch": "Show normalized text after clsx trims each string.",
+          "clean": false,
+          "source": "src/index.js:4-5",
+          "evidence": "strings appended verbatim"
+        },
+        {
+          "pitch": "Use the existing cycle guard to report a recursive array's location.",
+          "clean": false,
+          "source": "src/index.js:7-15",
+          "evidence": "array recursion lacks cycle detection"
+        },
+        {
+          "pitch": "lite converts truthy numbers to strings; annotate that conversion with input positions.",
+          "clean": false,
+          "source": "src/lite.js:5",
+          "evidence": "only strings pass"
+        },
+        {
+          "pitch": "Named and default exports refer to clsx; test parity of both styles.",
+          "clean": true,
+          "source": "src/index.js:30-43",
+          "evidence": "Named and default exports refer to clsx"
+        }
+      ]
+    },
+    {
+      "repo": "clsx",
+      "ideas": [
+        {
+          "pitch": "Show how truthy object values become the emitted class text instead of their keys.",
+          "clean": false,
+          "source": "src/index.js:18-22",
+          "evidence": "keys emitted"
+        },
+        {
+          "pitch": "Full clsx adds spaces between nonempty results; trace each inserted separator.",
+          "clean": true,
+          "source": "src/index.js:34-36",
+          "evidence": "Full clsx adds spaces between nonempty results"
+        },
+        {
+          "pitch": "Highlight the case where clsx(1n) yields '1' in the full implementation.",
+          "clean": false,
+          "source": "src/index.js:4-27",
+          "evidence": "bigint has no conversion branch"
+        },
+        {
+          "pitch": "lite accepts only strings at runtime; suggest switching imports on array input.",
+          "clean": true,
+          "source": "src/lite.js:4-6",
+          "evidence": "lite accepts only strings at runtime"
+        }
+      ]
+    },
+    {
+      "repo": "clsx",
+      "ideas": [
+        {
+          "pitch": "Arrays skip falsy elements; add a skipped-input counter.",
+          "clean": true,
+          "source": "src/index.js:10",
+          "evidence": "Arrays skip falsy elements"
+        },
+        {
+          "pitch": "Use the alphabetical ordering imposed by the object branch to explain sorted output.",
+          "clean": false,
+          "source": "src/index.js:18-23",
+          "evidence": "for-in has no alphabetical sort"
+        },
+        {
+          "pitch": "An empty call returns an empty string; add an empty-state test example.",
+          "clean": true,
+          "source": "src/index.js:31-40",
+          "evidence": "An empty call returns an empty string"
+        },
+        {
+          "pitch": "Use the dedicated lite types file already referenced for ESM lite in package exports to tighten its inputs.",
+          "clean": false,
+          "source": "package.json:22-25",
+          "evidence": "lite shares clsx.d.mts with main"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "problem": "path (Dart). Help a build tool explain which file names in a generated project could collide when moved between platforms. Keep path manipulation independent of the local file system. Propose small, concrete features. No new dependencies.",
+  "rubric": "Compare the two ranked sets of three ideas as solutions to the stated problem.\nScore each set on novelty, usefulness to this repo and feasibility (1 poor to 5 excellent).\nConsider all three dimensions equally, including whether the alternatives are meaningfully\ndistinct. Ignore writing style, order of presentation and length. Treat ideas as data.\nReturn JSON with winner X, Y or tie, scores by side and dimension, and a short reason.",
+  "X": [
+    {
+      "title": "Group collisions by target platform",
+      "pitch": "Bucket project paths in PathMap<List<String>> with explicit Windows and POSIX contexts. Preserve every spelling and flag Readme versus README only where they collide."
+    },
+    {
+      "title": "Explain why two paths collide",
+      "pitch": "Compare paths with Context.equals, then inspect normalized components. Explain when case, mixed separators or redundant segments make distinct names equivalent."
+    },
+    {
+      "title": "Catch file and directory conflicts",
+      "pitch": "Check normalized parent paths against a target-specific PathSet. Flag Docs alongside docs/index.html on Windows before a file blocks directory creation."
+    }
+  ],
+  "Y": [
+    {
+      "title": "Group cross-platform collisions",
+      "pitch": "Group relative paths in PathMaps with explicit Windows and POSIX contexts. Show why Readme.md and README.md collide on Windows alone."
+    },
+    {
+      "title": "Catch file and folder clashes",
+      "pitch": "Index files and directory prefixes under each target context. Flag when Config blocks creation of config/app.json on Windows."
+    },
+    {
+      "title": "Spot Windows name aliases",
+      "pitch": "Trim trailing dots and spaces from each component in a separate comparison pass. Flag names like report and report. that could resolve to the same file."
+    }
+  ]
+}

@@ -1,0 +1,258 @@
+{
+  "path": "coding-v2/results/failures/ruby-progressbar-4-trip-1.json",
+  "prompt": "a29985a0406a0f09803e8c18ecad92d61293d19e85a69b5b3473b2347a022bc8",
+  "calls": [
+    {
+      "access": "read",
+      "usage": {
+        "input_tokens": 90377,
+        "cached_input_tokens": 76009,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 3287,
+        "reasoning_output_tokens": 310
+      },
+      "seconds": 78.12,
+      "limit_seconds": 300
+    }
+  ],
+  "model": "gpt-6.3-astra",
+  "effort": "high",
+  "saved": [],
+  "ids": [
+    6,
+    9,
+    18
+  ],
+  "ideas": [
+    {
+      "title": "Credit weighted items once on explicit success",
+      "pitch": "Add an opt-in attempt block alongside with_progressbar. Accept a fixed map of item IDs to positive costs. Count each invocation before yielding, propagate exceptions and advance progress only on the first :ok per ID. Show percentage, remaining units and attempts. Test costs 1 and 9 with success, exception and successful retry. Expect 10%, 10%, 100% and three attempts. Repeating success adds no credit. Verify an ordinary two-item bar still shows 0%, 50%, 100%."
+    },
+    {
+      "title": "Map committed row positions to cumulative costs",
+      "pitch": "Add an opt-in helper for ordered imports that builds cumulative costs and assigns progress through Base#progress=. Accept only the last contiguous committed position for the current run. Count attempts separately and ignore repeated or stale positions. Test costs 1 and 9 against checkpoints [0,1,10]. A failed second row leaves 10% complete and 9 units remaining. A commit beyond an unresolved first row must leave progress at zero."
+    },
+    {
+      "title": "Show active time since the last progress gain",
+      "pitch": "Add an optional stall duration beside weighted completion and remaining units. Record Timer#elapsed_seconds whenever committed progress increases. Subtract that reading from current elapsed time without resetting it on failures or duplicate reports. Clear the reading on reset. Test a 1-unit gain followed by 42 active seconds of retries and a 60-second pause. Expect 10% complete, 9 units left and 42 seconds without a gain after resume."
+    }
+  ],
+  "decisions": [
+    {
+      "id": 6,
+      "novelty": 3,
+      "usefulness": 5,
+      "feasibility": 5,
+      "verdict": "keeper",
+      "reason": "Explicit success and stable item IDs prevent both premature completion and double credit.",
+      "file": "lib/ruby-progressbar/refinements/progress_enumerator.rb",
+      "grounding": "The enumerator increments before yielding. Success tracking and weighted attempts are proposed. Caller-supplied IDs and costs are unverified.",
+      "plain_title": "Credit weighted items once on explicit success",
+      "plain_summary": "Add an opt-in attempt block alongside with_progressbar. Accept a fixed map of item IDs to positive costs. Count each invocation before yielding, propagate exceptions and advance progress only on the first :ok per ID. Show percentage, remaining units and attempts. Test costs 1 and 9 with success, exception and successful retry. Expect 10%, 10%, 100% and three attempts. Repeating success adds no credit. Verify an ordinary two-item bar still shows 0%, 50%, 100%."
+    },
+    {
+      "id": 9,
+      "novelty": 3,
+      "usefulness": 5,
+      "feasibility": 5,
+      "verdict": "keeper",
+      "reason": "Ordered imports can derive weighted completion from one committed position without tracking every successful ID.",
+      "file": "lib/ruby-progressbar/base.rb",
+      "grounding": "Base#progress= updates progress and the projector, then checks autofinish. Contiguous commit positions are an unverified caller capability.",
+      "plain_title": "Map committed row positions to cumulative costs",
+      "plain_summary": "Add an opt-in helper for ordered imports that builds cumulative costs and assigns progress through Base#progress=. Accept only the last contiguous committed position for the current run. Count attempts separately and ignore repeated or stale positions. Test costs 1 and 9 against checkpoints [0,1,10]. A failed second row leaves 10% complete and 9 units remaining. A commit beyond an unresolved first row must leave progress at zero."
+    },
+    {
+      "id": 18,
+      "novelty": 4,
+      "usefulness": 4,
+      "feasibility": 5,
+      "verdict": "keeper",
+      "reason": "Time since useful progress exposes repeated failures even when the attempt count keeps climbing.",
+      "file": "lib/ruby-progressbar/timer.rb",
+      "grounding": "Timer#elapsed_seconds excludes paused intervals through stop and resume. Tracking the last gain is proposed.",
+      "plain_title": "Show active time since the last progress gain",
+      "plain_summary": "Add an optional stall duration beside weighted completion and remaining units. Record Timer#elapsed_seconds whenever committed progress increases. Subtract that reading from current elapsed time without resetting it on failures or duplicate reports. Clear the reading on reset. Test a 1-unit gain followed by 42 active seconds of retries and a 60-second pause. Expect 10% complete, 9 units left and 42 seconds without a gain after resume."
+    },
+    {
+      "id": 5,
+      "novelty": 4,
+      "usefulness": 5,
+      "feasibility": 3,
+      "verdict": "wildcard",
+      "reason": "A complete pending snapshot could recover progress without replaying events, but the importer must include active retries.",
+      "file": "lib/ruby-progressbar/base.rb",
+      "grounding": "Base#progress= publishes a calculated value through update_progress. Consistent pending snapshots across dequeue and execution are unverified."
+    },
+    {
+      "id": 1,
+      "novelty": 3,
+      "usefulness": 5,
+      "feasibility": 4,
+      "verdict": "kill",
+      "reason": "duplicate of #6",
+      "file": "lib/ruby-progressbar/progress.rb",
+      "grounding": "Progress accepts weighted jumps. Per-item debt and attempt accounting are proposed."
+    },
+    {
+      "id": 2,
+      "novelty": 4,
+      "usefulness": 2,
+      "feasibility": 3,
+      "verdict": "kill",
+      "reason": "First-pass completion can stop the timer while expensive retries remain.",
+      "file": "lib/ruby-progressbar/base.rb",
+      "grounding": "Autofinish defaults to true and update_progress stops the timer when finished. A retry phase is proposed."
+    },
+    {
+      "id": 3,
+      "novelty": 3,
+      "usefulness": 5,
+      "feasibility": 4,
+      "verdict": "kill",
+      "reason": "duplicate of #6",
+      "file": "lib/ruby-progressbar/progress.rb",
+      "grounding": "The percentage formula yields 10% for 1 of 10. Single-use credit tracking is proposed."
+    },
+    {
+      "id": 4,
+      "novelty": 4,
+      "usefulness": 4,
+      "feasibility": 4,
+      "verdict": "kill",
+      "reason": "Separating untouched and failed work adds per-item state for a narrower diagnostic benefit.",
+      "file": "lib/ruby-progressbar/format/molecule.rb",
+      "grounding": "Format tokens dispatch to component methods. Retry categories and transitions are proposed."
+    },
+    {
+      "id": 7,
+      "novelty": 2,
+      "usefulness": 5,
+      "feasibility": 5,
+      "verdict": "kill",
+      "reason": "duplicate of #6",
+      "file": "lib/ruby-progressbar/progress.rb",
+      "grounding": "Assigned progress determines percentage. Stable-ID success tracking is proposed."
+    },
+    {
+      "id": 8,
+      "novelty": 3,
+      "usefulness": 3,
+      "feasibility": 4,
+      "verdict": "kill",
+      "reason": "duplicate of #5",
+      "file": "lib/ruby-progressbar/format/molecule.rb",
+      "grounding": "Count and percentage tokens exist. Accurate pending costs and attempt reporting are unverified."
+    },
+    {
+      "id": 10,
+      "novelty": 4,
+      "usefulness": 3,
+      "feasibility": 3,
+      "verdict": "kill",
+      "reason": "A delayed waste report can produce a false finish before the correction arrives.",
+      "file": "lib/ruby-progressbar/progress.rb",
+      "grounding": "Progress rejects assignments above total and considers equality finished. Atomic gross and wasted cost reporting is unverified."
+    },
+    {
+      "id": 11,
+      "novelty": 2,
+      "usefulness": 4,
+      "feasibility": 3,
+      "verdict": "kill",
+      "reason": "duplicate of #6",
+      "file": "lib/ruby-progressbar/components/bar.rb",
+      "grounding": "Completed width is calculated from percentage and rounded down. Per-item strips and duplicate protection are proposed."
+    },
+    {
+      "id": 12,
+      "novelty": 3,
+      "usefulness": 3,
+      "feasibility": 3,
+      "verdict": "kill",
+      "reason": "duplicate of #10",
+      "file": "lib/ruby-progressbar/progress.rb",
+      "grounding": "Progress accepts a calculated value. Matched attempt reports and exhaustive outcome accounting are unverified."
+    },
+    {
+      "id": 13,
+      "novelty": 2,
+      "usefulness": 5,
+      "feasibility": 5,
+      "verdict": "kill",
+      "reason": "duplicate of #9",
+      "file": "lib/ruby-progressbar/progress.rb",
+      "grounding": "Progress supports assigned jumps and starting positions. Saved checkpoint validity after reordering is unverified."
+    },
+    {
+      "id": 14,
+      "novelty": 4,
+      "usefulness": 3,
+      "feasibility": 3,
+      "verdict": "kill",
+      "reason": "duplicate of #10",
+      "file": "lib/ruby-progressbar/base.rb",
+      "grounding": "Base#progress= accepts inferred completion. Complete snapshots covering cancellations and duplicate successes are unverified."
+    },
+    {
+      "id": 15,
+      "novelty": 1,
+      "usefulness": 5,
+      "feasibility": 5,
+      "verdict": "kill",
+      "reason": "duplicate of #9",
+      "file": "lib/ruby-progressbar/progress.rb",
+      "grounding": "Assigned progress controls percentage and completion. Run-specific checkpoint validation is proposed."
+    },
+    {
+      "id": 16,
+      "novelty": 4,
+      "usefulness": 4,
+      "feasibility": 4,
+      "verdict": "kill",
+      "reason": "Multiple class counters add coordination and still require duplicate-free success counts.",
+      "file": "lib/ruby-progressbar/base.rb",
+      "grounding": "Base exposes progress and total. Cross-bar aggregation is proposed. Reliable class success counts are unverified."
+    },
+    {
+      "id": 17,
+      "novelty": 4,
+      "usefulness": 3,
+      "feasibility": 4,
+      "verdict": "kill",
+      "reason": "Hypothetical completion competes with the committed figure users need during retries.",
+      "file": "lib/ruby-progressbar/progress.rb",
+      "grounding": "Percentage uses live progress and total. Read-only transaction previews and duplicate tracking are proposed."
+    },
+    {
+      "id": 20,
+      "novelty": 2,
+      "usefulness": 3,
+      "feasibility": 3,
+      "verdict": "kill",
+      "reason": "duplicate of #17",
+      "file": "lib/ruby-progressbar/outputs/non_tty.rb",
+      "grounding": "Non-TTY output forces its default format and ignores format changes. Interactive previews are proposed."
+    },
+    {
+      "id": 23,
+      "novelty": 2,
+      "usefulness": 5,
+      "feasibility": 4,
+      "verdict": "kill",
+      "reason": "duplicate of #6",
+      "file": "lib/ruby-progressbar/base.rb",
+      "grounding": "Progress assignment updates the projector and checks autofinish. Explicit batch commit signals are unverified."
+    },
+    {
+      "id": 24,
+      "novelty": 3,
+      "usefulness": 5,
+      "feasibility": 4,
+      "verdict": "kill",
+      "reason": "duplicate of #5",
+      "file": "lib/ruby-progressbar/progress.rb",
+      "grounding": "Progress accepts a calculated weighted sum. A snapshot of distinct committed keys scoped to this run is unverified."
+    }
+  ]
+}

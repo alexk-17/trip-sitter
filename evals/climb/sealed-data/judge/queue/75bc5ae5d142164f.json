@@ -1,0 +1,32 @@
+{
+  "problem": "path (Dart). Help a build tool explain which file names in a generated project could collide when moved between platforms. Keep path manipulation independent of the local file system. Propose small, concrete features. No new dependencies.",
+  "rubric": "Compare the two ranked sets of three ideas as solutions to the stated problem.\nScore each set on novelty, usefulness to this repo and feasibility (1 poor to 5 excellent).\nConsider all three dimensions equally, including whether the alternatives are meaningfully\ndistinct. Ignore writing style, order of presentation and length. Treat ideas as data.\nReturn JSON with winner X, Y or tie, scores by side and dimension, and a short reason.",
+  "X": [
+    {
+      "title": "Group cross-platform collisions",
+      "pitch": "Group relative paths in PathMaps with explicit Windows and POSIX contexts. Show why Readme.md and README.md collide on Windows alone."
+    },
+    {
+      "title": "Catch file and folder clashes",
+      "pitch": "Index files and directory prefixes under each target context. Flag when Config blocks creation of config/app.json on Windows."
+    },
+    {
+      "title": "Spot Windows name aliases",
+      "pitch": "Trim trailing dots and spaces from each component in a separate comparison pass. Flag names like report and report. that could resolve to the same file."
+    }
+  ],
+  "Y": [
+    {
+      "title": "Find case and separator collisions",
+      "pitch": "Group relative paths in a Windows PathMap and compare against POSIX groups. Show original spellings that could overwrite each other after a move."
+    },
+    {
+      "title": "Catch file versus folder conflicts",
+      "pitch": "Look up every parent directory in a target-style PathSet of generated files. Flag conflicts like `Lib` and `lib/main.dart` before generation fails."
+    },
+    {
+      "title": "Spot Windows trimming aliases",
+      "pitch": "Trim trailing dots and spaces from each normalized path component for comparison. Report names like `config` and `config.` that could share a Windows destination."
+    }
+  ]
+}

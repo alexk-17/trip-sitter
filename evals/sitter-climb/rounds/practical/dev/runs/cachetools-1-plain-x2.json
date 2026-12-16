@@ -1,0 +1,57 @@
+{
+  "project": "cachetools",
+  "block": 1,
+  "arm": "plain-x2",
+  "calls": [
+    {
+      "access": "none",
+      "usage": {
+        "input_tokens": 8153,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 136,
+        "reasoning_output_tokens": 21
+      },
+      "seconds": 8.22
+    },
+    {
+      "access": "none",
+      "usage": {
+        "input_tokens": 8144,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 178,
+        "reasoning_output_tokens": 65
+      },
+      "seconds": 10.36
+    },
+    {
+      "access": "read",
+      "usage": {
+        "input_tokens": 30634,
+        "cached_input_tokens": 26384,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 454,
+        "reasoning_output_tokens": 41
+      },
+      "seconds": 15.77
+    }
+  ],
+  "model": "gpt-6.3-astra",
+  "effort": "high",
+  "ideas": [
+    {
+      "title": "Shared revision keys",
+      "pitch": "Include per-record revision counters in cache keys. Bump a counter on writes so dependent views refresh on their next read without scanning the cache."
+    },
+    {
+      "title": "Tag-based invalidation",
+      "pitch": "Tag each view with the records it depends on. A reverse index lets one call evict every affected view while keeping unrelated entries warm."
+    },
+    {
+      "title": "Selective eviction by predicate",
+      "pitch": "Add discard_where(predicate) to scan keys and remove matches. Applications can invalidate a data subset without maintaining an extra index."
+    }
+  ],
+  "seconds": 34.36
+}

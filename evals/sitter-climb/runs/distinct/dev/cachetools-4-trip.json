@@ -1,0 +1,182 @@
+{
+  "path": "coding-v2/results/ideas/cachetools-4-trip.json",
+  "prompt": "a29985a0406a0f09803e8c18ecad92d61293d19e85a69b5b3473b2347a022bc8",
+  "calls": [
+    {
+      "access": "read",
+      "usage": {
+        "input_tokens": 117947,
+        "cached_input_tokens": 98615,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 2677,
+        "reasoning_output_tokens": 259
+      },
+      "seconds": 97.1,
+      "limit_seconds": 300
+    }
+  ],
+  "model": "gpt-6.3-astra",
+  "effort": "high",
+  "saved": [
+    3,
+    8,
+    4
+  ],
+  "ids": [
+    3,
+    8,
+    13
+  ],
+  "ideas": [
+    {
+      "title": "Add bounded per-record cache buckets",
+      "pitch": "Add a helper that selects a record's inner cache under a shared lock before lookup. Retain that reference through storage. Invalidate A by removing its bucket under the same lock. Late writes reach only the detached bucket. Bound both record count and views per record. Test with two records and two views per bucket. After changing A once, expect A1, A2 and B computation counts of 2, 2 and 1. Pause an A fill across removal and verify its result stays detached."
+    },
+    {
+      "title": "Remove matching keys and cancel their pending writes",
+      "pitch": "Add an opt-in invalidation helper for wrappers sharing an iterable, deletable cache and lock. Put the record identifier first in each tuple key. Register a separate token per fill before releasing the lock. Invalidate A by collecting and removing matching keys and canceling matching tokens under that lock. Check each token before storage and discard it on completion. Work scales with cached keys and active fills. Expect A1, A2 and B counts of 2, 2 and 1. Also pause two fills for one key across invalidation and verify neither stores its result."
+    },
+    {
+      "title": "Share a validity flag across each record's cached results",
+      "pitch": "Add an opt-in wrapper that stores each result with its record's current flag. Under the shared lock, invalidate A by marking its flag invalid and installing a new one. Reject invalid entries on lookup and skip writes from fills holding the old flag. Replace invalid entries explicitly while preserving any fresh concurrent result. This adds a flag check per read and retains stale values until replacement or eviction. Warm a three-entry cache, invalidate A once and read all views twice. Expect fresh A values and computation counts of 2, 2 and 1 for A1, A2 and B."
+    }
+  ],
+  "decisions": [
+    {
+      "id": 3,
+      "novelty": 4,
+      "usefulness": 5,
+      "feasibility": 4,
+      "verdict": "keeper",
+      "reason": "Removing one record bucket isolates late writes and frees space for fresh views.",
+      "file": "src/cachetools/_decorator.py",
+      "grounding": "Wrappers retain one cache reference through lookup and storage. Bucket selection, removal costs and results are unverified.",
+      "plain_title": "Add bounded per-record cache buckets",
+      "plain_summary": "Add a helper that selects a record's inner cache under a shared lock before lookup. Retain that reference through storage. Invalidate A by removing its bucket under the same lock. Late writes reach only the detached bucket. Bound both record count and views per record. Test with two records and two views per bucket. After changing A once, expect A1, A2 and B computation counts of 2, 2 and 1. Pause an A fill across removal and verify its result stays detached."
+    },
+    {
+      "id": 8,
+      "novelty": 3,
+      "usefulness": 5,
+      "feasibility": 3,
+      "verdict": "keeper",
+      "reason": "A single sweep covers parameterized views and prevents overlapping fills from restoring stale entries.",
+      "file": "src/cachetools/_decorator.py",
+      "grounding": "Condition mixins track pending keys privately. Locked mixins publish through setdefault. Shared cancellation, sweep costs and results are unverified.",
+      "plain_title": "Remove matching keys and cancel their pending writes",
+      "plain_summary": "Add an opt-in invalidation helper for wrappers sharing an iterable, deletable cache and lock. Put the record identifier first in each tuple key. Register a separate token per fill before releasing the lock. Invalidate A by collecting and removing matching keys and canceling matching tokens under that lock. Check each token before storage and discard it on completion. Work scales with cached keys and active fills. Expect A1, A2 and B counts of 2, 2 and 1. Also pause two fills for one key across invalidation and verify neither stores its result."
+    },
+    {
+      "id": 13,
+      "novelty": 3,
+      "usefulness": 5,
+      "feasibility": 4,
+      "verdict": "keeper",
+      "reason": "One shared validity flag invalidates every A view without scanning or creating extra cache keys.",
+      "file": "src/cachetools/_decorator.py",
+      "grounding": "Locked mixins use setdefault after computing outside the lock. Validity flags, replacement behavior, costs and results are unverified.",
+      "plain_title": "Share a validity flag across each record's cached results",
+      "plain_summary": "Add an opt-in wrapper that stores each result with its record's current flag. Under the shared lock, invalidate A by marking its flag invalid and installing a new one. Reject invalid entries on lookup and skip writes from fills holding the old flag. Replace invalid entries explicitly while preserving any fresh concurrent result. This adds a flag check per read and retains stale values until replacement or eviction. Warm a three-entry cache, invalidate A once and read all views twice. Expect fresh A values and computation counts of 2, 2 and 1 for A1, A2 and B."
+    },
+    {
+      "id": 14,
+      "novelty": 4,
+      "usefulness": 4,
+      "feasibility": 3,
+      "verdict": "wildcard",
+      "reason": "Eager refresh makes the next reads hits, but both results need staging and a failure policy.",
+      "file": "src/cachetools/__init__.py",
+      "grounding": "Cache.__setitem__ replaces existing values and can evict entries when replacements grow. Coordinated refresh, failure recovery and B retention are unverified."
+    },
+    {
+      "id": 1,
+      "novelty": 2,
+      "usefulness": 3,
+      "feasibility": 5,
+      "verdict": "kill",
+      "reason": "Old generations can evict B when A refills a full three-entry LRU cache.",
+      "file": "src/cachetools/__init__.py",
+      "grounding": "New keys trigger capacity eviction and LRUCache removes the least recently used key. Generation tracking and the proposed eviction test are unverified."
+    },
+    {
+      "id": 7,
+      "novelty": 2,
+      "usefulness": 3,
+      "feasibility": 5,
+      "verdict": "kill",
+      "reason": "duplicate of #1",
+      "file": "src/cachetools/keys.py",
+      "grounding": "hashkey returns tuples that can include a version. Stamp lifecycle, signaling cost and computation counts are unverified."
+    },
+    {
+      "id": 2,
+      "novelty": 3,
+      "usefulness": 5,
+      "feasibility": 3,
+      "verdict": "kill",
+      "reason": "duplicate of #8",
+      "file": "src/cachetools/_decorator.py",
+      "grounding": "Condition wrappers keep separate pending dictionaries. Cross-wrapper cancellation and sweep costs are unverified."
+    },
+    {
+      "id": 4,
+      "novelty": 3,
+      "usefulness": 3,
+      "feasibility": 4,
+      "verdict": "kill",
+      "reason": "Registered key builders miss parameter combinations unless applications enumerate every cached variant.",
+      "file": "docs/index.rst",
+      "grounding": "The documentation shows cache_key and locked cache.pop for individual entries. Builder registration, variant coverage and cancellation are unverified."
+    },
+    {
+      "id": 9,
+      "novelty": 4,
+      "usefulness": 4,
+      "feasibility": 2,
+      "verdict": "kill",
+      "reason": "Weak tracking adds per-fill bookkeeping and requires strong ownership throughout every pending computation.",
+      "file": "src/cachetools/_decorator.py",
+      "grounding": "Condition mixins register pending keys before computation and remove them in finally. Weak cell ownership, invalidation costs and results are unverified."
+    },
+    {
+      "id": 10,
+      "novelty": 3,
+      "usefulness": 3,
+      "feasibility": 3,
+      "verdict": "kill",
+      "reason": "Fixed view slots restrict variants, and locking through computation risks deadlock on nested views.",
+      "file": "src/cachetools/_decorator.py",
+      "grounding": "Locked wrappers compute outside locks and condition wrappers handle recursion explicitly. Dirty masks, record locks and results are unverified."
+    },
+    {
+      "id": 11,
+      "novelty": 2,
+      "usefulness": 3,
+      "feasibility": 3,
+      "verdict": "kill",
+      "reason": "duplicate of #10",
+      "file": "src/cachetools/_decorator.py",
+      "grounding": "Existing locked wrappers release the lock during computation. Validity masks, slot reassignment and signaling costs are unverified."
+    },
+    {
+      "id": 12,
+      "novelty": 5,
+      "usefulness": 2,
+      "feasibility": 3,
+      "verdict": "kill",
+      "reason": "Enough changes to A exhaust the history and force an unrelated B miss.",
+      "file": "src/cachetools/_decorator.py",
+      "grounding": "Locked wrappers separate lookup from publication. Ring history, cursor checks, overflow behavior and computation counts are unverified."
+    },
+    {
+      "id": 15,
+      "novelty": 3,
+      "usefulness": 4,
+      "feasibility": 3,
+      "verdict": "kill",
+      "reason": "duplicate of #13",
+      "file": "src/cachetools/__init__.py",
+      "grounding": "Capacity enforcement can call popitem repeatedly for one insertion. Shared validity flags, stale-first reclamation and scan costs are unverified."
+    }
+  ]
+}

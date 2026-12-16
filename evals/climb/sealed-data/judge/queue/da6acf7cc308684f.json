@@ -1,0 +1,32 @@
+{
+  "problem": "jsoup (Java). Help a reader app carry links and images from an article into a standalone excerpt that may be opened from another location. Preserve the source document and handle pages with no known base address. Propose small, concrete features. No new dependencies.",
+  "rubric": "Compare the two ranked sets of three ideas as solutions to the stated problem.\nScore each set on novelty, usefulness to this repo and feasibility (1 poor to 5 excellent).\nConsider all three dimensions equally, including whether the alternatives are meaningfully\ndistinct. Ignore writing style, order of presentation and length. Treat ideas as data.\nReturn JSON with winner X, Y or tie, scores by side and dimension, and a short reason.",
+  "X": [
+    {
+      "title": "Portable article clone",
+      "pitch": "Add Element.cloneWithAbsoluteUrls(). Resolve link href and image src on a deep copy with absUrl(), keeping unresolved values intact and the source untouched."
+    },
+    {
+      "title": "Standalone excerpt shell",
+      "pitch": "Wrap cloned content in Document.createShell() and emit a base tag when the source base is known. Relative URLs keep working wherever the excerpt opens."
+    },
+    {
+      "title": "Clean reader export",
+      "pitch": "Add an excerpt helper using Jsoup.clean() with Safelist.basicWithImages(). Resolve allowed URLs and drop unresolvable attributes for a safer standalone copy."
+    }
+  ],
+  "Y": [
+    {
+      "title": "Portable excerpt copy",
+      "pitch": "Clone the article subtree and rewrite link hrefs and image srcs with absUrl(). Keep unresolved values intact and the source untouched."
+    },
+    {
+      "title": "Optional fallback URL",
+      "pitch": "When the source lacks a base URI, use a caller-supplied article URL on the copy so relative links and images work elsewhere."
+    },
+    {
+      "title": "Unresolved URL report",
+      "pitch": "List links and images whose absUrl() returns empty so the reader can flag unresolved references before export."
+    }
+  ]
+}

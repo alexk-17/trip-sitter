@@ -1,0 +1,57 @@
+{
+  "project": "kotlinx-datetime",
+  "block": 3,
+  "arm": "matched-current",
+  "calls": [
+    {
+      "access": "none",
+      "usage": {
+        "input_tokens": 8212,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 215,
+        "reasoning_output_tokens": 97
+      },
+      "seconds": 10.12
+    },
+    {
+      "access": "none",
+      "usage": {
+        "input_tokens": 8215,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 238,
+        "reasoning_output_tokens": 84
+      },
+      "seconds": 10.81
+    },
+    {
+      "access": "read",
+      "usage": {
+        "input_tokens": 52619,
+        "cached_input_tokens": 47894,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 626,
+        "reasoning_output_tokens": 0
+      },
+      "seconds": 25.04
+    }
+  ],
+  "model": "gpt-6.3-astra",
+  "effort": "high",
+  "ideas": [
+    {
+      "title": "Show every plausible date",
+      "pitch": "Add LocalDate.parseCandidates to try named formats with parseOrNull and group matches by date. Callers see which formats agree or conflict without changing existing parsing."
+    },
+    {
+      "title": "Accept only unambiguous dates",
+      "pitch": "Add parseUnique with three outcomes for no match, one distinct date, or competing dates. Importers can accept agreement and flag uncertainty."
+    },
+    {
+      "title": "Spot conflicts before import",
+      "pitch": "Provide a sample checker that counts disagreements by format pair and records one example row per pair. Teams can pinpoint risky source combinations before loading a batch."
+    }
+  ],
+  "seconds": 46.16
+}

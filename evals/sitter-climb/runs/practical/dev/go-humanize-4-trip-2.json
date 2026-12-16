@@ -1,0 +1,268 @@
+{
+  "path": "coding-v2/results/failures/go-humanize-4-trip-2.json",
+  "prompt": "867cbd74d170c1ff28dae4a7b9de016b3511df1991381cea1f5eca46e21ec406",
+  "calls": [
+    {
+      "access": "read",
+      "usage": {
+        "input_tokens": 54285,
+        "cached_input_tokens": 37753,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 3689,
+        "reasoning_output_tokens": 716
+      },
+      "seconds": 101.62,
+      "limit_seconds": 300
+    }
+  ],
+  "model": "gpt-6.3-astra",
+  "effort": "high",
+  "saved": [],
+  "ids": [
+    4,
+    9,
+    1
+  ],
+  "ideas": [
+    {
+      "title": "Keep one byte unit across refreshes until reset",
+      "pitch": "Add an opt-in series formatter beside humanateBytes with caller-selected decimal places. Choose the largest SI unit no greater than the first nonzero sample and retain it until Reset. Render zero-only initial batches without committing a unit. Use integer division and remainders. Test [0, 0], then [999000000, 1001000000] at two decimals. Expect 999.00 MB and 1001.00 MB. After reset, 1001000000 should display as 1.00 GB. Leave scalar formatting unchanged."
+    },
+    {
+      "title": "Choose series precision from maximum rounding error",
+      "pitch": "Add a series helper accepting an SI unit and maximum error in bytes. Using the unit constants in bytes.go, choose the fewest decimal places whose half-step fits the allowance. Stop at exact byte precision and round using integer remainders. With a 5000-byte allowance, expect [31350000, 31450000, 31450000] to produce [31.35 MB, 31.45 MB, 31.45 MB] in order. Recompute precision for GB and expect 1000006000 bytes to display as 1.00001 GB, an error of 4000 bytes."
+    },
+    {
+      "title": "Increase precision for selected differences",
+      "pitch": "Add a series helper beside humanateBytes that accepts a shared SI unit and marked adjacent pairs. Define one tick as the byte value of the last displayed decimal place. Increase shared precision until each marked nonzero gap spans at least two ticks, stopping at one-byte precision. Compare unsigned counts using larger minus smaller. Test the marked pair [31350000, 31450000] in MB and expect [31.35 MB, 31.45 MB]. Identical marked samples must terminate with equal labels. A one-byte gap must remain distinguishable at the precision limit."
+    }
+  ],
+  "decisions": [
+    {
+      "id": 4,
+      "novelty": 3,
+      "usefulness": 5,
+      "feasibility": 5,
+      "verdict": "keeper",
+      "reason": "Authors control when units change, and skipping zero-only refreshes prevents an accidental byte lock.",
+      "file": "bytes.go",
+      "grounding": "SI constants define available scales. humanateBytes selects units per value. Persistent scales are unverified.",
+      "plain_title": "Keep one byte unit across refreshes until reset",
+      "plain_summary": "Add an opt-in series formatter beside humanateBytes with caller-selected decimal places. Choose the largest SI unit no greater than the first nonzero sample and retain it until Reset. Render zero-only initial batches without committing a unit. Use integer division and remainders. Test [0, 0], then [999000000, 1001000000] at two decimals. Expect 999.00 MB and 1001.00 MB. After reset, 1001000000 should display as 1.00 GB. Leave scalar formatting unchanged."
+    },
+    {
+      "id": 9,
+      "novelty": 4,
+      "usefulness": 5,
+      "feasibility": 5,
+      "verdict": "keeper",
+      "reason": "A byte-error allowance gives authors predictable accuracy across units without inspecting every sample.",
+      "file": "bytes.go",
+      "grounding": "MByte and GByte equal 1000000 and 1000000000 bytes. Allowance-based precision is unverified.",
+      "plain_title": "Choose series precision from maximum rounding error",
+      "plain_summary": "Add a series helper accepting an SI unit and maximum error in bytes. Using the unit constants in bytes.go, choose the fewest decimal places whose half-step fits the allowance. Stop at exact byte precision and round using integer remainders. With a 5000-byte allowance, expect [31350000, 31450000, 31450000] to produce [31.35 MB, 31.45 MB, 31.45 MB] in order. Recompute precision for GB and expect 1000006000 bytes to display as 1.00001 GB, an error of 4000 bytes."
+    },
+    {
+      "id": 1,
+      "novelty": 5,
+      "usefulness": 5,
+      "feasibility": 4,
+      "verdict": "keeper",
+      "reason": "Authors can protect meaningful changes while ignoring noise that would otherwise widen every label.",
+      "file": "bytes_test.go",
+      "grounding": "TestBytes expects both target counts to display as 31 MB. Marked-gap precision is unverified.",
+      "plain_title": "Increase precision for selected differences",
+      "plain_summary": "Add a series helper beside humanateBytes that accepts a shared SI unit and marked adjacent pairs. Define one tick as the byte value of the last displayed decimal place. Increase shared precision until each marked nonzero gap spans at least two ticks, stopping at one-byte precision. Compare unsigned counts using larger minus smaller. Test the marked pair [31350000, 31450000] in MB and expect [31.35 MB, 31.45 MB]. Identical marked samples must terminate with equal labels. A one-byte gap must remain distinguishable at the precision limit."
+    },
+    {
+      "id": 8,
+      "novelty": 3,
+      "usefulness": 4,
+      "feasibility": 4,
+      "verdict": "wildcard",
+      "reason": "Three consecutive crossings filter isolated spikes. Reset on interruption and mirror the rule for demotion, though redraw frequency still affects timing.",
+      "file": "bytes.go",
+      "grounding": "humanateBytes promotes immediately after rounding. Consecutive-refresh tracking is unverified."
+    },
+    {
+      "id": 2,
+      "novelty": 3,
+      "usefulness": 3,
+      "feasibility": 4,
+      "verdict": "kill",
+      "reason": "duplicate of #4",
+      "file": "bytes.go",
+      "grounding": "Bytes chooses a unit independently. Window-anchored retention is unverified."
+    },
+    {
+      "id": 3,
+      "novelty": 4,
+      "usefulness": 4,
+      "feasibility": 4,
+      "verdict": "kill",
+      "reason": "The mixed collision example needs two decimals in one group and six in another, weakening column readability.",
+      "file": "bytes_test.go",
+      "grounding": "TestBytes records the original collision. Selective exact rendering is unverified."
+    },
+    {
+      "id": 5,
+      "novelty": 4,
+      "usefulness": 3,
+      "feasibility": 5,
+      "verdict": "kill",
+      "reason": "Adding 31350001 forces six MB decimals on every row, even when that extra byte is irrelevant.",
+      "file": "bytes.go",
+      "grounding": "MByte equals 1000000 bytes. Shared trailing-zero removal is unverified."
+    },
+    {
+      "id": 7,
+      "novelty": 2,
+      "usefulness": 3,
+      "feasibility": 3,
+      "verdict": "kill",
+      "reason": "duplicate of #3",
+      "file": "bytes_test.go",
+      "grounding": "TestBytes confirms the rounded collision. Reconstructing exact labels is unverified."
+    },
+    {
+      "id": 10,
+      "novelty": 2,
+      "usefulness": 3,
+      "feasibility": 5,
+      "verdict": "kill",
+      "reason": "Alternating 9999 and 10001 MB still flips units on every refresh.",
+      "file": "bytes.go",
+      "grounding": "SI promotion uses base 1000. A 10000-unit threshold is unverified."
+    },
+    {
+      "id": 11,
+      "novelty": 4,
+      "usefulness": 2,
+      "feasibility": 4,
+      "verdict": "kill",
+      "reason": "Inserting a smaller count renumbers unchanged samples and gives readers no measure of the gap.",
+      "file": "bytes_test.go",
+      "grounding": "TestBytes demonstrates equal rounded labels. Ranked annotations are unverified."
+    },
+    {
+      "id": 12,
+      "novelty": 2,
+      "usefulness": 4,
+      "feasibility": 5,
+      "verdict": "kill",
+      "reason": "One 1051 MB spike leaves subsequent 999 MB readings stuck in GB until the peak falls below 950 MB.",
+      "file": "bytes.go",
+      "grounding": "GByte equals 1000 MByte. Separate promotion and demotion thresholds are unverified."
+    },
+    {
+      "id": 14,
+      "novelty": 3,
+      "usefulness": 3,
+      "feasibility": 4,
+      "verdict": "kill",
+      "reason": "duplicate of #10",
+      "file": "bytes.go",
+      "grounding": "SI constants establish that 10 GB equals 10000 MB. Median-based threshold selection is unverified."
+    },
+    {
+      "id": 15,
+      "novelty": 2,
+      "usefulness": 4,
+      "feasibility": 5,
+      "verdict": "kill",
+      "reason": "duplicate of #9",
+      "file": "bytes.go",
+      "grounding": "KByte and MByte establish that 10 kB equals 0.01 MB. Shared-step rounding is unverified."
+    },
+    {
+      "id": 16,
+      "novelty": 4,
+      "usefulness": 3,
+      "feasibility": 4,
+      "verdict": "kill",
+      "reason": "duplicate of #8",
+      "file": "bytes.go",
+      "grounding": "GByte equals 1000 MByte. Magnitude-weighted crossing accumulation is unverified."
+    },
+    {
+      "id": 17,
+      "novelty": 4,
+      "usefulness": 3,
+      "feasibility": 4,
+      "verdict": "kill",
+      "reason": "Duplicating 31354000 doubles the combined rounding error to 8000 bytes and changes precision without new information.",
+      "file": "bytes_test.go",
+      "grounding": "TestBytes establishes the target collision. Summed absolute error budgeting is unverified."
+    },
+    {
+      "id": 18,
+      "novelty": 4,
+      "usefulness": 3,
+      "feasibility": 4,
+      "verdict": "kill",
+      "reason": "Peaks of 1009, 1010, 1011 and 1020 MB alternate between MB and GB despite steady growth.",
+      "file": "bytes.go",
+      "grounding": "SI constants establish the conversion ratio. Rejecting promotion based on actual rounding error is unverified."
+    },
+    {
+      "id": 19,
+      "novelty": 4,
+      "usefulness": 2,
+      "feasibility": 5,
+      "verdict": "kill",
+      "reason": "Gaps of 99999 and 100000 bytes receive different grades despite differing by one byte.",
+      "file": "bytes.go",
+      "grounding": "BytesN accepts a total digit budget. Gap classification is unverified."
+    },
+    {
+      "id": 20,
+      "novelty": 5,
+      "usefulness": 3,
+      "feasibility": 3,
+      "verdict": "kill",
+      "reason": "The shortest exact labels switch from MB to GB when [999, 1001] becomes [1001, 2000] MB, relabeling the shared sample.",
+      "file": "bytes.go",
+      "grounding": "SI constants support candidate units. Comparing lossless label lengths across refreshes is unverified."
+    },
+    {
+      "id": 21,
+      "novelty": 2,
+      "usefulness": 3,
+      "feasibility": 4,
+      "verdict": "kill",
+      "reason": "duplicate of #23",
+      "file": "bytes.go",
+      "grounding": "humanateBytes subtracts integer digits from the precision budget. Median-based allocation is unverified."
+    },
+    {
+      "id": 22,
+      "novelty": 5,
+      "usefulness": 3,
+      "feasibility": 4,
+      "verdict": "kill",
+      "reason": "A persistent zero keeps ranges overlapping indefinitely, even when the other samples grow tenfold.",
+      "file": "bytes.go",
+      "grounding": "humanateBytes selects scales from individual values. Range-overlap retention is unverified."
+    },
+    {
+      "id": 23,
+      "novelty": 2,
+      "usefulness": 3,
+      "feasibility": 5,
+      "verdict": "kill",
+      "reason": "One 1000 MB sample consumes all four digits and collapses the target pair back to 31 MB.",
+      "file": "bytes.go",
+      "grounding": "humanateBytes drops fractional digits when integer digits fill the budget. Column-wide allocation is unverified."
+    },
+    {
+      "id": 24,
+      "novelty": 3,
+      "usefulness": 3,
+      "feasibility": 4,
+      "verdict": "kill",
+      "reason": "A brief spike landing on the clock boundary can determine the next ten seconds of labels.",
+      "file": "bytes.go",
+      "grounding": "Bytes supports MB and GB suffixes. Timed reselection and the example's final sample are unverified."
+    }
+  ]
+}

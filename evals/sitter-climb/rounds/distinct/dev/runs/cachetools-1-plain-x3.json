@@ -1,0 +1,68 @@
+{
+  "project": "cachetools",
+  "block": 1,
+  "arm": "plain-x3",
+  "calls": [
+    {
+      "access": "none",
+      "usage": {
+        "input_tokens": 8144,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 244,
+        "reasoning_output_tokens": 140
+      },
+      "seconds": 34.93
+    },
+    {
+      "access": "none",
+      "usage": {
+        "input_tokens": 8144,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 182,
+        "reasoning_output_tokens": 56
+      },
+      "seconds": 57.26
+    },
+    {
+      "access": "none",
+      "usage": {
+        "input_tokens": 8153,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 263,
+        "reasoning_output_tokens": 151
+      },
+      "seconds": 12.92
+    },
+    {
+      "access": "read",
+      "usage": {
+        "input_tokens": 30904,
+        "cached_input_tokens": 18967,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 393,
+        "reasoning_output_tokens": 12
+      },
+      "seconds": 52.41
+    }
+  ],
+  "model": "gpt-6.3-astra",
+  "effort": "high",
+  "ideas": [
+    {
+      "title": "Versioned cache keys",
+      "pitch": "Add a key helper that includes shared per-field revision counters. Bump a changed field’s counter to refresh dependent views across caches on demand."
+    },
+    {
+      "title": "Shared invalidation tags",
+      "pitch": "Index cached entries by record and field tags. Invalidate one tag to evict every affected view across caches while preserving unrelated entries."
+    },
+    {
+      "title": "Selective eviction",
+      "pitch": "Add invalidate_where(cache, predicate) to scan keys and remove matches. Target changed records or ranges without maintaining an extra index."
+    }
+  ],
+  "seconds": 157.53
+}

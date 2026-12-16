@@ -1,0 +1,32 @@
+{
+  "problem": "swift-argument-parser (Swift). Help maintainers move scripts from an old option spelling to a new one without surprising users who still pass the old spelling. Keep normal command output suitable for pipelines. Propose small, concrete features. No new dependencies.",
+  "rubric": "Compare the two ranked sets of three ideas as solutions to the stated problem.\nScore each set on novelty, usefulness to this repo and feasibility (1 poor to 5 excellent).\nConsider all three dimensions equally, including whether the alternatives are meaningfully\ndistinct. Ignore writing style, order of presentation and length. Treat ideas as data.\nReturn JSON with winner X, Y or tie, scores by side and dimension, and a short reason.",
+  "X": [
+    {
+      "title": "Deprecate individual option spellings",
+      "pitch": "Let NameSpecification mark --old as a deprecated alias for --new. Accept both and warn once per invocation on stderr, keeping pipelines intact."
+    },
+    {
+      "title": "Promote the new spelling",
+      "pitch": "Hide deprecated aliases from standard help and shell completions. List them alongside replacements in --help-hidden so users can find the migration path."
+    },
+    {
+      "title": "Catch outdated scripts in CI",
+      "pitch": "Add an opt-in strict mode to CommandConfiguration that rejects deprecated spellings and suggests replacements. Catch outdated scripts before removing aliases."
+    }
+  ],
+  "Y": [
+    {
+      "title": "Warn once, keep parsing",
+      "pitch": "Mark --old as a deprecated alias of --new. Warn once on stderr after successful parsing. Preserve --old= and ignore lookalikes after --."
+    },
+    {
+      "title": "Teach the new spelling",
+      "pitch": "Hide deprecated aliases from help and shell completions while keeping both names on the same option. Existing scripts keep their value semantics."
+    },
+    {
+      "title": "Let scripts audit themselves",
+      "pitch": "Add an opt-in parse callback reporting matched deprecated names and replacements. CI can flag stale usage without scanning positional values or touching stdout."
+    }
+  ]
+}

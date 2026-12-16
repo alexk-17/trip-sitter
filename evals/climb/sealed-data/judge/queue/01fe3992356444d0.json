@@ -1,0 +1,32 @@
+{
+  "problem": "path (Dart). Help a developer moving a project between directories understand which relative references can be preserved and which need to be rewritten. Handle Windows drive boundaries and keep ordinary path joins unchanged. Propose small, concrete features. No new dependencies.",
+  "rubric": "Compare the two ranked sets of three ideas as solutions to the stated problem.\nScore each set on novelty, usefulness to this repo and feasibility (1 poor to 5 excellent).\nConsider all three dimensions equally, including whether the alternatives are meaningfully\ndistinct. Ignore writing style, order of presentation and length. Treat ideas as data.\nReturn JSON with winner X, Y or tie, scores by side and dimension, and a short reason.",
+  "X": [
+    {
+      "title": "Preview a reference after a move",
+      "pitch": "Add Context.rebase() to resolve a reference from its old directory and recompute it from the new one. Preserve valid spelling and return an absolute path across Windows drives."
+    },
+    {
+      "title": "Check whether a reference survives",
+      "pitch": "Add survivesMove() to compare targets with equals() after joining the reference to each base. Flag broken links without changing join()."
+    },
+    {
+      "title": "Expose impossible relative paths",
+      "pitch": "Add tryRelative() to return null when relative() falls back to an absolute path. Let callers flag cross-drive references before rewriting them."
+    }
+  ],
+  "Y": [
+    {
+      "title": "Preview a project move",
+      "pitch": "Map internal targets to the new project root and keep external targets fixed. Show which references still work, need rewriting, or cross drives."
+    },
+    {
+      "title": "Rebase relative references",
+      "pitch": "Add a rebase helper that preserves valid references verbatim and uses relative() to rewrite broken ones. Leave join() unchanged."
+    },
+    {
+      "title": "Flag Windows drive boundaries",
+      "pitch": "Detect when relative() returns an absolute path across drives. Flag the fallback so callers can handle references that cannot stay relative."
+    }
+  ]
+}

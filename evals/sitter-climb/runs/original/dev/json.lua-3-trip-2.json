@@ -1,0 +1,261 @@
+{
+  "path": "coding-v2/results/failures/json.lua-3-trip-2.json",
+  "prompt": "8bf5f2a79c3267deda8e78e68004aaabeda92d1b51974685bb7796a18f5b47ca",
+  "calls": [
+    {
+      "access": "read",
+      "usage": {
+        "input_tokens": 49579,
+        "cached_input_tokens": 36405,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 2948,
+        "reasoning_output_tokens": 318
+      },
+      "seconds": 67.24
+    }
+  ],
+  "model": "gpt-6.3-astra",
+  "effort": "high",
+  "saved": [
+    1,
+    6,
+    23
+  ],
+  "ids": [
+    1,
+    6,
+    23
+  ],
+  "ideas": [
+    {
+      "title": "Replace one scalar in the original JSON",
+      "pitch": "Add json.patchScalar(text, path, value). Track string keys and one-based indices in parse_object and parse_array. Encode the replacement and splice it between the target's parser offsets. Reject missing paths, collection edits and duplicate decoded keys. Change hero.hp from 8 to 9 beside [null,{},[],12345678901234567]. Expect every other byte unchanged. Reject keys \"hp\" and \"\\u0068p\" in the same object."
+    },
+    {
+      "title": "Add save-specific encoding and decoding",
+      "pitch": "Add json.decodeSave and json.encodeSave. In save mode, return a shared null sentinel from parse_literal and attach private shape markers in both collection parsers. Recognize markers before encode_table infers shape. Edit hp beside an unknown [1,null,3,{},[]] and verify all five entries survive reload. Remove the last entries from {\"x\":1} and [1] and expect {} and [] respectively. Keep ordinary calls unchanged. Large numbers retain the existing precision limitation."
+    },
+    {
+      "title": "Retain unknown fields alongside editable save data",
+      "pitch": "Add an opt-in reader that accepts declared field paths and types. Use parse_object value boundaries to retain undeclared siblings as raw JSON at every declared parent. Return editable fields and a companion writer that restores those siblings. Keep missing fields absent, preserve explicit nulls and reject type changes. Edit hero.hp from 8 to 9 beside hero.future containing [null,{},[]]. Expect the entire future value unchanged after saving and reloading."
+    }
+  ],
+  "decisions": [
+    {
+      "id": 1,
+      "novelty": 4,
+      "usefulness": 5,
+      "feasibility": 4,
+      "verdict": "keeper",
+      "reason": "One scalar edit preserves every untouched byte, including large numeric IDs.",
+      "file": "json.lua",
+      "grounding": "Scalar parsers return end positions. Path tracking, duplicate detection and splicing are unverified.",
+      "plain_title": "Replace one scalar in the original JSON",
+      "plain_summary": "Add json.patchScalar(text, path, value). Track string keys and one-based indices in parse_object and parse_array. Encode the replacement and splice it between the target's parser offsets. Reject missing paths, collection edits and duplicate decoded keys. Change hero.hp from 8 to 9 beside [null,{},[],12345678901234567]. Expect every other byte unchanged. Reject keys \"hp\" and \"\\u0068p\" in the same object."
+    },
+    {
+      "id": 6,
+      "novelty": 3,
+      "usefulness": 5,
+      "feasibility": 5,
+      "verdict": "keeper",
+      "reason": "Preserves nulls and collection shapes through familiar in-place Lua edits.",
+      "file": "json.lua",
+      "grounding": "parse_literal loses null, both collection parsers create plain tables, and encode_table treats empty tables as arrays. Save markers are unverified.",
+      "plain_title": "Add save-specific encoding and decoding",
+      "plain_summary": "Add json.decodeSave and json.encodeSave. In save mode, return a shared null sentinel from parse_literal and attach private shape markers in both collection parsers. Recognize markers before encode_table infers shape. Edit hp beside an unknown [1,null,3,{},[]] and verify all five entries survive reload. Remove the last entries from {\"x\":1} and [1] and expect {} and [] respectively. Keep ordinary calls unchanged. Large numbers retain the existing precision limitation."
+    },
+    {
+      "id": 23,
+      "novelty": 4,
+      "usefulness": 5,
+      "feasibility": 3,
+      "verdict": "keeper",
+      "reason": "Lets games rebuild known fields while retaining unfamiliar siblings at every depth.",
+      "file": "json.lua",
+      "grounding": "parse_object reads decoded keys and advances through each value. Selective decoding and retained source fragments are unverified.",
+      "plain_title": "Retain unknown fields alongside editable save data",
+      "plain_summary": "Add an opt-in reader that accepts declared field paths and types. Use parse_object value boundaries to retain undeclared siblings as raw JSON at every declared parent. Return editable fields and a companion writer that restores those siblings. Keep missing fields absent, preserve explicit nulls and reject type changes. Edit hero.hp from 8 to 9 beside hero.future containing [null,{},[]]. Expect the entire future value unchanged after saving and reloading."
+    },
+    {
+      "id": 16,
+      "novelty": 4,
+      "usefulness": 5,
+      "feasibility": 3,
+      "verdict": "wildcard",
+      "reason": "Conditional merging could protect newer edits, but shifted arrays need conservative conflict handling.",
+      "file": "json.lua",
+      "grounding": "Object parsing retains arbitrary keys and scalar parsers return offsets. Three-way comparison and conflict detection are unverified."
+    },
+    {
+      "id": 2,
+      "novelty": 2,
+      "usefulness": 5,
+      "feasibility": 5,
+      "verdict": "kill",
+      "reason": "duplicate of #6",
+      "file": "json.lua",
+      "grounding": "Null maps to nil and empty tables encode as arrays. Sentinel and metatable handling are unverified."
+    },
+    {
+      "id": 3,
+      "novelty": 2,
+      "usefulness": 5,
+      "feasibility": 4,
+      "verdict": "kill",
+      "reason": "duplicate of #1",
+      "file": "json.lua",
+      "grounding": "Object parsing tracks value positions. Nested field selection and byte preservation are unverified."
+    },
+    {
+      "id": 4,
+      "novelty": 2,
+      "usefulness": 4,
+      "feasibility": 4,
+      "verdict": "kill",
+      "reason": "duplicate of #6",
+      "file": "json.lua",
+      "grounding": "Both collection parsers create plain tables. Removable markers and sentinel restoration are unverified."
+    },
+    {
+      "id": 5,
+      "novelty": 3,
+      "usefulness": 5,
+      "feasibility": 4,
+      "verdict": "kill",
+      "reason": "duplicate of #1",
+      "file": "json.lua",
+      "grounding": "Recursive parsing returns positions and encode produces JSON text. Typed path replacement is unverified."
+    },
+    {
+      "id": 7,
+      "novelty": 2,
+      "usefulness": 5,
+      "feasibility": 4,
+      "verdict": "kill",
+      "reason": "duplicate of #1",
+      "file": "json.lua",
+      "grounding": "Value parsers return the next input position. Splicing and stale-value checks are unverified."
+    },
+    {
+      "id": 8,
+      "novelty": 2,
+      "usefulness": 4,
+      "feasibility": 4,
+      "verdict": "kill",
+      "reason": "duplicate of #6",
+      "file": "json.lua",
+      "grounding": "encode_table infers collection shape from contents. Marker and sentinel recognition are unverified."
+    },
+    {
+      "id": 9,
+      "novelty": 4,
+      "usefulness": 3,
+      "feasibility": 3,
+      "verdict": "kill",
+      "reason": "Detects destructive saves but leaves the game without a corrected save.",
+      "file": "json.lua",
+      "grounding": "Parser dispatch distinguishes literals and collection kinds before conversion. Structural auditing is unverified."
+    },
+    {
+      "id": 10,
+      "novelty": 3,
+      "usefulness": 4,
+      "feasibility": 3,
+      "verdict": "kill",
+      "reason": "duplicate of #15",
+      "file": "json.lua",
+      "grounding": "The encoder supports strings and nested tables. Layer identification and replay are unverified."
+    },
+    {
+      "id": 11,
+      "novelty": 2,
+      "usefulness": 3,
+      "feasibility": 3,
+      "verdict": "kill",
+      "reason": "duplicate of #15",
+      "file": "json.lua",
+      "grounding": "Arrays use one-based indices and null maps to nil. Layered lookup and null overrides are unverified."
+    },
+    {
+      "id": 12,
+      "novelty": 4,
+      "usefulness": 4,
+      "feasibility": 2,
+      "verdict": "kill",
+      "reason": "duplicate of #16",
+      "file": "json.lua",
+      "grounding": "Recursive parsers return values and positions. Independent snapshots and automatic change detection are unverified."
+    },
+    {
+      "id": 13,
+      "novelty": 2,
+      "usefulness": 3,
+      "feasibility": 3,
+      "verdict": "kill",
+      "reason": "duplicate of #15",
+      "file": "json.lua",
+      "grounding": "json.decode rejects trailing data and parse_object overwrites repeated keys. Journal storage and replay are unverified."
+    },
+    {
+      "id": 14,
+      "novelty": 4,
+      "usefulness": 4,
+      "feasibility": 2,
+      "verdict": "kill",
+      "reason": "A separate event writer expands the parser substantially for a narrow editing goal.",
+      "file": "json.lua",
+      "grounding": "parse_number slices source tokens and collection parsers build tables. Event streaming and duplicate rejection are unverified."
+    },
+    {
+      "id": 15,
+      "novelty": 3,
+      "usefulness": 4,
+      "feasibility": 3,
+      "verdict": "kill",
+      "reason": "Conditional replay adds a persistent journal format, conflict rules and compaction work.",
+      "file": "json.lua",
+      "grounding": "Nested tables can hold edit records, but null decodes to nil. Conditional replay and missing-value detection are unverified."
+    },
+    {
+      "id": 19,
+      "novelty": 3,
+      "usefulness": 4,
+      "feasibility": 3,
+      "verdict": "kill",
+      "reason": "Flattening and rebuilding every path adds collision risks and unnecessary reconstruction.",
+      "file": "json.lua",
+      "grounding": "Separate parsers distinguish collections and literals. Typed path storage and reconstruction are unverified."
+    },
+    {
+      "id": 21,
+      "novelty": 4,
+      "usefulness": 2,
+      "feasibility": 4,
+      "verdict": "kill",
+      "reason": "Validated token permutations preserve IDs but cannot handle ordinary scalar updates alone.",
+      "file": "json.lua",
+      "grounding": "parse_number extracts text before tonumber and encode_number uses 14 significant digits. Token permutation is unverified."
+    },
+    {
+      "id": 22,
+      "novelty": 3,
+      "usefulness": 2,
+      "feasibility": 3,
+      "verdict": "kill",
+      "reason": "duplicate of #1",
+      "file": "json.lua",
+      "grounding": "Number parsing exposes token boundaries. Unit conversion, remainder preservation and exact arithmetic are unverified."
+    },
+    {
+      "id": 24,
+      "novelty": 3,
+      "usefulness": 4,
+      "feasibility": 3,
+      "verdict": "kill",
+      "reason": "duplicate of #19",
+      "file": "json.lua",
+      "grounding": "Parser dispatch distinguishes JSON kinds and number encoding uses 14 significant digits. Typed path reconstruction is unverified."
+    }
+  ]
+}

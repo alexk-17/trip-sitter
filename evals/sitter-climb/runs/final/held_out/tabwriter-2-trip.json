@@ -1,0 +1,125 @@
+{
+  "path": "coding-v2/results/ideas/tabwriter-2-trip.json",
+  "prompt": "8bf5f2a79c3267deda8e78e68004aaabeda92d1b51974685bb7796a18f5b47ca",
+  "calls": [
+    {
+      "access": "read",
+      "usage": {
+        "input_tokens": 72365,
+        "cached_input_tokens": 60840,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 1654,
+        "reasoning_output_tokens": 299
+      },
+      "seconds": 45.0,
+      "limit_seconds": 300
+    }
+  ],
+  "model": "gpt-6.3-astra",
+  "effort": "high",
+  "saved": [
+    4,
+    3,
+    5
+  ],
+  "ids": [
+    4,
+    3
+  ],
+  "ideas": [
+    {
+      "title": "Add optional middle truncation",
+      "pitch": "Add a chainable middle_truncate(n) setting and --middle N. Cap nonfinal fields in cell_widths and render matching previews in flush. Reserve two columns for '..', giving an odd spare column to the prefix. Pad gaps at wide characters and preserve ANSI formatting across cuts. Pipe three rows with first fields A, 100 x characters and B through --middle 8. Expect 'xxx..xxx' and every second field at column 11. Expect 'ab .. yz' for 'ab界middle界yz'. Without the option, require byte-identical output."
+    },
+    {
+      "title": "Move oversized fields into a numbered legend",
+      "pitch": "Add a chainable footnotes(n) setting and --footnote N. In flush, reserve the full cap for overflowing nonfinal fields and substitute numbered markers. Skip markers matching literal cells. Use a shared '*' marker with row and column labels if numbers run out. Write original bytes in a legend after all buffered rows, before reset. Pipe rows with first fields '[1]', 100 x characters and B through --footnote 8. Expect '[2]' for the outlier, all second fields at column 11 and the complete value below the table. Keep default output unchanged."
+    }
+  ],
+  "decisions": [
+    {
+      "id": 4,
+      "novelty": 3,
+      "usefulness": 5,
+      "feasibility": 4,
+      "verdict": "keeper",
+      "reason": "Keeps both recognizable ends visible within a predictable width.",
+      "file": "src/lib.rs",
+      "grounding": "cell_widths computes block widths. flush writes original bytes. Unicode measurement and ANSI escape ranges exist. Cropping is unverified.",
+      "plain_title": "Add optional middle truncation",
+      "plain_summary": "Add a chainable middle_truncate(n) setting and --middle N. Cap nonfinal fields in cell_widths and render matching previews in flush. Reserve two columns for '..', giving an odd spare column to the prefix. Pad gaps at wide characters and preserve ANSI formatting across cuts. Pipe three rows with first fields A, 100 x characters and B through --middle 8. Expect 'xxx..xxx' and every second field at column 11. Expect 'ab .. yz' for 'ab界middle界yz'. Without the option, require byte-identical output."
+    },
+    {
+      "id": 3,
+      "novelty": 4,
+      "usefulness": 5,
+      "feasibility": 3,
+      "verdict": "keeper",
+      "reason": "Preserves complete values while keeping the aligned table compact.",
+      "file": "src/lib.rs",
+      "grounding": "Cell stores byte offsets and sizes. flush retains buffered rows until reset. Numbered references and legends are unverified.",
+      "plain_title": "Move oversized fields into a numbered legend",
+      "plain_summary": "Add a chainable footnotes(n) setting and --footnote N. In flush, reserve the full cap for overflowing nonfinal fields and substitute numbered markers. Skip markers matching literal cells. Use a shared '*' marker with row and column labels if numbers run out. Write original bytes in a legend after all buffered rows, before reset. Pipe rows with first fields '[1]', 100 x characters and B through --footnote 8. Expect '[2]' for the outlier, all second fields at column 11 and the complete value below the table. Keep default output unchanged."
+    },
+    {
+      "id": 7,
+      "novelty": 5,
+      "usefulness": 3,
+      "feasibility": 2,
+      "verdict": "wildcard",
+      "reason": "Neighbor comparisons can reveal buried differences, but one window can hide a second distinction.",
+      "file": "src/lib.rs",
+      "grounding": "cell_widths traverses contiguous rows with access to buffered cells. Difference selection and formatting-safe windows are unverified."
+    },
+    {
+      "id": 1,
+      "novelty": 4,
+      "usefulness": 5,
+      "feasibility": 3,
+      "verdict": "kill",
+      "reason": "duplicate of #3",
+      "file": "src/lib.rs",
+      "grounding": "Buffered field bytes survive until reset. Footnotes and fixed-width reference slots are unverified."
+    },
+    {
+      "id": 2,
+      "novelty": 2,
+      "usefulness": 4,
+      "feasibility": 4,
+      "verdict": "kill",
+      "reason": "duplicate of #4",
+      "file": "src/lib.rs",
+      "grounding": "Unicode width counting and ANSI escape detection exist. Suffix cropping and formatting restoration are unverified."
+    },
+    {
+      "id": 5,
+      "novelty": 3,
+      "usefulness": 4,
+      "feasibility": 3,
+      "verdict": "kill",
+      "reason": "duplicate of #4",
+      "file": "src/lib.rs",
+      "grounding": "Cell separates display width from byte size. Counted truncation and variable-width omission markers are unverified."
+    },
+    {
+      "id": 6,
+      "novelty": 4,
+      "usefulness": 5,
+      "feasibility": 3,
+      "verdict": "kill",
+      "reason": "duplicate of #3",
+      "file": "src/lib.rs",
+      "grounding": "flush processes buffered rows before reset. Legend emission and placement are unverified."
+    },
+    {
+      "id": 8,
+      "novelty": 4,
+      "usefulness": 3,
+      "feasibility": 4,
+      "verdict": "kill",
+      "reason": "Appending every original leaves unbounded row lengths and ambiguous matches between identical previews.",
+      "file": "src/lib.rs",
+      "grounding": "flush writes the final field without padding or width allocation. Row-end overflow attachments are unverified."
+    }
+  ]
+}

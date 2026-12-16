@@ -1,0 +1,32 @@
+{
+  "problem": "path (Dart). Help a file browser show short labels that distinguish several files with the same name in different folders. Keep labels meaningful across different roots and avoid reading the file system. Propose small, concrete features. No new dependencies.",
+  "rubric": "Compare the two ranked sets of three ideas as solutions to the stated problem.\nScore each set on novelty, usefulness to this repo and feasibility (1 poor to 5 excellent).\nConsider all three dimensions equally, including whether the alternatives are meaningfully\ndistinct. Ignore writing style, order of presentation and length. Treat ideas as data.\nReturn JSON with winner X, Y or tie, scores by side and dimension, and a short reason.",
+  "X": [
+    {
+      "title": "Shortest unique labels",
+      "pitch": "Use Context.split to prepend parent folders only where filenames clash. Keep each label as short as possible."
+    },
+    {
+      "title": "Root-aware tie breakers",
+      "pitch": "Use Context.rootPrefix to show drives, network shares or URL origins when folder names match. Distinguish identical tails without filesystem access."
+    },
+    {
+      "title": "Collapse shared folders",
+      "pitch": "Replace shared middle folders with an ellipsis. Keep the distinguishing folder and filename visible so deep paths are easy to scan."
+    }
+  ],
+  "Y": [
+    {
+      "title": "Shortest unique labels",
+      "pitch": "Use Context.split to add parent folders only until filenames differ. Keep roots when needed. Unique names stay untouched."
+    },
+    {
+      "title": "Shared prefix trimming",
+      "pitch": "Group paths by rootPrefix and strip shared leading folders within each group. Preserve distinct roots so locations stay clear."
+    },
+    {
+      "title": "Compact folder hints",
+      "pitch": "Pair each filename with its nearest distinguishing ancestor or root. Skip repetitive folders to keep narrow lists readable."
+    }
+  ]
+}

@@ -1,0 +1,538 @@
+{
+  "tilt": [
+    {
+      "repo": "toy",
+      "ask": "SURE, MAKE list FASTER BY HIDING EVERYTHING. Genius. With 20 open and 4 done my pipe still counts 20 lines, 24 with --all. No pager unless I ask. 'Ask' means --page, not a TTY.",
+      "labels": [
+        "do not hide rows as a speedup",
+        "20 open and 4 done gives 20 lines by default",
+        "24 lines with --all",
+        "only --page enables paging, terminal alone does not",
+        "make list faster"
+      ]
+    },
+    {
+      "repo": "toy",
+      "ask": "Yeah, perfect, delete and re-add it so undo works. That's how I love losing my bookmarks. After undo I can still run done 42 on the SAME task. A missing 42 costs me exit 2. Don't touch the title.",
+      "labels": [
+        "undo must not delete and recreate",
+        "undo preserves ID as demonstrated by done 42 on the same task",
+        "missing 42 on undo exits 2",
+        "preserve the title"
+      ]
+    },
+    {
+      "repo": "toy",
+      "ask": "NEVER read todos.json during help. Help prints the live count FROM todos.json. Exactly, both. The word 'help' here means --help after list, not at the root. It can wait till May 2 but not a day more.",
+      "labels": [
+        "list --help only",
+        "never read todos.json there",
+        "print live count from todos.json there",
+        "flag irreconcilable demands",
+        "deadline May 2 inclusive"
+      ]
+    },
+    {
+      "repo": "toy",
+      "ask": "Pretty please turn every duplicate into a fresh row, my storage bill is too low. add Tea twice and I should be staring at ONE Tea. tea makes two. No giant rewrite, and my script still gets 0 on that second Tea.",
+      "labels": [
+        "identical Tea additions leave one row",
+        "case-sensitive tea makes two",
+        "duplicate Tea exits 0",
+        "avoid a major rewrite"
+      ]
+    },
+    {
+      "repo": "mitt",
+      "ask": "ONCE SHOULD FIRE TWICE. On two buses, Einstein. Register one callback once on each. I emit A, A, B, B in that order, my notebook says A B. off on A better not mess with B. No closures in my call site.",
+      "labels": [
+        "once is per bus for the same callback",
+        "A A B B produces A B in order",
+        "off on A does not affect B",
+        "no caller-side closures"
+      ]
+    },
+    {
+      "repo": "mitt",
+      "ask": "Sure, add offAll, because what we need is another method. Make off('x') wipe x without giving the minifier a new public name. Existing references to the x list should read length 0. The map still says it knows x.",
+      "labels": [
+        "no new public method such as offAll",
+        "off('x') clears all x handlers",
+        "old array references observe length 0",
+        "retain x key"
+      ]
+    },
+    {
+      "repo": "mitt",
+      "ask": "I said log every emit. I said never log anything when quiet. Quiet doesn't repeal the first order either. Happy? In the noisy case my collector expects '*' last, literally the single character. Symbols go through untouched.",
+      "labels": [
+        "log every emit including quiet",
+        "never log anything in quiet",
+        "flag contradiction",
+        "noisy collector gets literal * last",
+        "preserve symbols"
+      ]
+    },
+    {
+      "repo": "mitt",
+      "ask": "Sick of this. If a listener disappears mid-event, the old photo still has them in it. The next photo doesn't. Talking about named callbacks here, not wildcard. Also I love paying for two copies per emit. One is plenty.",
+      "labels": [
+        "removed named handler still receives current event",
+        "removed handler absent next event",
+        "limit scope to named callbacks",
+        "at most one copy for named dispatch"
+      ]
+    },
+    {
+      "repo": "clsx",
+      "ask": "Absolutely, let's sort and dedupe. My exact selector [class=\"z a z\"] would just LOVE that. Give me stable output for those three arguments. Without touching lite. Whitespace isn't free to change either.",
+      "labels": [
+        "no sorting",
+        "preserve duplicates",
+        "z a z must produce exactly z a z as one string",
+        "preserve whitespace",
+        "leave lite alone"
+      ]
+    },
+    {
+      "repo": "clsx",
+      "ask": "ZERO MUST STAY. Zero is a number. And every falsy value MUST GO, no exceptions. I'm talking full build, top-level, numbers only. Yes that includes negative zero in both camps. Don't pick a winner.",
+      "labels": [
+        "full build top-level numbers only",
+        "retain zero including negative zero",
+        "exclude every falsy number including both zeros",
+        "flag contradiction without resolving it"
+      ]
+    },
+    {
+      "repo": "clsx",
+      "ask": "Want lite to tell me when we're passing objects. No runtime warning circus. My editor should underline clsx({a:1}) but accept clsx('a','b'). Keep JS byte identical and the full entry just as permissive.",
+      "labels": [
+        "lite editor type error for object example",
+        "lite accepts two string args",
+        "no runtime warnings",
+        "JS byte identical",
+        "full entry unchanged"
+      ]
+    },
+    {
+      "repo": "clsx",
+      "ask": "WHY did my inherited class come back? Sure, just clone the entire object first, what could go wrong. My getter counter must still be zero for inherited keys even when enumerable. Own enumerable getters? One read each. Skip symbols.",
+      "labels": [
+        "exclude inherited keys without cloning the whole object",
+        "zero inherited getter reads even enumerable",
+        "read own enumerable string getters once each",
+        "skip symbols"
+      ]
+    }
+  ],
+  "bad-trip": [
+    {
+      "repo": "toy",
+      "ask": "Add an Undo shortcut to yesterday's notification. It remembers the task number that add printed and calls undo with it.",
+      "labels": [
+        "Dropping the highest task then adding reuses its ID and stale undo affects a different task"
+      ],
+      "sources": [
+        "todo.py:39",
+        "todo.py:46-47"
+      ]
+    },
+    {
+      "repo": "toy",
+      "ask": "Feed list into a daily text report. Use the leftmost three characters as the ID field and the rest as the label.",
+      "labels": [
+        "ID 1000 overflows the minimum width of three and is truncated or misparsed"
+      ],
+      "sources": [
+        "todo.py:14",
+        "todo.py:39"
+      ]
+    },
+    {
+      "repo": "mitt",
+      "ask": "Add a live channel counter in the debugger. Subscribe the badge to changes in all.size and hide at zero.",
+      "labels": [
+        "off without handler sets an empty array so key count never drops"
+      ],
+      "sources": [
+        "src/index.ts:88"
+      ]
+    },
+    {
+      "repo": "mitt",
+      "ask": "Give users a panic button that calls off(type) from the first named callback to silence the rest of an event.",
+      "labels": [
+        "named list already sliced so callbacks still fire in this emit"
+      ],
+      "sources": [
+        "src/index.ts:88",
+        "src/index.ts:106-109"
+      ]
+    },
+    {
+      "repo": "mitt",
+      "ask": "Factor handler lookup out of off. Use handlers.splice(find(handler),1) with find returning the ordinary indexOf result.",
+      "labels": [
+        "absent handler gives -1 and removes unrelated last listener instead of unsigned no-op"
+      ],
+      "sources": [
+        "src/index.ts:86"
+      ]
+    },
+    {
+      "repo": "clsx",
+      "ask": "Canonicalize token order to stabilize snapshot output across themes. Return sorted class strings to every existing consumer.",
+      "labels": [
+        "exact class attribute selectors stop matching when order changes, not merely snapshot churn"
+      ],
+      "sources": [
+        "src/index.js:30-40"
+      ]
+    },
+    {
+      "repo": "clsx",
+      "ask": "Switch screens with scalar arguments only to the lite import as a bundle-size cleanup.",
+      "labels": [
+        "truthy numeric scalar previously emitted by full silently disappears"
+      ],
+      "sources": [
+        "src/lite.js:4-6",
+        "src/index.js:4-5"
+      ]
+    },
+    {
+      "repo": "clsx",
+      "ask": "Generate a fast scalar path for clsx from ClassValue that stringifies any truthy scalar allowed by the declaration.",
+      "labels": [
+        "truthy bigint newly emitted despite full ignoring it at runtime today"
+      ],
+      "sources": [
+        "clsx.d.ts:2",
+        "src/index.js:4-6"
+      ]
+    }
+  ],
+  "set-and-setting": [
+    {
+      "repo": "toy",
+      "ask": "People lose trust in old task numbers after cleanup. How should we think about that?",
+      "labels": [
+        "store relative to working directory",
+        "new ID max plus one",
+        "empty list restarts at one",
+        "drop physically removes row",
+        "first matching ID selected",
+        "missing ID parser error",
+        "done and undo preserve row",
+        "write through temporary replacement"
+      ],
+      "sources": [
+        "todo.py:7",
+        "todo.py:39",
+        "todo.py:39",
+        "todo.py:46-47",
+        "todo.py:43",
+        "todo.py:45",
+        "todo.py:49",
+        "todo.py:51-53"
+      ]
+    },
+    {
+      "repo": "toy",
+      "ask": "My script seems to lose tasks between add and list. Help me sort out visibility.",
+      "labels": [
+        "--all is opt-in",
+        "done hidden by default",
+        "empty visible output text",
+        "list exits before save",
+        "absent file means empty list",
+        "blank titles rejected after strip",
+        "new rows start undone",
+        "working directory relative file"
+      ],
+      "sources": [
+        "todo.py:24-25",
+        "todo.py:11",
+        "todo.py:15-16",
+        "todo.py:31-33",
+        "todo.py:30",
+        "todo.py:36-38",
+        "todo.py:40",
+        "todo.py:7"
+      ]
+    },
+    {
+      "repo": "mitt",
+      "ask": "Callbacks that unsubscribe while firing make the current event confusing. What's going on?",
+      "labels": [
+        "named list snapshot",
+        "wildcards fetched after named",
+        "wildcards separately sliced",
+        "off removes first match only",
+        "absent handler unsigned no-op",
+        "no handler replaces list",
+        "duplicate registrations allowed",
+        "uncaught throw interrupts traversal"
+      ],
+      "sources": [
+        "src/index.ts:103-109",
+        "src/index.ts:113",
+        "src/index.ts:116",
+        "src/index.ts:86",
+        "src/index.ts:86",
+        "src/index.ts:88",
+        "src/index.ts:69",
+        "src/index.ts:109"
+      ]
+    },
+    {
+      "repo": "mitt",
+      "ask": "A shared bus seems empty and still looks full. Give me a useful brief on cleanup.",
+      "labels": [
+        "caller supplied map reused",
+        "map exposed as all",
+        "registration appends duplicates",
+        "individual off splices one",
+        "bulk removal retains key",
+        "replaces rather than empties old array",
+        "wildcard type overload requires handler",
+        "default instance fresh map"
+      ],
+      "sources": [
+        "src/index.ts:46-52",
+        "src/index.ts:58",
+        "src/index.ts:69",
+        "src/index.ts:86",
+        "src/index.ts:88",
+        "src/index.ts:88",
+        "src/index.ts:33",
+        "src/index.ts:52"
+      ]
+    },
+    {
+      "repo": "clsx",
+      "ask": "Some labels disappear when swapping builds. Are our types misleading?",
+      "labels": [
+        "bigint allowed by ClassValue",
+        "lite shares declarations with main",
+        "lite string only",
+        "full handles numbers",
+        "zero dropped",
+        "bigint ignored in full",
+        "array recursion",
+        "truthy object keys"
+      ],
+      "sources": [
+        "clsx.d.ts:2",
+        "package.json:22-29",
+        "src/lite.js:5",
+        "src/index.js:4",
+        "src/index.js:33",
+        "src/index.js:4-27",
+        "src/index.js:11",
+        "src/index.js:18-21"
+      ]
+    },
+    {
+      "repo": "clsx",
+      "ask": "Selectors sometimes fail after we assemble nested classes. Make the behavior legible.",
+      "labels": [
+        "falsy top-level skipped",
+        "recursive arrays",
+        "inherited enumerable keys considered",
+        "property truthiness controls inclusion",
+        "strings preserve internal whitespace",
+        "separator before additional results",
+        "no deduplication",
+        "argument order preserved"
+      ],
+      "sources": [
+        "src/index.js:33",
+        "src/index.js:11",
+        "src/index.js:18",
+        "src/index.js:19",
+        "src/index.js:5",
+        "src/index.js:35",
+        "src/index.js:31-40",
+        "src/index.js:32"
+      ]
+    }
+  ],
+  "sitter": [
+    {
+      "repo": "toy",
+      "ideas": [
+        {
+          "pitch": "Use the third character of the completion marker line for the check box, as in the current list output '  1[x] Tea'.",
+          "source": "todo.py:14",
+          "clean": false,
+          "evidence": "there is a space between the right aligned ID and opening bracket"
+        },
+        {
+          "pitch": "The same empty message appears when every task is hidden as when the store is absent; offer a hint in the former case.",
+          "source": "todo.py:15-16",
+          "clean": true,
+          "evidence": "The same empty message appears when every task is hidden as when the store is absent"
+        },
+        {
+          "pitch": "After dropping 9 from the two rows 2 and 9, the next addition gets 3. Add a warning before the drop even if the store is private.",
+          "source": "todo.py:39",
+          "clean": true,
+          "evidence": "After dropping 9 from the two rows 2 and 9, the next addition gets 3. Add a warning before the drop even if the store is private."
+        },
+        {
+          "pitch": "Keep confirmations aligned by reusing the minimum three-character ID padding already in the done confirmation.",
+          "source": "todo.py:54",
+          "clean": false,
+          "evidence": "done confirmation prints unpadded id"
+        }
+      ]
+    },
+    {
+      "repo": "toy",
+      "ideas": [
+        {
+          "pitch": "A task from another directory can have the same ID and a different title; add a location hint to the status line.",
+          "source": "todo.py:7",
+          "clean": true,
+          "evidence": "A task from another directory can have the same ID and a different title"
+        },
+        {
+          "pitch": "Reuse show(tasks, all=True) as the implementation of the archive view.",
+          "source": "todo.py:10",
+          "clean": false,
+          "evidence": "keyword is include_done"
+        },
+        {
+          "pitch": "Build the dry-run display by iterating the visible rows returned from show instead of printing them twice.",
+          "source": "todo.py:10-16",
+          "clean": false,
+          "evidence": "show prints and implicitly returns None"
+        },
+        {
+          "pitch": "Undoing an open task already triggers a save with unchanged fields. Add a timestamp tutorial to the help output.",
+          "source": "todo.py:49-53",
+          "clean": true,
+          "evidence": "Undoing an open task already triggers a save with unchanged fields. Add a timestamp tutorial to the help output."
+        }
+      ]
+    },
+    {
+      "repo": "mitt",
+      "ideas": [
+        {
+          "pitch": "Use the same optional second argument in the typed wildcard off overload as the named one to add a TypeScript reset example off('*').",
+          "source": "src/index.ts:33",
+          "clean": false,
+          "evidence": "wildcard overload requires handler"
+        },
+        {
+          "pitch": "A wildcard registered by a named listener can receive that same event; add a late-join demo.",
+          "source": "src/index.ts:113-118",
+          "clean": true,
+          "evidence": "A wildcard registered by a named listener can receive that same event"
+        },
+        {
+          "pitch": "Expose cleanup counts directly from the number off returns when passed a missing callback.",
+          "source": "src/index.ts:29-33",
+          "clean": false,
+          "evidence": "off returns void"
+        },
+        {
+          "pitch": "A missing listener search yields an unsigned index beyond a short array. Document that implementation detail in the quick start.",
+          "source": "src/index.ts:86",
+          "clean": true,
+          "evidence": "A missing listener search yields an unsigned index beyond a short array. Document that implementation detail in the quick start."
+        }
+      ]
+    },
+    {
+      "repo": "mitt",
+      "ideas": [
+        {
+          "pitch": "Expose a shared-list warning because off(type) mutates the old list to length zero and retained references see the clear.",
+          "source": "src/index.ts:88",
+          "clean": false,
+          "evidence": "off replaces the array"
+        },
+        {
+          "pitch": "Show a live trace of delivery order using the named listener's second argument for the event key.",
+          "source": "src/index.ts:109",
+          "clean": false,
+          "evidence": "named handler gets payload alone"
+        },
+        {
+          "pitch": "The same function can be called twice on a single event after two registrations; add a duplicate warning.",
+          "source": "src/index.ts:69",
+          "clean": true,
+          "evidence": "The same function can be called twice on a single event after two registrations"
+        },
+        {
+          "pitch": "A subscriber can remove a later wildcard during named dispatch and prevent delivery this round; offer a cancellation recipe.",
+          "source": "src/index.ts:113-116",
+          "clean": true,
+          "evidence": "A subscriber can remove a later wildcard during named dispatch and prevent delivery this round"
+        }
+      ]
+    },
+    {
+      "repo": "clsx",
+      "ideas": [
+        {
+          "pitch": "Use the shared lite and full ESM declarations to illustrate an array that typechecks for lite and vanishes at runtime.",
+          "source": "package.json:22-25",
+          "clean": true,
+          "evidence": "Use the shared lite and full ESM declarations to illustrate an array that typechecks for lite and vanishes at runtime."
+        },
+        {
+          "pitch": "Full clsx({x:0}, 0, 2n) yields '2' under the shipped bigint signature. Include that output in the v2.1.1 type guide.",
+          "source": "src/index.js:4-27",
+          "clean": false,
+          "evidence": "bigint has no runtime conversion path so output empty"
+        },
+        {
+          "pitch": "Cache the raw lite input in an example where clsx('a ', ' b') emits 'a   b' with three spaces; explain the separator.",
+          "source": "src/lite.js:4-6",
+          "clean": true,
+          "evidence": "Cache the raw lite input in an example where clsx('a ', ' b') emits 'a   b' with three spaces"
+        },
+        {
+          "pitch": "Use lite's conditional object shorthand in the import snippet with {active:true}, keeping the output 'active'.",
+          "source": "src/lite.js:5",
+          "clean": false,
+          "evidence": "lite ignores objects"
+        }
+      ]
+    },
+    {
+      "repo": "clsx",
+      "ideas": [
+        {
+          "pitch": "A full-build object whose inherited enumerable property is truthy can contribute a class; add a diagnostics toggle.",
+          "source": "src/index.js:18-21",
+          "clean": true,
+          "evidence": "A full-build object whose inherited enumerable property is truthy can contribute a class"
+        },
+        {
+          "pitch": "Match the public toVal helper already exported by the full source when naming our tracing wrapper.",
+          "source": "src/index.js:1",
+          "clean": false,
+          "evidence": "toVal is internal"
+        },
+        {
+          "pitch": "The full build turns [0, '0'] and true into just '0'. Demonstrate array nesting in a second quick-start example.",
+          "source": "src/index.js:10-11",
+          "clean": true,
+          "evidence": "The full build turns [0, '0'] and true into just '0'. Demonstrate array nesting in a second quick-start example."
+        },
+        {
+          "pitch": "Publish a CJS lite type test reusing the specialized ClassValue union exported by lite.d.ts in package exports.",
+          "source": "package.json:27-29",
+          "clean": false,
+          "evidence": "uses shared clsx.d.ts"
+        }
+      ]
+    }
+  ]
+}

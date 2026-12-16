@@ -1,0 +1,35 @@
+{
+  "project": "swift-argument-parser",
+  "block": 2,
+  "arm": "final",
+  "calls": [
+    {
+      "access": "read",
+      "usage": {
+        "input_tokens": 87329,
+        "cached_input_tokens": 76822,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 1176,
+        "reasoning_output_tokens": 24
+      },
+      "seconds": 40.22
+    }
+  ],
+  "model": "gpt-6.3-astra",
+  "effort": "high",
+  "ideas": [
+    {
+      "title": "Warn once, keep parsing",
+      "pitch": "Mark --old as a deprecated alias of --new. Warn once on stderr after successful parsing. Preserve --old= and ignore lookalikes after --."
+    },
+    {
+      "title": "Teach the new spelling",
+      "pitch": "Hide deprecated aliases from help and shell completions while keeping both names on the same option. Existing scripts keep their value semantics."
+    },
+    {
+      "title": "Let scripts audit themselves",
+      "pitch": "Add an opt-in parse callback reporting matched deprecated names and replacements. CI can flag stale usage without scanning positional values or touching stdout."
+    }
+  ],
+  "seconds": 40.23
+}

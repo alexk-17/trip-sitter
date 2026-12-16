@@ -1,0 +1,252 @@
+{
+  "path": "coding-v2/results/failures/mitt-5-trip-1.json",
+  "prompt": "a29985a0406a0f09803e8c18ecad92d61293d19e85a69b5b3473b2347a022bc8",
+  "calls": [
+    {
+      "access": "read",
+      "usage": {
+        "input_tokens": 60324,
+        "cached_input_tokens": 42603,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 3254,
+        "reasoning_output_tokens": 652
+      },
+      "seconds": 89.4,
+      "limit_seconds": 300
+    }
+  ],
+  "model": "gpt-6.3-astra",
+  "effort": "high",
+  "saved": [
+    3,
+    17,
+    1
+  ],
+  "ids": [
+    18,
+    17,
+    6
+  ],
+  "ideas": [
+    {
+      "title": "Add subscriptions that stop immediately on cleanup",
+      "pitch": "Add an opt-in subscription helper that registers a fresh callable through on. Cleanup clears its callback reference before removing it through off. Preserve ordinary dispatch behavior and both wildcard arguments. Test two consumers where the first releases the second during emit. Expect no second call, harmless repeated cleanup and baseline handler counts."
+    },
+    {
+      "title": "Roll back subscriptions when setup fails",
+      "pitch": "Add a mount helper that records each successful on registration using a distinct handler reference. Run matching off calls in reverse order on setup failure, then rethrow. Return the same idempotent cleanup on success. Throw after two registrations and expect both counts back at baseline. Repeat successful mounts and double cleanup while another consumer receives each event once."
+    },
+    {
+      "title": "Synchronize a consumer's subscription list",
+      "pitch": "Add a typed sync helper that matches previous and requested bindings by event, callback and occurrence. Retain matches and use on and off with distinct references for additions and removals. An empty list releases the owner's records. Test two identical symbol-keyed bindings, then one, then none. Expect 2, 1 and 0 deliveries for that owner while another receives one throughout."
+    }
+  ],
+  "decisions": [
+    {
+      "id": 18,
+      "novelty": 4,
+      "usefulness": 5,
+      "feasibility": 5,
+      "verdict": "keeper",
+      "reason": "Disabling delivery before removal protects components even during an active dispatch.",
+      "file": "src/index.ts",
+      "grounding": "emit copies each handler list before invocation. Receiver deactivation is unverified.",
+      "plain_title": "Add subscriptions that stop immediately on cleanup",
+      "plain_summary": "Add an opt-in subscription helper that registers a fresh callable through on. Cleanup clears its callback reference before removing it through off. Preserve ordinary dispatch behavior and both wildcard arguments. Test two consumers where the first releases the second during emit. Expect no second call, harmless repeated cleanup and baseline handler counts."
+    },
+    {
+      "id": 17,
+      "novelty": 3,
+      "usefulness": 5,
+      "feasibility": 5,
+      "verdict": "keeper",
+      "reason": "Automatic rollback closes the cleanup gap when component setup fails halfway through.",
+      "file": "src/index.ts",
+      "grounding": "on appends handlers and off removes one matching reference. Setup rollback is unverified.",
+      "plain_title": "Roll back subscriptions when setup fails",
+      "plain_summary": "Add a mount helper that records each successful on registration using a distinct handler reference. Run matching off calls in reverse order on setup failure, then rethrow. Return the same idempotent cleanup on success. Throw after two registrations and expect both counts back at baseline. Repeat successful mounts and double cleanup while another consumer receives each event once."
+    },
+    {
+      "id": 6,
+      "novelty": 3,
+      "usefulness": 4,
+      "feasibility": 3,
+      "verdict": "keeper",
+      "reason": "Reconciling an owner's complete binding list prevents subscriptions accumulating across updates.",
+      "file": "test/index_test.ts",
+      "grounding": "Tests require duplicate registrations, first-match removal and symbol keys. Owner-specific reconciliation is unverified.",
+      "plain_title": "Synchronize a consumer's subscription list",
+      "plain_summary": "Add a typed sync helper that matches previous and requested bindings by event, callback and occurrence. Retain matches and use on and off with distinct references for additions and removals. An empty list releases the owner's records. Test two identical symbol-keyed bindings, then one, then none. Expect 2, 1 and 0 deliveries for that owner while another receives one throughout."
+    },
+    {
+      "id": 8,
+      "novelty": 4,
+      "usefulness": 4,
+      "feasibility": 4,
+      "verdict": "wildcard",
+      "reason": "A private emitter isolates cleanup cleanly, at the cost of forwarding every event after ordinary handlers.",
+      "file": "src/index.ts",
+      "grounding": "Fresh emitters allocate separate maps and wildcards receive type and payload after specific handlers. Fork closure is unverified."
+    },
+    {
+      "id": 3,
+      "novelty": 2,
+      "usefulness": 5,
+      "feasibility": 5,
+      "verdict": "kill",
+      "reason": "Exact removal solves shared callbacks but leaves already-copied callbacks callable during dispatch.",
+      "file": "src/index.ts",
+      "grounding": "off uses reference identity and emit snapshots handlers. Returned cleanup functions are unverified."
+    },
+    {
+      "id": 1,
+      "novelty": 2,
+      "usefulness": 5,
+      "feasibility": 4,
+      "verdict": "kill",
+      "reason": "duplicate of #3",
+      "file": "src/index.ts",
+      "grounding": "Selective removal uses function identity. Signal cancellation and late registration checks are unverified."
+    },
+    {
+      "id": 5,
+      "novelty": 1,
+      "usefulness": 4,
+      "feasibility": 3,
+      "verdict": "kill",
+      "reason": "duplicate of #3",
+      "file": "src/index.ts",
+      "grounding": "on accepts two arguments and off searches for the supplied function. Signal overloads and original-handler compatibility are unverified."
+    },
+    {
+      "id": 7,
+      "novelty": 1,
+      "usefulness": 4,
+      "feasibility": 4,
+      "verdict": "kill",
+      "reason": "duplicate of #3",
+      "file": "src/index.ts",
+      "grounding": "Distinct handler references support selective removal. Signal-driven cleanup is unverified."
+    },
+    {
+      "id": 2,
+      "novelty": 4,
+      "usefulness": 4,
+      "feasibility": 4,
+      "verdict": "kill",
+      "reason": "duplicate of #6",
+      "file": "src/index.ts",
+      "grounding": "Handler arrays permit selective replacement through off and on. Owner slots and stale cleanup protection are unverified."
+    },
+    {
+      "id": 4,
+      "novelty": 3,
+      "usefulness": 4,
+      "feasibility": 3,
+      "verdict": "kill",
+      "reason": "duplicate of #6",
+      "file": "src/index.ts",
+      "grounding": "Event keys support symbols and handlers are typed. Ownership checklists and replacement are unverified."
+    },
+    {
+      "id": 9,
+      "novelty": 3,
+      "usefulness": 3,
+      "feasibility": 3,
+      "verdict": "kill",
+      "reason": "Receiver identity cannot distinguish two mounts sharing the same target.",
+      "file": "src/index.ts",
+      "grounding": "The public map exposes handler arrays. Receiver metadata and target-based removal are unverified."
+    },
+    {
+      "id": 10,
+      "novelty": 3,
+      "usefulness": 2,
+      "feasibility": 4,
+      "verdict": "kill",
+      "reason": "A delayed renewal can disconnect a consumer that is still mounted.",
+      "file": "src/index.ts",
+      "grounding": "off supports selective removal. Timers, renewal and expiry behavior are unverified."
+    },
+    {
+      "id": 11,
+      "novelty": 4,
+      "usefulness": 4,
+      "feasibility": 2,
+      "verdict": "kill",
+      "reason": "Parallel ownership marks can drift when callers reorder the public handler arrays.",
+      "file": "src/index.ts",
+      "grounding": "all exposes mutable arrays and accepts a caller-supplied map. Ownership synchronization is unverified."
+    },
+    {
+      "id": 15,
+      "novelty": 2,
+      "usefulness": 4,
+      "feasibility": 2,
+      "verdict": "kill",
+      "reason": "duplicate of #11",
+      "file": "src/index.ts",
+      "grounding": "off splices handler arrays, shifting subsequent positions. Stable slot tokens are unverified."
+    },
+    {
+      "id": 12,
+      "novelty": 3,
+      "usefulness": 3,
+      "feasibility": 3,
+      "verdict": "kill",
+      "reason": "Shared claims collapse deliveries that independent consumers may each need.",
+      "file": "test/index_test.ts",
+      "grounding": "Tests require ordinary duplicate registrations to remain separate. Shared claims and withdrawal counts are unverified."
+    },
+    {
+      "id": 14,
+      "novelty": 3,
+      "usefulness": 3,
+      "feasibility": 3,
+      "verdict": "kill",
+      "reason": "Queues and pending reads introduce another lifecycle that cleanup must terminate.",
+      "file": "src/index.ts",
+      "grounding": "emit invokes handlers synchronously. Async iteration, buffering and pending-read cancellation are unverified."
+    },
+    {
+      "id": 16,
+      "novelty": 4,
+      "usefulness": 4,
+      "feasibility": 2,
+      "verdict": "kill",
+      "reason": "Merging owner lists complicates every dispatch and risks changing snapshot semantics.",
+      "file": "src/index.ts",
+      "grounding": "emit snapshots event handlers and wildcard handlers separately. Sequence merging and map compatibility are unverified."
+    },
+    {
+      "id": 24,
+      "novelty": 3,
+      "usefulness": 4,
+      "feasibility": 3,
+      "verdict": "kill",
+      "reason": "Rebuilding a shared callback complicates withdrawal handles and interleaving with ordinary listeners.",
+      "file": "src/index.ts",
+      "grounding": "on appends callbacks and off removes by identity. Recomposition and stable withdrawal handles are unverified."
+    },
+    {
+      "id": 19,
+      "novelty": 3,
+      "usefulness": 3,
+      "feasibility": 4,
+      "verdict": "kill",
+      "reason": "duplicate of #24",
+      "file": "src/index.ts",
+      "grounding": "A handler can receive each event payload. Mounted-view tracking and automatic removal of an empty group are unverified."
+    },
+    {
+      "id": 22,
+      "novelty": 3,
+      "usefulness": 2,
+      "feasibility": 4,
+      "verdict": "kill",
+      "reason": "Accumulating events adds state and deadlines without improving subscription ownership.",
+      "file": "src/index.ts",
+      "grounding": "Handlers receive individual payloads. Reduction, deadlines and immediate disposal are unverified."
+    }
+  ]
+}

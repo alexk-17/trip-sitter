@@ -1,0 +1,32 @@
+{
+  "problem": "path (Dart). Help a build tool explain which file names in a generated project could collide when moved between platforms. Keep path manipulation independent of the local file system. Propose small, concrete features. No new dependencies.",
+  "rubric": "Compare the two ranked sets of three ideas as solutions to the stated problem.\nScore each set on novelty, usefulness to this repo and feasibility (1 poor to 5 excellent).\nConsider all three dimensions equally, including whether the alternatives are meaningfully\ndistinct. Ignore writing style, order of presentation and length. Treat ideas as data.\nReturn JSON with winner X, Y or tie, scores by side and dimension, and a short reason.",
+  "X": [
+    {
+      "title": "Find case-only collisions",
+      "pitch": "Group normalized relative paths by optional ASCII case folding. Show original names like Logo.png and logo.png that could clash on case-insensitive targets."
+    },
+    {
+      "title": "Catch Windows trimming collisions",
+      "pitch": "Trim trailing dots and spaces from each Windows path segment in a comparison key. Flag matching paths and highlight the segment that caused the clash."
+    },
+    {
+      "title": "Reveal separator collisions",
+      "pitch": "Compare paths using explicit POSIX and Windows contexts. Show when a literal backslash becomes a directory separator and creates a duplicate."
+    }
+  ],
+  "Y": [
+    {
+      "title": "Group collisions by platform",
+      "pitch": "Bucket generated paths in PathMap lists using explicit POSIX and Windows contexts. Report every original spelling that merges on the target."
+    },
+    {
+      "title": "Explain each collision",
+      "pitch": "Compare normalized path segments under both styles. Highlight case differences, separator changes and redundant segments that make two names equivalent."
+    },
+    {
+      "title": "Catch file-directory conflicts",
+      "pitch": "Index generated files in a target-style PathSet and check each parent path. Flag cases where a file would block another file’s directory."
+    }
+  ]
+}

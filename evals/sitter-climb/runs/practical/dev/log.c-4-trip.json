@@ -1,0 +1,202 @@
+{
+  "path": "coding-v2/results/ideas/log.c-4-trip.json",
+  "prompt": "867cbd74d170c1ff28dae4a7b9de016b3511df1991381cea1f5eca46e21ec406",
+  "calls": [
+    {
+      "access": "read",
+      "usage": {
+        "input_tokens": 42359,
+        "cached_input_tokens": 34111,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 2765,
+        "reasoning_output_tokens": 587
+      },
+      "seconds": 64.99,
+      "limit_seconds": 300
+    }
+  ],
+  "model": "gpt-6.3-astra",
+  "effort": "high",
+  "saved": [
+    13,
+    5,
+    1
+  ],
+  "ids": [
+    13,
+    9,
+    5
+  ],
+  "ideas": [
+    {
+      "title": "Summarize routine stderr traffic every 512 events",
+      "pitch": "Add an opt-in build flag inside log_log's stderr branch. Count TRACE, DEBUG and INFO in three unsigned counters. Print and reset their totals when their sum reaches 512. Give WARN and above a prominent ASCII prefix and print immediately without resetting counts. Register a normal-exit handler for leftovers. Interleave 10,000 INFO events with WARN, ERROR and FATAL. Expect 19 summaries of 512 and one of 272, every alert immediately visible and all events preserved for eligible callbacks. Compile existing calls unchanged."
+    },
+    {
+      "title": "Show the last three routine messages after each alert",
+      "pitch": "Add an opt-in stderr mode in log_log. Format routine messages immediately into three rotating 64-byte buffers, flatten newlines and mark truncation. Count overwritten entries. Print and flush WARN or higher first, then replay retained messages oldest first, report discards and clear the state. Drain leftovers at normal exit. Test 10,000 INFO events with consecutive WARNs after event 4, ERROR after 5,000 and FATAL after 9,997. Expect four immediate alerts, 12 replayed messages and 9,988 discards. The second WARN gets no stale context. Storage stays at 192 message bytes plus fixed bookkeeping. Existing calls and callback delivery remain unchanged."
+    },
+    {
+      "title": "Print every hundredth routine stderr message",
+      "pitch": "Add opt-in sampling inside log_log's stderr branch. Use one counter for position modulo 100 and another for unreported skips. Attach skips to each sample or immediate WARN, ERROR or FATAL. Clear only the skip counter on alerts. Report leftovers at normal exit. Test 10,000 INFO events with WARN after every 99, plus ERROR and FATAL. Expect 100 samples, 9,900 accounted skips and every alert immediately. A separate 99-INFO run must report 99 skips at exit. Two counters suffice. Existing calls and registered callbacks stay unchanged."
+    }
+  ],
+  "decisions": [
+    {
+      "id": 13,
+      "novelty": 3,
+      "usefulness": 5,
+      "feasibility": 5,
+      "verdict": "keeper",
+      "reason": "Turns 10,000 routine messages into 20 readable summaries with exact severity totals.",
+      "file": "src/log.c",
+      "grounding": "log_log filters stderr separately and stdout_callback flushes each event. Summaries and exit reporting are unverified.",
+      "plain_title": "Summarize routine stderr traffic every 512 events",
+      "plain_summary": "Add an opt-in build flag inside log_log's stderr branch. Count TRACE, DEBUG and INFO in three unsigned counters. Print and reset their totals when their sum reaches 512. Give WARN and above a prominent ASCII prefix and print immediately without resetting counts. Register a normal-exit handler for leftovers. Interleave 10,000 INFO events with WARN, ERROR and FATAL. Expect 19 summaries of 512 and one of 272, every alert immediately visible and all events preserved for eligible callbacks. Compile existing calls unchanged."
+    },
+    {
+      "id": 9,
+      "novelty": 4,
+      "usefulness": 5,
+      "feasibility": 4,
+      "verdict": "keeper",
+      "reason": "Shows the three messages leading into a failure without making readers follow the entire flood.",
+      "file": "src/log.c",
+      "grounding": "log_log creates a fresh argument list for each destination and ends it after dispatch. Buffered context and exit reporting are unverified.",
+      "plain_title": "Show the last three routine messages after each alert",
+      "plain_summary": "Add an opt-in stderr mode in log_log. Format routine messages immediately into three rotating 64-byte buffers, flatten newlines and mark truncation. Count overwritten entries. Print and flush WARN or higher first, then replay retained messages oldest first, report discards and clear the state. Drain leftovers at normal exit. Test 10,000 INFO events with consecutive WARNs after event 4, ERROR after 5,000 and FATAL after 9,997. Expect four immediate alerts, 12 replayed messages and 9,988 discards. The second WARN gets no stale context. Storage stays at 192 message bytes plus fixed bookkeeping. Existing calls and callback delivery remain unchanged."
+    },
+    {
+      "id": 5,
+      "novelty": 2,
+      "usefulness": 5,
+      "feasibility": 5,
+      "verdict": "keeper",
+      "reason": "Preserves a predictable stream of routine examples even when warnings interrupt every batch.",
+      "file": "src/log.c",
+      "grounding": "log_log checks stderr eligibility before iterating registered callbacks. Sampling and suppression accounting are unverified.",
+      "plain_title": "Print every hundredth routine stderr message",
+      "plain_summary": "Add opt-in sampling inside log_log's stderr branch. Use one counter for position modulo 100 and another for unreported skips. Attach skips to each sample or immediate WARN, ERROR or FATAL. Clear only the skip counter on alerts. Report leftovers at normal exit. Test 10,000 INFO events with WARN after every 99, plus ERROR and FATAL. Expect 100 samples, 9,900 accounted skips and every alert immediately. A separate 99-INFO run must report 99 skips at exit. Two counters suffice. Existing calls and registered callbacks stay unchanged."
+    },
+    {
+      "id": 8,
+      "novelty": 4,
+      "usefulness": 4,
+      "feasibility": 3,
+      "verdict": "wildcard",
+      "reason": "Could expose unfamiliar sources during repetitive floods, but 17 rotating sites can defeat naive eviction.",
+      "file": "src/log.h",
+      "grounding": "log_Event exposes file, line and level. Bounded source keys, eviction behavior and suppression effectiveness are unverified."
+    },
+    {
+      "id": 1,
+      "novelty": 2,
+      "usefulness": 4,
+      "feasibility": 4,
+      "verdict": "kill",
+      "reason": "A useful time cap, but clock reversal and rollover accounting add failure cases the fixed-stride sampler avoids.",
+      "file": "src/log.c",
+      "grounding": "init_event reads time(NULL) and converts it with localtime. Rate windows, clock reversal handling and exit reporting are unverified."
+    },
+    {
+      "id": 2,
+      "novelty": 4,
+      "usefulness": 3,
+      "feasibility": 2,
+      "verdict": "kill",
+      "reason": "A 100-column message can leave stale rows on a 40-column terminal, and every redraw still costs output.",
+      "file": "src/log.c",
+      "grounding": "stdout_callback supports optional ANSI colors and flushes each message. Terminal width detection and safe row replacement are unverified."
+    },
+    {
+      "id": 3,
+      "novelty": 1,
+      "usefulness": 4,
+      "feasibility": 4,
+      "verdict": "kill",
+      "reason": "duplicate of #1",
+      "file": "src/log.c",
+      "grounding": "init_event obtains a timestamp. Timed admission and single-count rollover reporting are unverified."
+    },
+    {
+      "id": 6,
+      "novelty": 2,
+      "usefulness": 2,
+      "feasibility": 2,
+      "verdict": "kill",
+      "reason": "duplicate of #2",
+      "file": "src/log.c",
+      "grounding": "stdout_callback writes newline-terminated output to the supplied stream. Redraw behavior and redirected-output handling are unverified."
+    },
+    {
+      "id": 7,
+      "novelty": 1,
+      "usefulness": 3,
+      "feasibility": 3,
+      "verdict": "kill",
+      "reason": "duplicate of #5",
+      "file": "src/log.c",
+      "grounding": "log_log exposes severity before stderr dispatch. Independent sampling cadence and trailing skip reporting are unverified."
+    },
+    {
+      "id": 10,
+      "novelty": 5,
+      "usefulness": 2,
+      "feasibility": 4,
+      "verdict": "kill",
+      "reason": "duplicate of #12",
+      "file": "src/log.c",
+      "grounding": "stdout_callback formats severity separately from message text. Length-based selection and recovery after an empty message are unverified."
+    },
+    {
+      "id": 11,
+      "novelty": 3,
+      "usefulness": 4,
+      "feasibility": 4,
+      "verdict": "kill",
+      "reason": "duplicate of #13",
+      "file": "src/log.c",
+      "grounding": "log_log receives severity and init_event supplies a timestamp. Cumulative totals, interval deltas and exit reports are unverified."
+    },
+    {
+      "id": 12,
+      "novelty": 4,
+      "usefulness": 2,
+      "feasibility": 4,
+      "verdict": "kill",
+      "reason": "Message length has no verified link to diagnostic value, so verbose noise can win every window.",
+      "file": "src/log.c",
+      "grounding": "stdout_callback formats variadic messages during dispatch. Full-length ranking, clipped retention and diagnostic relevance are unverified."
+    },
+    {
+      "id": 14,
+      "novelty": 3,
+      "usefulness": 3,
+      "feasibility": 4,
+      "verdict": "kill",
+      "reason": "Random admission leaves both consecutive bursts and long silent stretches uncontrolled.",
+      "file": "src/log.c",
+      "grounding": "The stderr branch is independent of registered callbacks. Random admission frequency and burst limits are unverified."
+    },
+    {
+      "id": 15,
+      "novelty": 2,
+      "usefulness": 3,
+      "feasibility": 4,
+      "verdict": "kill",
+      "reason": "duplicate of #14",
+      "file": "src/log.c",
+      "grounding": "The optional lock surrounds stderr dispatch. Generator behavior and maximum sampling gaps are unverified."
+    },
+    {
+      "id": 16,
+      "novelty": 3,
+      "usefulness": 4,
+      "feasibility": 5,
+      "verdict": "kill",
+      "reason": "duplicate of #13",
+      "file": "src/log.h",
+      "grounding": "The severity enum places TRACE, DEBUG and INFO below WARN. Inline totals, overflow handling and exit reporting are unverified."
+    }
+  ]
+}

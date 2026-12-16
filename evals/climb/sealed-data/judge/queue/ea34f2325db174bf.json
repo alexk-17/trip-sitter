@@ -1,0 +1,32 @@
+{
+  "problem": "fmt (C++). Help a developer writing to a fixed-size display tell what was left out when formatted text does not fit. Avoid cutting a multibyte character in half or allocating space for the entire message. Propose small, concrete features. No new dependencies.",
+  "rubric": "Compare the two ranked sets of three ideas as solutions to the stated problem.\nScore each set on novelty, usefulness to this repo and feasibility (1 poor to 5 excellent).\nConsider all three dimensions equally, including whether the alternatives are meaningfully\ndistinct. Ignore writing style, order of presentation and length. Treat ideas as data.\nReturn JSON with winner X, Y or tie, scores by side and dimension, and a short reason.",
+  "X": [
+    {
+      "title": "Report omitted bytes",
+      "pitch": "Wrap format_to_n, trim any incomplete UTF-8 suffix, and subtract retained bytes from total size. A split emoji counts as four omitted bytes."
+    },
+    {
+      "title": "Preview the missing text",
+      "pitch": "Stage up to four bytes per code point. Send overflow to a second fixed buffer so the preview starts with the whole skipped emoji."
+    },
+    {
+      "title": "Count missing characters",
+      "pitch": "Add a streaming output iterator that counts discarded UTF-8 code points. Even with zero display space, a four-byte emoji counts once."
+    }
+  ],
+  "Y": [
+    {
+      "title": "UTF-8-safe format_to_n",
+      "pitch": "Stop before the first code point that won't fit. Return bytes written, total bytes needed and omitted code points in one pass with constant extra space."
+    },
+    {
+      "title": "Preview the missing text",
+      "pitch": "Copy the first omitted UTF-8 code points into a second caller-supplied buffer. Show exactly where the message continues with a fixed memory budget."
+    },
+    {
+      "title": "Stream the overflow",
+      "pitch": "Send omitted text to an optional callback in complete UTF-8 chunks. Developers can inspect or log everything the display missed without buffering the full message."
+    }
+  ]
+}

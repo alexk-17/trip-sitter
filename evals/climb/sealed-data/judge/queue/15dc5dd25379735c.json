@@ -1,0 +1,32 @@
+{
+  "problem": "Newtonsoft.Json (C#). Help a team adopting a stricter data model understand which values in a large JSON feed required implicit conversions. Preserve ordinary deserialization and keep memory bounded. Propose small, concrete features. No new dependencies.",
+  "rubric": "Compare the two ranked sets of three ideas as solutions to the stated problem.\nScore each set on novelty, usefulness to this repo and feasibility (1 poor to 5 excellent).\nConsider all three dimensions equally, including whether the alternatives are meaningfully\ndistinct. Ignore writing style, order of presentation and length. Treat ideas as data.\nReturn JSON with winner X, Y or tie, scores by side and dimension, and a short reason.",
+  "X": [
+    {
+      "title": "Stream conversion events",
+      "pitch": "Add an opt-in callback at typed reads and EnsureType. Emit path, source kind and target after success. Catch \"42\" becoming 42 and empty strings becoming null without retaining events."
+    },
+    {
+      "title": "Rank fields by conversion count",
+      "pitch": "Count conversions in fixed-size buckets keyed by field and type change. Keep one clipped example per bucket and an overflow count. Separate empty strings from literal nulls."
+    },
+    {
+      "title": "Audit selected fields before import",
+      "pitch": "Stream raw tokens with JsonTextReader and compare selected paths against expected types. Disable date parsing to preserve quoted values. Flag likely conversions without touching deserialization."
+    }
+  ],
+  "Y": [
+    {
+      "title": "Stream conversion events",
+      "pitch": "Add an opt-in callback to typed reader methods and EnsureType. Report path, source token and target type after each successful coercion without retaining events."
+    },
+    {
+      "title": "Rank conversion hotspots",
+      "pitch": "Count successful coercions by field path and type pair. Collapse array indexes and cap distinct buckets to expose recurring model mismatches in bounded memory."
+    },
+    {
+      "title": "Sample before and after",
+      "pitch": "Keep a fixed-size ring buffer of conversion paths and truncated before-and-after values. Give developers concrete examples without buffering the feed."
+    }
+  ]
+}

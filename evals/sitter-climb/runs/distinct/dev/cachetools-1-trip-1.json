@@ -1,0 +1,248 @@
+{
+  "path": "coding-v2/results/failures/cachetools-1-trip-1.json",
+  "prompt": "a29985a0406a0f09803e8c18ecad92d61293d19e85a69b5b3473b2347a022bc8",
+  "calls": [
+    {
+      "access": "read",
+      "usage": {
+        "input_tokens": 117274,
+        "cached_input_tokens": 98018,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 3482,
+        "reasoning_output_tokens": 515
+      },
+      "seconds": 107.15,
+      "limit_seconds": 300
+    }
+  ],
+  "model": "gpt-6.3-astra",
+  "effort": "high",
+  "saved": [],
+  "ids": [
+    9,
+    6,
+    4
+  ],
+  "ideas": [
+    {
+      "title": "Add selective invalidation by record tag",
+      "pitch": "Wrap each custom key with a record tag and view identifier. Share one lock and active-fill registry per cache. Register misses before releasing the lock. Invalidation marks matching fills to skip storage and pops matching keys from a snapshot of live keys. Preserve condition cleanup and notifications. Eviction and expiry need no separate tag cleanup. Test two A views, two locales and B. Invalidate A twice during a paused first fill. Every A variant must recompute fresh, B must hit and waiters must finish."
+    },
+    {
+      "title": "Add a grouped invalidation helper for registered calls",
+      "pitch": "Register each function or bound method with a builder that enumerates every affected argument combination. Resolve cache_key for each call and deduplicate targets by mapping identity and key. Under each mapping's shared lock, revoke registered active fills and pop keys with a default. Add fill registration and cleanup to locked and condition wrappers. Missing, evicted and expired keys are harmless. Test two instances with separate caches and two locales each. Pause one A fill and invalidate twice. All A variants must refresh while B remains a hit."
+    },
+    {
+      "title": "Validate cached results against shared record revisions",
+      "pitch": "Add an opt-in wrapper for unit-sized caches. Store a revision token beside each result at its existing custom key. Share a weak-value token registry and lock across views. Each fill retains its token through writeback. Invalidation removes the current token. Reject mismatched hits and writes using identity checks. Eviction and expiry release unused tokens. Test a three-slot LRU containing B and two A views. Invalidate A twice and refill both views. B must hit. A paused old fill must remain invalid even after expiry."
+    }
+  ],
+  "decisions": [
+    {
+      "id": 9,
+      "novelty": 3,
+      "usefulness": 5,
+      "feasibility": 4,
+      "verdict": "keeper",
+      "reason": "One key scan catches every argument variant without maintaining a dependency index.",
+      "file": "src/cachetools/_decorator.py",
+      "grounding": "Locked wrappers compute outside the lock. Condition wrappers track pending keys. Tagging and cancellation are unverified additions.",
+      "plain_title": "Add selective invalidation by record tag",
+      "plain_summary": "Wrap each custom key with a record tag and view identifier. Share one lock and active-fill registry per cache. Register misses before releasing the lock. Invalidation marks matching fills to skip storage and pops matching keys from a snapshot of live keys. Preserve condition cleanup and notifications. Eviction and expiry need no separate tag cleanup. Test two A views, two locales and B. Invalidate A twice during a paused first fill. Every A variant must recompute fresh, B must hit and waiters must finish."
+    },
+    {
+      "id": 6,
+      "novelty": 3,
+      "usefulness": 5,
+      "feasibility": 4,
+      "verdict": "keeper",
+      "reason": "Known view arguments allow exact removal without scanning the cache or changing stored keys.",
+      "file": "src/cachetools/_cachedmethod.py",
+      "grounding": "Method wrappers bind cache_key to the instance and resolve its cache and lock. Group registration and write revocation are unverified.",
+      "plain_title": "Add a grouped invalidation helper for registered calls",
+      "plain_summary": "Register each function or bound method with a builder that enumerates every affected argument combination. Resolve cache_key for each call and deduplicate targets by mapping identity and key. Under each mapping's shared lock, revoke registered active fills and pop keys with a default. Add fill registration and cleanup to locked and condition wrappers. Missing, evicted and expired keys are harmless. Test two instances with separate caches and two locales each. Pause one A fill and invalidate twice. All A variants must refresh while B remains a hit."
+    },
+    {
+      "id": 4,
+      "novelty": 3,
+      "usefulness": 5,
+      "feasibility": 3,
+      "verdict": "keeper",
+      "reason": "Checking revisions at stable keys avoids accumulating generations of obsolete keys.",
+      "file": "src/cachetools/_decorator.py",
+      "grounding": "Wrappers have separate lookup and storage steps. Revision validation, stamped values and token lifetime management are unverified.",
+      "plain_title": "Validate cached results against shared record revisions",
+      "plain_summary": "Add an opt-in wrapper for unit-sized caches. Store a revision token beside each result at its existing custom key. Share a weak-value token registry and lock across views. Each fill retains its token through writeback. Invalidation removes the current token. Reject mismatched hits and writes using identity checks. Eviction and expiry release unused tokens. Test a three-slot LRU containing B and two A views. Invalidate A twice and refill both views. B must hit. A paused old fill must remain invalid even after expiry."
+    },
+    {
+      "id": 10,
+      "novelty": 5,
+      "usefulness": 5,
+      "feasibility": 2,
+      "verdict": "wildcard",
+      "reason": "An explicit dependency hook before each source read could cover views whose dependencies emerge during computation.",
+      "file": "src/cachetools/__init__.py",
+      "grounding": "Eviction and timed expiry use distinct removal paths. Dependency registration, synchronized revocation and complete index cleanup are unverified."
+    },
+    {
+      "id": 1,
+      "novelty": 3,
+      "usefulness": 4,
+      "feasibility": 4,
+      "verdict": "kill",
+      "reason": "duplicate of #4",
+      "file": "src/cachetools/__init__.py",
+      "grounding": "New keys can trigger capacity eviction. Token rotation and stale-key reclamation are unverified."
+    },
+    {
+      "id": 2,
+      "novelty": 3,
+      "usefulness": 5,
+      "feasibility": 3,
+      "verdict": "kill",
+      "reason": "duplicate of #6",
+      "file": "src/cachetools/_decorator.py",
+      "grounding": "Ordinary locked wrappers lack pending-key tracking. Recipe registration and write cancellation are unverified."
+    },
+    {
+      "id": 3,
+      "novelty": 2,
+      "usefulness": 5,
+      "feasibility": 3,
+      "verdict": "kill",
+      "reason": "duplicate of #6",
+      "file": "docs/index.rst",
+      "grounding": "Documents deriving an individual key and popping it under lock. Complete argument enumeration and cancellation are unverified."
+    },
+    {
+      "id": 5,
+      "novelty": 4,
+      "usefulness": 4,
+      "feasibility": 2,
+      "verdict": "kill",
+      "reason": "Independent record caches need another eviction mechanism to enforce one shared capacity limit.",
+      "file": "src/cachetools/__init__.py",
+      "grounding": "Cache tracks maxsize and currsize per instance. Atomic record-cache replacement and global capacity enforcement are unverified."
+    },
+    {
+      "id": 7,
+      "novelty": 2,
+      "usefulness": 4,
+      "feasibility": 4,
+      "verdict": "kill",
+      "reason": "duplicate of #4",
+      "file": "src/cachetools/__init__.py",
+      "grounding": "Bounded caches evict under capacity pressure. Revision rotation and guaranteed removal of obsolete keys are unverified."
+    },
+    {
+      "id": 8,
+      "novelty": 2,
+      "usefulness": 5,
+      "feasibility": 3,
+      "verdict": "kill",
+      "reason": "duplicate of #6",
+      "file": "src/cachetools/_cached.py",
+      "grounding": "Function wrappers expose cache, cache_key, cache_lock and cache_condition. Grouped removal and cancellation are unverified."
+    },
+    {
+      "id": 11,
+      "novelty": 3,
+      "usefulness": 5,
+      "feasibility": 3,
+      "verdict": "kill",
+      "reason": "duplicate of #9",
+      "file": "src/cachetools/_decorator.py",
+      "grounding": "Condition wrappers bypass recursive waits on the same key. Safe record-wide draining and tagged removal are unverified."
+    },
+    {
+      "id": 13,
+      "novelty": 3,
+      "usefulness": 4,
+      "feasibility": 3,
+      "verdict": "kill",
+      "reason": "duplicate of #9",
+      "file": "src/cachetools/__init__.py",
+      "grounding": "LRU value reads change recency and custom sizing examines stored values. Transparent value tags and write barriers are unverified."
+    },
+    {
+      "id": 14,
+      "novelty": 4,
+      "usefulness": 3,
+      "feasibility": 2,
+      "verdict": "kill",
+      "reason": "Eager replay can leave mixed revisions after failure and evict B when replacements grow.",
+      "file": "src/cachetools/__init__.py",
+      "grounding": "Larger replacements can trigger eviction with custom sizing. Atomic projection replay and failure recovery are unverified."
+    },
+    {
+      "id": 16,
+      "novelty": 2,
+      "usefulness": 5,
+      "feasibility": 3,
+      "verdict": "kill",
+      "reason": "duplicate of #9",
+      "file": "src/cachetools/__init__.py",
+      "grounding": "LRU inherits key iteration that leaves recency unchanged. Record-level pausing and deadlock-free draining are unverified."
+    },
+    {
+      "id": 17,
+      "novelty": 3,
+      "usefulness": 3,
+      "feasibility": 3,
+      "verdict": "kill",
+      "reason": "Snapshot keys can conflate type-sensitive inputs and retain obsolete entries that crowd out B.",
+      "file": "src/cachetools/keys.py",
+      "grounding": "hashkey returns argument tuples and typedkey adds top-level argument types. Deep snapshot identity and reclamation are unverified."
+    },
+    {
+      "id": 18,
+      "novelty": 3,
+      "usefulness": 4,
+      "feasibility": 4,
+      "verdict": "kill",
+      "reason": "Building every view together makes healthy views depend on the slowest or failing sibling.",
+      "file": "src/cachetools/_decorator.py",
+      "grounding": "Wrappers cache one completed function result per key. Independent tuple-field recovery and write cancellation are unverified."
+    },
+    {
+      "id": 19,
+      "novelty": 2,
+      "usefulness": 3,
+      "feasibility": 3,
+      "verdict": "kill",
+      "reason": "duplicate of #17",
+      "file": "src/cachetools/keys.py",
+      "grounding": "Key functions accept hashable arguments. Enforcing computation from the exact frozen inputs is unverified."
+    },
+    {
+      "id": 20,
+      "novelty": 2,
+      "usefulness": 4,
+      "feasibility": 3,
+      "verdict": "kill",
+      "reason": "duplicate of #18",
+      "file": "src/cachetools/_decorator.py",
+      "grounding": "Locked wrappers compute outside the lock. Record-level fill serialization and lock lifetime management are unverified."
+    },
+    {
+      "id": 21,
+      "novelty": 4,
+      "usefulness": 2,
+      "feasibility": 3,
+      "verdict": "kill",
+      "reason": "Caching templates leaves expensive record-dependent work on every unchanged B read.",
+      "file": "src/cachetools/_decorator.py",
+      "grounding": "Wrappers cache completed function results directly. Template binding and reuse of record-dependent work are unverified."
+    },
+    {
+      "id": 24,
+      "novelty": 1,
+      "usefulness": 4,
+      "feasibility": 3,
+      "verdict": "kill",
+      "reason": "duplicate of #18",
+      "file": "src/cachetools/_decorator.py",
+      "grounding": "Locked wrappers release the lock during computation. Serialized pair construction and independent field availability are unverified."
+    }
+  ]
+}

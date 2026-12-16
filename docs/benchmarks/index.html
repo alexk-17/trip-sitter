@@ -113,7 +113,7 @@ footer { color: var(--faint); font-size: 12.5px; border-top: 1px solid var(--lin
 <header>
   <div class="eyebrow">Trip Sitter · benchmark results</div>
   <h1>Trip lost the coding eval twice and won on originality</h1>
-  <div class="meta"><b>Wednesday 16 December 2026</b> · numbers from the eval summaries, rejudge analyzer and coding rerun</div>
+  <div class="meta"><b>Wednesday 16 December 2026</b> · eval summaries, rejudge, coding rerun and <a href="#hill-climb">hill climb</a></div>
 </header>
 
 <div class="tiles">
@@ -246,11 +246,33 @@ footer { color: var(--faint); font-size: 12.5px; border-top: 1px solid var(--lin
   <ul class="meta">
     <li>Preferences for trip cover only the sets it finished.</li>
     <li>46 of 66 trip attempts timed out under the old 300 s budget.</li>
-    <li>In a separate <a href="../../evals/reliability/RESULTS.md">reliability check</a> at the 450 s Codex default, 15 of 16 attempts returned three keepers. One returned two. None timed out. No judging or replacements.</li>
     <li>Wording distance didn't improve (0.761 vs the 0.778 baseline).</li>
     <li>We can't confirm the 45M generation cap. We recorded at least 41.2M tokens and 46 calls returned no usage.</li>
     <li>The noise-floor control passed.</li>
   </ul>
+</section>
+
+<section id="hill-climb">
+  <div class="sec-head"><h2>Hill climb</h2><span>24 sealed problems · <a href="../../evals/climb/SEALED_RESULTS.md">full results</a> · <a href="../../evals/climb/sealed-data/">data</a></span></div>
+  <div><strong>Use /microdose as the daily driver and /trip for weird brainstorms.</strong> Microdose now reads the code and a nearby test when available, finds a case the obvious fix would break and explains how each idea handles it.</div>
+  <div class="tiles">
+    <div class="tile">
+      <div class="label">New vs previous microdose</div>
+      <div class="value ok">72.9% · improved</div>
+      <div class="sub">15 wins, 5 ties, 4 losses · 95% interval 56.3–87.5%</div>
+    </div>
+    <div class="tile">
+      <div class="label">New microdose vs token-matched plain</div>
+      <div class="value warn">64.6% · inconclusive</div>
+      <div class="sub">12 wins, 7 ties, 5 losses · 95% interval 47.9–79.2%</div>
+    </div>
+  </div>
+  <div class="meta">The <a href="../../evals/climb/">metric</a> was blind win rate against plain prompting at a matched token budget. Each skill’s median spend set the number of plain drafts. We judged both orders and ran plain-vs-plain controls. Ties earn half a point. Failures lose. The interval against plain includes 50%, so an advantage over plain remains unproven.</div>
+  <div class="panel qa">
+    <div><strong>Also shipped</strong> · The <a href="../../evals/skills/">set-and-setting facts rule</a> traces one real input from entry to output, including defaults, skipped work, state changes and missing input. Six held-out briefs covered 13 more key facts.</div>
+    <div><strong>Rejected</strong> · The <a href="../../evals/pool-climb/">trip pain-point brief</a> lost to the original. Filling the third slot before reserving a wildcard reduced short lists but won only one of ten pairs where both finished. Both <a href="../../evals/sitter-climb/">Sitter rewrites</a> scored below 50% and missed 90% completion. Asking microdose for <a href="../../evals/microdose-climb/ROUNDS.md">distinct user payoffs</a> showed no clear gain over the original or plain.</div>
+    <div><strong>Trip at 450 s per Codex attempt</strong> · Trip finished <strong>38 of 48</strong> slots across the <a href="../../evals/reliability/RESULTS.md">reliability check</a> and <a href="../../evals/climb/BASELINE.md">self-play</a>, counting retries. It finished <strong>13 of 24</strong> in the sealed test including two recoveries. Six lists came up short, four slots timed out and one failed the output check. The budget ran out before a sealed trip comparison against plain.</div>
+  </div>
 </section>
 
 <section>

@@ -1,0 +1,262 @@
+{
+  "path": "coding-v2/results/ideas/mitt-2-trip.json",
+  "prompt": "867cbd74d170c1ff28dae4a7b9de016b3511df1991381cea1f5eca46e21ec406",
+  "calls": [
+    {
+      "access": "read",
+      "usage": {
+        "input_tokens": 49017,
+        "cached_input_tokens": 36359,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 2753,
+        "reasoning_output_tokens": 155
+      },
+      "seconds": 63.76,
+      "limit_seconds": 300
+    }
+  ],
+  "model": "gpt-6.3-astra",
+  "effort": "high",
+  "saved": [
+    5,
+    1,
+    2
+  ],
+  "ids": [
+    5,
+    1,
+    2
+  ],
+  "ideas": [
+    {
+      "title": "Add listen() with an unsubscribe function",
+      "pitch": "Add typed listen overloads alongside on. Register a unique wrapper and return an idempotent function that passes it to off. Forward both wildcard arguments. Mount two listeners sharing a callback, unsubscribe one twice and expect one delivery. Repeat 100 cycles with no listener growth. Verify wildcard delivery preserves a symbol and its payload."
+    },
+    {
+      "title": "Add subscription scopes with permanent cleanup",
+      "pitch": "Add scope() with typed on overloads and clear(). Track each registration's unique wrapper privately. Mark the scope closed before removing its wrappers through off, then empty its records. Ignore late registrations. Clear one of two scopes twice and attempt another signup. Expect only the survivor to fire and listener counts to stay flat across 100 cycles."
+    },
+    {
+      "title": "Add cancellable once() listeners",
+      "pitch": "Add typed once overloads using on and off. Return a cancel function. Share a spent flag between cancellation and delivery, setting it before detaching and invoking the callback. Recursively emit from the callback and expect one call. Cancel 100 pending registrations twice each without emitting and expect the original listener count."
+    }
+  ],
+  "decisions": [
+    {
+      "id": 5,
+      "novelty": 2,
+      "usefulness": 5,
+      "feasibility": 5,
+      "verdict": "keeper",
+      "reason": "One cleanup function removes exactly one registration, even when mounts share a callback.",
+      "file": "src/index.ts",
+      "grounding": "on appends handlers and off removes the first matching reference. Cleanup handles are unverified.",
+      "plain_title": "Add listen() with an unsubscribe function",
+      "plain_summary": "Add typed listen overloads alongside on. Register a unique wrapper and return an idempotent function that passes it to off. Forward both wildcard arguments. Mount two listeners sharing a callback, unsubscribe one twice and expect one delivery. Repeat 100 cycles with no listener growth. Verify wildcard delivery preserves a symbol and its payload."
+    },
+    {
+      "id": 1,
+      "novelty": 2,
+      "usefulness": 5,
+      "feasibility": 5,
+      "verdict": "keeper",
+      "reason": "One permanent teardown releases every subscription owned by a component.",
+      "file": "src/index.ts",
+      "grounding": "Typed on and targeted off support independently registered wrappers. Scope ownership and closure are unverified.",
+      "plain_title": "Add subscription scopes with permanent cleanup",
+      "plain_summary": "Add scope() with typed on overloads and clear(). Track each registration's unique wrapper privately. Mark the scope closed before removing its wrappers through off, then empty its records. Ignore late registrations. Clear one of two scopes twice and attempt another signup. Expect only the survivor to fire and listener counts to stay flat across 100 cycles."
+    },
+    {
+      "id": 2,
+      "novelty": 1,
+      "usefulness": 4,
+      "feasibility": 5,
+      "verdict": "keeper",
+      "reason": "Automatic removal covers delivery, while explicit cancellation covers events that never arrive.",
+      "file": "src/index.ts",
+      "grounding": "emit snapshots handler arrays and off removes individual references. One-shot delivery and cancellation are unverified.",
+      "plain_title": "Add cancellable once() listeners",
+      "plain_summary": "Add typed once overloads using on and off. Return a cancel function. Share a spent flag between cancellation and delivery, setting it before detaching and invoking the callback. Recursively emit from the callback and expect one call. Cancel 100 pending registrations twice each without emitting and expect the original listener count."
+    },
+    {
+      "id": 10,
+      "novelty": 4,
+      "usefulness": 5,
+      "feasibility": 4,
+      "verdict": "wildcard",
+      "reason": "A stable relay lets rerenders replace callbacks without accumulating subscriptions or delivering after close.",
+      "file": "src/index.ts",
+      "grounding": "emit copies handler arrays before invocation. Replaceable callbacks and guarded snapshot delivery are unverified."
+    },
+    {
+      "id": 3,
+      "novelty": 2,
+      "usefulness": 5,
+      "feasibility": 4,
+      "verdict": "kill",
+      "reason": "duplicate of #1",
+      "file": "test/index_test.ts",
+      "grounding": "Tests specify duplicate registration and first-match removal. Batch ownership is unverified."
+    },
+    {
+      "id": 6,
+      "novelty": 3,
+      "usefulness": 4,
+      "feasibility": 3,
+      "verdict": "kill",
+      "reason": "duplicate of #2",
+      "file": "src/index.ts",
+      "grounding": "Targeted off supports early removal. AbortSignal availability and hook cleanup are unverified."
+    },
+    {
+      "id": 7,
+      "novelty": 3,
+      "usefulness": 5,
+      "feasibility": 4,
+      "verdict": "kill",
+      "reason": "duplicate of #1",
+      "file": "src/index.ts",
+      "grounding": "EventType permits empty strings and symbols. Callable group teardown is unverified."
+    },
+    {
+      "id": 8,
+      "novelty": 4,
+      "usefulness": 3,
+      "feasibility": 4,
+      "verdict": "kill",
+      "reason": "A shared winner flag handles nested dispatch, but competing events serve a narrower cleanup need.",
+      "file": "src/index.ts",
+      "grounding": "emit snapshots each handler list. Cross-event winner selection and payload typing are unverified."
+    },
+    {
+      "id": 11,
+      "novelty": 3,
+      "usefulness": 4,
+      "feasibility": 3,
+      "verdict": "kill",
+      "reason": "Reconciliation needs stable entry keys and duplicate tracking for a task scopes handle more simply.",
+      "file": "test/index_test.ts",
+      "grounding": "Tests require identical callbacks to register separately. Keyed reconciliation is unverified."
+    },
+    {
+      "id": 12,
+      "novelty": 4,
+      "usefulness": 3,
+      "feasibility": 3,
+      "verdict": "kill",
+      "reason": "Reused tokens can remove another mount, and every subscription needs a departure listener.",
+      "file": "src/index.ts",
+      "grounding": "Typed emit and targeted off support paired handlers. Token isolation and recursive cleanup are unverified."
+    },
+    {
+      "id": 13,
+      "novelty": 3,
+      "usefulness": 2,
+      "feasibility": 3,
+      "verdict": "kill",
+      "reason": "Unanswered requests can retain abort hooks while requiring a new payload convention.",
+      "file": "test/test-types-compilation.ts",
+      "grounding": "Type tests specify event-specific payloads. Reply callbacks and abort-hook lifetimes are unverified."
+    },
+    {
+      "id": 14,
+      "novelty": 4,
+      "usefulness": 2,
+      "feasibility": 3,
+      "verdict": "kill",
+      "reason": "Deferred batches introduce a cancellation race without addressing ordinary long-lived subscriptions.",
+      "file": "src/index.ts",
+      "grounding": "emit invokes handlers synchronously. Microtask scheduling and pending-batch cancellation are unverified."
+    },
+    {
+      "id": 15,
+      "novelty": 3,
+      "usefulness": 5,
+      "feasibility": 3,
+      "verdict": "kill",
+      "reason": "duplicate of #10",
+      "file": "src/index.ts",
+      "grounding": "off splices mutable arrays, shifting later positions. Safe slot replacement is unverified."
+    },
+    {
+      "id": 16,
+      "novelty": 4,
+      "usefulness": 2,
+      "feasibility": 4,
+      "verdict": "kill",
+      "reason": "An idle bus retains departed mounts until someone explicitly sweeps.",
+      "file": "src/index.ts",
+      "grounding": "Handler arrays retain registrations until removal. Liveness checks and automatic reclamation are unverified."
+    },
+    {
+      "id": 17,
+      "novelty": 3,
+      "usefulness": 3,
+      "feasibility": 4,
+      "verdict": "kill",
+      "reason": "duplicate of #19",
+      "file": "test/index_test.ts",
+      "grounding": "Tests explicitly require duplicate registrations. Shared ownership accounting is unverified."
+    },
+    {
+      "id": 18,
+      "novelty": 2,
+      "usefulness": 2,
+      "feasibility": 4,
+      "verdict": "kill",
+      "reason": "duplicate of #21",
+      "file": "src/index.ts",
+      "grounding": "emit dispatches payloads directly. Revision caching and pull-based reads are unverified."
+    },
+    {
+      "id": 19,
+      "novelty": 3,
+      "usefulness": 3,
+      "feasibility": 4,
+      "verdict": "kill",
+      "reason": "Pooling changes delivery counts and requires ownership bookkeeping beyond ordinary cleanup.",
+      "file": "src/index.ts",
+      "grounding": "on appends every registration and off removes one match. Symbol ownership and pool disposal are unverified."
+    },
+    {
+      "id": 20,
+      "novelty": 4,
+      "usefulness": 2,
+      "feasibility": 4,
+      "verdict": "kill",
+      "reason": "Exclusive delivery suppresses active subscribers and requires correct removal of buried entries.",
+      "file": "src/index.ts",
+      "grounding": "emit invokes every handler in its snapshot. Exclusive selection and restoration are unverified."
+    },
+    {
+      "id": 21,
+      "novelty": 3,
+      "usefulness": 2,
+      "feasibility": 3,
+      "verdict": "kill",
+      "reason": "Cursor reads require polling and overflow handling while retaining event payloads.",
+      "file": "src/index.ts",
+      "grounding": "emit delivers typed payloads synchronously. History storage, cursors and overflow reporting are unverified."
+    },
+    {
+      "id": 22,
+      "novelty": 3,
+      "usefulness": 3,
+      "feasibility": 4,
+      "verdict": "kill",
+      "reason": "A never-settling task outlives its mount and still needs an independent cancellation handle.",
+      "file": "src/index.ts",
+      "grounding": "Targeted off removes a registered handler. Task settlement and early cancellation are unverified."
+    },
+    {
+      "id": 24,
+      "novelty": 4,
+      "usefulness": 2,
+      "feasibility": 3,
+      "verdict": "kill",
+      "reason": "Ownership transfer introduces occupied-slot conflicts for a niche handoff case.",
+      "file": "src/index.ts",
+      "grounding": "on appends handlers and off splices matching references. Ownership transfer and stale-handle protection are unverified."
+    }
+  ]
+}

@@ -1,0 +1,57 @@
+{
+  "project": "log.c",
+  "block": 7,
+  "arm": "plain-x2",
+  "calls": [
+    {
+      "access": "none",
+      "usage": {
+        "input_tokens": 8111,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 166,
+        "reasoning_output_tokens": 54
+      },
+      "seconds": 8.7
+    },
+    {
+      "access": "none",
+      "usage": {
+        "input_tokens": 8114,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 210,
+        "reasoning_output_tokens": 111
+      },
+      "seconds": 12.58
+    },
+    {
+      "access": "read",
+      "usage": {
+        "input_tokens": 30650,
+        "cached_input_tokens": 26132,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 296,
+        "reasoning_output_tokens": 24
+      },
+      "seconds": 20.3
+    }
+  ],
+  "model": "gpt-6.3-astra",
+  "effort": "high",
+  "ideas": [
+    {
+      "title": "Cap routine console traffic",
+      "pitch": "Use a token bucket for TRACE through INFO on stderr. Let WARN and above through immediately and report skipped counts periodically. Files and callbacks keep their full streams."
+    },
+    {
+      "title": "Quiet noisy call sites",
+      "pitch": "Track repeat rates by file and line in a fixed-size table. Throttle chatty routine sources and summarize skipped messages so rarer events stay visible."
+    },
+    {
+      "title": "Make urgent events stand out",
+      "pitch": "Extend existing color support with bold WARN, ERROR and FATAL tags on interactive terminals. Keep redirected output plain and easy to parse."
+    }
+  ],
+  "seconds": 41.6
+}

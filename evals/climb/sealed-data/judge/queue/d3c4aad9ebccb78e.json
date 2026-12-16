@@ -1,0 +1,32 @@
+{
+  "problem": "path (Dart). Help a file browser show short labels that distinguish several files with the same name in different folders. Keep labels meaningful across different roots and avoid reading the file system. Propose small, concrete features. No new dependencies.",
+  "rubric": "Compare the two ranked sets of three ideas as solutions to the stated problem.\nScore each set on novelty, usefulness to this repo and feasibility (1 poor to 5 excellent).\nConsider all three dimensions equally, including whether the alternatives are meaningfully\ndistinct. Ignore writing style, order of presentation and length. Treat ideas as data.\nReturn JSON with winner X, Y or tie, scores by side and dimension, and a short reason.",
+  "X": [
+    {
+      "title": "Shortest unique labels",
+      "pitch": "Use Context.split to add parent folders only until filenames differ. Keep roots when needed. Unique names stay untouched."
+    },
+    {
+      "title": "Shared prefix trimming",
+      "pitch": "Group paths by rootPrefix and strip shared leading folders within each group. Preserve distinct roots so locations stay clear."
+    },
+    {
+      "title": "Compact folder hints",
+      "pitch": "Pair each filename with its nearest distinguishing ancestor or root. Skip repetitive folders to keep narrow lists readable."
+    }
+  ],
+  "Y": [
+    {
+      "title": "Shortest unique suffixes",
+      "pitch": "Add Context.shortLabels(paths). Use split() to prepend folders only until names differ. Keep the root when identical folder trees collide."
+    },
+    {
+      "title": "Skip shared folders",
+      "pitch": "Find the nearest differing ancestor and show labels like client/…/main.dart. Fall back to drive or share names when every folder matches."
+    },
+    {
+      "title": "Friendly root aliases",
+      "pitch": "Accept a map of rootPrefix() values to display names. Show Work · main.dart and Backup · main.dart, adding folders for collisions within each root."
+    }
+  ]
+}

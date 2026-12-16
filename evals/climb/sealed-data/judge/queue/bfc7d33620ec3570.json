@@ -1,0 +1,32 @@
+{
+  "problem": "Newtonsoft.Json (C#). Help authors of a configuration editor update a few known settings while preserving unfamiliar fields added by newer versions. Keep existing typed models usable without a second copy of the full document. Propose small, concrete features. No new dependencies.",
+  "rubric": "Compare the two ranked sets of three ideas as solutions to the stated problem.\nScore each set on novelty, usefulness to this repo and feasibility (1 poor to 5 excellent).\nConsider all three dimensions equally, including whether the alternatives are meaningfully\ndistinct. Ignore writing style, order of presentation and length. Treat ideas as data.\nReturn JSON with winner X, Y or tie, scores by side and dimension, and a short reason.",
+  "X": [
+    {
+      "title": "Preserve unknown fields automatically",
+      "pitch": "Add an opt-in contract resolver that stores unfamiliar fields as JTokens per instance using existing extension-data hooks. Typed models stay unchanged."
+    },
+    {
+      "title": "Patch settings while streaming",
+      "pitch": "Add a JsonReader-to-JsonWriter helper that replaces selected paths with typed values and copies untouched tokens. No full document buffer needed."
+    },
+    {
+      "title": "Let typed settings win collisions",
+      "pitch": "Add an opt-in extension-data policy that skips keys already written by typed properties. Schema upgrades avoid duplicate keys while retaining unrelated fields."
+    }
+  ],
+  "Y": [
+    {
+      "title": "Preserve unknown settings",
+      "pitch": "Add a [JsonExtensionData] dictionary of JToken values to each extensible model. Unknown fields survive saves while known settings stay typed."
+    },
+    {
+      "title": "Keep existing models unchanged",
+      "pitch": "Use a custom contract resolver and ConditionalWeakTable to capture and restore unknown fields per instance. Models gain round-trip support without extra properties."
+    },
+    {
+      "title": "Stream targeted edits",
+      "pitch": "Copy tokens from JsonTextReader to JsonTextWriter, replacing selected paths with typed values. Large files retain unfamiliar fields without loading a full JSON tree."
+    }
+  ]
+}

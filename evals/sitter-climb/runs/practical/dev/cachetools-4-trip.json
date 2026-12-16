@@ -1,0 +1,182 @@
+{
+  "path": "coding-v2/results/ideas/cachetools-4-trip.json",
+  "prompt": "867cbd74d170c1ff28dae4a7b9de016b3511df1991381cea1f5eca46e21ec406",
+  "calls": [
+    {
+      "access": "read",
+      "usage": {
+        "input_tokens": 166596,
+        "cached_input_tokens": 144849,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 2986,
+        "reasoning_output_tokens": 479
+      },
+      "seconds": 84.18,
+      "limit_seconds": 300
+    }
+  ],
+  "model": "gpt-6.3-astra",
+  "effort": "high",
+  "saved": [
+    3,
+    8,
+    4
+  ],
+  "ids": [
+    3,
+    8,
+    13
+  ],
+  "ideas": [
+    {
+      "title": "Add bounded per-record cache buckets",
+      "pitch": "Add a helper that selects or creates a bounded view cache under a shared lock. Keep these caches in a bounded outer LRUCache keyed by record. Use cachedmethod on each bucket so a running call retains its original cache. Remove A's bucket under the same lock when A changes. Late writes reach only the detached bucket. Removal requires one lookup plus eventual bucket cleanup. Test two A views and one B view for computation counts of 2, 2, 1. Pause an A fill across removal and verify its result stays unreachable. Insert thousands of records and check the outer limit."
+    },
+    {
+      "title": "Add grouped key removal with pending-write cancellation",
+      "pitch": "Add an opt-in invalidation group shared by locked wrappers using one deletable cache. Require keys beginning with the record ID. Register a separate pending call under the lock for each miss and unregister it in finally. On invalidation, snapshot matching keys, pop them and flag matching calls to skip storage. Work scales with cached entries plus active calls. Test two A views and B for counts of 2, 2, 1. Pause two fills for the same key and another wrapper's A fill, invalidate once, then resume them separately. The next reads must recompute."
+    },
+    {
+      "title": "Add record-level validity flags to cached values",
+      "pitch": "Add an opt-in locked wrapper that stores a value and its record's validity flag at each stable view key. Invalidate A by marking its flag permanently invalid and installing a fresh one under the lock. Capture the flag before computing and skip storage if it becomes invalid. Replace invalid entries explicitly while preserving concurrent fresh results. Signaling touches one record, but unread invalid entries retain space. Test a full three-entry LRUCache with B oldest. Invalidate A, read both A views twice, then read B. Expect fresh values and counts of 2, 2, 1. Verify a paused old fill cannot overwrite either replacement."
+    }
+  ],
+  "decisions": [
+    {
+      "id": 3,
+      "novelty": 4,
+      "usefulness": 5,
+      "feasibility": 5,
+      "verdict": "keeper",
+      "reason": "One removal isolates late writes and frees space for fresh views without scanning unrelated records.",
+      "file": "src/cachetools/_decorator.py",
+      "grounding": "Wrappers retain one cache reference through lookup and storage. Bucket selection, memory bounds and test results are unverified.",
+      "plain_title": "Add bounded per-record cache buckets",
+      "plain_summary": "Add a helper that selects or creates a bounded view cache under a shared lock. Keep these caches in a bounded outer LRUCache keyed by record. Use cachedmethod on each bucket so a running call retains its original cache. Remove A's bucket under the same lock when A changes. Late writes reach only the detached bucket. Removal requires one lookup plus eventual bucket cleanup. Test two A views and one B view for computation counts of 2, 2, 1. Pause an A fill across removal and verify its result stays unreachable. Insert thousands of records and check the outer limit."
+    },
+    {
+      "id": 8,
+      "novelty": 3,
+      "usefulness": 5,
+      "feasibility": 3,
+      "verdict": "keeper",
+      "reason": "A shared sweep handles arbitrary view variants and overlapping fills while preserving existing cache keys.",
+      "file": "src/cachetools/_decorator.py",
+      "grounding": "Locked wrappers compute outside the lock. Condition wrappers have private pending dictionaries. Shared cancellation, scan costs and results are unverified.",
+      "plain_title": "Add grouped key removal with pending-write cancellation",
+      "plain_summary": "Add an opt-in invalidation group shared by locked wrappers using one deletable cache. Require keys beginning with the record ID. Register a separate pending call under the lock for each miss and unregister it in finally. On invalidation, snapshot matching keys, pop them and flag matching calls to skip storage. Work scales with cached entries plus active calls. Test two A views and B for counts of 2, 2, 1. Pause two fills for the same key and another wrapper's A fill, invalidate once, then resume them separately. The next reads must recompute."
+    },
+    {
+      "id": 13,
+      "novelty": 4,
+      "usefulness": 5,
+      "feasibility": 3,
+      "verdict": "keeper",
+      "reason": "A shared validity flag makes invalidation cheap while allowing fresh values to reuse existing slots.",
+      "file": "src/cachetools/_decorator.py",
+      "grounding": "Locked wrappers publish through setdefault, which prefers an existing value. Validity flags, replacement logic and results are unverified.",
+      "plain_title": "Add record-level validity flags to cached values",
+      "plain_summary": "Add an opt-in locked wrapper that stores a value and its record's validity flag at each stable view key. Invalidate A by marking its flag permanently invalid and installing a fresh one under the lock. Capture the flag before computing and skip storage if it becomes invalid. Replace invalid entries explicitly while preserving concurrent fresh results. Signaling touches one record, but unread invalid entries retain space. Test a full three-entry LRUCache with B oldest. Invalidate A, read both A views twice, then read B. Expect fresh values and counts of 2, 2, 1. Verify a paused old fill cannot overwrite either replacement."
+    },
+    {
+      "id": 14,
+      "novelty": 4,
+      "usefulness": 4,
+      "feasibility": 3,
+      "verdict": "wildcard",
+      "reason": "Eager refresh could eliminate first-read latency if both results are staged before publication and failures invalidate both slots.",
+      "file": "src/cachetools/__init__.py",
+      "grounding": "Cache supports replacement, and larger values can trigger eviction. Atomic refresh, failure recovery and B retention are unverified."
+    },
+    {
+      "id": 1,
+      "novelty": 2,
+      "usefulness": 4,
+      "feasibility": 5,
+      "verdict": "kill",
+      "reason": "Old generations can evict B when fresh A views refill a full three-entry cache.",
+      "file": "src/cachetools/__init__.py",
+      "grounding": "New keys consume capacity and LRUCache evicts the least recently used entry. Generation tracking and computation counts are unverified."
+    },
+    {
+      "id": 7,
+      "novelty": 2,
+      "usefulness": 4,
+      "feasibility": 5,
+      "verdict": "kill",
+      "reason": "duplicate of #1",
+      "file": "src/cachetools/keys.py",
+      "grounding": "hashkey builds tuples from arguments. Stamp uniqueness, lifecycle and predicted counts are unverified."
+    },
+    {
+      "id": 2,
+      "novelty": 3,
+      "usefulness": 5,
+      "feasibility": 3,
+      "verdict": "kill",
+      "reason": "duplicate of #8",
+      "file": "src/cachetools/_decorator.py",
+      "grounding": "Condition wrappers keep pending keys private. Cross-wrapper cancellation and sweep costs are unverified."
+    },
+    {
+      "id": 4,
+      "novelty": 3,
+      "usefulness": 4,
+      "feasibility": 4,
+      "verdict": "kill",
+      "reason": "Registered builders cannot recall arbitrary argument variants without additional tracking or exhaustive enumeration.",
+      "file": "docs/index.rst",
+      "grounding": "The documentation demonstrates cache_key, locked removal and distinct function prefixes. Complete variant registration and pending-write suppression are unverified."
+    },
+    {
+      "id": 9,
+      "novelty": 4,
+      "usefulness": 4,
+      "feasibility": 2,
+      "verdict": "kill",
+      "reason": "A weak reverse index needs explicit ownership through computation and eviction, adding complexity for every fill.",
+      "file": "src/cachetools/_decorator.py",
+      "grounding": "Condition wrappers register pending keys before computing. Weak cell ownership, garbage collection behavior and invalidation costs are unverified."
+    },
+    {
+      "id": 10,
+      "novelty": 3,
+      "usefulness": 3,
+      "feasibility": 3,
+      "verdict": "kill",
+      "reason": "Numbered views restrict variants, and holding record locks through computation risks deadlock on nested calls.",
+      "file": "src/cachetools/_decorator.py",
+      "grounding": "Existing locked wrappers compute outside locks. Condition wrappers explicitly handle recursion. Dirty masks and record-lock behavior are unverified."
+    },
+    {
+      "id": 11,
+      "novelty": 2,
+      "usefulness": 3,
+      "feasibility": 3,
+      "verdict": "kill",
+      "reason": "duplicate of #10",
+      "file": "src/cachetools/_decorator.py",
+      "grounding": "Existing locked wrappers release the lock during computation. Validity masks, slot reuse and serialized refill behavior are unverified."
+    },
+    {
+      "id": 12,
+      "novelty": 5,
+      "usefulness": 2,
+      "feasibility": 3,
+      "verdict": "kill",
+      "reason": "Repeated A changes can overflow the history and force an untouched B to recompute.",
+      "file": "src/cachetools/_decorator.py",
+      "grounding": "Locked lookup and publication are separate. Ring history, cursor checks and overflow results are unverified."
+    },
+    {
+      "id": 15,
+      "novelty": 4,
+      "usefulness": 5,
+      "feasibility": 2,
+      "verdict": "kill",
+      "reason": "duplicate of #13",
+      "file": "src/cachetools/__init__.py",
+      "grounding": "Capacity enforcement can call popitem repeatedly for one insertion. Shared flags, stale-first reclamation and single-scan costs are unverified."
+    }
+  ]
+}

@@ -7,6 +7,9 @@ description: Hallucinate three ways to do one coding task, twist one, then pick 
 
 Hallucinate three fixes and a twist. Five short lines. No committee.
 
+Before you riff, read the code and a nearby test if you can. Find a case
+the obvious fix would break. Show how each idea handles it.
+
 1. Give each idea one line. Change the mechanism or where the
    work happens. Three spellings of "add a cache" count as one.
 2. Pick a temporary constraint at random and bend one idea around it.

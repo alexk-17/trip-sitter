@@ -1,0 +1,308 @@
+{
+  "b340942e3fde1e62": {
+    "winner": "X",
+    "scores": {
+      "X": {
+        "novelty": 4,
+        "usefulness": 4,
+        "feasibility": 4
+      },
+      "Y": {
+        "novelty": 3,
+        "usefulness": 4,
+        "feasibility": 5
+      }
+    },
+    "reason": "X and Y both open with the same unsubscribe-function helper and a signal-based onUntil. X's third idea, component-owned slot replacement, adds a distinct mechanism: it handles remount replacement and stale release. Y's third idea, a caller-owned Set with drain, is also distinct, but it is closer to a thin wrapper around the unsubscribe functions. The two sets are otherwise similar in feasibility, with Y slightly simpler. X's ideas are more varied, and its tests are more thorough, covering wildcard arguments, symbol events, and strict typing. That gives X a modest overall edge.",
+    "pair_id": "b340942e3fde1e62"
+  },
+  "2db8e1c26ffc4cd6": {
+    "winner": "Y",
+    "scores": {
+      "X": {
+        "novelty": 2,
+        "usefulness": 3,
+        "feasibility": 5
+      },
+      "Y": {
+        "novelty": 4,
+        "usefulness": 4,
+        "feasibility": 4
+      }
+    },
+    "reason": "X's three ideas overlap heavily: a listen helper returning an unsubscribe, a Set-based collector of the same removers, and a signal-based variant. The first two are close variations on one concept, so the set is less distinct, though all are simple and feasible. Y offers three more distinct mechanisms: an idempotent subscribe cleanup, abort-signal-driven cleanup, and slot-based replacement with ownership checks. Its tests are more concrete, covering shared callbacks across components, wildcard handling, repeated remounts and strict type checks. The slot-claim idea adds some complexity and risk, which lowers Y's feasibility slightly, but its novelty and usefulness for remount scenarios outweigh that.",
+    "pair_id": "2db8e1c26ffc4cd6"
+  },
+  "09a7d6ae6681ff7d": {
+    "winner": "Y",
+    "scores": {
+      "X": {
+        "novelty": 4,
+        "usefulness": 4,
+        "feasibility": 3
+      },
+      "Y": {
+        "novelty": 4,
+        "usefulness": 4,
+        "feasibility": 4
+      }
+    },
+    "reason": "Both sets propose the same three directions: dependency-based invalidation, bulk invalidation from affected calls, and validity checks on lookup. Both also handle stale in-flight writes. X's first idea is a reverse index over record IDs, with token revocation and periodic index maintenance. That is useful, but it adds a lot of machinery: a shared index, an ID-extraction callback, and pruning. The third X idea has similar complexity, with validity flags, pruning of discarded flags, and rechecks after condition waits. Y's ideas are smaller and fit cachetools' existing structures better. Predicate invalidation is a single pass over keys with no index to maintain. Bulk invalidation reuses existing cache_key results. The version-validation idea keeps raw values for getsizeof and ttu, and it states costs and tradeoffs, including stale entries occupying space. Y's tests are also more concrete, covering repeated invalidation and paused fills. Y is somewhat easier to implement and review, so it wins narrowly.",
+    "pair_id": "09a7d6ae6681ff7d"
+  },
+  "ab2f58b816f1323e": {
+    "winner": "X",
+    "scores": {
+      "X": {
+        "novelty": 4,
+        "usefulness": 4,
+        "feasibility": 4
+      },
+      "Y": {
+        "novelty": 3,
+        "usefulness": 3,
+        "feasibility": 4
+      }
+    },
+    "reason": "X's three ideas are distinct (per-item weighted success, reporting remaining totals, committed-row checkpoints) and each handles weights, retries and idempotency. They expose remaining units and a rate-based ETA, and keep count-based progress through Base#progress= and increment. Y's ideas overlap heavily: all three reduce to setting remaining cost and showing a percentage. Y has no ETA, and the ID-based factory is the only clearly distinct idea. Y is simple and feasible, but X offers more value for the long-import problem at similar feasibility.",
+    "pair_id": "ab2f58b816f1323e"
+  },
+  "b45184f16514c0e2": {
+    "winner": "Y",
+    "scores": {
+      "X": {
+        "novelty": 2,
+        "usefulness": 3,
+        "feasibility": 4
+      },
+      "Y": {
+        "novelty": 4,
+        "usefulness": 4,
+        "feasibility": 3
+      }
+    },
+    "reason": "X's three ideas are near-duplicates: each tracks remaining cost as a percentage via Base#progress=, differing only in input form (ID map, pending list, remaining setter). They address weighted work and retries but give no ETA, which matters for a long import. Y's ideas are distinct: per-item weighted success, aggregate remaining items and units reporting, and committed-prefix checkpoints for ordered imports. Each addresses uneven cost and retries, and Y adds a work-based ETA and format/to_h exposure while preserving ordinary counting. Y is somewhat more complex to implement, so feasibility is a little lower, but its usefulness and novelty outweigh that.",
+    "pair_id": "b45184f16514c0e2"
+  },
+  "b860f7de1484ec0c": {
+    "winner": "Y",
+    "scores": {
+      "X": {
+        "novelty": 3,
+        "usefulness": 4,
+        "feasibility": 4
+      },
+      "Y": {
+        "novelty": 3,
+        "usefulness": 4,
+        "feasibility": 4
+      }
+    },
+    "reason": "The two sets are nearly identical in structure: a path-based splice replace, a lossless save decode/encode with sentinels and number wrappers, and a parser-driven rewrite. They score equally on the three dimensions, but Y is slightly stronger on details that matter for the problem. It rejects duplicate decoded keys, which is a real hazard when different versions edit the same file and avoids ambiguous path edits. It also offers explicit numeric conversion for arithmetic and defines that assigning a Lua number replaces a wrapper. Its rewrite test checks that unfamiliar descendants and same-named keys elsewhere survive, which directly targets forward and backward compatibility. X's relay allows container replacement via callback, which adds more risk, and its replace and decodeSave tests are less explicit about unknown fields. The edge is small, so Y wins narrowly.",
+    "pair_id": "b860f7de1484ec0c"
+  },
+  "5470e9a812b51078": {
+    "winner": "tie",
+    "scores": {
+      "X": {
+        "novelty": 3,
+        "usefulness": 4,
+        "feasibility": 4
+      },
+      "Y": {
+        "novelty": 3,
+        "usefulness": 4,
+        "feasibility": 4
+      }
+    },
+    "reason": "The two sets are nearly identical in structure: an exact-path replace that splices into the original text, a lossless save decode/encode with null sentinel, container tags and number wrappers, and a parser-driven rewrite that copies untouched tokens. Both keep ordinary encode and decode unchanged and need no dependencies. X is slightly more explicit about duplicate key rejection and numeric conversion helpers. Y is slightly more careful about which numbers need wrapping (small integers stay directly editable), tests moving an empty object between containers, and requires errors on trailing garbage with no output. These differences roughly offset each other, and neither set is more distinct internally, so the result is a tie.",
+    "pair_id": "5470e9a812b51078"
+  },
+  "001f164515a99f24": {
+    "winner": "Y",
+    "scores": {
+      "X": {
+        "novelty": 3,
+        "usefulness": 4,
+        "feasibility": 3
+      },
+      "Y": {
+        "novelty": 4,
+        "usefulness": 4,
+        "feasibility": 3
+      }
+    },
+    "reason": "Both sets cover similar ground (invalidation, stale-write prevention, versioned validation), but Y is more distinct. Its dependency index, batch invalidation by call arguments, and shared validity flags are three different mechanisms, and they handle opaque multi-record summaries and per-computation tokens, so a revoked fill cannot block its replacement. X's first two ideas overlap heavily (both are explicit invalidation with cancelled active writes), and its version-metadata idea changes Cache internals, which adds risk. Feasibility is comparable: both need shared tracking and locking, and Y's periodic pruning adds some complexity.",
+    "pair_id": "001f164515a99f24"
+  },
+  "1c0f7b5fe7a7340e": {
+    "winner": "X",
+    "scores": {
+      "X": {
+        "novelty": 4,
+        "usefulness": 4,
+        "feasibility": 4
+      },
+      "Y": {
+        "novelty": 4,
+        "usefulness": 4,
+        "feasibility": 3
+      }
+    },
+    "reason": "X offers three distinct, small, self-contained options (middle truncation, spill below, wrap above), each with a fixed per-field limit that fits the existing cell_widths/flush design, keeps default output stable, and works in non-interactive output. Y's ideas depend on a total display width budget, which needs a multi-column shrink allocation, minimum-width failure handling and group-level recomputation. That is more complex and less small. Y's fit and wrap also overlap in the shrink logic, so they are less distinct. Y's total-width budget is a more direct answer to columns being pushed off screen, which keeps usefulness level, but feasibility favors X.",
+    "pair_id": "1c0f7b5fe7a7340e"
+  },
+  "4efc049c4c89409b": {
+    "winner": "X",
+    "scores": {
+      "X": {
+        "novelty": 4,
+        "usefulness": 4,
+        "feasibility": 4
+      },
+      "Y": {
+        "novelty": 3,
+        "usefulness": 3,
+        "feasibility": 4
+      }
+    },
+    "reason": "X offers three distinct mechanisms that all address the flood problem within bounded memory: counter-based summaries, a rate limit that never drops alerts, and a context preview after alerts. Y is less distinct and less useful to the stated problem. The stdout/stderr split does nothing about volume and could make output worse for services that use stdout for data. The countdown badges add noise to routine lines instead of reducing it. Y's sampling-with-replay idea is good, but it drops 99% of INFO output even when the operator didn't ask for that, while X's summary idea keeps totals visible.",
+    "pair_id": "4efc049c4c89409b"
+  },
+  "500ecaea8511a285": {
+    "winner": "X",
+    "scores": {
+      "X": {
+        "novelty": 4,
+        "usefulness": 4,
+        "feasibility": 4
+      },
+      "Y": {
+        "novelty": 3,
+        "usefulness": 4,
+        "feasibility": 4
+      }
+    },
+    "reason": "X offers three meaningfully distinct approaches to the same problem: fixed-unit columns, annotating changes hidden by rounding, and choosing precision from a minimum gap. Each is small, concrete and backwards compatible. The precision-from-gap idea is especially novel and directly addresses comparing values without losing important differences. Y's ideas are also concrete and testable, but its fixed-unit formatting and unit-column split overlap heavily, since both show exact values in a stable unit. Its change label is similar to X's tie annotation. Y's unit-column output is also less natural for dashboards, and its examples assume stateful callers. Overall X is more distinct and slightly more novel at similar feasibility.",
+    "pair_id": "500ecaea8511a285"
+  },
+  "7fd7f3655275c9f4": {
+    "winner": "X",
+    "scores": {
+      "X": {
+        "novelty": 4,
+        "usefulness": 5,
+        "feasibility": 3
+      },
+      "Y": {
+        "novelty": 3,
+        "usefulness": 3,
+        "feasibility": 4
+      }
+    },
+    "reason": "X targets the stated problem directly: its three ideas fit the whole table into a target width (truncate, wrap, or move to notes) and keep the final column visible, with default output unchanged. They are also meaningfully distinct approaches. Fitting to a total width is harder to implement than a fixed per-cell cap, so feasibility is lower. Y uses a per-field cap, which is simpler and more feasible, but it does not guarantee that the table fits the screen. Its spill_below and wrap_above ideas are also more awkward (continuation lines can exceed the limit, bottom-aligned chunks are odd to read), and the three ideas overlap with X's. X is the stronger set overall.",
+    "pair_id": "7fd7f3655275c9f4"
+  },
+  "2ef53e5ef9a629a0": {
+    "winner": "Y",
+    "scores": {
+      "X": {
+        "novelty": 3,
+        "usefulness": 4,
+        "feasibility": 4
+      },
+      "Y": {
+        "novelty": 4,
+        "usefulness": 4,
+        "feasibility": 4
+      }
+    },
+    "reason": "Y's three ideas are more distinct and each addresses a different part of the problem. Fixed-unit columns keep a stable unit so values can be compared at a glance. Annotating changes hidden by rounding keeps important differences visible. Choosing decimal places from a minimum byte difference adapts precision to the needed resolution. X's fixed-unit formatter and unit-column splitter overlap heavily, since both keep a stable unit and preserve every byte with integer arithmetic, so X offers less variety. X's threshold-based change label is solid, and its exact fixed-unit output is useful. Its column split is more awkward for dashboards than a decimal value. Y's decimal-place chooser adds a more original idea, though it is a bit more complex. Both sets are feasible with no new dependencies and preserve existing formatters. Y's stateful Push and constructor-with-error APIs add slight design surface, but they remain small.",
+    "pair_id": "2ef53e5ef9a629a0"
+  },
+  "153d959c1b84b4d5": {
+    "winner": "Y",
+    "scores": {
+      "X": {
+        "novelty": 3,
+        "usefulness": 3,
+        "feasibility": 4
+      },
+      "Y": {
+        "novelty": 4,
+        "usefulness": 4,
+        "feasibility": 4
+      }
+    },
+    "reason": "Y offers three distinct mechanisms (count summaries, rate limiting, context after alert) that each address the flood of routine messages while keeping memory bounded and calls unchanged. Its alerts stay immediate and callbacks keep receiving everything. X is weaker as a set: the sampling idea drops 99% of INFO and overlaps with context replay, the stdout/stderr split does not reduce the flood, and the countdown badges add clutter without cutting volume. X's stdout split is very feasible, but its usefulness for noticing important events is limited. Y's rate limiter and summaries are more directly useful for an operator, with comparable feasibility.",
+    "pair_id": "153d959c1b84b4d5"
+  },
+  "23bb26fdd0857560": {
+    "winner": "Y",
+    "scores": {
+      "X": {
+        "novelty": 3,
+        "usefulness": 4,
+        "feasibility": 4
+      },
+      "Y": {
+        "novelty": 4,
+        "usefulness": 4,
+        "feasibility": 4
+      }
+    },
+    "reason": "Both sets share the same core mechanism: grapheme-aware prefix cutting with ANSI/OSC 8 closure. X's three ideas overlap heavily, since fitLabel, fitRuns and fitRanges are all variations on the same prefix-fit question, and fitRuns targets structured input that string-width users rarely have. Y's ideas are more distinct and complementary: a single fit with a shortfall signal (useful for ellipsis or padding decisions), a reusable index for repeated fits, and batch fitting. The rest of Y is slightly more speculative, because batch fitting has narrower demand. Still, Y offers more variety and a few practical additions, such as columnsUsed and shortfall. Feasibility is similar for both, and both need careful span mapping. Y wins narrowly on novelty and distinctness.",
+    "pair_id": "23bb26fdd0857560"
+  },
+  "6b3e05a914875b23": {
+    "winner": "Y",
+    "scores": {
+      "X": {
+        "novelty": 3,
+        "usefulness": 3,
+        "feasibility": 3
+      },
+      "Y": {
+        "novelty": 4,
+        "usefulness": 4,
+        "feasibility": 4
+      }
+    },
+    "reason": "Y's three ideas are meaningfully distinct (truncate, spill below the row, width receipt) and each keeps nonfinal columns capped so following fields stay aligned, with clear defaults left unchanged and explicit handling of ANSI and redirected output. Spill-below preserves full data inline for report authors. X's wrapping is useful but multi-line cell rendering is more complex, while its fingerprint idea discards data lossily with collision risk and its appendix idea needs an explicit completion hook and escaping that complicate the design. X's ideas are somewhat novel but less practical and less feasible as small features.",
+    "pair_id": "6b3e05a914875b23"
+  },
+  "209238e380f67227": {
+    "winner": "Y",
+    "scores": {
+      "X": {
+        "novelty": 3,
+        "usefulness": 3,
+        "feasibility": 4
+      },
+      "Y": {
+        "novelty": 4,
+        "usefulness": 4,
+        "feasibility": 4
+      }
+    },
+    "reason": "Y's three ideas are meaningfully distinct: a simple fitLabel prefix API, fitRuns for structured styled runs, and a lazy range iterator that avoids building many prefix strings. Together they cover different use cases for CLI authors. X's three ideas overlap heavily, since all are variants of prefix fitting (single, indexed for repeated use, batch budgets) with similar mechanics. X's shortfall in fitPrefix is a useful touch, but prepareLabel and fitPrefixes mostly optimize repeated or batched calls, which are niche. Feasibility is comparable and reasonable for both, with Y's fitRuns somewhat broader in scope but still modest.",
+    "pair_id": "209238e380f67227"
+  },
+  "04a3ffe0c5d5edc6": {
+    "winner": "X",
+    "scores": {
+      "X": {
+        "novelty": 3,
+        "usefulness": 4,
+        "feasibility": 4
+      },
+      "Y": {
+        "novelty": 3,
+        "usefulness": 3,
+        "feasibility": 3
+      }
+    },
+    "reason": "X offers three distinct, small options (truncate, spill below the row, replace with width) that keep default output stable, work non-interactively, and add no dependencies. Truncation is the most directly useful and simple to implement, and its tests are concrete. Y's wrapping is useful but changes row structure and needs more invasive changes. Fingerprinting discards data and relies on a hash, which adds complexity and collision risk. The appendix needs an explicit report completion hook that the pitch does not define, and the three ideas are less distinct in approach. X's ideas are also better specified for edge cases like ANSI handling and the final field.",
+    "pair_id": "04a3ffe0c5d5edc6"
+  }
+}

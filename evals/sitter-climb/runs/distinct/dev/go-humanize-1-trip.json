@@ -1,0 +1,185 @@
+{
+  "path": "coding-v2/results/ideas/go-humanize-1-trip.json",
+  "prompt": "a29985a0406a0f09803e8c18ecad92d61293d19e85a69b5b3473b2347a022bc8",
+  "calls": [
+    {
+      "access": "read",
+      "usage": {
+        "input_tokens": 48376,
+        "cached_input_tokens": 34635,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 2368,
+        "reasoning_output_tokens": 419
+      },
+      "seconds": 80.86,
+      "limit_seconds": 300
+    }
+  ],
+  "model": "gpt-6.3-astra",
+  "effort": "high",
+  "saved": [
+    1,
+    4,
+    15
+  ],
+  "ids": [
+    4,
+    5
+  ],
+  "ideas": [
+    {
+      "title": "Add exact byte changes beside formatted values",
+      "pitch": "Add an opt-in series helper that calls Bytes or IBytes for each ordered sample. Compare consecutive uint64 counts before subtracting the smaller from the larger to preserve direction and full magnitude. Test 999499, 999500, 1000000 B for 999 kB → 1.0 MB (+1 B) → 1.0 MB (+500 B). Test 1048063, 1048064, 1048576 B for 1023 KiB → 1.0 MiB (+1 B) → 1.0 MiB (+512 B). Verify both directions between zero and maximum uint64. Keep all scalar expectations unchanged."
+    },
+    {
+      "title": "Format byte series in fixed unit columns",
+      "pitch": "Add an opt-in formatter using integer division and remainder with the existing SI and IEC constants. Keep a shared header and pad lower columns to three SI digits or four IEC digits. Test 999499, 999500, 1000000 B under MB|kB|B for 0|999|499 → 0|999|500 → 1|000|000. Under MiB|KiB|B expect 0|0976|0075 → 0|0976|0076 → 0|0976|0576. Verify 1048575 → 1048576 B produces 0|1023|1023 → 1|0000|0000. Leave humanateBytes unchanged."
+    }
+  ],
+  "decisions": [
+    {
+      "id": 4,
+      "novelty": 3,
+      "usefulness": 5,
+      "feasibility": 5,
+      "verdict": "keeper",
+      "reason": "Exact changes survive both rounding collisions and unit switches.",
+      "file": "bytes_test.go",
+      "grounding": "Tests specify both SI and IEC promotion boundaries. Delta formatting is unverified.",
+      "plain_title": "Add exact byte changes beside formatted values",
+      "plain_summary": "Add an opt-in series helper that calls Bytes or IBytes for each ordered sample. Compare consecutive uint64 counts before subtracting the smaller from the larger to preserve direction and full magnitude. Test 999499, 999500, 1000000 B for 999 kB → 1.0 MB (+1 B) → 1.0 MB (+500 B). Test 1048063, 1048064, 1048576 B for 1023 KiB → 1.0 MiB (+1 B) → 1.0 MiB (+512 B). Verify both directions between zero and maximum uint64. Keep all scalar expectations unchanged."
+    },
+    {
+      "id": 5,
+      "novelty": 4,
+      "usefulness": 5,
+      "feasibility": 5,
+      "verdict": "keeper",
+      "reason": "Fixed unit columns preserve every byte without rounding or automatic promotion.",
+      "file": "bytes.go",
+      "grounding": "KByte, MByte, KiByte and MiByte support the exact decompositions. Column formatting is unverified.",
+      "plain_title": "Format byte series in fixed unit columns",
+      "plain_summary": "Add an opt-in formatter using integer division and remainder with the existing SI and IEC constants. Keep a shared header and pad lower columns to three SI digits or four IEC digits. Test 999499, 999500, 1000000 B under MB|kB|B for 0|999|499 → 0|999|500 → 1|000|000. Under MiB|KiB|B expect 0|0976|0075 → 0|0976|0076 → 0|0976|0576. Verify 1048575 → 1048576 B produces 0|1023|1023 → 1|0000|0000. Leave humanateBytes unchanged."
+    },
+    {
+      "id": 12,
+      "novelty": 4,
+      "usefulness": 3,
+      "feasibility": 4,
+      "verdict": "wildcard",
+      "reason": "Right-aligned digit comparisons expose edits, though carries can exaggerate small changes.",
+      "file": "bytes_test.go",
+      "grounding": "Tests establish both one-byte promotion boundaries. Digit highlighting and readability are unverified."
+    },
+    {
+      "id": 1,
+      "novelty": 4,
+      "usefulness": 5,
+      "feasibility": 5,
+      "verdict": "kill",
+      "reason": "duplicate of #5",
+      "file": "bytes.go",
+      "grounding": "KByte and KiByte support the sample splits. IEC remainders reach 1023. Display behavior is unverified."
+    },
+    {
+      "id": 3,
+      "novelty": 2,
+      "usefulness": 4,
+      "feasibility": 5,
+      "verdict": "kill",
+      "reason": "duplicate of #5",
+      "file": "bytes.go",
+      "grounding": "KByte supports exact three-place SI fractions. KiByte makes 1025 B exactly 1.0009765625 KiB. Series formatting is unverified."
+    },
+    {
+      "id": 6,
+      "novelty": 3,
+      "usefulness": 4,
+      "feasibility": 5,
+      "verdict": "kill",
+      "reason": "duplicate of #4",
+      "file": "bytes.go",
+      "grounding": "MByte and MiByte support all six offsets by subtraction. Fixed-reference formatting is unverified."
+    },
+    {
+      "id": 7,
+      "novelty": 2,
+      "usefulness": 4,
+      "feasibility": 5,
+      "verdict": "kill",
+      "reason": "duplicate of #5",
+      "file": "bytes.go",
+      "grounding": "KiByte yields 1024.021 KiB for both 1048597 and 1048598 B when rounded to three decimals. Pinned formatting is unverified."
+    },
+    {
+      "id": 8,
+      "novelty": 3,
+      "usefulness": 4,
+      "feasibility": 5,
+      "verdict": "kill",
+      "reason": "duplicate of #4",
+      "file": "bytes.go",
+      "grounding": "MByte supports the proposed two-decimal readings. Collision detection and delta annotations are unverified."
+    },
+    {
+      "id": 9,
+      "novelty": 3,
+      "usefulness": 3,
+      "feasibility": 5,
+      "verdict": "kill",
+      "reason": "duplicate of #15",
+      "file": "bytes.go",
+      "grounding": "KiByte confirms 999500 B equals 976 KiB plus 76 B. Threshold markers are unverified."
+    },
+    {
+      "id": 11,
+      "novelty": 5,
+      "usefulness": 3,
+      "feasibility": 2,
+      "verdict": "kill",
+      "reason": "Compressed gaps distort visual distance and require a separate scale design.",
+      "file": "bytes_test.go",
+      "grounding": "Tests specify both one-byte promotion boundaries. Folded-scale rendering and readability are unverified."
+    },
+    {
+      "id": 13,
+      "novelty": 4,
+      "usefulness": 3,
+      "feasibility": 5,
+      "verdict": "kill",
+      "reason": "Rollover flags emphasize unit boundaries while ordinary changes still need explicit deltas.",
+      "file": "bytes.go",
+      "grounding": "SI and IEC constants support integer boundary comparisons. Directional indicators are unverified."
+    },
+    {
+      "id": 14,
+      "novelty": 4,
+      "usefulness": 2,
+      "feasibility": 4,
+      "verdict": "kill",
+      "reason": "Run compression risks hiding repeated samples and reversals in a changing series.",
+      "file": "bytes.go",
+      "grounding": "The scalar APIs accept uint64 counts and MiByte equals 1048576. Order-preserving compression is unverified."
+    },
+    {
+      "id": 15,
+      "novelty": 3,
+      "usefulness": 3,
+      "feasibility": 5,
+      "verdict": "kill",
+      "reason": "Threshold stamps still merge adjacent values on the same side of the cutoff.",
+      "file": "bytes.go",
+      "grounding": "MByte and MiByte support the proposed rounded readings. Pinned formatting and threshold stamps are unverified."
+    },
+    {
+      "id": 16,
+      "novelty": 4,
+      "usefulness": 3,
+      "feasibility": 4,
+      "verdict": "kill",
+      "reason": "Window ranks can change for unchanged counts and conceal the size of each gap.",
+      "file": "bytes.go",
+      "grounding": "The uint64 inputs distinguish all three samples. Stable ranking across refreshes is unverified."
+    }
+  ]
+}

@@ -1,0 +1,264 @@
+{
+  "path": "coding-v2/results/failures/mitt-3-trip-1.json",
+  "prompt": "a29985a0406a0f09803e8c18ecad92d61293d19e85a69b5b3473b2347a022bc8",
+  "calls": [
+    {
+      "access": "read",
+      "usage": {
+        "input_tokens": 50928,
+        "cached_input_tokens": 36757,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 3243,
+        "reasoning_output_tokens": 623
+      },
+      "seconds": 236.88,
+      "limit_seconds": 300
+    }
+  ],
+  "model": "gpt-6.3-astra",
+  "effort": "high",
+  "saved": [
+    1,
+    10
+  ],
+  "ids": [
+    1,
+    10
+  ],
+  "ideas": [
+    {
+      "title": "Return an unsubscribe function from listen",
+      "pitch": "Add listen(type, fn) with the existing on overloads. Register a unique wrapper through on, forward every argument and return a function that calls off on that wrapper once. Leave emit unchanged. Register the same callback twice and unsubscribe one copy twice. Expect one delivery. Verify symbol events reach wildcards with both arguments and strict typing rejects mismatched handlers. After 100 cycles, expect listener counts at baseline."
+    },
+    {
+      "title": "Group subscriptions with a closeable scope",
+      "pitch": "Add scope() with typed on and close methods. Collect the unsubscribe functions proposed in #1. Mark the scope closed before draining and clearing them. Ignore later registrations. Mount two scopes with duplicate callbacks, symbol keys and wildcards. Close one twice and attempt another registration. Expect only the surviving scope to fire. Repeat 100 cycles and verify baseline counts and strict handler inference."
+    }
+  ],
+  "decisions": [
+    {
+      "id": 1,
+      "novelty": 2,
+      "usefulness": 5,
+      "feasibility": 5,
+      "verdict": "keeper",
+      "reason": "A unique handler reference isolates each registration without changing existing removal rules.",
+      "file": "src/index.ts",
+      "grounding": "on appends handlers and off removes the first identity match. Cleanup handles and their typing are unverified.",
+      "plain_title": "Return an unsubscribe function from listen",
+      "plain_summary": "Add listen(type, fn) with the existing on overloads. Register a unique wrapper through on, forward every argument and return a function that calls off on that wrapper once. Leave emit unchanged. Register the same callback twice and unsubscribe one copy twice. Expect one delivery. Verify symbol events reach wildcards with both arguments and strict typing rejects mismatched handlers. After 100 cycles, expect listener counts at baseline."
+    },
+    {
+      "id": 10,
+      "novelty": 3,
+      "usefulness": 5,
+      "feasibility": 5,
+      "verdict": "keeper",
+      "reason": "A closed scope prevents delayed setup from recreating subscriptions after teardown.",
+      "file": "src/index.ts",
+      "grounding": "Registration and removal are separate from emit. Scopes, cleanup collection and late-registration rejection are unverified.",
+      "plain_title": "Group subscriptions with a closeable scope",
+      "plain_summary": "Add scope() with typed on and close methods. Collect the unsubscribe functions proposed in #1. Mark the scope closed before draining and clearing them. Ignore later registrations. Mount two scopes with duplicate callbacks, symbol keys and wildcards. Close one twice and attempt another registration. Expect only the surviving scope to fire. Repeat 100 cycles and verify baseline counts and strict handler inference."
+    },
+    {
+      "id": 12,
+      "novelty": 3,
+      "usefulness": 4,
+      "feasibility": 4,
+      "verdict": "wildcard",
+      "reason": "A fixed batch can share one removable handler per key, but incremental additions would reorder delivery.",
+      "file": "src/index.ts",
+      "grounding": "on appends handlers and emit snapshots each list in order. Batch ordering and wildcard forwarding are unverified."
+    },
+    {
+      "id": 2,
+      "novelty": 3,
+      "usefulness": 3,
+      "feasibility": 4,
+      "verdict": "kill",
+      "reason": "duplicate of #8",
+      "file": "src/index.ts",
+      "grounding": "Wildcard callbacks run after named handlers. Fork isolation and teardown are unverified."
+    },
+    {
+      "id": 3,
+      "novelty": 2,
+      "usefulness": 5,
+      "feasibility": 5,
+      "verdict": "kill",
+      "reason": "duplicate of #1",
+      "file": "test/index_test.ts",
+      "grounding": "Tests require duplicate registration and single-match removal. Wrapper cleanup is unverified."
+    },
+    {
+      "id": 4,
+      "novelty": 3,
+      "usefulness": 3,
+      "feasibility": 4,
+      "verdict": "kill",
+      "reason": "duplicate of #8",
+      "file": "src/index.ts",
+      "grounding": "Wildcard handlers receive the event key and payload. Private relay cleanup is unverified."
+    },
+    {
+      "id": 5,
+      "novelty": 2,
+      "usefulness": 5,
+      "feasibility": 5,
+      "verdict": "kill",
+      "reason": "duplicate of #1",
+      "file": "src/index.ts",
+      "grounding": "emit copies handler lists before invocation. Proposed cleanup during dispatch is unverified."
+    },
+    {
+      "id": 6,
+      "novelty": 3,
+      "usefulness": 4,
+      "feasibility": 4,
+      "verdict": "kill",
+      "reason": "Every component teardown scans unrelated listeners across the entire bus.",
+      "file": "src/index.ts",
+      "grounding": "all exposes a Map of handler arrays. Owner tags, safe reverse removal and sweep performance are unverified."
+    },
+    {
+      "id": 7,
+      "novelty": 2,
+      "usefulness": 5,
+      "feasibility": 5,
+      "verdict": "kill",
+      "reason": "duplicate of #1",
+      "file": "test/test-types-compilation.ts",
+      "grounding": "Compilation cases cover named and wildcard handler compatibility. Proposed listen inference is unverified."
+    },
+    {
+      "id": 8,
+      "novelty": 3,
+      "usefulness": 3,
+      "feasibility": 4,
+      "verdict": "kill",
+      "reason": "Relaying every event delays grouped callbacks until after all parent named handlers.",
+      "file": "src/index.ts",
+      "grounding": "emit snapshots wildcards after named delivery. Private emitter forwarding and closure are unverified."
+    },
+    {
+      "id": 9,
+      "novelty": 4,
+      "usefulness": 4,
+      "feasibility": 2,
+      "verdict": "kill",
+      "reason": "Mutable public arrays can invalidate saved positions and expose replacement listeners to stale cleanup.",
+      "file": "src/index.ts",
+      "grounding": "all exposes mutable arrays and off splices them or replaces them. Slot tracking and invalidation are unverified."
+    },
+    {
+      "id": 11,
+      "novelty": 3,
+      "usefulness": 4,
+      "feasibility": 2,
+      "verdict": "kill",
+      "reason": "duplicate of #9",
+      "file": "src/index.ts",
+      "grounding": "Removing a handler splices its array. Position tracking across overlapping batches is unverified."
+    },
+    {
+      "id": 14,
+      "novelty": 3,
+      "usefulness": 4,
+      "feasibility": 3,
+      "verdict": "kill",
+      "reason": "duplicate of #12",
+      "file": "src/index.ts",
+      "grounding": "Each key holds an ordered handler array. Owner-indexed dispatch and empty-hook removal are unverified."
+    },
+    {
+      "id": 15,
+      "novelty": 3,
+      "usefulness": 4,
+      "feasibility": 2,
+      "verdict": "kill",
+      "reason": "duplicate of #9",
+      "file": "src/index.ts",
+      "grounding": "Public handler arrays permit direct edits. Bookmark synchronization after edits is unverified."
+    },
+    {
+      "id": 17,
+      "novelty": 3,
+      "usefulness": 2,
+      "feasibility": 3,
+      "verdict": "kill",
+      "reason": "First-copy ownership leaves a second consumer unable to release the same callback independently.",
+      "file": "src/index.ts",
+      "grounding": "off without a handler replaces the existing array. Claim tokens and expiration are unverified."
+    },
+    {
+      "id": 18,
+      "novelty": 5,
+      "usefulness": 3,
+      "feasibility": 3,
+      "verdict": "kill",
+      "reason": "Markers add dispatch work and a missing boundary can strand the entire batch.",
+      "file": "src/index.ts",
+      "grounding": "emit invokes every handler in its snapshot. Marker pairing and recovery from missing markers are unverified."
+    },
+    {
+      "id": 19,
+      "novelty": 4,
+      "usefulness": 3,
+      "feasibility": 3,
+      "verdict": "kill",
+      "reason": "duplicate of #18",
+      "file": "src/index.ts",
+      "grounding": "Handlers occupy ordered arrays copied during dispatch. Marker-based batch removal is unverified."
+    },
+    {
+      "id": 20,
+      "novelty": 4,
+      "usefulness": 3,
+      "feasibility": 2,
+      "verdict": "kill",
+      "reason": "Rebuilding managed lists risks dropping or reordering ordinary listeners.",
+      "file": "src/index.ts",
+      "grounding": "all permits array replacement and on appends directly. Reconstruction preserving mixed registration order is unverified."
+    },
+    {
+      "id": 21,
+      "novelty": 3,
+      "usefulness": 3,
+      "feasibility": 3,
+      "verdict": "kill",
+      "reason": "Reference counting leaves duplicate delivery semantics unresolved and adds a second delivery registry.",
+      "file": "test/index_test.ts",
+      "grounding": "Tests require duplicate handler entries and individual removal. Lease counts and delivery multiplicity are unverified."
+    },
+    {
+      "id": 22,
+      "novelty": 4,
+      "usefulness": 4,
+      "feasibility": 2,
+      "verdict": "kill",
+      "reason": "duplicate of #24",
+      "file": "src/index.ts",
+      "grounding": "mitt accepts one optional handler Map. Multiple binding maps and independent mount identities are unverified."
+    },
+    {
+      "id": 23,
+      "novelty": 4,
+      "usefulness": 4,
+      "feasibility": 2,
+      "verdict": "kill",
+      "reason": "Duplicate ranks require synchronized bookkeeping that direct map edits can bypass.",
+      "file": "src/index.ts",
+      "grounding": "off removes the first matching reference and all exposes the Map. Ticket expiration after external clearing is unverified."
+    },
+    {
+      "id": 24,
+      "novelty": 4,
+      "usefulness": 4,
+      "feasibility": 2,
+      "verdict": "kill",
+      "reason": "Cross-map dispatch expands the emitter core and reused maps leave mount ownership ambiguous.",
+      "file": "src/index.ts",
+      "grounding": "emit snapshots named handlers before looking up wildcards in one Map. Cross-map ordering and stale-handle safety are unverified."
+    }
+  ]
+}

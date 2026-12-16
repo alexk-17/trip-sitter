@@ -1,0 +1,185 @@
+{
+  "path": "coding-v2/results/ideas/go-humanize-1-trip.json",
+  "prompt": "867cbd74d170c1ff28dae4a7b9de016b3511df1991381cea1f5eca46e21ec406",
+  "calls": [
+    {
+      "access": "read",
+      "usage": {
+        "input_tokens": 47263,
+        "cached_input_tokens": 34708,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 2376,
+        "reasoning_output_tokens": 389
+      },
+      "seconds": 58.85,
+      "limit_seconds": 300
+    }
+  ],
+  "model": "gpt-6.3-astra",
+  "effort": "high",
+  "saved": [
+    1,
+    4,
+    15
+  ],
+  "ids": [
+    1,
+    4
+  ],
+  "ideas": [
+    {
+      "title": "Format byte counts as whole units and remaining bytes",
+      "pitch": "Add an opt-in helper beside Bytes and IBytes using uint64 division and remainder. Dashboard authors pin a kB|B or KiB|B header across refreshes. Test 999499, 999500 and 1000000 B for 999|499, 999|500, 1000|000 or 976|0075, 976|0076, 976|0576. Require four IEC remainder digits through 1023. Leave scalar formatters and their tests unchanged."
+    },
+    {
+      "title": "Show exact byte changes beside formatted values",
+      "pitch": "Add a ByteDelta(previous, current uint64) helper for use alongside Bytes or IBytes. Compare first, subtract smaller from larger and attach the sign separately. Test 999499 → 999500 → 1000000 B for 999 kB → 1.0 MB (+1 B) → 1.0 MB (+500 B). Expect 1048575 → 1048576 B to show 1.0 MiB → 1.0 MiB (+1 B). Test both directions between zero and 18446744073709551615 B for full magnitudes and correct signs. Preserve all scalar expectations."
+    }
+  ],
+  "decisions": [
+    {
+      "id": 1,
+      "novelty": 4,
+      "usefulness": 5,
+      "feasibility": 5,
+      "verdict": "keeper",
+      "reason": "Two fixed columns preserve every byte and keep both unit systems compact.",
+      "file": "bytes.go",
+      "grounding": "KByte and KiByte define divisors of 1000 and 1024. All example splits check out. New formatter unverified.",
+      "plain_title": "Format byte counts as whole units and remaining bytes",
+      "plain_summary": "Add an opt-in helper beside Bytes and IBytes using uint64 division and remainder. Dashboard authors pin a kB|B or KiB|B header across refreshes. Test 999499, 999500 and 1000000 B for 999|499, 999|500, 1000|000 or 976|0075, 976|0076, 976|0576. Require four IEC remainder digits through 1023. Leave scalar formatters and their tests unchanged."
+    },
+    {
+      "id": 4,
+      "novelty": 3,
+      "usefulness": 5,
+      "feasibility": 5,
+      "verdict": "keeper",
+      "reason": "Exact signed changes explain both misleading unit jumps and identical rounded labels.",
+      "file": "bytes_test.go",
+      "grounding": "Tests specify both promotion boundaries and matching MiB labels at 1048575 and 1048576 B. Delta formatting unverified.",
+      "plain_title": "Show exact byte changes beside formatted values",
+      "plain_summary": "Add a ByteDelta(previous, current uint64) helper for use alongside Bytes or IBytes. Compare first, subtract smaller from larger and attach the sign separately. Test 999499 → 999500 → 1000000 B for 999 kB → 1.0 MB (+1 B) → 1.0 MB (+500 B). Expect 1048575 → 1048576 B to show 1.0 MiB → 1.0 MiB (+1 B). Test both directions between zero and 18446744073709551615 B for full magnitudes and correct signs. Preserve all scalar expectations."
+    },
+    {
+      "id": 14,
+      "novelty": 5,
+      "usefulness": 3,
+      "feasibility": 4,
+      "verdict": "wildcard",
+      "reason": "Directional runs could compact byte-by-byte histories if repeats and reversals always start new runs.",
+      "file": "bytes.go",
+      "grounding": "Scalar inputs are uint64 and MiByte equals 1048576. Ordered samples, reversible compression and readability remain unverified."
+    },
+    {
+      "id": 3,
+      "novelty": 2,
+      "usefulness": 4,
+      "feasibility": 5,
+      "verdict": "kill",
+      "reason": "duplicate of #1",
+      "file": "bytes.go",
+      "grounding": "KByte supports three exact decimal places. KiByte makes 1025 B exactly 1.0009765625 KiB. Fixed decimal rendering unverified."
+    },
+    {
+      "id": 5,
+      "novelty": 4,
+      "usefulness": 4,
+      "feasibility": 5,
+      "verdict": "kill",
+      "reason": "duplicate of #1",
+      "file": "bytes.go",
+      "grounding": "SI and IEC constants support all six decompositions. Reader interpretation of multi-column rollovers remains unverified."
+    },
+    {
+      "id": 6,
+      "novelty": 4,
+      "usefulness": 5,
+      "feasibility": 5,
+      "verdict": "kill",
+      "reason": "duplicate of #4",
+      "file": "bytes.go",
+      "grounding": "MByte and MiByte support all six offsets. The same signed difference can use a fixed reference. New helper unverified."
+    },
+    {
+      "id": 7,
+      "novelty": 2,
+      "usefulness": 3,
+      "feasibility": 5,
+      "verdict": "kill",
+      "reason": "duplicate of #1",
+      "file": "bytes.go",
+      "grounding": "KiByte equals 1024. At three decimals, 1048597 and 1048598 B both round to 1024.021 KiB. Pinned rendering unverified."
+    },
+    {
+      "id": 8,
+      "novelty": 3,
+      "usefulness": 4,
+      "feasibility": 4,
+      "verdict": "kill",
+      "reason": "duplicate of #4",
+      "file": "bytes.go",
+      "grounding": "MByte supports the proposed two-decimal labels. Collision-only annotation would omit the +2 B boundary change. Implementation unverified."
+    },
+    {
+      "id": 9,
+      "novelty": 3,
+      "usefulness": 3,
+      "feasibility": 5,
+      "verdict": "kill",
+      "reason": "duplicate of #15",
+      "file": "bytes.go",
+      "grounding": "KiByte supports the threshold decomposition of 976 KiB plus 76 B. Threshold indicators unverified."
+    },
+    {
+      "id": 11,
+      "novelty": 5,
+      "usefulness": 3,
+      "feasibility": 2,
+      "verdict": "kill",
+      "reason": "Folded spacing obscures relative magnitude and needs a new visual convention.",
+      "file": "bytes_test.go",
+      "grounding": "Promotion tests confirm both one-byte boundary crossings. Folded scale rendering and readability remain unverified."
+    },
+    {
+      "id": 12,
+      "novelty": 4,
+      "usefulness": 3,
+      "feasibility": 4,
+      "verdict": "kill",
+      "reason": "Even perfectly aligned digit highlights make a one-byte carry look enormous.",
+      "file": "bytes_test.go",
+      "grounding": "Tests specify the SI and IEC promotion boundaries. Digit alignment, highlighting and reader interpretation remain unverified."
+    },
+    {
+      "id": 13,
+      "novelty": 4,
+      "usefulness": 3,
+      "feasibility": 5,
+      "verdict": "kill",
+      "reason": "Directional rollover markers still need exact deltas to explain how far counts moved.",
+      "file": "bytes.go",
+      "grounding": "KByte, MByte, KiByte and MiByte support integer crossing checks in either direction. Rollover indicators unverified."
+    },
+    {
+      "id": 15,
+      "novelty": 3,
+      "usefulness": 3,
+      "feasibility": 4,
+      "verdict": "kill",
+      "reason": "A threshold distinguishes the chosen trio but hides adjacent changes on either side.",
+      "file": "bytes.go",
+      "grounding": "MByte and MiByte support the rounded examples. Both 999501 and 999502 B exceed the threshold and share both rounded labels. Stamps unverified."
+    },
+    {
+      "id": 16,
+      "novelty": 4,
+      "usefulness": 2,
+      "feasibility": 3,
+      "verdict": "kill",
+      "reason": "Window-relative ranks can change while the count stays still and conceal gap size.",
+      "file": "bytes.go",
+      "grounding": "The uint64 inputs distinguish all three counts. Stable ranking across refreshes and rank annotations remain unverified."
+    }
+  ]
+}

@@ -1,0 +1,179 @@
+{
+  "project": "parsedown",
+  "block": 1,
+  "arm": "trip",
+  "calls": [
+    {
+      "access": "read",
+      "usage": {
+        "input_tokens": 66171,
+        "cached_input_tokens": 54117,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 1031,
+        "reasoning_output_tokens": 7
+      },
+      "seconds": 37.27
+    },
+    {
+      "access": "none",
+      "usage": {
+        "input_tokens": 8766,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 283,
+        "reasoning_output_tokens": 185
+      },
+      "seconds": 19.5
+    },
+    {
+      "access": "none",
+      "usage": {
+        "input_tokens": 8768,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 344,
+        "reasoning_output_tokens": 249
+      },
+      "seconds": 19.16
+    },
+    {
+      "access": "none",
+      "usage": {
+        "input_tokens": 8760,
+        "cached_input_tokens": 0,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 365,
+        "reasoning_output_tokens": 234
+      },
+      "seconds": 13.4
+    },
+    {
+      "access": "none",
+      "usage": {
+        "input_tokens": 8759,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 362,
+        "reasoning_output_tokens": 268
+      },
+      "seconds": 16.0
+    },
+    {
+      "access": "read",
+      "usage": {
+        "input_tokens": 52355,
+        "cached_input_tokens": 42021,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 1237,
+        "reasoning_output_tokens": 31
+      },
+      "seconds": 38.02
+    },
+    {
+      "access": "none",
+      "usage": {
+        "input_tokens": 9191,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 376,
+        "reasoning_output_tokens": 273
+      },
+      "seconds": 17.74
+    },
+    {
+      "access": "none",
+      "usage": {
+        "input_tokens": 9192,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 236,
+        "reasoning_output_tokens": 136
+      },
+      "seconds": 11.61
+    },
+    {
+      "access": "none",
+      "usage": {
+        "input_tokens": 9186,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 486,
+        "reasoning_output_tokens": 382
+      },
+      "seconds": 21.27
+    },
+    {
+      "access": "none",
+      "usage": {
+        "input_tokens": 9184,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 316,
+        "reasoning_output_tokens": 227
+      },
+      "seconds": 14.4
+    },
+    {
+      "access": "read",
+      "usage": {
+        "input_tokens": 68643,
+        "cached_input_tokens": 59291,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 1566,
+        "reasoning_output_tokens": 170
+      },
+      "seconds": 47.15
+    },
+    {
+      "access": "none",
+      "usage": {
+        "input_tokens": 11162,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 877,
+        "reasoning_output_tokens": 102
+      },
+      "seconds": 21.99
+    },
+    {
+      "access": "read",
+      "usage": {
+        "input_tokens": 96827,
+        "cached_input_tokens": 83744,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 2644,
+        "reasoning_output_tokens": 240
+      },
+      "seconds": 73.35
+    },
+    {
+      "access": "none",
+      "usage": {
+        "input_tokens": 9101,
+        "cached_input_tokens": 3200,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 125,
+        "reasoning_output_tokens": 9
+      },
+      "seconds": 7.08
+    }
+  ],
+  "model": "gpt-6.3-astra",
+  "effort": "high",
+  "keepers": 3,
+  "ideas": [
+    {
+      "title": "Reserve explicit heading IDs before numbering duplicates",
+      "pitch": "Add an opt-in heading ID pass between textElements() and elements() in text(). Recognize trailing {#id} on both heading styles, reject repeated explicit IDs and reserve valid IDs before generating slugs from inline text. Skip occupied suffixes using render-local counters. Two plain Setup headings followed by Setup {#setup-2} should yield setup, setup-3 and setup-2. Move the tagged section first and verify #setup-2 still reaches its body. Repeat on the same parser and expect identical numbering. Keep default fixtures unchanged."
+    },
+    {
+      "title": "Keep a linked heading at the old section address",
+      "pitch": "Reuse opt-in explicit heading IDs and ordinary Markdown links. Leave ## [Setup moved](new.html#cli) {#setup} on the old page and use ## Setup {#cli} on the new page. Keep inlineLink() and Safe Mode filtering intact. Verify old.html#setup lands on the forwarding heading and clicking it reaches the tagged section even after another Setup appears above it. No site registry is needed."
+    },
+    {
+      "title": "Generate heading IDs from their parent sections",
+      "pitch": "Offer an optional naming mode that tracks heading levels during elementsApplyRecursive(). Build child IDs from the parent's unique ID and the child's slug. Reserve double hyphens for generated separators and keep explicit IDs independent of parents. Two Mac parents with one Setup each should produce mac--setup and mac--2--setup. Move Setup {#cli} under Windows and verify #cli still reaches it. Reset all state per render."
+    }
+  ],
+  "seconds": 265.7
+}

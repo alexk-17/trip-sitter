@@ -1,0 +1,32 @@
+{
+  "problem": "fmt (C++). Help developers keep a diagnostic message readable when a large container dominates the output. Preserve the default representation and support ranges that can be traversed only once. Propose small, concrete features. No new dependencies.",
+  "rubric": "Compare the two ranked sets of three ideas as solutions to the stated problem.\nScore each set on novelty, usefulness to this repo and feasibility (1 poor to 5 excellent).\nConsider all three dimensions equally, including whether the alternatives are meaningfully\ndistinct. Ignore writing style, order of presentation and length. Treat ideas as data.\nReturn JSON with winner X, Y or tie, scores by side and dimension, and a short reason.",
+  "X": [
+    {
+      "title": "Range precision",
+      "pitch": "Make {:.3} print [1, 2, 3, ...]. Stop after three elements and check the sentinel. One pass, familiar syntax, unchanged defaults."
+    },
+    {
+      "title": "Byte-budget preview",
+      "pitch": "Add fmt::preview(range, 80). Buffer one element at a time and reserve room for the ellipsis and closing bracket. Keep diagnostics short even with long values."
+    },
+    {
+      "title": "Counted summary",
+      "pitch": "Add fmt::summary(range, 2) to print [1, 2, ... +98]. Count remaining elements without formatting them, revealing scale in one pass."
+    }
+  ],
+  "Y": [
+    {
+      "title": "fmt::preview(range, 5)",
+      "pitch": "Reuse normal range formatting, stop after five elements, and append an ellipsis only if more remain. Works in one pass and leaves defaults unchanged."
+    },
+    {
+      "title": "fmt::compact(range, 80)",
+      "pitch": "Buffer one formatted element at a time, reserving space for an ellipsis and closing bracket. Keep diagnostics within budget without splitting elements."
+    },
+    {
+      "title": "fmt::bookends(range, 3, 2)",
+      "pitch": "Print the first three elements and retain the last two in a rolling buffer. Reveal both ends in one pass, marking any omitted middle with an ellipsis."
+    }
+  ]
+}

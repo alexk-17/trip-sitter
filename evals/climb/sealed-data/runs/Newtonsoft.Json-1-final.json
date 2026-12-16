@@ -1,0 +1,35 @@
+{
+  "project": "Newtonsoft.Json",
+  "block": 1,
+  "arm": "final",
+  "calls": [
+    {
+      "access": "read",
+      "usage": {
+        "input_tokens": 66530,
+        "cached_input_tokens": 52202,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 999,
+        "reasoning_output_tokens": 73
+      },
+      "seconds": 36.55
+    }
+  ],
+  "model": "gpt-6.3-astra",
+  "effort": "high",
+  "ideas": [
+    {
+      "title": "Stream conversion events",
+      "pitch": "Add an opt-in callback at typed reads and EnsureType. Emit path, source kind and target after success. Catch \"42\" becoming 42 and empty strings becoming null without retaining events."
+    },
+    {
+      "title": "Rank fields by conversion count",
+      "pitch": "Count conversions in fixed-size buckets keyed by field and type change. Keep one clipped example per bucket and an overflow count. Separate empty strings from literal nulls."
+    },
+    {
+      "title": "Audit selected fields before import",
+      "pitch": "Stream raw tokens with JsonTextReader and compare selected paths against expected types. Disable date parsing to preserve quoted values. Flag likely conversions without touching deserialization."
+    }
+  ],
+  "seconds": 36.59
+}

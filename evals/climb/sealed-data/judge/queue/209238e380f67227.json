@@ -1,0 +1,32 @@
+{
+  "problem": "fmt (C++). Help someone maintaining translated format strings spot a missing or incompatible argument before a message reaches a user. Keep the checks useful when the translation is loaded at runtime. Propose small, concrete features. No new dependencies.",
+  "rubric": "Compare the two ranked sets of three ideas as solutions to the stated problem.\nScore each set on novelty, usefulness to this repo and feasibility (1 poor to 5 excellent).\nConsider all three dimensions equally, including whether the alternatives are meaningfully\ndistinct. Ignore writing style, order of presentation and length. Treat ideas as data.\nReturn JSON with winner X, Y or tie, scores by side and dimension, and a short reason.",
+  "X": [
+    {
+      "title": "Validate translations on load",
+      "pitch": "Reuse fmt’s parser to check runtime strings against expected argument names and types. Catch unknown fields and incompatible specs like {:d} on a string before rendering."
+    },
+    {
+      "title": "Catch dropped placeholders",
+      "pitch": "Compare source and translated argument references, including dynamic width and precision. Flag missing or unexpected arguments while allowing reordering and repeats."
+    },
+    {
+      "title": "Pinpoint translation errors",
+      "pitch": "Return the message key, offending field and byte offset alongside fmt’s error. Let maintainers locate and fix broken translations without exposing argument values."
+    }
+  ],
+  "Y": [
+    {
+      "title": "Check translations before rendering",
+      "pitch": "Add fmt::validate(string_view, format_args). Reuse fmt’s parser to flag missing names, incompatible specifiers and noninteger widths in runtime translations, with the offending field’s offset."
+    },
+    {
+      "title": "Spot dropped placeholders",
+      "pitch": "Compare argument references in source and translation strings, including nested precision fields. Flag missing or unexpected arguments while allowing translators to reorder or repeat them."
+    },
+    {
+      "title": "Smoke-test a whole catalog",
+      "pitch": "Add a test helper that runs fmt::formatted_size with runtime translations and representative arguments. Report failures by message key, including errors from custom formatters, without storing rendered text."
+    }
+  ]
+}

@@ -1,0 +1,132 @@
+{
+  "path": "coding-v2/results/ideas/log.c-1-trip.json",
+  "prompt": "a29985a0406a0f09803e8c18ecad92d61293d19e85a69b5b3473b2347a022bc8",
+  "calls": [
+    {
+      "access": "read",
+      "usage": {
+        "input_tokens": 37721,
+        "cached_input_tokens": 31045,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 1511,
+        "reasoning_output_tokens": 162
+      },
+      "seconds": 41.52,
+      "limit_seconds": 300
+    }
+  ],
+  "model": "gpt-6.3-astra",
+  "effort": "high",
+  "saved": [
+    6,
+    2,
+    8
+  ],
+  "ids": [
+    6,
+    2,
+    4
+  ],
+  "ideas": [
+    {
+      "title": "Summarize routine console messages by severity",
+      "pitch": "Add an opt-in mode inside log_log's existing stderr branch. Count TRACE, DEBUG and INFO separately. Print and reset totals every 100 routine events, alongside an immediate marked WARN or higher, or on explicit flush. Leave callbacks unchanged. Test 10,000 INFO calls with interleaved WARN and ERROR. Expect immediate alerts, exactly 10,000 summarized INFO events and every original event in a TRACE file. Flush after 99 INFO calls twice and expect one summary."
+    },
+    {
+      "title": "Repeat recent alert severity on console samples",
+      "pitch": "Optionally show one routine stderr message per wall-clock second with pending skip counts. Print eligible WARN and higher events immediately. In stdout_callback, mark the next three samples with the strongest pending alert's severity and source line. Equal or stronger alerts restart the marker. Reset the sampling window whenever the second changes and expose an explicit skip-count flush. Test ERROR followed by WARN between samples. Expect both alerts immediately, three ERROR markers and no marker on the fourth sample."
+    },
+    {
+      "title": "Show the last routine message after an alert",
+      "pitch": "Add an opt-in 256-byte preview buffer in the stderr branch of log_log. Format each routine message immediately, flag truncation and count only displaced previews as skipped. Print WARN and higher events first, then the preview and skipped total. Clear both after reporting or explicit flush. Test two INFO calls followed by WARN. Expect WARN first, the second INFO preview and exactly one skip. A subsequent flush should print nothing."
+    }
+  ],
+  "decisions": [
+    {
+      "id": 6,
+      "novelty": 3,
+      "usefulness": 5,
+      "feasibility": 5,
+      "verdict": "keeper",
+      "reason": "Three counters expose routine volume while keeping alerts prominent.",
+      "file": "src/log.c",
+      "grounding": "log_log separates stderr from callbacks and stdout_callback flushes each line. Tallies, markers and summary flushing are unverified additions.",
+      "plain_title": "Summarize routine console messages by severity",
+      "plain_summary": "Add an opt-in mode inside log_log's existing stderr branch. Count TRACE, DEBUG and INFO separately. Print and reset totals every 100 routine events, alongside an immediate marked WARN or higher, or on explicit flush. Leave callbacks unchanged. Test 10,000 INFO calls with interleaved WARN and ERROR. Expect immediate alerts, exactly 10,000 summarized INFO events and every original event in a TRACE file. Flush after 99 INFO calls twice and expect one summary."
+    },
+    {
+      "id": 2,
+      "novelty": 5,
+      "usefulness": 5,
+      "feasibility": 4,
+      "verdict": "keeper",
+      "reason": "Repeating the strongest recent alert gives operators three more chances to notice it.",
+      "file": "src/log.c",
+      "grounding": "log_log supplies severity and source location, and init_event obtains wall-clock time. Timed sampling and persistent alert markers are unverified additions.",
+      "plain_title": "Repeat recent alert severity on console samples",
+      "plain_summary": "Optionally show one routine stderr message per wall-clock second with pending skip counts. Print eligible WARN and higher events immediately. In stdout_callback, mark the next three samples with the strongest pending alert's severity and source line. Equal or stronger alerts restart the marker. Reset the sampling window whenever the second changes and expose an explicit skip-count flush. Test ERROR followed by WARN between samples. Expect both alerts immediately, three ERROR markers and no marker on the fourth sample."
+    },
+    {
+      "id": 4,
+      "novelty": 4,
+      "usefulness": 4,
+      "feasibility": 4,
+      "verdict": "keeper",
+      "reason": "One bounded preview preserves the routine event immediately preceding an alert.",
+      "file": "src/log.c",
+      "grounding": "log_log initializes fresh variadic arguments for stderr and each callback. Preview storage, truncation handling and deferred display are unverified additions.",
+      "plain_title": "Show the last routine message after an alert",
+      "plain_summary": "Add an opt-in 256-byte preview buffer in the stderr branch of log_log. Format each routine message immediately, flag truncation and count only displaced previews as skipped. Print WARN and higher events first, then the preview and skipped total. Clear both after reporting or explicit flush. Test two INFO calls followed by WARN. Expect WARN first, the second INFO preview and exactly one skip. A subsequent flush should print nothing."
+    },
+    {
+      "id": 8,
+      "novelty": 3,
+      "usefulness": 4,
+      "feasibility": 3,
+      "verdict": "wildcard",
+      "reason": "Per-location sampling preserves source diversity, but fair admission needs extra state and testing.",
+      "file": "src/log.c",
+      "grounding": "log_log receives file and line and dispatches stderr independently. Location tracking, overflow accounting and fair admission are unverified additions."
+    },
+    {
+      "id": 1,
+      "novelty": 2,
+      "usefulness": 5,
+      "feasibility": 5,
+      "verdict": "kill",
+      "reason": "duplicate of #6",
+      "file": "src/log.c",
+      "grounding": "The stderr branch can suppress routine output independently of callbacks. Skip receipts and counter resets are unverified additions."
+    },
+    {
+      "id": 3,
+      "novelty": 2,
+      "usefulness": 4,
+      "feasibility": 4,
+      "verdict": "kill",
+      "reason": "duplicate of #2",
+      "file": "src/log.c",
+      "grounding": "init_event calls time and localtime. Per-second quotas, rollover summaries and clock rollback handling are unverified additions."
+    },
+    {
+      "id": 5,
+      "novelty": 3,
+      "usefulness": 3,
+      "feasibility": 4,
+      "verdict": "kill",
+      "reason": "duplicate of #8",
+      "file": "src/log.c",
+      "grounding": "log_log receives source file and line. The existing 32 slots hold callbacks. Repeat tracking and eviction summaries are unverified additions."
+    },
+    {
+      "id": 7,
+      "novelty": 3,
+      "usefulness": 4,
+      "feasibility": 5,
+      "verdict": "kill",
+      "reason": "duplicate of #6",
+      "file": "src/log.c",
+      "grounding": "stdout_callback formats stderr separately from file_callback. Count-based sampling and inline skip reconciliation are unverified additions."
+    }
+  ]
+}

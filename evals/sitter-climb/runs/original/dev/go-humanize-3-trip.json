@@ -1,0 +1,211 @@
+{
+  "path": "coding-v2/results/ideas/go-humanize-3-trip.json",
+  "prompt": "8bf5f2a79c3267deda8e78e68004aaabeda92d1b51974685bb7796a18f5b47ca",
+  "calls": [
+    {
+      "access": "read",
+      "usage": {
+        "input_tokens": 94956,
+        "cached_input_tokens": 78266,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 2741,
+        "reasoning_output_tokens": 426
+      },
+      "seconds": 72.23
+    }
+  ],
+  "model": "gpt-6.3-astra",
+  "effort": "high",
+  "saved": [
+    7,
+    1,
+    6
+  ],
+  "ids": [
+    1,
+    7,
+    6
+  ],
+  "ideas": [
+    {
+      "title": "Add an exact kilobyte series formatter",
+      "pitch": "Add an opt-in uint64 slice formatter beside Bytes. Return a kB header and ordered labels using integer division and three-digit padded nonzero remainders. Expect 999.499, 999.500, 31350 and 31450. Test 1001, 1010 and 1100 as 1.001, 1.010 and 1.100. Refresh with zero, duplicates and MaxUint64. Expect 0, identical duplicate labels and 18446744073709551.615 under the same header. Leave scalar formatting unchanged."
+    },
+    {
+      "title": "Expand precision for matching megabyte labels",
+      "pitch": "Add a separate series formatter using MByte and integer arithmetic. Start with rounded whole MB. For each collision between distinct counts, show the shortest common precision that represents them exactly, up to a caller cap of six places. Flag unresolved ties at lower caps. Expect 0.999499 and 0.999500 MB, then 31.35 and 31.45 MB. At five places, flag the first pair as tied. Recompute each refresh so duplicates alone stay compact. Test zero and adjacent values ending at MaxUint64, expecting 18446744073709.551614 and 18446744073709.551615 MB."
+    },
+    {
+      "title": "Format byte differences from a fixed reference",
+      "pitch": "Add a helper beside Bytes accepting a uint64 reference and ordered counts. Keep the reference visible in the header across refreshes. Compare before subtracting the smaller unsigned value from the larger, then prepend the sign. With reference 999499 B, expect +0, +1, +30350501 and +30450501 B. Refresh with zero, duplicate reference values and MaxUint64. Expect -999499, +0, +0 and +18446744073708552116 B. Keep existing scalar functions untouched."
+    }
+  ],
+  "decisions": [
+    {
+      "id": 1,
+      "novelty": 2,
+      "usefulness": 5,
+      "feasibility": 5,
+      "verdict": "keeper",
+      "reason": "Exact shared units keep every byte visible across refreshes.",
+      "file": "bytes.go",
+      "grounding": "KByte equals 1000. Shared headers and exact series formatting are unverified proposals.",
+      "plain_title": "Add an exact kilobyte series formatter",
+      "plain_summary": "Add an opt-in uint64 slice formatter beside Bytes. Return a kB header and ordered labels using integer division and three-digit padded nonzero remainders. Expect 999.499, 999.500, 31350 and 31450. Test 1001, 1010 and 1100 as 1.001, 1.010 and 1.100. Refresh with zero, duplicates and MaxUint64. Expect 0, identical duplicate labels and 18446744073709551.615 under the same header. Leave scalar formatting unchanged."
+    },
+    {
+      "id": 7,
+      "novelty": 3,
+      "usefulness": 5,
+      "feasibility": 4,
+      "verdict": "keeper",
+      "reason": "Expand precision only where rounding hides distinct counts.",
+      "file": "bytes.go",
+      "grounding": "MByte equals 1000000. Six decimal places encode byte remainders exactly. Adaptive formatting is unverified.",
+      "plain_title": "Expand precision for matching megabyte labels",
+      "plain_summary": "Add a separate series formatter using MByte and integer arithmetic. Start with rounded whole MB. For each collision between distinct counts, show the shortest common precision that represents them exactly, up to a caller cap of six places. Flag unresolved ties at lower caps. Expect 0.999499 and 0.999500 MB, then 31.35 and 31.45 MB. At five places, flag the first pair as tied. Recompute each refresh so duplicates alone stay compact. Test zero and adjacent values ending at MaxUint64, expecting 18446744073709.551614 and 18446744073709.551615 MB."
+    },
+    {
+      "id": 6,
+      "novelty": 4,
+      "usefulness": 4,
+      "feasibility": 5,
+      "verdict": "keeper",
+      "reason": "A fixed reference exposes exact changes even when surrounding rows disappear.",
+      "file": "bytes.go",
+      "grounding": "Bytes accepts uint64 counts. Fixed references and signed difference labels are unverified proposals.",
+      "plain_title": "Format byte differences from a fixed reference",
+      "plain_summary": "Add a helper beside Bytes accepting a uint64 reference and ordered counts. Keep the reference visible in the header across refreshes. Compare before subtracting the smaller unsigned value from the larger, then prepend the sign. With reference 999499 B, expect +0, +1, +30350501 and +30450501 B. Refresh with zero, duplicate reference values and MaxUint64. Expect -999499, +0, +0 and +18446744073708552116 B. Keep existing scalar functions untouched."
+    },
+    {
+      "id": 16,
+      "novelty": 5,
+      "usefulness": 3,
+      "feasibility": 3,
+      "verdict": "wildcard",
+      "reason": "Shared digit groups spotlight exact differences, but unequal lengths need explicit row mapping.",
+      "file": "comma.go",
+      "grounding": "BigComma pads decimal groups to three digits. Folding alternatives and recovering row positions are unverified."
+    },
+    {
+      "id": 2,
+      "novelty": 3,
+      "usefulness": 2,
+      "feasibility": 5,
+      "verdict": "kill",
+      "reason": "duplicate of #8",
+      "file": "bytes_test.go",
+      "grounding": "Tests specify both promotion labels and both 31 MB labels. Sorted gap rendering is unverified."
+    },
+    {
+      "id": 3,
+      "novelty": 2,
+      "usefulness": 3,
+      "feasibility": 5,
+      "verdict": "kill",
+      "reason": "duplicate of #1",
+      "file": "bytes.go",
+      "grounding": "KByte equals 1000. Persistent scale ownership and precision rules are unverified."
+    },
+    {
+      "id": 4,
+      "novelty": 3,
+      "usefulness": 3,
+      "feasibility": 5,
+      "verdict": "kill",
+      "reason": "duplicate of #6",
+      "file": "bytes_test.go",
+      "grounding": "Tests expect 31 MB for both counts. Offsets from a changing minimum are unverified."
+    },
+    {
+      "id": 5,
+      "novelty": 3,
+      "usefulness": 5,
+      "feasibility": 4,
+      "verdict": "kill",
+      "reason": "duplicate of #7",
+      "file": "bytes.go",
+      "grounding": "KByte supports exact three-place fractions. Collision-driven precision selection is unverified."
+    },
+    {
+      "id": 8,
+      "novelty": 3,
+      "usefulness": 2,
+      "feasibility": 4,
+      "verdict": "kill",
+      "reason": "Equal adjacent gaps make 999499 and 999500 indistinguishable after 999498.",
+      "file": "bytes.go",
+      "grounding": "MByte defines the decimal scale. Sorted neighbor gaps and restored row order are unverified."
+    },
+    {
+      "id": 9,
+      "novelty": 4,
+      "usefulness": 2,
+      "feasibility": 5,
+      "verdict": "kill",
+      "reason": "A fixed cutoff gives 999500 and 999501 the same label after refresh.",
+      "file": "bytes_test.go",
+      "grounding": "Tests specify the promotion boundary at 999500 B. Persistent comparison cutoffs are unverified."
+    },
+    {
+      "id": 10,
+      "novelty": 3,
+      "usefulness": 3,
+      "feasibility": 4,
+      "verdict": "kill",
+      "reason": "duplicate of #14",
+      "file": "bytes_test.go",
+      "grounding": "Tests cover promotion and rounded ties. Pair-specific units and ranks are unverified."
+    },
+    {
+      "id": 11,
+      "novelty": 3,
+      "usefulness": 4,
+      "feasibility": 5,
+      "verdict": "kill",
+      "reason": "duplicate of #1",
+      "file": "bytes.go",
+      "grounding": "MByte and KByte support exact quotient and remainder splits. Fixed-width columns are unverified."
+    },
+    {
+      "id": 12,
+      "novelty": 3,
+      "usefulness": 2,
+      "feasibility": 3,
+      "verdict": "kill",
+      "reason": "duplicate of #14",
+      "file": "bytes_test.go",
+      "grounding": "Tests specify the 31 MB collision. Persistent ordered ranks are unverified."
+    },
+    {
+      "id": 13,
+      "novelty": 4,
+      "usefulness": 2,
+      "feasibility": 4,
+      "verdict": "kill",
+      "reason": "31350001 and 31350002 both fall below 31.4 MB, leaving the difference hidden.",
+      "file": "bytes.go",
+      "grounding": "humanateBytes rounds with floor after adding 0.5. Half-even rounding and directional markers are unverified."
+    },
+    {
+      "id": 14,
+      "novelty": 2,
+      "usefulness": 3,
+      "feasibility": 5,
+      "verdict": "kill",
+      "reason": "Ranks show order but make a one-byte gap look like a 499999-byte gap.",
+      "file": "bytes.go",
+      "grounding": "MByte supplies the divisor and Bytes accepts uint64. Bucket ranks are unverified."
+    },
+    {
+      "id": 15,
+      "novelty": 2,
+      "usefulness": 3,
+      "feasibility": 5,
+      "verdict": "kill",
+      "reason": "duplicate of #14",
+      "file": "bytes.go",
+      "grounding": "Decimal constants extend through EByte. Flooring with rank annotations is unverified."
+    }
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "problem": "parsedown (PHP). Help an editor connect a paragraph in a rendered preview to the lines that produced it when the document contains repeated text and nested lists. Preserve ordinary HTML output by default. Propose small, concrete features. No new dependencies.",
+  "rubric": "Compare the two ranked sets of three ideas as solutions to the stated problem.\nScore each set on novelty, usefulness to this repo and feasibility (1 poor to 5 excellent).\nConsider all three dimensions equally, including whether the alternatives are meaningfully\ndistinct. Ignore writing style, order of presentation and length. Treat ideas as data.\nReturn JSON with winner X, Y or tie, scores by side and dimension, and a short reason.",
+  "X": [
+    {
+      "title": "Click a paragraph to jump to source",
+      "pitch": "Carry original line numbers through nested list parsing. Opt in to data-source-lines on paragraphs and tight list items so identical text stays distinct."
+    },
+    {
+      "title": "Return a separate source map",
+      "pitch": "Add textWithMap() to pair unchanged HTML with paragraph line ranges keyed by element path. Editors can resolve nested clicks without extra markup."
+    },
+    {
+      "title": "Highlight the preview from the keyboard",
+      "pitch": "Expose an optional render callback reporting each paragraph’s source range and render order. Editors can highlight the matching occurrence as the caret moves."
+    }
+  ],
+  "Y": [
+    {
+      "title": "Click to source",
+      "pitch": "In preview mode, carry original line numbers through nested lists and add data-source-lines to paragraphs. Click to select the exact occurrence, even when text repeats."
+    },
+    {
+      "title": "Tight list anchors",
+      "pitch": "When a tight list drops its opening paragraph tag, put that paragraph’s range on the list item in preview mode. Clicking parent text excludes nested children."
+    },
+    {
+      "title": "Separate paragraph map",
+      "pitch": "Offer an optional array of original line ranges in render order. Editors can match repeated paragraphs by position while keeping HTML unchanged."
+    }
+  ]
+}

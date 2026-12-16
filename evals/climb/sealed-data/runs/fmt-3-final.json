@@ -1,0 +1,35 @@
+{
+  "project": "fmt",
+  "block": 3,
+  "arm": "final",
+  "calls": [
+    {
+      "access": "read",
+      "usage": {
+        "input_tokens": 53620,
+        "cached_input_tokens": 47228,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 759,
+        "reasoning_output_tokens": 37
+      },
+      "seconds": 29.15
+    }
+  ],
+  "model": "gpt-6.3-astra",
+  "effort": "high",
+  "ideas": [
+    {
+      "title": "Report omitted bytes",
+      "pitch": "Wrap format_to_n, trim any incomplete UTF-8 suffix, and subtract retained bytes from total size. A split emoji counts as four omitted bytes."
+    },
+    {
+      "title": "Preview the missing text",
+      "pitch": "Stage up to four bytes per code point. Send overflow to a second fixed buffer so the preview starts with the whole skipped emoji."
+    },
+    {
+      "title": "Count missing characters",
+      "pitch": "Add a streaming output iterator that counts discarded UTF-8 code points. Even with zero display space, a four-byte emoji counts once."
+    }
+  ],
+  "seconds": 29.16
+}

@@ -122,8 +122,8 @@ to explain the change, where it fits and how to test it. A long shot gets its ow
   **600 s on claude, 450 s on codex**, plus **240 s** when you add `--variants`. `--budget-seconds N` overrides the total.
   In the [original timing runs](evals/hardening/RESULTS.md), Claude took 152–397 s and Codex took 138–265 s.
   Swarm builds, tests and comparison added up to about 90 s.
-  On the eight coding rerun repos, [15 of 16 attempts](evals/reliability/RESULTS.md) returned three keepers
-  at the 450 s Codex default. The median was 327.48 s and the maximum was 373.60 s. One attempt returned two keepers. None timed out.
+  At 450 s per Codex attempt, trip returned three keepers in **38 of 48** earlier checks and
+  **13 of 24** [sealed problems](#hill-climb), counting successful retries.
 
 ### Swarm mode
 
@@ -199,7 +199,7 @@ Three pitches produced four builds. All passed, and the smallest patch won on eq
 
 ## Benchmarks
 
-We ran real evals. Trip lost the big one twice.
+We ran real evals. Trip lost the big one twice. The [hill climb](#hill-climb) improved microdose.
 
 <p align="center">
   <img src="docs/benchmarks/scoreboard.png" width="100%" alt="Scoreboard. Coding ideas: lost, 0 of 160 blind picks went to trip. Rejudge, first pick: inconclusive, 28–6 v plain and 32–4 v plain-x5, control failed. Rejudge, whole list: inconclusive, 1–38 and 0–39, control failed. Coding by dose: lost, 7 of 74 picks went to trip, old runner 0 of 20. First idea builds: tie, 3/3 v 3/3. Sitter fact-check: flagged 7 of 8 false premises, 2 kept. AUT originality: won, 3.799 v 3.277. AUT by dose: won at dose 5, +0.297 against a 0.211 spread. DAT: no difference. DAT by dose: no difference. NoveltyBench: inconclusive. Coding rerun v plain-x18, 8 wins, 2 ties and 8 losses. Trip finished 18 of 40 sets.">
@@ -257,10 +257,36 @@ Completed trips took a median of 14. We didn't match token budgets. Across all a
 
 - Preferences for trip cover only the sets it finished.
 - 46 of 66 trip attempts timed out under the old 300 s budget.
-- In a separate [reliability check](evals/reliability/RESULTS.md) at the 450 s Codex default, 15 of 16 attempts returned three keepers. One returned two. None timed out. No judging or replacements.
 - Wording distance didn't improve (0.761 vs the 0.778 baseline).
 - We can't confirm the 45M generation cap. We recorded at least 41.2M tokens and 46 calls returned no usage.
 - The noise-floor control passed.
+
+### Hill climb
+
+**Use `/microdose` as the daily driver and `/trip` for weird brainstorms.** Microdose now reads the code
+and a nearby test when available, finds a case the obvious fix would break, and explains how each idea handles it.
+
+The [metric](evals/climb/) was blind win rate against plain prompting at a matched token budget.
+We chose the number of plain drafts from each skill’s median spend, judged each pair in both orders
+and ran plain-vs-plain controls. Ties earn half a point. Failures lose.
+
+| New microdose on [24 sealed problems](evals/climb/SEALED_RESULTS.md) | Wins / ties / losses | Score | 95% interval |
+|---|---:|---:|---:|
+| vs previous microdose | 15 / 5 / 4 | 72.9% | 56.3–87.5% |
+| vs token-matched plain | 12 / 7 / 5 | 64.6% | 47.9–79.2% |
+
+Microdose beat its previous version. The interval against plain includes 50%, so an advantage over plain remains unproven.
+The [set-and-setting facts rule](evals/skills/) also shipped. It traces one real input from entry to output,
+including defaults, skipped work, state changes and missing input. Six held-out briefs covered 13 more key facts.
+
+- The [trip pain-point brief](evals/pool-climb/) lost to the original. Filling the third slot before reserving a wildcard reduced short lists but won just one of ten pairs where both finished.
+- Both [Sitter rewrites](evals/sitter-climb/) scored below 50% and missed the 90% finish requirement.
+- Asking for [distinct user payoffs](evals/microdose-climb/ROUNDS.md) showed no clear gain over the original or plain.
+
+At **450 s per Codex attempt**, trip finished **38 of 48** slots across the [reliability check](evals/reliability/RESULTS.md)
+and [self-play](evals/climb/BASELINE.md), counting retries. In the [sealed test](evals/climb/SEALED_RESULTS.md#trip-completion-only)
+it finished **13 of 24** including two recoveries. Six lists came up short, four slots timed out and one failed the output check.
+The budget ran out before a sealed trip comparison against plain.
 
 ### Benchmark notes
 

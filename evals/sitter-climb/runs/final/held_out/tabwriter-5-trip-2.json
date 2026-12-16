@@ -1,0 +1,278 @@
+{
+  "path": "coding-v2/results/failures/tabwriter-5-trip-2.json",
+  "prompt": "8bf5f2a79c3267deda8e78e68004aaabeda92d1b51974685bb7796a18f5b47ca",
+  "calls": [
+    {
+      "access": "read",
+      "usage": {
+        "input_tokens": 86623,
+        "cached_input_tokens": 72102,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 3701,
+        "reasoning_output_tokens": 706
+      },
+      "seconds": 99.91,
+      "limit_seconds": 300
+    }
+  ],
+  "model": "gpt-6.3-astra",
+  "effort": "high",
+  "saved": [],
+  "ids": [
+    7,
+    9,
+    5
+  ],
+  "ideas": [
+    {
+      "title": "Add opt-in suffix truncation",
+      "pitch": "Add a tail_width builder and --tailcue N. Cap aligned column widths in cell_widths and render oversized cells in flush as ~ plus the longest fitting suffix. Keep UTF-8 characters intact and preserve recognized ANSI sequences in order. Pad using the rendered width. Reject zero and limits below minwidth. Leave final fields and default output unchanged. With N=8, test 100 ASCII letters and a short row. Both second fields must start at column 11, including redirected output. Verify a red suffix retains its color and its original reset."
+    },
+    {
+      "title": "Wrap oversized fields into aligned continuation lines",
+      "pitch": "Add a wrap_width builder and --stack N. Cap aligned widths in cell_widths. In flush, split oversized fields at character boundaries and emit corresponding slices together. Keep recognized ANSI escapes intact. Fill exhausted cells with spaces and emit the final field once. Reject limits below two or minwidth. At eight columns, test a nine-letter first field, a 24-letter second field and a final value. Expect three lines with the second field starting at column 11 throughout. Check identical redirected output and unchanged defaults."
+    },
+    {
+      "title": "Replace oversized fields with display-width labels",
+      "pitch": "Add a receipt_width builder and --receipt N. Use the original Cell.width to format oversized aligned fields as [100w] or # when the label exceeds the limit. Reserve N columns for affected blocks in cell_widths and align the replacement in flush. Reject zero and limits below minwidth. Test 100 ASCII letters followed by a tab and X. At eight columns, expect [100w] followed by four spaces and X. Verify short rows also place X at column 11 in redirected output. Document that equal widths share labels."
+    }
+  ],
+  "decisions": [
+    {
+      "id": 7,
+      "novelty": 2,
+      "usefulness": 5,
+      "feasibility": 4,
+      "verdict": "keeper",
+      "reason": "Keeps distinctive endings visible and signals omitted text without adding rows.",
+      "file": "src/lib.rs",
+      "grounding": "Cell widths, Unicode measurement and ANSI escape ranges exist. Suffix clipping and its output are unverified.",
+      "plain_title": "Add opt-in suffix truncation",
+      "plain_summary": "Add a tail_width builder and --tailcue N. Cap aligned column widths in cell_widths and render oversized cells in flush as ~ plus the longest fitting suffix. Keep UTF-8 characters intact and preserve recognized ANSI sequences in order. Pad using the rendered width. Reject zero and limits below minwidth. Leave final fields and default output unchanged. With N=8, test 100 ASCII letters and a short row. Both second fields must start at column 11, including redirected output. Verify a red suffix retains its color and its original reset."
+    },
+    {
+      "id": 9,
+      "novelty": 2,
+      "usefulness": 5,
+      "feasibility": 3,
+      "verdict": "keeper",
+      "reason": "Preserves complete field text while keeping neighboring columns aligned.",
+      "file": "src/lib.rs",
+      "grounding": "flush traverses buffered rows with shared column widths. Coordinated wrapping and continuation output are unverified.",
+      "plain_title": "Wrap oversized fields into aligned continuation lines",
+      "plain_summary": "Add a wrap_width builder and --stack N. Cap aligned widths in cell_widths. In flush, split oversized fields at character boundaries and emit corresponding slices together. Keep recognized ANSI escapes intact. Fill exhausted cells with spaces and emit the final field once. Reject limits below two or minwidth. At eight columns, test a nine-letter first field, a 24-letter second field and a final value. Expect three lines with the second field starting at column 11 throughout. Check identical redirected output and unchanged defaults."
+    },
+    {
+      "id": 5,
+      "novelty": 4,
+      "usefulness": 3,
+      "feasibility": 5,
+      "verdict": "keeper",
+      "reason": "Offers a simple diagnostic mode when field size matters more than identity.",
+      "file": "src/lib.rs",
+      "grounding": "term_curcell records display width separately from byte size. Width labels and their rendering are unverified.",
+      "plain_title": "Replace oversized fields with display-width labels",
+      "plain_summary": "Add a receipt_width builder and --receipt N. Use the original Cell.width to format oversized aligned fields as [100w] or # when the label exceeds the limit. Reserve N columns for affected blocks in cell_widths and align the replacement in flush. Reject zero and limits below minwidth. Test 100 ASCII letters followed by a tab and X. At eight columns, expect [100w] followed by four spaces and X. Verify short rows also place X at column 11 in redirected output. Document that equal widths share labels."
+    },
+    {
+      "id": 21,
+      "novelty": 4,
+      "usefulness": 4,
+      "feasibility": 3,
+      "verdict": "wildcard",
+      "reason": "Could expose meaningful differences in repetitive identifiers with little wasted space.",
+      "file": "src/lib.rs",
+      "grounding": "cell_widths discovers contiguous column blocks containing buffered cells. Prefix comparison and preview rendering are unverified."
+    },
+    {
+      "id": 1,
+      "novelty": 2,
+      "usefulness": 5,
+      "feasibility": 4,
+      "verdict": "kill",
+      "reason": "duplicate of #7",
+      "file": "src/lib.rs",
+      "grounding": "Unicode widths and padding are computed separately. Ellipsis-prefixed suffixes are unverified."
+    },
+    {
+      "id": 2,
+      "novelty": 3,
+      "usefulness": 4,
+      "feasibility": 3,
+      "verdict": "kill",
+      "reason": "duplicate of #8",
+      "file": "src/lib.rs",
+      "grounding": "Buffered cells retain original bytes through rendering. Numbered references are unverified."
+    },
+    {
+      "id": 3,
+      "novelty": 1,
+      "usefulness": 4,
+      "feasibility": 4,
+      "verdict": "kill",
+      "reason": "duplicate of #7",
+      "file": "src/lib.rs",
+      "grounding": "Cells track display width and byte offsets. Rightmost clipping is unverified."
+    },
+    {
+      "id": 4,
+      "novelty": 1,
+      "usefulness": 4,
+      "feasibility": 3,
+      "verdict": "kill",
+      "reason": "duplicate of #8",
+      "file": "src/lib.rs",
+      "grounding": "Single-field lines trigger flushing. A keyed register and identifier reuse are unverified."
+    },
+    {
+      "id": 6,
+      "novelty": 3,
+      "usefulness": 3,
+      "feasibility": 3,
+      "verdict": "kill",
+      "reason": "Blank replacements obscure which columns own the extra lines.",
+      "file": "src/lib.rs",
+      "grounding": "flush emits buffered rows and handles empty cells. Row-local overflow lines are unverified."
+    },
+    {
+      "id": 8,
+      "novelty": 3,
+      "usefulness": 4,
+      "feasibility": 3,
+      "verdict": "kill",
+      "reason": "Reference collisions and extra records complicate reports consumed by pipelines.",
+      "file": "src/lib.rs",
+      "grounding": "flush retains original cell bytes until reset. Numbered notes and separator handling are unverified."
+    },
+    {
+      "id": 10,
+      "novelty": 4,
+      "usefulness": 3,
+      "feasibility": 3,
+      "verdict": "kill",
+      "reason": "Long single-word identifiers collapse to indistinguishable initials.",
+      "file": "src/lib.rs",
+      "grounding": "Cell stores measured width and byte size. Word initials and marker escaping are unverified."
+    },
+    {
+      "id": 11,
+      "novelty": 4,
+      "usefulness": 4,
+      "feasibility": 3,
+      "verdict": "kill",
+      "reason": "Three fragments sacrifice readable text and complicate wide-character boundaries.",
+      "file": "src/lib.rs",
+      "grounding": "Width counting iterates Unicode characters. Midpoint selection and sampled previews are unverified."
+    },
+    {
+      "id": 12,
+      "novelty": 3,
+      "usefulness": 4,
+      "feasibility": 3,
+      "verdict": "kill",
+      "reason": "duplicate of #9",
+      "file": "src/lib.rs",
+      "grounding": "flush iterates cells within buffered rows. Marked continuation strips are unverified."
+    },
+    {
+      "id": 13,
+      "novelty": 2,
+      "usefulness": 3,
+      "feasibility": 4,
+      "verdict": "kill",
+      "reason": "duplicate of #10",
+      "file": "src/lib.rs",
+      "grounding": "Measured widths drive spacing. Initial extraction and fallback substitution are unverified."
+    },
+    {
+      "id": 14,
+      "novelty": 4,
+      "usefulness": 2,
+      "feasibility": 4,
+      "verdict": "kill",
+      "reason": "Ordinary long text gains little from run compression, and encoded values can resemble literals.",
+      "file": "src/lib.rs",
+      "grounding": "Buffered bytes and Unicode width measurement exist. Run encoding and fallback output are unverified."
+    },
+    {
+      "id": 15,
+      "novelty": 3,
+      "usefulness": 4,
+      "feasibility": 2,
+      "verdict": "kill",
+      "reason": "duplicate of #9",
+      "file": "src/lib.rs",
+      "grounding": "find_ansi_escapes locates escape ranges. Active style tracking and selective reset replay are unverified."
+    },
+    {
+      "id": 16,
+      "novelty": 3,
+      "usefulness": 3,
+      "feasibility": 2,
+      "verdict": "kill",
+      "reason": "duplicate of #14",
+      "file": "src/lib.rs",
+      "grounding": "ANSI ranges can be located. Style equality and styled run compression are unverified."
+    },
+    {
+      "id": 17,
+      "novelty": 5,
+      "usefulness": 3,
+      "feasibility": 2,
+      "verdict": "kill",
+      "reason": "Removing every shared position can erase identical values and distort identifiers.",
+      "file": "src/lib.rs",
+      "grounding": "Contiguous columns are buffered for width calculation. Positional difference filtering is unverified."
+    },
+    {
+      "id": 19,
+      "novelty": 5,
+      "usefulness": 2,
+      "feasibility": 3,
+      "verdict": "kill",
+      "reason": "Character categories hide the actual values readers need to recognize.",
+      "file": "src/lib.rs",
+      "grounding": "Unicode widths and optional formatting removal exist. Band sampling and classification are unverified."
+    },
+    {
+      "id": 20,
+      "novelty": 4,
+      "usefulness": 3,
+      "feasibility": 3,
+      "verdict": "kill",
+      "reason": "Requires authors to annotate input and resolve ambiguous literal brackets.",
+      "file": "src/lib.rs",
+      "grounding": "find_ansi_escapes recognizes bracket-prefixed formatting sequences. Title parsing and escaping are unverified."
+    },
+    {
+      "id": 22,
+      "novelty": 3,
+      "usefulness": 4,
+      "feasibility": 4,
+      "verdict": "kill",
+      "reason": "Two checksum digits consume scarce preview space and permit misleading collisions.",
+      "file": "src/lib.rs",
+      "grounding": "Cells retain original bytes and measured widths. Checksums and stamped previews are unverified."
+    },
+    {
+      "id": 23,
+      "novelty": 5,
+      "usefulness": 3,
+      "feasibility": 3,
+      "verdict": "kill",
+      "reason": "Adding a duplicate row can invalidate an otherwise useful label.",
+      "file": "src/lib.rs",
+      "grounding": "Buffered column blocks permit cross-row inspection. Word selection and uniqueness rules are unverified."
+    },
+    {
+      "id": 24,
+      "novelty": 3,
+      "usefulness": 2,
+      "feasibility": 4,
+      "verdict": "kill",
+      "reason": "duplicate of #22",
+      "file": "src/lib.rs",
+      "grounding": "strip_formatting removes recognized escape ranges. Hash generation and symbol mapping are unverified."
+    }
+  ]
+}

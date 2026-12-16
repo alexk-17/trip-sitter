@@ -1,0 +1,281 @@
+{
+  "path": "reliability/results/failures/string-width-2.json",
+  "prompt": "8bf5f2a79c3267deda8e78e68004aaabeda92d1b51974685bb7796a18f5b47ca",
+  "calls": [
+    {
+      "access": "read",
+      "usage": {
+        "input_tokens": 83198,
+        "cached_input_tokens": 58422,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 3281,
+        "reasoning_output_tokens": 228
+      },
+      "seconds": 80.15,
+      "limit_seconds": 300
+    }
+  ],
+  "model": "gpt-6.3-astra",
+  "effort": "high",
+  "saved": [
+    5,
+    6
+  ],
+  "ids": [
+    5,
+    6,
+    22
+  ],
+  "ideas": [
+    {
+      "title": "Add fitPrefix(text, columns)",
+      "pitch": "Add a named export returning {text, width, hasMore}. Reuse the segmenter and clusterWidth with default width rules. Map stripped escapes and folded vowels back to complete original spans. Commit each span and its styling state only when it fits. Assign boundary escapes to the following grapheme and retain trailing escapes on full fits. Close any open OSC 8 link, then reset active SGR styles, including on full fits. Test red A古👩‍💻é at budgets 0, 3, 4, 5 and 6. Expect visible prefixes empty, A古, A古, A古👩‍💻 and the full label, with widths 0, 3, 3, 5 and 6. Only the last result has hasMore false. Verify appended X stays plain and unlinked. Also preserve every component of a styled Kirat Rai vowel."
+    },
+    {
+      "title": "Add prepareLabel(text) for repeated resizing",
+      "pitch": "Return a reusable fit(columns) function producing {text, width, hasMore}. During segmentation, record cumulative widths, mapped original ends and active SGR and OSC 8 state at each cut. Seed an empty cut and binary-search for the rightmost affordable entry. Preserve trailing escapes on complete fits. Close the selected cut's open link and reset active styles. Test A\\t\\t古 at budgets 3, 1 and 3. Expect the full label, A followed by both tabs, then the full label again. Test linked A followed by an explicit link close and B at budgets 2 and 1. Appended X must remain unlinked both times."
+    },
+    {
+      "title": "Add fitMany(text, budgets) for multiple column limits",
+      "pitch": "Sort budgets with their original positions. Walk mapped graphemes using the existing segmenter and clusterWidth. Before accepting each grapheme, resolve budgets strictly below its cumulative end using the preceding cut. Include free graphemes and settle remaining budgets at the full original end. Return {text, width, hasMore} results in request order, closing open OSC 8 links and resetting active SGR styles at each cut. Test styled A古B with [3,2,3,1]. Expect visible prefixes [A古,A,A古,A], widths [3,1,3,1] and hasMore true throughout. Appended X must always be plain and unlinked."
+    }
+  ],
+  "decisions": [
+    {
+      "id": 5,
+      "novelty": 4,
+      "usefulness": 5,
+      "feasibility": 4,
+      "verdict": "keeper",
+      "reason": "A forward scan finds the first overflow while preserving the original spelling and styling.",
+      "file": "index.js",
+      "grounding": "ANSI stripping and Kirat Rai folding precede segmentation. Raw span mapping and escape closure are unverified.",
+      "plain_title": "Add fitPrefix(text, columns)",
+      "plain_summary": "Add a named export returning {text, width, hasMore}. Reuse the segmenter and clusterWidth with default width rules. Map stripped escapes and folded vowels back to complete original spans. Commit each span and its styling state only when it fits. Assign boundary escapes to the following grapheme and retain trailing escapes on full fits. Close any open OSC 8 link, then reset active SGR styles, including on full fits. Test red A古👩‍💻é at budgets 0, 3, 4, 5 and 6. Expect visible prefixes empty, A古, A古, A古👩‍💻 and the full label, with widths 0, 3, 3, 5 and 6. Only the last result has hasMore false. Verify appended X stays plain and unlinked. Also preserve every component of a styled Kirat Rai vowel."
+    },
+    {
+      "id": 6,
+      "novelty": 3,
+      "usefulness": 4,
+      "feasibility": 4,
+      "verdict": "keeper",
+      "reason": "A reusable width index makes repeated resizing practical without measuring the label again.",
+      "file": "index.js",
+      "grounding": "The Unicode loop accumulates nonnegative grapheme widths. Indexed cuts, style snapshots and lookup performance are unverified.",
+      "plain_title": "Add prepareLabel(text) for repeated resizing",
+      "plain_summary": "Return a reusable fit(columns) function producing {text, width, hasMore}. During segmentation, record cumulative widths, mapped original ends and active SGR and OSC 8 state at each cut. Seed an empty cut and binary-search for the rightmost affordable entry. Preserve trailing escapes on complete fits. Close the selected cut's open link and reset active styles. Test A\\t\\t古 at budgets 3, 1 and 3. Expect the full label, A followed by both tabs, then the full label again. Test linked A followed by an explicit link close and B at budgets 2 and 1. Appended X must remain unlinked both times."
+    },
+    {
+      "id": 22,
+      "novelty": 4,
+      "usefulness": 4,
+      "feasibility": 4,
+      "verdict": "keeper",
+      "reason": "A sorted budget sweep answers several layout requests in one measurement pass.",
+      "file": "index.js",
+      "grounding": "Cluster widths can be zero or exceed two columns. Batch assignment and styled results are unverified.",
+      "plain_title": "Add fitMany(text, budgets) for multiple column limits",
+      "plain_summary": "Sort budgets with their original positions. Walk mapped graphemes using the existing segmenter and clusterWidth. Before accepting each grapheme, resolve budgets strictly below its cumulative end using the preceding cut. Include free graphemes and settle remaining budgets at the full original end. Return {text, width, hasMore} results in request order, closing open OSC 8 links and resetting active SGR styles at each cut. Test styled A古B with [3,2,3,1]. Expect visible prefixes [A古,A,A古,A], widths [3,1,3,1] and hasMore true throughout. Appended X must always be plain and unlinked."
+    },
+    {
+      "id": 14,
+      "novelty": 3,
+      "usefulness": 4,
+      "feasibility": 3,
+      "verdict": "wildcard",
+      "reason": "Run division could simplify long uniform stretches, but alternating widths erase its advantage.",
+      "file": "index.js",
+      "grounding": "Fixed-width ASCII, Han and Hangul paths exist. General run division, styled reconstruction and speedups are unverified."
+    },
+    {
+      "id": 1,
+      "novelty": 2,
+      "usefulness": 4,
+      "feasibility": 4,
+      "verdict": "kill",
+      "reason": "duplicate of #5",
+      "file": "index.js",
+      "grounding": "Grapheme measurement exists. Buffered styling and rollback on overflow are unverified."
+    },
+    {
+      "id": 2,
+      "novelty": 3,
+      "usefulness": 3,
+      "feasibility": 3,
+      "verdict": "kill",
+      "reason": "A one-column request still builds ten million rollback records for the ASCII stress case.",
+      "file": "test.js",
+      "grounding": "A test specifies ten million ASCII characters. Snapshot storage and memory consumption are unverified."
+    },
+    {
+      "id": 3,
+      "novelty": 2,
+      "usefulness": 5,
+      "feasibility": 4,
+      "verdict": "kill",
+      "reason": "duplicate of #5",
+      "file": "index.js",
+      "grounding": "The segmenter processes ANSI-stripped text. Original spans and hyperlink tracking are unverified."
+    },
+    {
+      "id": 4,
+      "novelty": 3,
+      "usefulness": 4,
+      "feasibility": 3,
+      "verdict": "kill",
+      "reason": "duplicate of #6",
+      "file": "index.js",
+      "grounding": "Widths accumulate per grapheme. Binary search and original cut recovery are unverified."
+    },
+    {
+      "id": 7,
+      "novelty": 1,
+      "usefulness": 4,
+      "feasibility": 4,
+      "verdict": "kill",
+      "reason": "duplicate of #5",
+      "file": "test.js",
+      "grounding": "Tests specify C1 escapes and ANSI inside graphemes. Styled prefix copying is unverified."
+    },
+    {
+      "id": 8,
+      "novelty": 2,
+      "usefulness": 3,
+      "feasibility": 3,
+      "verdict": "kill",
+      "reason": "duplicate of #2",
+      "file": "index.js",
+      "grounding": "Cumulative measurement exists. Rewind storage and later expansion are unverified."
+    },
+    {
+      "id": 10,
+      "novelty": 3,
+      "usefulness": 3,
+      "feasibility": 3,
+      "verdict": "kill",
+      "reason": "duplicate of #14",
+      "file": "index.js",
+      "grounding": "The implementation handles variable grapheme widths. Run indexing and resize costs are unverified."
+    },
+    {
+      "id": 11,
+      "novelty": 4,
+      "usefulness": 3,
+      "feasibility": 3,
+      "verdict": "kill",
+      "reason": "duplicate of #13",
+      "file": "test.js",
+      "grounding": "Two tabs have expected width zero. Column mapping and complete-fit handling are unverified."
+    },
+    {
+      "id": 12,
+      "novelty": 3,
+      "usefulness": 4,
+      "feasibility": 3,
+      "verdict": "kill",
+      "reason": "duplicate of #14",
+      "file": "index.js",
+      "grounding": "Zero-width and positive-width clusters exist. Run division and safe stopping are unverified."
+    },
+    {
+      "id": 13,
+      "novelty": 4,
+      "usefulness": 3,
+      "feasibility": 3,
+      "verdict": "kill",
+      "reason": "One exceptionally wide grapheme requires 200001 column entries even for a tiny budget.",
+      "file": "test.js",
+      "grounding": "A single cluster has expected width 200001. Column storage and lookup costs are unverified."
+    },
+    {
+      "id": 15,
+      "novelty": 4,
+      "usefulness": 5,
+      "feasibility": 3,
+      "verdict": "kill",
+      "reason": "duplicate of #5",
+      "file": "index.js",
+      "grounding": "ANSI removal and vowel folding transform the measurement string. Ordered edit replay is unverified."
+    },
+    {
+      "id": 16,
+      "novelty": 4,
+      "usefulness": 3,
+      "feasibility": 3,
+      "verdict": "kill",
+      "reason": "Backward lookup can cross 200000 empty columns before finding a valid cut.",
+      "file": "test.js",
+      "grounding": "A stress test specifies a 200001-column cluster. Sparse lookup and bounded search are unverified."
+    },
+    {
+      "id": 17,
+      "novelty": 3,
+      "usefulness": 3,
+      "feasibility": 3,
+      "verdict": "kill",
+      "reason": "duplicate of #23",
+      "file": "index.js",
+      "grounding": "The implementation sums grapheme widths. Subtree navigation and styling summaries are unverified."
+    },
+    {
+      "id": 18,
+      "novelty": 4,
+      "usefulness": 4,
+      "feasibility": 4,
+      "verdict": "kill",
+      "reason": "duplicate of #22",
+      "file": "index.js",
+      "grounding": "Cumulative grapheme widths support ordered cuts. Batch sorting and tie handling are unverified."
+    },
+    {
+      "id": 19,
+      "novelty": 2,
+      "usefulness": 3,
+      "feasibility": 3,
+      "verdict": "kill",
+      "reason": "duplicate of #23",
+      "file": "index.js",
+      "grounding": "Invisible clusters can contribute zero width. Tree lookup and nullable end offsets are unverified."
+    },
+    {
+      "id": 20,
+      "novelty": 4,
+      "usefulness": 3,
+      "feasibility": 3,
+      "verdict": "kill",
+      "reason": "duplicate of #24",
+      "file": "test.js",
+      "grounding": "Tests specify zero-width and multi-column graphemes. Exception-based corrections are unverified."
+    },
+    {
+      "id": 21,
+      "novelty": 3,
+      "usefulness": 2,
+      "feasibility": 3,
+      "verdict": "kill",
+      "reason": "Recursive measurement can revisit the same enormous leading grapheme at every split.",
+      "file": "test.js",
+      "grounding": "Tests include clusters with three million combining joiners. Recursive measurement costs are unverified."
+    },
+    {
+      "id": 23,
+      "novelty": 3,
+      "usefulness": 3,
+      "feasibility": 3,
+      "verdict": "kill",
+      "reason": "A full tree adds construction and styling bookkeeping without a demonstrated benefit for fixed labels.",
+      "file": "test.js",
+      "grounding": "Tests cover embedded ANSI and decomposed vowels. Tree construction and trailing escape preservation are unverified."
+    },
+    {
+      "id": 24,
+      "novelty": 4,
+      "usefulness": 3,
+      "feasibility": 3,
+      "verdict": "kill",
+      "reason": "Correcting a guessed cut still requires exact widths and risks discarding an affordable prefix.",
+      "file": "index.js",
+      "grounding": "Cluster widths include zero and values above two. Projected cut correction and overflow handling are unverified."
+    }
+  ]
+}

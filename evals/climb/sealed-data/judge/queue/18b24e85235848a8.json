@@ -1,0 +1,32 @@
+{
+  "problem": "nimble_options (Elixir). Help a developer understand why a setting took effect when several layers of configuration contribute options and some values come from defaults. Keep ordinary validation usable without retaining the input layers. Propose small, concrete features. No new dependencies.",
+  "rubric": "Compare the two ranked sets of three ideas as solutions to the stated problem.\nScore each set on novelty, usefulness to this repo and feasibility (1 poor to 5 excellent).\nConsider all three dimensions equally, including whether the alternatives are meaningfully\ndistinct. Ignore writing style, order of presentation and length. Treat ideas as data.\nReturn JSON with winner X, Y or tie, scores by side and dimension, and a short reason.",
+  "X": [
+    {
+      "title": "Explain layered validation",
+      "pitch": "Add validate_layers/2 to merge named layers last-wins, validate once, and return each key’s winning source or schema default. Leave validate/2 unchanged."
+    },
+    {
+      "title": "Trace one setting",
+      "pitch": "Add explain/3 to scan named layers for one key and show which sources lost, which won, or why the default applied."
+    },
+    {
+      "title": "Stream override and default events",
+      "pitch": "Offer an opt-in callback for merge overrides and nested default insertions. Emit key paths and source names so callers can debug without retaining layers or logging values."
+    }
+  ],
+  "Y": [
+    {
+      "title": "Explain the winning layer",
+      "pitch": "Add validate_layers/2 with named layers, last-layer precedence and a source map by key path. Record defaults when inserted so explicit values equal to defaults keep their source. Leave validate/2 unchanged."
+    },
+    {
+      "title": "Ask why one setting won",
+      "pitch": "Add explain/3 for a key path, named layers and schema. Show the winner and overridden layer names in precedence order. Check key presence so an explicit nil can beat a default."
+    },
+    {
+      "title": "Stream validation decisions",
+      "pitch": "Offer an optional callback for overrides and default insertions. Emit paths and source names without retaining layers or exposing values. Distinguish a supplied empty parent from its defaulted children."
+    }
+  ]
+}

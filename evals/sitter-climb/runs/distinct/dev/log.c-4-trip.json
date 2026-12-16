@@ -1,0 +1,202 @@
+{
+  "path": "coding-v2/results/ideas/log.c-4-trip.json",
+  "prompt": "a29985a0406a0f09803e8c18ecad92d61293d19e85a69b5b3473b2347a022bc8",
+  "calls": [
+    {
+      "access": "read",
+      "usage": {
+        "input_tokens": 42396,
+        "cached_input_tokens": 33947,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 2806,
+        "reasoning_output_tokens": 768
+      },
+      "seconds": 85.45,
+      "limit_seconds": 300
+    }
+  ],
+  "model": "gpt-6.3-astra",
+  "effort": "high",
+  "saved": [
+    13,
+    5,
+    1
+  ],
+  "ids": [
+    13,
+    5,
+    9
+  ],
+  "ideas": [
+    {
+      "title": "Summarize every 512 routine events",
+      "pitch": "Add an opt-in mode inside log_log's stderr branch. Count TRACE, DEBUG and INFO in three fixed counters. Print totals every 512 events and at normal exit. Highlight WARN and above immediately without resetting counts. Test 10,000 INFO events interleaved with WARN, ERROR and FATAL. Expect 19 full summaries, one covering 272 events and all three alerts immediately. Verify unchanged calls compile and callbacks receive every eligible event."
+    },
+    {
+      "title": "Print every hundredth routine event",
+      "pitch": "Add opt-in sampling inside log_log's stderr branch. Use separate fixed counters for sampling position and pending skips. Print skipped totals with samples, immediate WARN-or-higher events and at normal exit. Only samples reset the position. Test 10,000 INFO events with WARN every 99 events plus ERROR and FATAL. Expect 100 routine samples, 9,900 accounted skips and every alert immediately. Verify unchanged calls compile and callback delivery stays intact."
+    },
+    {
+      "title": "Show the last three routine messages after an alert",
+      "pitch": "In an opt-in stderr mode, format routine messages into three rotating 64-byte buffers before va_end. Flatten newlines, mark clipping and count overwritten messages. Print WARN and above immediately, replay retained messages once, then clear the buffers. Account for leftovers at normal exit. Test 2,500 INFO, WARN, WARN, 2,500 INFO, ERROR, 5,000 INFO, FATAL. Expect four immediate alerts, nine replays and 9,991 discarded events. Verify unchanged calls compile and storage stays at 192 message bytes plus fixed metadata."
+    }
+  ],
+  "decisions": [
+    {
+      "id": 13,
+      "novelty": 3,
+      "usefulness": 5,
+      "feasibility": 5,
+      "verdict": "keeper",
+      "reason": "Predictable output reduction with exact severity totals and no sampling bias.",
+      "file": "src/log.c",
+      "grounding": "log_log filters stderr separately from callbacks. Summary counters and exit reporting are unverified.",
+      "plain_title": "Summarize every 512 routine events",
+      "plain_summary": "Add an opt-in mode inside log_log's stderr branch. Count TRACE, DEBUG and INFO in three fixed counters. Print totals every 512 events and at normal exit. Highlight WARN and above immediately without resetting counts. Test 10,000 INFO events interleaved with WARN, ERROR and FATAL. Expect 19 full summaries, one covering 272 events and all three alerts immediately. Verify unchanged calls compile and callbacks receive every eligible event."
+    },
+    {
+      "id": 5,
+      "novelty": 2,
+      "usefulness": 5,
+      "feasibility": 5,
+      "verdict": "keeper",
+      "reason": "Preserves representative routine text while making the output volume predictable.",
+      "file": "src/log.c",
+      "grounding": "log_log dispatches stderr before independently filtered callbacks. Sampling and exit accounting are unverified.",
+      "plain_title": "Print every hundredth routine event",
+      "plain_summary": "Add opt-in sampling inside log_log's stderr branch. Use separate fixed counters for sampling position and pending skips. Print skipped totals with samples, immediate WARN-or-higher events and at normal exit. Only samples reset the position. Test 10,000 INFO events with WARN every 99 events plus ERROR and FATAL. Expect 100 routine samples, 9,900 accounted skips and every alert immediately. Verify unchanged calls compile and callback delivery stays intact."
+    },
+    {
+      "id": 9,
+      "novelty": 4,
+      "usefulness": 5,
+      "feasibility": 4,
+      "verdict": "keeper",
+      "reason": "Keeps the immediate lead-up to an alert without continuous routine output.",
+      "file": "src/log.c",
+      "grounding": "Each destination receives fresh arguments between va_start and va_end. Context buffering and replay are unverified.",
+      "plain_title": "Show the last three routine messages after an alert",
+      "plain_summary": "In an opt-in stderr mode, format routine messages into three rotating 64-byte buffers before va_end. Flatten newlines, mark clipping and count overwritten messages. Print WARN and above immediately, replay retained messages once, then clear the buffers. Account for leftovers at normal exit. Test 2,500 INFO, WARN, WARN, 2,500 INFO, ERROR, 5,000 INFO, FATAL. Expect four immediate alerts, nine replays and 9,991 discarded events. Verify unchanged calls compile and storage stays at 192 message bytes plus fixed metadata."
+    },
+    {
+      "id": 8,
+      "novelty": 3,
+      "usefulness": 4,
+      "feasibility": 3,
+      "verdict": "wildcard",
+      "reason": "Source-based suppression preserves unusual sites, but 17 rotating locations can defeat a 16-slot cache.",
+      "file": "src/log.h",
+      "grounding": "log_Event exposes file, line and severity. Bounded source keys, eviction and suppression accounting are unverified."
+    },
+    {
+      "id": 1,
+      "novelty": 2,
+      "usefulness": 5,
+      "feasibility": 4,
+      "verdict": "kill",
+      "reason": "A wall-clock quota adds rollover and backward-clock cases without preserving a predictable sample fraction.",
+      "file": "src/log.c",
+      "grounding": "init_event reads time and calls localtime. Rate limits, clock recovery and exit reporting are unverified."
+    },
+    {
+      "id": 3,
+      "novelty": 1,
+      "usefulness": 5,
+      "feasibility": 4,
+      "verdict": "kill",
+      "reason": "duplicate of #1",
+      "file": "src/log.c",
+      "grounding": "init_event reads the clock. Window quotas and once-only rollover accounting are unverified."
+    },
+    {
+      "id": 2,
+      "novelty": 4,
+      "usefulness": 3,
+      "feasibility": 2,
+      "verdict": "kill",
+      "reason": "Redrawing every message retains the write flood and risks stale rows on narrow terminals.",
+      "file": "src/log.c",
+      "grounding": "stdout_callback supports optional ANSI colors and flushes each event. Safe row replacement is unverified."
+    },
+    {
+      "id": 6,
+      "novelty": 2,
+      "usefulness": 3,
+      "feasibility": 2,
+      "verdict": "kill",
+      "reason": "duplicate of #2",
+      "file": "src/log.c",
+      "grounding": "stdout_callback writes newline-terminated messages. Redraw handling and redirected-output fallback are unverified."
+    },
+    {
+      "id": 7,
+      "novelty": 1,
+      "usefulness": 3,
+      "feasibility": 4,
+      "verdict": "kill",
+      "reason": "duplicate of #5",
+      "file": "src/log.c",
+      "grounding": "log_log checks severity before stderr dispatch. Independent sampling cadence and trailing counts are unverified."
+    },
+    {
+      "id": 10,
+      "novelty": 4,
+      "usefulness": 2,
+      "feasibility": 4,
+      "verdict": "kill",
+      "reason": "duplicate of #12",
+      "file": "src/log.c",
+      "grounding": "stdout_callback formats message bodies separately from severity labels. Length-based selection is unverified."
+    },
+    {
+      "id": 11,
+      "novelty": 3,
+      "usefulness": 4,
+      "feasibility": 4,
+      "verdict": "kill",
+      "reason": "duplicate of #13",
+      "file": "src/log.c",
+      "grounding": "Dispatch exposes severity and initializes timestamps. Cumulative counters and interval deltas are unverified."
+    },
+    {
+      "id": 12,
+      "novelty": 4,
+      "usefulness": 2,
+      "feasibility": 4,
+      "verdict": "kill",
+      "reason": "Message length has no demonstrated connection to diagnostic value.",
+      "file": "src/log.c",
+      "grounding": "Message arguments are available during destination dispatch. Full-length ranking and clipped retention are unverified."
+    },
+    {
+      "id": 14,
+      "novelty": 3,
+      "usefulness": 4,
+      "feasibility": 4,
+      "verdict": "kill",
+      "reason": "duplicate of #5",
+      "file": "src/log.c",
+      "grounding": "The stderr branch permits independent filtering. Random admission and suppression accounting are unverified."
+    },
+    {
+      "id": 15,
+      "novelty": 2,
+      "usefulness": 4,
+      "feasibility": 4,
+      "verdict": "kill",
+      "reason": "duplicate of #5",
+      "file": "src/log.c",
+      "grounding": "The optional lock encloses stderr dispatch. Generator behavior and sampling guarantees are unverified."
+    },
+    {
+      "id": 16,
+      "novelty": 3,
+      "usefulness": 4,
+      "feasibility": 4,
+      "verdict": "kill",
+      "reason": "duplicate of #13",
+      "file": "src/log.h",
+      "grounding": "TRACE, DEBUG and INFO precede WARN in the severity enum. Inline totals and overflow handling are unverified."
+    }
+  ]
+}

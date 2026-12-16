@@ -1,0 +1,35 @@
+{
+  "project": "Newtonsoft.Json",
+  "block": 2,
+  "arm": "final",
+  "calls": [
+    {
+      "access": "read",
+      "usage": {
+        "input_tokens": 64443,
+        "cached_input_tokens": 51123,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 1004,
+        "reasoning_output_tokens": 38
+      },
+      "seconds": 36.35
+    }
+  ],
+  "model": "gpt-6.3-astra",
+  "effort": "high",
+  "ideas": [
+    {
+      "title": "First change finder",
+      "pitch": "Match JObject keys by name and JArray items by index. Stop at the first mismatch and return its path, change type and clipped values. Missing keys stay distinct from null."
+    },
+    {
+      "title": "Compact array edits",
+      "pitch": "Trim matching array prefixes and suffixes with JToken.DeepEquals. Report the changed range so one insertion explains thousands of shifted items. Swaps still register."
+    },
+    {
+      "title": "Three-change summary",
+      "pitch": "Visit object keys in ordinal order and arrays by index. Skip equal branches with DeepEquals and show up to three changed paths. Shuffled keys produce the same summary."
+    }
+  ],
+  "seconds": 36.37
+}

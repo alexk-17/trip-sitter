@@ -1,0 +1,1702 @@
+{
+  "17602cbf9a3d1cf5": {
+    "winner": "Y",
+    "scores": {
+      "X": {
+        "novelty": 3,
+        "usefulness": 3,
+        "feasibility": 3
+      },
+      "Y": {
+        "novelty": 4,
+        "usefulness": 4,
+        "feasibility": 4
+      }
+    },
+    "reason": "Y offers three meaningfully distinct mechanisms: sampling, a rate budget, and last-message context after an alert. Each is small, bounded (one 256-byte buffer, counters) and fits log_log's stderr branch. X's three ideas overlap heavily: the first two both count and summarize routine messages and flag alerts with !!!, and the third is a sampling variant with a reminder state. X's third idea adds more state (highest severity, line number, three-sample countdown), and its first idea has a muddled test expectation that mixes summaries with sampling. Y's tests are concrete and its clock-backward handling is clean, so Y is stronger overall, particularly on distinctness and feasibility.",
+    "pair_id": "17602cbf9a3d1cf5"
+  },
+  "3053824093bd4bcb": {
+    "winner": "tie",
+    "scores": {
+      "X": {
+        "novelty": 4,
+        "usefulness": 4,
+        "feasibility": 4
+      },
+      "Y": {
+        "novelty": 4,
+        "usefulness": 4,
+        "feasibility": 4
+      }
+    },
+    "reason": "Both sets contain the same three core ideas: a listen method that returns an idempotent unsubscribe, a mount group with setup rollback, and abort-signal cancellation. The differences are small. X's signal idea is a separate onUntil method, which adds API surface but keeps each idea independent. Y folds the signal into listen, which is leaner but depends on listen existing and adds detail about detaching the abort listener on manual cleanup. X ranks the group first, while Y ranks listen first. Y's ordering builds more naturally, since listen is the foundation. Y's group also releases references after cleanup, and X's tests are slightly more explicit about wildcard delivery. These tradeoffs offset each other, so the sets are effectively equal.",
+    "pair_id": "3053824093bd4bcb"
+  },
+  "3a578e62f90f6a89": {
+    "winner": "Y",
+    "scores": {
+      "X": {
+        "novelty": 3,
+        "usefulness": 3,
+        "feasibility": 4
+      },
+      "Y": {
+        "novelty": 3,
+        "usefulness": 4,
+        "feasibility": 4
+      }
+    },
+    "reason": "Both sets include a per-second rate limit, so they overlap. Y's set is more distinct and covers more of the problem. Its eight-slot repeat cache handles interleaved repeated messages, and the exact-format mute lets the operator silence one known noisy call site regardless of argument values. X's consecutive-collapse only catches uninterrupted runs, and its 64-event letter summary is novel but gives the operator little useful information, since it shows only the level letters and not what happened. X's rate limit and collapse ideas are feasible with bounded buffers. Y's slot cache is a bit more complex but still small and bounded, and the mute setter is simple. Y's alerts bypass the budget, which is a sensible design. Overall Y is somewhat more useful with comparable feasibility.",
+    "pair_id": "3a578e62f90f6a89"
+  },
+  "701dc5fb4fb7c4e1": {
+    "winner": "X",
+    "scores": {
+      "X": {
+        "novelty": 3,
+        "usefulness": 4,
+        "feasibility": 5
+      },
+      "Y": {
+        "novelty": 3,
+        "usefulness": 4,
+        "feasibility": 3
+      }
+    },
+    "reason": "X offers three small, clearly distinct features: an unsubscribe function, AbortSignal-based group cancellation, and listenerCount for leak testing. Each is simple to add to mitt and fits the framework-independent goal. Y covers similar ground (scoped groups, unsubscribe helper, abort helper), but its pitches are cluttered with test details. They also overlap more: groups, listen and onUntil all wrap on/off with forwarding wrappers. Y has no way to observe leaks directly. Its wrapper-based approach adds complexity around wildcard handling and duplicate registrations, so it is less feasible. Y's component-scoped group is a useful idea, but X is more distinct, more feasible and better aligned with the small-feature requirement.",
+    "pair_id": "701dc5fb4fb7c4e1"
+  },
+  "94d09366bed5a224": {
+    "winner": "X",
+    "scores": {
+      "X": {
+        "novelty": 4,
+        "usefulness": 5,
+        "feasibility": 4
+      },
+      "Y": {
+        "novelty": 3,
+        "usefulness": 3,
+        "feasibility": 4
+      }
+    },
+    "reason": "X gives three concrete, framework-independent helpers that work on the existing bus: a component-scoped group, a listen helper that returns an unsubscribe function, and cleanup via an abort signal. The group is the strongest answer to controlling subscriptions as components mount and unmount. X also specifies wildcard handling, duplicate handlers and repeated mount/clear cycles. Its ideas overlap somewhat in mechanism, since all three register wrappers through on and remove them through off. Y's listenerCount is a useful, distinct leak-detection idea, but it is thin, and mitt's handler map is already exposed. Y's first two ideas overlap because both extend a single subscribe(), and they leave wildcard and duplicate-handler behavior unspecified. Y is easy to build but gives less coverage and less detail.",
+    "pair_id": "94d09366bed5a224"
+  },
+  "6b3e05a914875b23": {
+    "winner": "Y",
+    "scores": {
+      "X": {
+        "novelty": 3,
+        "usefulness": 4,
+        "feasibility": 4
+      },
+      "Y": {
+        "novelty": 3,
+        "usefulness": 4,
+        "feasibility": 4
+      }
+    },
+    "reason": "The two sets are nearly identical in concept: an exact kB series formatter, a megabyte formatter that adds precision only for colliding labels, and exact differences from a fixed baseline. Y states the ideas more precisely where it matters. Its MB idea describes the shortest common precision that resolves each collision and gives a concrete tie flag at five places. Its difference idea specifies the refresh outputs (-999499, +0, +0, and the large positive value). X's MB idea groups by nearest whole MB with remainders and is less clearly specified, and its difference idea has a small ambiguity around duplicate handling. The scores come out equal, but Y is slightly more concrete and easier to implement, so it wins narrowly.",
+    "pair_id": "6b3e05a914875b23"
+  },
+  "84604ef700a4e4e7": {
+    "winner": "X",
+    "scores": {
+      "X": {
+        "novelty": 4,
+        "usefulness": 4,
+        "feasibility": 4
+      },
+      "Y": {
+        "novelty": 3,
+        "usefulness": 4,
+        "feasibility": 4
+      }
+    },
+    "reason": "X offers three distinct mechanisms: dedup across a bounded set of slots, a rate budget, and muting an exact format. The dedup cache with eight slots handles interleaved repeats, which is common in busy services, and memory stays fixed. Y's consecutive-collapse is weaker, since interleaved messages defeat it, though it is simple and bounded. Y's 64-event T/D/I summary is novel but gives the operator little useful information, since a letter sequence does not say what was skipped. Y's rate limiter is nearly identical to X's. Feasibility is similar for both; X's mute needs a format-string setter but is easy, and Y's summary is easy to implement but of lower value. Overall X is more distinct and more useful.",
+    "pair_id": "84604ef700a4e4e7"
+  },
+  "f78815d8c2f73c11": {
+    "winner": "Y",
+    "scores": {
+      "X": {
+        "novelty": 2,
+        "usefulness": 4,
+        "feasibility": 4
+      },
+      "Y": {
+        "novelty": 4,
+        "usefulness": 4,
+        "feasibility": 4
+      }
+    },
+    "reason": "X is three sensible but conventional ideas (rate limiting, repeat folding, highlighting). They are distinct, but time-based throttling needs clock handling and per-source dedup needs a cache, so they are a bit more involved. Y offers three more distinct approaches (periodic summaries, context replay after alerts, sampling) with concrete tests, expected counts, bounded memory and unchanged call sites and callbacks. The alert-triggered replay of recent routine messages is the most novel and useful for an operator. Y's specificity makes it somewhat stronger overall, though its ideas are more complex and share an opt-in stderr-only scope.",
+    "pair_id": "f78815d8c2f73c11"
+  },
+  "5b563f621a42ad4b": {
+    "winner": "X",
+    "scores": {
+      "X": {
+        "novelty": 3,
+        "usefulness": 4,
+        "feasibility": 5
+      },
+      "Y": {
+        "novelty": 4,
+        "usefulness": 3,
+        "feasibility": 2
+      }
+    },
+    "reason": "X offers three small, clearly scoped features: weighted increments, a success-only block helper with a retry display token, and an ETA based on completed weight. They directly address varying cost and retries while keeping count-based progress as the default, and each can be added to ruby-progressbar without new dependencies. The ideas overlap somewhat, since the ETA depends on weighting, but they are still complementary. Y is more novel and its test scenarios are very detailed, but it is heavier: an ID-keyed cost tracker, a separate weighted iterator with retry limits, and sequence-numbered snapshot ingestion. These overlap in purpose, since all three track remaining weight and retries with the same [1,1,8] example, so they are less distinct. The snapshot idea adds idempotency machinery that this gem's single-process progress bar rarely needs, and the tracker and iterator add considerable API surface. Y is therefore less feasible and less useful for this repo.",
+    "pair_id": "5b563f621a42ad4b"
+  },
+  "04a3ffe0c5d5edc6": {
+    "winner": "Y",
+    "scores": {
+      "X": {
+        "novelty": 3,
+        "usefulness": 4,
+        "feasibility": 4
+      },
+      "Y": {
+        "novelty": 3,
+        "usefulness": 4,
+        "feasibility": 5
+      }
+    },
+    "reason": "The two sets propose the same three ideas: exact kB series formatting, megabyte precision expansion on collisions, and differences from a fixed baseline. They differ in how concretely each is specified. Y's kB idea ties itself to bytes.go and states that scalar formatters and tests stay unchanged. Y's MB idea is more precisely defined, with grouping by whole MB, trailing zero removal, and a duplicate-only case (two copies of 31350000 both read 31 MB). Its expectation of 0.999499 versus 0.999500 at six places is consistent with the cap. X's MB idea is vaguer: it says 'shortest common precision' and expects 31.35 and 31.45 without saying how mixed precisions are handled across the series. X's difference idea also says 'duplicate reference values' while its expectation of +0, +0 is slightly ambiguous. Y's difference idea clearly states that duplicates give identical differences and puts the baseline in the header. Y is more concrete and easier to implement and test, so it wins on feasibility. Novelty and usefulness are roughly equal.",
+    "pair_id": "04a3ffe0c5d5edc6"
+  },
+  "2db8e1c26ffc4cd6": {
+    "winner": "Y",
+    "scores": {
+      "X": {
+        "novelty": 3,
+        "usefulness": 3,
+        "feasibility": 5
+      },
+      "Y": {
+        "novelty": 4,
+        "usefulness": 4,
+        "feasibility": 3
+      }
+    },
+    "reason": "X offers three simple, familiar approaches (revision keys, tag index, predicate scan) that are easy to implement. They largely ignore concurrency races such as an in-flight fill writing a stale result after invalidation, and revision keys leave stale entries to be evicted by LRU. Y is more detailed and handles stale-write races directly through detached buckets, pending-write cancellation, and validity flags. Each comes with concrete tests, bounded memory, and no full flush or background worker. Its three ideas are distinct trade-offs, though they are more complex to build and Y's pending-call tracking is heavier. Y fits cachetools' locked and cachedmethod patterns better and is stronger on novelty and usefulness, which outweighs X's feasibility edge.",
+    "pair_id": "2db8e1c26ffc4cd6"
+  },
+  "f02b22e2facf8a90": {
+    "winner": "Y",
+    "scores": {
+      "X": {
+        "novelty": 3,
+        "usefulness": 4,
+        "feasibility": 4
+      },
+      "Y": {
+        "novelty": 4,
+        "usefulness": 4,
+        "feasibility": 4
+      }
+    },
+    "reason": "Both sets cover similar ground: patching one value, preserving nulls and empty containers, and keeping numbers exact. X's three ideas are fairly distinct, small and feasible, but conventional. Y's first idea is a more concrete patch with duplicate-key handling and byte-identical tests. Y's second idea, storing future data as an embedded JSON string, is a distinct approach that needs no parser changes and fits the problem of older and newer builds sharing a file. Y's third idea combines the preservation codec with number handling and an arithmetic helper, which is more thorough than X's separate ideas, though it is larger and riskier. Y is slightly more novel and better specified, so it wins narrowly.",
+    "pair_id": "f02b22e2facf8a90"
+  },
+  "b340942e3fde1e62": {
+    "winner": "X",
+    "scores": {
+      "X": {
+        "novelty": 4,
+        "usefulness": 4,
+        "feasibility": 3
+      },
+      "Y": {
+        "novelty": 2,
+        "usefulness": 3,
+        "feasibility": 4
+      }
+    },
+    "reason": "X's ideas are concrete and address real concurrency hazards (late writes from in-flight fills after invalidation), with specific tests and bounded-memory considerations. They are meaningfully distinct: per-record buckets, grouped key removal with pending-write cancellation, and validity flags. They are more complex to implement in cachetools, which lowers feasibility somewhat. Y's ideas are simple and easy to build, but they are generic and well-known patterns (revision keys, tag indexes, predicate eviction). They do not address races with in-flight computations, and they overlap in purpose. Revision keys also leave stale entries to age out, and predicate scans are O(n). Overall X offers more novel and useful solutions to the stated problem.",
+    "pair_id": "b340942e3fde1e62"
+  },
+  "b6934eed17ebd10b": {
+    "winner": "X",
+    "scores": {
+      "X": {
+        "novelty": 4,
+        "usefulness": 4,
+        "feasibility": 4
+      },
+      "Y": {
+        "novelty": 3,
+        "usefulness": 4,
+        "feasibility": 4
+      }
+    },
+    "reason": "X offers three meaningfully distinct approaches: count-based sampling, a time-based rate budget, and last-message context after an alert. Each keeps memory bounded and leaves existing calls and callbacks unchanged. Y is less distinct: its sampling idea duplicates X's first idea almost verbatim, and its two other ideas (count summaries by severity, and a time-windowed sampler with repeated alert reminders) overlap in mechanism. The reminder idea also adds more state and complexity. Y's severity summaries and alert reminders are useful, but X's variety gives it the edge on novelty and overall distinctness.",
+    "pair_id": "b6934eed17ebd10b"
+  },
+  "ad66748fc763e9a1": {
+    "winner": "Y",
+    "scores": {
+      "X": {
+        "novelty": 3,
+        "usefulness": 3,
+        "feasibility": 3
+      },
+      "Y": {
+        "novelty": 3,
+        "usefulness": 4,
+        "feasibility": 4
+      }
+    },
+    "reason": "X and Y share an overwrite idea and an opt-in codec, so the difference lies in the third item and in detail. X's third item, a future_json string field, is a weak fit: it needs schema changes by the game developer, does not preserve information in arbitrary saves, and is not a library feature in json.lua. It also overlaps with the overwrite function. Y's third item, rebuild from parser events, is also close to overwrite, so Y has some redundancy too. Still, it is a library-level feature. Y's codec is more fully specified, with forged-wrapper rejection, number helper, and nil-versus-null semantics, which raise usefulness and feasibility. Overall Y is somewhat stronger.",
+    "pair_id": "ad66748fc763e9a1"
+  },
+  "7faefcdf3c5e93ee": {
+    "winner": "Y",
+    "scores": {
+      "X": {
+        "novelty": 3,
+        "usefulness": 3,
+        "feasibility": 2
+      },
+      "Y": {
+        "novelty": 3,
+        "usefulness": 4,
+        "feasibility": 4
+      }
+    },
+    "reason": "Y gives three small, distinct features: weighted increments, success-only counting with a retry token, and an ETA based on useful work. Each fits ruby-progressbar and keeps plain count-based progress. X's three ideas are largely variants of one weighted, retry-aware tracker, each with overlapping test scenarios, so they are less distinct. They are also heavier: a cost-hash tracker, a new iterator and a snapshot API with sequence numbers. The snapshot idea is the weakest fit for a progress bar. X is more concrete and testable, but it is less feasible and less useful overall.",
+    "pair_id": "7faefcdf3c5e93ee"
+  },
+  "4efc049c4c89409b": {
+    "winner": "tie",
+    "scores": {
+      "X": {
+        "novelty": 4,
+        "usefulness": 4,
+        "feasibility": 3
+      },
+      "Y": {
+        "novelty": 4,
+        "usefulness": 4,
+        "feasibility": 3
+      }
+    },
+    "reason": "The two sets are nearly identical in substance: both propose predicate-based invalidation with pending-fill cancellation, reservation-based write cancellation with a per-record erase, and revision/counter validation with stale-write suppression. X gives slightly more detail on its shared registry and counters, while Y is a little more explicit about cleanup on failure and covering both calling styles, so the differences roughly cancel. Within each set the three ideas are meaningfully distinct, and each fits the problem of partial invalidation without a full flush or background worker, with no new dependencies. Feasibility is moderate in both because shared locks and fill tracking add complexity to cachetools' decorators.",
+    "pair_id": "4efc049c4c89409b"
+  },
+  "7f46e5801c4c62b7": {
+    "winner": "X",
+    "scores": {
+      "X": {
+        "novelty": 4,
+        "usefulness": 4,
+        "feasibility": 4
+      },
+      "Y": {
+        "novelty": 3,
+        "usefulness": 4,
+        "feasibility": 4
+      }
+    },
+    "reason": "Both sets propose nearly the same three ideas: an unsubscribe-returning listen, a mount group with setup rollback, and abort-signal binding. They differ mainly in how they package them. X's signal idea extends listen with an optional signal and also detaches the abort listener on manual cleanup, so it builds on the first idea instead of adding a separate API. Its tests are also more thorough, with ten mount cycles, handler type checks, and a shared callback across two signals. Y adds a separate onUntil method that overlaps with listen, which makes the API surface larger and the ideas less distinct. Y's tests are slightly thinner. Feasibility is about equal, since both use only on and off with no new dependencies and no UI framework coupling. X is slightly ahead on novelty and on how well the ideas fit together.",
+    "pair_id": "7f46e5801c4c62b7"
+  },
+  "da6acf7cc308684f": {
+    "winner": "X",
+    "scores": {
+      "X": {
+        "novelty": 4,
+        "usefulness": 4,
+        "feasibility": 4
+      },
+      "Y": {
+        "novelty": 2,
+        "usefulness": 3,
+        "feasibility": 5
+      }
+    },
+    "reason": "X offers three distinct, concrete mechanisms (periodic summaries, post-alert context replay, sampling with skip accounting). Each has bounded memory, preserves existing calls and callbacks, and comes with testable expectations. Y's ideas are sensible and very easy to implement, but they are vaguer and more conventional (throttling, repeat folding, bold markers). The color-marker idea also overlaps with X's alert prefix. X is stronger on novelty and usefulness, while Y's simplicity gives it a slight edge only on feasibility.",
+    "pair_id": "da6acf7cc308684f"
+  },
+  "209238e380f67227": {
+    "winner": "X",
+    "scores": {
+      "X": {
+        "novelty": 4,
+        "usefulness": 5,
+        "feasibility": 4
+      },
+      "Y": {
+        "novelty": 3,
+        "usefulness": 3,
+        "feasibility": 3
+      }
+    },
+    "reason": "X offers three distinct, small features that address the problem directly: a shared unit across the series for at-a-glance comparison, adaptive precision so close values stay distinguishable, and signed deltas that reveal changes hidden by rounding. They fit go-humanize's API style and need no new dependencies. Y's three ideas are tied to specific test values and overlap heavily, since two are exact-fraction formatters in different units. The kB formatter gives up the at-a-glance readability the problem asks for, and the baseline-difference helper loses absolute context. Y is also narrower and less reusable, though its edge-case handling for MaxUint64 and zero is careful.",
+    "pair_id": "209238e380f67227"
+  },
+  "47ce328d7fda505a": {
+    "winner": "tie",
+    "scores": {
+      "X": {
+        "novelty": 3,
+        "usefulness": 4,
+        "feasibility": 4
+      },
+      "Y": {
+        "novelty": 3,
+        "usefulness": 4,
+        "feasibility": 4
+      }
+    },
+    "reason": "The two sets are nearly identical in substance: each proposes crediting weighted items once on first success with attempt counting, splitting remaining work into untouched and retry units, and mapping ordered commits to cumulative weight. Both preserve count-based progress, add no dependencies, and give concrete test expectations. X is slightly more explicit in places (the ordered-commit checkpoints 0, 1, 10 and the retry reaching 100% on attempt three, and keeping the ordinary bar behavior), while Y is slightly more specific about integration (a separate path alongside with_progressbar and registered format tokens). These small differences offset, so neither set is meaningfully better.",
+    "pair_id": "47ce328d7fda505a"
+  },
+  "23bb26fdd0857560": {
+    "winner": "Y",
+    "scores": {
+      "X": {
+        "novelty": 3,
+        "usefulness": 2,
+        "feasibility": 3
+      },
+      "Y": {
+        "novelty": 3,
+        "usefulness": 4,
+        "feasibility": 4
+      }
+    },
+    "reason": "Y offers three distinct, general features that fit go-humanize: a shared unit per series with pinning, adaptive precision so close values stay distinguishable, and differences shown beside totals. Together they address both at-a-glance comparison and preserving important differences, and they are small and easy to build with no new dependencies. X's ideas are concrete and carefully tested, but they are narrow and overfit to specific numbers. Fixed kB or MB units and a fixed baseline are less useful, and the first two ideas overlap since both give exact fractions in a fixed unit. The baseline idea drops the unit-comparison aspect and has awkward edge cases, such as signed differences that exceed int64 range.",
+    "pair_id": "23bb26fdd0857560"
+  },
+  "894a88c746676cce": {
+    "winner": "X",
+    "scores": {
+      "X": {
+        "novelty": 4,
+        "usefulness": 4,
+        "feasibility": 4
+      },
+      "Y": {
+        "novelty": 3,
+        "usefulness": 4,
+        "feasibility": 4
+      }
+    },
+    "reason": "X's ideas are concrete, with specific APIs, edge cases (duplicate keys, escaped ancestors, large integers) and tests. They are also meaningfully distinct: a byte-preserving splice, a schema-level future_json field, and an opt-in codec. The future_json idea is weaker because it requires a schema change and does not preserve unknown fields in general. Y covers the same three themes (patch, nulls and empty containers, exact numbers) but only briefly, with little detail on edge cases, duplicate keys or compatibility. Its ideas are sound and feasible but less developed and less novel.",
+    "pair_id": "894a88c746676cce"
+  },
+  "153d959c1b84b4d5": {
+    "winner": "tie",
+    "scores": {
+      "X": {
+        "novelty": 4,
+        "usefulness": 4,
+        "feasibility": 4
+      },
+      "Y": {
+        "novelty": 4,
+        "usefulness": 4,
+        "feasibility": 4
+      }
+    },
+    "reason": "The two sets propose essentially the same three ideas: predicate-based invalidation with pending-fill blocking, reservation-based cancellation of pending writes, and revision/counter-based validation. Within each set the three ideas are meaningfully distinct from each other. Y gives slightly more concrete API detail (cache.invalidate_where, @cached(..., reserve=views), cutoff=changes) and explicit limits (one key per record), while X is more explicit about keeping sizing semantics and entry metadata. These differences are small and offset each other, so the sets are comparable on novelty, usefulness and feasibility.",
+    "pair_id": "153d959c1b84b4d5"
+  },
+  "d69bdb8406cdd184": {
+    "winner": "X",
+    "scores": {
+      "X": {
+        "novelty": 4,
+        "usefulness": 4,
+        "feasibility": 4
+      },
+      "Y": {
+        "novelty": 3,
+        "usefulness": 3,
+        "feasibility": 4
+      }
+    },
+    "reason": "X offers three distinct approaches: splice-based overwrite, an opt-in type-preserving codec, and event-driven rebuild. Each directly addresses lossless round-tripping of nulls, empty containers and large integers while leaving ordinary encode and decode unchanged. Its overwrite example also changes health to 79 while leaving enemy.health untouched, which tests path precision better. Y's overwrite and keep codec are close to X's first two ideas, so its set is less varied. Its future_json string idea needs schema changes and asks older builds to cooperate, so it does not solve the problem for existing saves. It is also less useful for general JSON editing, though easy to implement.",
+    "pair_id": "d69bdb8406cdd184"
+  },
+  "ea039d4b1abbd897": {
+    "winner": "tie",
+    "scores": {
+      "X": {
+        "novelty": 3,
+        "usefulness": 4,
+        "feasibility": 4
+      },
+      "Y": {
+        "novelty": 3,
+        "usefulness": 4,
+        "feasibility": 4
+      }
+    },
+    "reason": "The two sets propose essentially the same three features: byte-preserving patching, opt-in null and empty-container preservation, and exact number round-tripping. X's patch takes a list of edits, which is slightly more practical for batch updates, while Y's single-path patch is simpler and easier to implement. X's number idea names large IDs and decimals; Y's mentions IDs and balances. These differences are minor and offset each other, so the sets are equivalent on novelty, usefulness and feasibility.",
+    "pair_id": "ea039d4b1abbd897"
+  },
+  "3cf6b1b01bf21b9d": {
+    "winner": "Y",
+    "scores": {
+      "X": {
+        "novelty": 3,
+        "usefulness": 4,
+        "feasibility": 4
+      },
+      "Y": {
+        "novelty": 3,
+        "usefulness": 4,
+        "feasibility": 4
+      }
+    },
+    "reason": "The two sets are nearly identical in concept: weighted once-only credit with attempt counting, remaining work split by retry status, and ordered checkpoints mapped to cumulative cost. Y is slightly more concrete and repo-grounded. It ties credit directly to Base#progress=, exposes snapshot fields alongside format tokens, and includes the retry-to-100% scenario on attempt three for the ordered idea. It also states the ordinary-bar regression check. X's first idea adds a separate path alongside with_progressbar, which is a bit vaguer, and its second idea has less specified output. The margin is small, so Y wins narrowly on clarity of design, though the dimension scores come out equal.",
+    "pair_id": "3cf6b1b01bf21b9d"
+  },
+  "05fdc4c88c2c062b": {
+    "winner": "tie",
+    "scores": {
+      "X": {
+        "novelty": 3,
+        "usefulness": 4,
+        "feasibility": 4
+      },
+      "Y": {
+        "novelty": 3,
+        "usefulness": 4,
+        "feasibility": 4
+      }
+    },
+    "reason": "The two sets propose essentially the same three features: in-place patching that preserves unrelated bytes, opt-in preservation of nulls and empty containers via a json.null sentinel and array/object tags, and exact number round-tripping by keeping the original literal text. Both are opt-in and keep ordinary encode and decode calls compatible, and neither adds dependencies. X's json.patch(source, path, value) handles one field at a time, while Y's json.patch(text, edits) takes multiple explicit edits in one call, which is slightly more convenient for save updates. Y also states that untouched numbers are re-emitted verbatim and mentions explicit nulls, which makes its descriptions marginally more precise. These differences are too small to change the scores, so it is a tie.",
+    "pair_id": "05fdc4c88c2c062b"
+  },
+  "2ef53e5ef9a629a0": {
+    "winner": "X",
+    "scores": {
+      "X": {
+        "novelty": 4,
+        "usefulness": 4,
+        "feasibility": 3
+      },
+      "Y": {
+        "novelty": 2,
+        "usefulness": 3,
+        "feasibility": 4
+      }
+    },
+    "reason": "X's ideas handle in-flight fills, so a paused miss cannot publish stale data after an invalidation. That race is the real hazard for partial invalidation in cachetools' locked wrappers, and Y ignores it. X also gives concrete tests and expected counters, and covers both calling styles. Its weaknesses are overlap among the three ideas (all guard pending writes) and heavier implementation complexity. Y's ideas are simple and feasible but generic: tags, versioned keys and invalidate_where are common patterns. Y's tags need an index to maintain, and its invalidate_where is nearly identical to X's first idea without the pending-write protection. Y's versioned keys are distinct and cheap, but they leave stale entries to age out and do not address in-flight writes.",
+    "pair_id": "2ef53e5ef9a629a0"
+  },
+  "460938dbc399b4ea": {
+    "winner": "X",
+    "scores": {
+      "X": {
+        "novelty": 4,
+        "usefulness": 4,
+        "feasibility": 4
+      },
+      "Y": {
+        "novelty": 3,
+        "usefulness": 3,
+        "feasibility": 3
+      }
+    },
+    "reason": "X gives three concrete, testable, opt-in designs inside log_log's stderr branch. Each has bounded state, defined flush and alert behavior, and an explicit test. They are distinct: count-based sampling, time-window rate limiting, and post-alert context. Y is more generic and underspecified. Per-site throttling needs hash or collision handling, and its periodic reporting is vague. Alert markers do not reduce flood noise, and the replay idea overlaps with X's context preview and leaves open how suppressed messages are captured and replayed.",
+    "pair_id": "460938dbc399b4ea"
+  },
+  "500ecaea8511a285": {
+    "winner": "X",
+    "scores": {
+      "X": {
+        "novelty": 3,
+        "usefulness": 4,
+        "feasibility": 4
+      },
+      "Y": {
+        "novelty": 4,
+        "usefulness": 3,
+        "feasibility": 2
+      }
+    },
+    "reason": "X offers three distinct, small features (tag-based invalidation, versioned keys, predicate eviction) that fit cachetools and the 'no flush, no worker' constraint. They are simple, generic and mostly implementable without deep changes, though they are fairly conventional. Y is more novel because it handles in-flight fills and stale writes, but its three ideas overlap heavily (all about invalidation of pending writes with shared locks and reservations), and each is complex, touching locked decorators, sizing and metadata. That makes them less feasible and less clearly small, concrete features. Y's pitches are also dominated by test scenarios rather than the feature.",
+    "pair_id": "500ecaea8511a285"
+  },
+  "a391ff6dcae65917": {
+    "winner": "X",
+    "scores": {
+      "X": {
+        "novelty": 4,
+        "usefulness": 4,
+        "feasibility": 4
+      },
+      "Y": {
+        "novelty": 3,
+        "usefulness": 3,
+        "feasibility": 4
+      }
+    },
+    "reason": "X offers three distinct approaches to cleanup: grouped subscriptions, unsubscribe-returning helper, and AbortSignal-based removal. AbortSignal fits modern component lifecycles and stays framework-independent, using a minimal interface with no new dependencies. Y's first two ideas overlap with X's, and its third, reservations for delayed subscriptions, is niche and adds API surface and state that do little for keeping subscriptions under control as components unmount. Both sets are feasible with small wrappers over on and off, but X is more useful and varied.",
+    "pair_id": "a391ff6dcae65917"
+  },
+  "c81613a87aaeb556": {
+    "winner": "Y",
+    "scores": {
+      "X": {
+        "novelty": 3,
+        "usefulness": 4,
+        "feasibility": 3
+      },
+      "Y": {
+        "novelty": 3,
+        "usefulness": 4,
+        "feasibility": 5
+      }
+    },
+    "reason": "Both sets address the flood-of-routine-messages problem with bounded memory. X is a reasonable mix: per-site throttling, alert markers and a replay ring buffer. Its ideas are underspecified, though. A per-file-and-line table needs collision and eviction handling, and the replay buffer of 10 messages needs a fixed width and a clear rule for what 'suppressed' means, so the feasibility is moderate. The alert markers are cosmetic and overlap little with the flood problem. Y gives three concrete, opt-in changes all inside log_log's stderr branch, each with precise semantics (counters, window rollover including clock going backwards, flush behavior, truncation) and a specific test with expected counts. They are small, keep existing calls and callbacks working, use a bounded 256-byte buffer or a few counters, and need no dependencies. Their feasibility is clearly higher. They are meaningfully distinct (count sampling, time budget, post-alert context), and each preserves immediate WARN+ output. Novelty is comparable, since sampling and rate limiting are common, but the post-alert preview is a nice touch. Y wins mainly on feasibility and concreteness.",
+    "pair_id": "c81613a87aaeb556"
+  },
+  "85b7ecba50fcd46a": {
+    "winner": "X",
+    "scores": {
+      "X": {
+        "novelty": 4,
+        "usefulness": 5,
+        "feasibility": 4
+      },
+      "Y": {
+        "novelty": 3,
+        "usefulness": 4,
+        "feasibility": 4
+      }
+    },
+    "reason": "X gives concrete, testable designs with specific edge cases (duplicate and escaped keys, large integers, null positions, empty containers) and clear compatibility boundaries. Y covers the same core ideas (patching, null and empty-container preservation, exact numbers) but only in vague terms, with no handling of duplicate keys, path semantics, or arithmetic on wrapped numbers. X's ideas 1 and 3 overlap somewhat, since both rewrite text by path, but idea 2 is a distinct decode-and-encode route, so the set is still meaningfully varied.",
+    "pair_id": "85b7ecba50fcd46a"
+  },
+  "b45184f16514c0e2": {
+    "winner": "X",
+    "scores": {
+      "X": {
+        "novelty": 4,
+        "usefulness": 4,
+        "feasibility": 4
+      },
+      "Y": {
+        "novelty": 3,
+        "usefulness": 4,
+        "feasibility": 5
+      }
+    },
+    "reason": "X gives concrete, testable designs with exact expected outputs: a sticky unit across refreshes, precision chosen from an error bound, and precision raised for marked differences. These are meaningfully distinct and address both at-a-glance comparison and preserving important differences, though they add API surface and some complexity. Y is simple and very feasible, and its three ideas (shared unit, precision on collisions, pinned unit) are sensible and distinct. But they are less specified, more conventional, and the largest-value shared unit can hide small values as 0.00 unless combined with the precision idea. X's ideas are somewhat more novel and better specified, giving it a modest edge.",
+    "pair_id": "b45184f16514c0e2"
+  },
+  "f4c146513aa3ac4a": {
+    "winner": "X",
+    "scores": {
+      "X": {
+        "novelty": 4,
+        "usefulness": 4,
+        "feasibility": 4
+      },
+      "Y": {
+        "novelty": 2,
+        "usefulness": 3,
+        "feasibility": 4
+      }
+    },
+    "reason": "X gives concrete, testable designs with expected values: idempotent per-ID credit on success, an untouched vs retry breakdown, and ordered-commit checkpoints. It keeps simple count-based behavior with a regression check, and its three ideas are meaningfully distinct. Y is feasible and its ETA idea is useful, but its ideas are vague and overlap (weighted credit and retry tracking). Y also lacks idempotency and a way to preserve plain count behavior, and the ETA idea risks stepping into existing time estimation.",
+    "pair_id": "f4c146513aa3ac4a"
+  },
+  "85a0776c60c55b6b": {
+    "winner": "X",
+    "scores": {
+      "X": {
+        "novelty": 4,
+        "usefulness": 5,
+        "feasibility": 4
+      },
+      "Y": {
+        "novelty": 3,
+        "usefulness": 4,
+        "feasibility": 3
+      }
+    },
+    "reason": "X offers three distinct, complementary features: byte-preserving patching, opt-in preservation of nulls and empty containers, and exact number round-tripping. Together they cover the problem of older and newer versions editing the same save without losing data, and each is small and opt-in so ordinary encode/decode stay compatible. Y's ideas overlap heavily: replace and reprint are nearly the same path-edit feature, and the lossless decode/encode idea duplicates X's second and third ideas. Y also adds more complexity, such as duplicate-key rejection, wrapper types and arithmetic helpers, which lowers feasibility and distinctness. Y's concrete test specifications are a strength, but they do not offset the redundancy.",
+    "pair_id": "85a0776c60c55b6b"
+  },
+  "2510eff9b2340ae3": {
+    "winner": "tie",
+    "scores": {
+      "X": {
+        "novelty": 3,
+        "usefulness": 4,
+        "feasibility": 4
+      },
+      "Y": {
+        "novelty": 3,
+        "usefulness": 4,
+        "feasibility": 4
+      }
+    },
+    "reason": "The two sets are nearly the same: weighted progress, success-only crediting via a block helper, and an ETA based on useful work that includes retry time. X adds a separate optional work total with per-item weights, which keeps count-based progress clear. Y has increment accept a weight and derives the total from the weights, which is a smaller API change. Y also adds a display token for failed attempts, which makes retries visible, though it adds a bit of surface area. These differences roughly offset, so neither set is clearly better on novelty, usefulness or feasibility.",
+    "pair_id": "2510eff9b2340ae3"
+  },
+  "448562db3f6ef989": {
+    "winner": "tie",
+    "scores": {
+      "X": {
+        "novelty": 3,
+        "usefulness": 4,
+        "feasibility": 4
+      },
+      "Y": {
+        "novelty": 3,
+        "usefulness": 4,
+        "feasibility": 4
+      }
+    },
+    "reason": "The two sets propose essentially the same three ideas: path-based single-value replacement with a splice, opt-in lossless decode/encode with a null sentinel, container metatables and number boxes, and a parser-driven token-preserving reprint. Differences are only in wording and minor test details. Both keep default encode and decode behavior compatible, add no dependencies, and reject duplicate decoded keys, including escaped ones. Y gives a slightly clearer API example for replace, while X gives slightly more explicit compatibility statements, so they balance out to a tie.",
+    "pair_id": "448562db3f6ef989"
+  },
+  "ea34f2325db174bf": {
+    "winner": "Y",
+    "scores": {
+      "X": {
+        "novelty": 3,
+        "usefulness": 3,
+        "feasibility": 4
+      },
+      "Y": {
+        "novelty": 4,
+        "usefulness": 4,
+        "feasibility": 4
+      }
+    },
+    "reason": "Both sets share a stable-unit idea and a max-rounding-error idea, so those are roughly equal. The difference is the third idea. X's marked-pair precision increase requires callers to mark pairs and is the narrowest and most complicated. It overlaps with the error-bound idea. Y's collision-expansion idea automatically keeps distinct values from collapsing into identical labels and allows per-group widths, which makes the set more distinct and more useful for dashboards. X's unit-lock idea is slightly more careful, with a clear zero-batch case, but Y's matching idea also has a clear zero-batch case and a reset test. Y is somewhat better overall.",
+    "pair_id": "ea34f2325db174bf"
+  },
+  "d454c311885577b1": {
+    "winner": "Y",
+    "scores": {
+      "X": {
+        "novelty": 3,
+        "usefulness": 4,
+        "feasibility": 5
+      },
+      "Y": {
+        "novelty": 3,
+        "usefulness": 5,
+        "feasibility": 4
+      }
+    },
+    "reason": "Y's three ideas are distinct and map directly to the problem: a per-subscription unsubscribe, scoped bulk cleanup with permanent close, and cancellable once listeners. Each comes with concrete test criteria such as idempotency, 100-cycle stability, and wildcard handling. Scopes are the most useful for components that mount and disappear. X is simple and highly feasible, and AbortSignal grouping is a good idea, but its first idea overlaps with the grouping idea and listenerCount is a minor addition. Y is slightly more complex but still feasible with no new dependencies and no framework coupling.",
+    "pair_id": "d454c311885577b1"
+  },
+  "d491751ab791c652": {
+    "winner": "X",
+    "scores": {
+      "X": {
+        "novelty": 3,
+        "usefulness": 4,
+        "feasibility": 4
+      },
+      "Y": {
+        "novelty": 3,
+        "usefulness": 4,
+        "feasibility": 4
+      }
+    },
+    "reason": "The two sets propose the same three features: power-of-two sampling, a three-slot context ring, and an eight-per-second budget. Both are opt-in, bounded in memory, keep callbacks unchanged and bypass the filter for WARN and above, so novelty and distinctness are equal. The arithmetic in both checks out. X's sampling test (37 lines, 9,963 omissions) and ring test (9 replayed, 9,991 omitted) are correct. Y's sampling test (14 samples, 9,986 omissions, 1,808 at flush) and ring test (9,997 omitted) are also correct. X's tests are somewhat stronger. They interleave alerts with routine traffic, which exercises counter reset after an alert, repeated replay, and quiet mode. The sampling and ring ideas are otherwise equivalent. In the rate-limit idea X also reports omissions before counter overflow and tests a backward clock jump. Y adds checks for clipped long messages and for no repeated context on a second alert, but its tests are otherwise simpler. The edge is small, so X wins narrowly on coverage of realistic mixed traffic.",
+    "pair_id": "d491751ab791c652"
+  },
+  "d3edaab67fa3a95c": {
+    "winner": "X",
+    "scores": {
+      "X": {
+        "novelty": 4,
+        "usefulness": 4,
+        "feasibility": 4
+      },
+      "Y": {
+        "novelty": 3,
+        "usefulness": 3,
+        "feasibility": 4
+      }
+    },
+    "reason": "X offers three distinct approaches: error-bounded precision, a sticky shared unit, and label expansion that resolves collisions. Together they cover the problem well, since the series is comparable through a shared unit and still shows important differences. Y's first two ideas are nearly the same as X's sticky-unit and max-error ideas, so X has little advantage there. Y's third idea, marked-pair precision, needs callers to mark the pairs, which makes it more awkward to use and less general. X's collision-expansion idea is more automatic and more novel, and it covers cases the error-bound helper misses, so X's set is more varied and more useful.",
+    "pair_id": "d3edaab67fa3a95c"
+  },
+  "adcce0aa8587c036": {
+    "winner": "Y",
+    "scores": {
+      "X": {
+        "novelty": 3,
+        "usefulness": 4,
+        "feasibility": 4
+      },
+      "Y": {
+        "novelty": 3,
+        "usefulness": 4,
+        "feasibility": 4
+      }
+    },
+    "reason": "Both sets pair a rate limit with repeat folding, so the ideas are close in kind. X adds a distinct color idea, which is cheap and bounded but does little to cut a flood of routine lines. Y's third idea (a 64-byte summary buffer) is also somewhat odd, but Y gives much more concrete, testable specs: bounded buffers, clock edge cases, explicit flush and disable, preserved TRACE-file records and precise expected counts. That makes it more implementable and verifiable in log.c, and all three Y ideas address the flood directly, though they overlap more with each other. Y wins narrowly on concreteness.",
+    "pair_id": "adcce0aa8587c036"
+  },
+  "770b4b819d236ca1": {
+    "winner": "X",
+    "scores": {
+      "X": {
+        "novelty": 3,
+        "usefulness": 4,
+        "feasibility": 5
+      },
+      "Y": {
+        "novelty": 4,
+        "usefulness": 3,
+        "feasibility": 3
+      }
+    },
+    "reason": "X offers three distinct, small features that map directly to the problem: weighted remaining work, a retry counter, and a rate-based ETA from completed work. Each is easy to add to ruby-progressbar and leaves plain count-based progress unchanged. Y is more detailed and has good test cases, and its idempotent credit by item ID is a thoughtful touch. But its three ideas overlap heavily, all built on weighted items with attempts and remaining units. The ordered-commit helper is narrow, and the ID-keyed state tracking is heavier than the 'small' brief calls for. Y also never addresses time estimation, which is what helps someone judge how much work remains. X's ideas are more distinct and more feasible.",
+    "pair_id": "770b4b819d236ca1"
+  },
+  "ab2f58b816f1323e": {
+    "winner": "Y",
+    "scores": {
+      "X": {
+        "novelty": 3,
+        "usefulness": 4,
+        "feasibility": 4
+      },
+      "Y": {
+        "novelty": 4,
+        "usefulness": 4,
+        "feasibility": 3
+      }
+    },
+    "reason": "X offers three small, understandable features (shared unit, adaptive precision, pinned unit), but they overlap: the pinned unit is close to the shared unit, and all three share the same shared-unit idea. Y is more concrete, with test cases, integer arithmetic and no new dependencies. Its three ideas are distinct: a sticky unit with Reset, precision from an error budget, and precision from marked differences. Y is more complex and its stateful and marked-pair designs add API surface, which lowers feasibility, but its novelty and specificity outweigh that.",
+    "pair_id": "ab2f58b816f1323e"
+  },
+  "d9013734bb33b3bf": {
+    "winner": "tie",
+    "scores": {
+      "X": {
+        "novelty": 3,
+        "usefulness": 4,
+        "feasibility": 4
+      },
+      "Y": {
+        "novelty": 3,
+        "usefulness": 4,
+        "feasibility": 4
+      }
+    },
+    "reason": "The two sets are nearly identical in structure: weighted progress, a success-only crediting block helper, and a retry-aware ETA based on useful work rate. X changes total to the sum of weights, which risks conflicting with count-based progress, but adds a failed-attempt display token. Y keeps an optional work total alongside item counts, which better preserves simple count progress, and its ETA ties in costly items and failures. These differences roughly offset, and neither set is more distinct or better suited to the repo, so it is a tie.",
+    "pair_id": "d9013734bb33b3bf"
+  },
+  "33d02828d5b4302c": {
+    "winner": "X",
+    "scores": {
+      "X": {
+        "novelty": 4,
+        "usefulness": 4,
+        "feasibility": 4
+      },
+      "Y": {
+        "novelty": 3,
+        "usefulness": 3,
+        "feasibility": 4
+      }
+    },
+    "reason": "X gives three distinct, concrete features (rate limit, consecutive-duplicate collapse, compact summaries), each with bounded memory, alert bypass, and testable expectations such as exact counts and edge cases like backward clock jumps and oversized messages. Y's throttle and fold ideas are sound but vague, and they overlap with X's. Y's color idea only highlights urgent lines and does little for a flood of routine messages, so its set is less cohesive and less useful.",
+    "pair_id": "33d02828d5b4302c"
+  },
+  "6b3bdd51c0d23b49": {
+    "winner": "tie",
+    "scores": {
+      "X": {
+        "novelty": 3,
+        "usefulness": 4,
+        "feasibility": 4
+      },
+      "Y": {
+        "novelty": 3,
+        "usefulness": 4,
+        "feasibility": 4
+      }
+    },
+    "reason": "The two sets propose essentially the same three ideas: path-based single-value replace, lossless decodeSave/encodeSave with null sentinel, container metatables and number wrappers, and a parser-driven reprint. Differences are only wording. X gives slightly more concrete tests, such as the escaped health key and the enemy.health sibling. Y explicitly states that default behavior and errors are retained and that metadata stays outside save keys, which addresses compatibility more directly. These small advantages offset each other, so the sets are equivalent on novelty, usefulness and feasibility.",
+    "pair_id": "6b3bdd51c0d23b49"
+  },
+  "3db26db518944a5d": {
+    "winner": "X",
+    "scores": {
+      "X": {
+        "novelty": 4,
+        "usefulness": 4,
+        "feasibility": 4
+      },
+      "Y": {
+        "novelty": 3,
+        "usefulness": 4,
+        "feasibility": 4
+      }
+    },
+    "reason": "X offers three more distinct approaches (severity counters with a lull flush and shutdown flush, a two-source LRU power-of-two sampler, and a bitmap preview). Its lull and flush handling covers the problem of pending counts being stranded, and it clears counts on filter changes. Y's ideas are similar in spirit but simpler: a single-key sampler that resets on source change, a summary with no lull handling that leaves a partial batch pending during silence, and a bitmap preview that is nearly the same as X's third idea. Y is slightly easier to implement because it tracks less state, but it is also less robust and less novel. X's extra state (two-entry LRU, timers) is still small and bounded, so feasibility is about equal.",
+    "pair_id": "3db26db518944a5d"
+  },
+  "b860f7de1484ec0c": {
+    "winner": "tie",
+    "scores": {
+      "X": {
+        "novelty": 3,
+        "usefulness": 4,
+        "feasibility": 3
+      },
+      "Y": {
+        "novelty": 3,
+        "usefulness": 4,
+        "feasibility": 3
+      }
+    },
+    "reason": "The two sets are nearly identical in substance. Both propose tag-based invalidation with cancellable fills, grouped invalidation across registered view calls with deduplication by mapping and key, and revision-token validation using a weak-value registry. Both address the stated problem (partial invalidation without a full flush or a background worker, and with no new dependencies) and cover the race with in-flight fills. X gives somewhat more concrete test expectations and wiring detail. Y is slightly more compact but adds a sizing and expiry callback adaptation that raises complexity. These differences roughly offset each other, so the scores are equal and the sets are effectively a tie.",
+    "pair_id": "b860f7de1484ec0c"
+  },
+  "2ae005de6dac6081": {
+    "winner": "Y",
+    "scores": {
+      "X": {
+        "novelty": 3,
+        "usefulness": 3,
+        "feasibility": 4
+      },
+      "Y": {
+        "novelty": 3,
+        "usefulness": 4,
+        "feasibility": 4
+      }
+    },
+    "reason": "Y's three ideas are as distinct as X's, but they handle the practical gaps better. Y's summary idea adds a two-second lull flush and a shutdown flush, so a partial tally cannot sit pending during silence (X's version explicitly leaves it pending). Y's sampler tracks two recent sources with LRU replacement, so alternating call sites still get sampled, whereas X's sampler stays unsampled for alternating locations and resets its streak on every source change. Y's bitmap idea also specifies that a saturated bitmap must admit the first event after reset. X's designs are slightly simpler, but the difference is small. Y's extra features (a flush function, clearing state when filtering changes) are small and concrete, so feasibility is roughly equal.",
+    "pair_id": "2ae005de6dac6081"
+  },
+  "d638de32e5de8d94": {
+    "winner": "Y",
+    "scores": {
+      "X": {
+        "novelty": 2,
+        "usefulness": 4,
+        "feasibility": 4
+      },
+      "Y": {
+        "novelty": 3,
+        "usefulness": 4,
+        "feasibility": 4
+      }
+    },
+    "reason": "Both sets share near-identical group() and listen() ideas. X's third idea, reservations for delayed subscriptions, is niche and adds API complexity with limited use for the stated problem. Y's third idea, AbortSignal-based cleanup, is more distinct and practical, since it fits common component lifecycle patterns, stays framework-independent, and needs no dependencies. Y's helpers take a bus argument, which keeps the mitt core unchanged. This gives Y slightly better novelty and a more meaningfully distinct set, with comparable usefulness and feasibility.",
+    "pair_id": "d638de32e5de8d94"
+  },
+  "e9ea9c25a7629c2f": {
+    "winner": "Y",
+    "scores": {
+      "X": {
+        "novelty": 3,
+        "usefulness": 4,
+        "feasibility": 4
+      },
+      "Y": {
+        "novelty": 3,
+        "usefulness": 4,
+        "feasibility": 5
+      }
+    },
+    "reason": "The two sets propose the same three features: power-of-two sampling, a three-slot context ring and a per-second budget. They are equally distinct from one another and equally novel. Both are opt-in, add no dependencies, bound memory and leave callbacks and existing log calls unchanged. Y's test plans are more rigorous and their arithmetic checks out. The sampling test mixes alerts into the stream, which exercises the reset-after-alert behavior (13+13+11 = 37 routine lines, 9,963 omitted). The ring test covers repeated alerts and a final flush (9 replayed, 9,991 omitted). Y also tests quiet mode and the backward clock jump. X's sampling test has no alerts, so it doesn't check the reset path it describes, although its numbers are also consistent. Y's explicit rule that alerts neither consume nor renew the budget is clearer and easier to implement. This gives Y a small edge in feasibility.",
+    "pair_id": "e9ea9c25a7629c2f"
+  },
+  "5470e9a812b51078": {
+    "winner": "tie",
+    "scores": {
+      "X": {
+        "novelty": 4,
+        "usefulness": 4,
+        "feasibility": 4
+      },
+      "Y": {
+        "novelty": 4,
+        "usefulness": 4,
+        "feasibility": 4
+      }
+    },
+    "reason": "The two sets are nearly identical in structure: tag-based invalidation with cancellable fills, grouped invalidation across registered view calls, and revision-token validation. Both address partial invalidation without a full flush or background worker, use no new dependencies, and propose concrete tests covering paused fills, repeated invalidation, and B remaining a hit. Y is slightly more explicit on some details (shared locked caches, default sizing, key count unchanged after repeated invalidation), while X is slightly more explicit on others (adapting sizing and expiry callbacks, key reuse). These differences roughly offset, so the sets are effectively equivalent on novelty, usefulness and feasibility.",
+    "pair_id": "5470e9a812b51078"
+  },
+  "281334ebf7f0b73b": {
+    "winner": "X",
+    "scores": {
+      "X": {
+        "novelty": 4,
+        "usefulness": 4,
+        "feasibility": 4
+      },
+      "Y": {
+        "novelty": 2,
+        "usefulness": 4,
+        "feasibility": 4
+      }
+    },
+    "reason": "X offers three distinct, concrete features (unsubscribe-returning listen, scopes with permanent cleanup, cancellable once) with specific verification plans. Scopes directly address grouped cleanup on unmount while keeping the emitter framework-independent, and adding new methods avoids changing on()'s existing return type. Y is feasible and useful, with listenerCount helping tests and AbortSignal grouping being a good idea, but its ideas are more conventional and less specified. Changing on() to return a function is a breaking API change, and AbortSignal support adds some environment and wildcard complexity. X is more novel and better specified overall.",
+    "pair_id": "281334ebf7f0b73b"
+  },
+  "27ea07361cefc032": {
+    "winner": "X",
+    "scores": {
+      "X": {
+        "novelty": 3,
+        "usefulness": 4,
+        "feasibility": 4
+      },
+      "Y": {
+        "novelty": 2,
+        "usefulness": 4,
+        "feasibility": 4
+      }
+    },
+    "reason": "X offers three helpers that are separate from the core emitter (scope with permanent close, unsubscribe-returning listen, signal-driven watch). They keep the emitter framework-independent and handle real edge cases such as shared handlers, idempotent cleanup and pre-aborted signals. The scope helper is a distinct grouping idea. The three overlap somewhat, since all rely on unique wrappers. Y is small and practical, but the first two ideas modify on() itself, which changes its return type and signature, and the AbortSignal option can overlap with the unsubscribe function. Its listenerCount idea is useful for leak detection but is the most conventional. Y also doesn't address shared-handler removal, since off removes by handler reference. X is somewhat more complete and distinct, so it wins narrowly.",
+    "pair_id": "27ea07361cefc032"
+  },
+  "f4ee52fa6439ea07": {
+    "winner": "tie",
+    "scores": {
+      "X": {
+        "novelty": 3,
+        "usefulness": 4,
+        "feasibility": 4
+      },
+      "Y": {
+        "novelty": 3,
+        "usefulness": 4,
+        "feasibility": 4
+      }
+    },
+    "reason": "The two sets are essentially the same three ideas: tag-based invalidation with a reverse index, revision-counter cache keys, and predicate-based scan eviction. Neither set is more novel, more useful to cachetools, or more feasible than the other. Differences are only in wording and naming (invalidate_where vs discard_where). Both are small, dependency-free, and avoid full flushes and background workers. Both also lack distinctness among their own ideas to the same degree, since each pairs two index-free approaches with one indexed approach.",
+    "pair_id": "f4ee52fa6439ea07"
+  },
+  "98738fb202d2e271": {
+    "winner": "tie",
+    "scores": {
+      "X": {
+        "novelty": 3,
+        "usefulness": 4,
+        "feasibility": 5
+      },
+      "Y": {
+        "novelty": 3,
+        "usefulness": 4,
+        "feasibility": 5
+      }
+    },
+    "reason": "Both sets propose the same three ideas: listen() returning an unsubscribe function, scopes with permanent teardown, and cancellable once(). They differ only in test wording. X's scope pitch mentions collecting cleanup functions and checks shared callbacks across two events. Y's scope pitch tracks wrappers privately and empties records after clearing, which gives slightly clearer memory hygiene. Y's once() pitch tests double cancellation, while X's once() pitch checks wildcard and optional payload types. These small differences balance out, so the sets are equal on novelty, usefulness and feasibility.",
+    "pair_id": "98738fb202d2e271"
+  },
+  "09e6625d9a182a44": {
+    "winner": "Y",
+    "scores": {
+      "X": {
+        "novelty": 3,
+        "usefulness": 3,
+        "feasibility": 3
+      },
+      "Y": {
+        "novelty": 3,
+        "usefulness": 4,
+        "feasibility": 4
+      }
+    },
+    "reason": "All three X ideas are variants of throttling or sampling routine stderr output. They overlap heavily and are not meaningfully distinct, and they are over-specified, with risky details such as 256-byte slots that copy and clip formatted messages. Y offers three distinct complementary mechanisms: a per-second cap on routine output, folding of repeated lines, and a fixed-size recap of recent alerts. Each is small, bounded in memory, leaves existing logging calls and callbacks intact, and directly helps an operator notice important events. The alert recap is especially useful, since it recovers buried alerts. Y is thinner in detail, but its diversity and feasibility make it the better set.",
+    "pair_id": "09e6625d9a182a44"
+  },
+  "21f6bab919092725": {
+    "winner": "X",
+    "scores": {
+      "X": {
+        "novelty": 4,
+        "usefulness": 4,
+        "feasibility": 4
+      },
+      "Y": {
+        "novelty": 3,
+        "usefulness": 4,
+        "feasibility": 4
+      }
+    },
+    "reason": "Both sets propose the same three ideas: ID-based weighted tracking, unfinished-work snapshots, and per-weight group reports. They differ mainly in detail. X's ID tracker is more concrete, with an explicit 3/10, 7 left, one retry test and a single finish on duplicate reports. It also exposes data through formatting and to_h, and it keeps ordinary increments advancing by one. X's snapshot idea adds the timer-running check and ignores identical snapshots. Y's ideas are slightly less specified, though they are concise and feasible. X is a bit stronger on detail and the preservation of simple count-based progress.",
+    "pair_id": "21f6bab919092725"
+  },
+  "abf998f8851eaeb3": {
+    "winner": "X",
+    "scores": {
+      "X": {
+        "novelty": 3,
+        "usefulness": 4,
+        "feasibility": 5
+      },
+      "Y": {
+        "novelty": 4,
+        "usefulness": 3,
+        "feasibility": 2
+      }
+    },
+    "reason": "X offers three small, clearly distinct approaches (version-dependent keys, predicate scan eviction, tag reverse index) that fit cachetools and the 'small, concrete features' constraint. Y's three ideas are overlapping variants of tag-based invalidation with fill cancellation, each heavily specified and complex (shared locks, cancellable fills, weak token registries, adapting callbacks). That makes them less feasible and less distinct, though they address in-flight stale writes, which is more novel.",
+    "pair_id": "abf998f8851eaeb3"
+  },
+  "70e69ca1ee4e85fc": {
+    "winner": "tie",
+    "scores": {
+      "X": {
+        "novelty": 3,
+        "usefulness": 5,
+        "feasibility": 5
+      },
+      "Y": {
+        "novelty": 3,
+        "usefulness": 5,
+        "feasibility": 4
+      }
+    },
+    "reason": "The two sets are nearly identical: an unsubscribe function, AbortSignal-based group cancellation, and listenerCount. X changes on() to return a cleanup function and accept a signal, which is small, covers wildcard listeners, and keeps the existing API shape, though changing on()'s return type is a minor compatibility consideration. Y adds a separate subscribe() method, which avoids changing on() but widens the API surface slightly and is less clearly specified for wildcard handling. Y's leak-test framing (repeated mount/unmount cycles) is a bit more concrete, offsetting X's slightly cleaner design. Overall the sets are essentially equivalent in value and distinctness, so it is a tie.",
+    "pair_id": "70e69ca1ee4e85fc"
+  },
+  "f346b3924159f86f": {
+    "winner": "X",
+    "scores": {
+      "X": {
+        "novelty": 4,
+        "usefulness": 4,
+        "feasibility": 5
+      },
+      "Y": {
+        "novelty": 3,
+        "usefulness": 4,
+        "feasibility": 3
+      }
+    },
+    "reason": "X offers three meaningfully distinct approaches: severity-count summaries, 1-in-100 sampling, and per-second rising-severity display. All are small, bounded-memory (fixed counters) and keep alerts immediate. Y's first two ideas duplicate X's, and its third (rate throttle with recovery window, clock-backward handling, idle-second settling) is more novel for flood handling but much larger and more complex, hurting the 'small, concrete' requirement and feasibility. Y's set is also less diverse, since two ideas are near-duplicates of the simple counter style. X's set is more feasible and offers better variety overall.",
+    "pair_id": "f346b3924159f86f"
+  },
+  "7f9b8a18a3e70d5d": {
+    "winner": "X",
+    "scores": {
+      "X": {
+        "novelty": 4,
+        "usefulness": 4,
+        "feasibility": 4
+      },
+      "Y": {
+        "novelty": 3,
+        "usefulness": 3,
+        "feasibility": 3
+      }
+    },
+    "reason": "Both sets propose the same three ideas: adaptive-precision fixed unit, baseline offsets, and whole-unit/remainder split. X's descriptions are more coherent and testable. Y has internal inconsistencies: its ByteScale test refreshes [1048576,1048577] to [0,1048576,1048576], which does not match the input; the baseline example refreshes [1024,1025] to [0,1025,1025] and expects [−1024,+1,+1], which is inconsistent; and the split example shows padded remainders like 0|0000 that are unclear. X's examples are consistent (e.g. [0,+1] then [+1,+1,-1024] against 1 KiB, and [1.000000,1.000001] MiB), and X includes edge-case tests like values above 2^53. Y's ByteScale name suggests a reusable object, which is a slight API plus, but X's specificity and correctness give it the edge.",
+    "pair_id": "7f9b8a18a3e70d5d"
+  },
+  "4ac8e2ef3237676a": {
+    "winner": "X",
+    "scores": {
+      "X": {
+        "novelty": 3,
+        "usefulness": 4,
+        "feasibility": 5
+      },
+      "Y": {
+        "novelty": 4,
+        "usefulness": 3,
+        "feasibility": 3
+      }
+    },
+    "reason": "X offers three distinct, small, practical features: priority rate limiting of routine output, collapsing consecutive repeats, and bold urgent tags. They map directly to noticing important events in a flood, keep memory bounded, preserve existing calls, and are simple to implement in log.c. Y is more inventive, with severity summaries, power-of-two sampling and bitmap previews, but the three ideas overlap heavily as lossy sampling of routine stderr output. They are also more complex, with hash collisions, timing logic, and the 48-column preview buffer, and they can hide useful routine context. Y's bitmap preview is the weakest and least useful. X is more diverse, more feasible, and more useful overall.",
+    "pair_id": "4ac8e2ef3237676a"
+  },
+  "c1ec738b25a3020f": {
+    "winner": "Y",
+    "scores": {
+      "X": {
+        "novelty": 4,
+        "usefulness": 4,
+        "feasibility": 3
+      },
+      "Y": {
+        "novelty": 4,
+        "usefulness": 4,
+        "feasibility": 4
+      }
+    },
+    "reason": "The sets are nearly the same: a fixed-unit adaptive-precision formatter, an exact offset from a baseline, and a split into whole units and a remainder. Y is more concrete and easier to implement. It places each helper in bytes.go and defines the split as a plain (quotient, remainder) pair. It also adds tests for adjacent counts above 2^53 and for reconstructing consecutive byte counts. X's ByteScale is a stateful type, and its examples are muddled: the MiB refresh gives [0.000000,1.000000,1.000000] and the split shows padded forms like 0|0000. That makes X harder to specify and use. X's baseline helper is also left vague about its API.",
+    "pair_id": "c1ec738b25a3020f"
+  },
+  "28b57a57ca49b301": {
+    "winner": "tie",
+    "scores": {
+      "X": {
+        "novelty": 3,
+        "usefulness": 4,
+        "feasibility": 4
+      },
+      "Y": {
+        "novelty": 3,
+        "usefulness": 4,
+        "feasibility": 4
+      }
+    },
+    "reason": "The two sets contain essentially the same three ideas: tag-based invalidation with a reverse index, revision-counter cache keys, and predicate-based eviction. Y words them slightly more concretely (tags on records or fields, a key helper, stale entries aging out through normal eviction, tenant/record/range examples), but X covers the same ground, so the differences are too small to change any score. Both sets address partial invalidation without a full flush or background worker and need no new dependencies. Both are also only moderately novel and lack distinct alternatives, since the ideas overlap in purpose. The predicate scan is O(n), and tags need index upkeep on eviction in each set.",
+    "pair_id": "28b57a57ca49b301"
+  },
+  "b6009326b7cd7037": {
+    "winner": "X",
+    "scores": {
+      "X": {
+        "novelty": 4,
+        "usefulness": 4,
+        "feasibility": 3
+      },
+      "Y": {
+        "novelty": 3,
+        "usefulness": 3,
+        "feasibility": 4
+      }
+    },
+    "reason": "X's three ideas are detailed and address race conditions (in-flight fills writing stale data after invalidation), which is the hard part of partial invalidation without a full flush or background worker. They are concrete, with test plans. However, they overlap in mechanism (fill cancellation and key enumeration) and are complex, which lowers feasibility. Y's ideas are simple, distinct and easy to implement: revision counters, predicate scan and a tag index. But they are generic, leave out in-flight fill races, and the predicate scan is O(n). Overall X is more useful and novel for the stated problem, while Y is somewhat more feasible.",
+    "pair_id": "b6009326b7cd7037"
+  },
+  "7fd7f3655275c9f4": {
+    "winner": "X",
+    "scores": {
+      "X": {
+        "novelty": 4,
+        "usefulness": 4,
+        "feasibility": 4
+      },
+      "Y": {
+        "novelty": 3,
+        "usefulness": 4,
+        "feasibility": 4
+      }
+    },
+    "reason": "X gives concrete, testable features that keep differences visible: fixed-unit adaptive precision, exact offsets from a baseline, and whole-unit plus leftover-byte columns. The three are meaningfully distinct, and their edge cases (rounding, uint64 limits) are specified. Y's ideas are sensible and practical (shared unit, adaptive precision, hysteresis for stable units), but they are less specified and partly overlap with X's first idea. Y's stable-unit hysteresis is a good touch, but X's offsets and split columns add more novelty.",
+    "pair_id": "7fd7f3655275c9f4"
+  },
+  "f68cd0ba8948f8fc": {
+    "winner": "X",
+    "scores": {
+      "X": {
+        "novelty": 3,
+        "usefulness": 4,
+        "feasibility": 5
+      },
+      "Y": {
+        "novelty": 3,
+        "usefulness": 4,
+        "feasibility": 4
+      }
+    },
+    "reason": "X offers three distinct, small features: an unsubscribe return value, AbortSignal grouping, and listener counts for leak detection. Each is easy to implement and directly addresses subscription control, and listenerCount covers leak verification that Y lacks. Y's scope helper is the most useful single item, but its listen and watch helpers overlap with X's first two ideas and with each other, so the set is less distinct. Y's wrapper-based helpers add more code and complexity, so Y is slightly less feasible.",
+    "pair_id": "f68cd0ba8948f8fc"
+  },
+  "2277aac48532240c": {
+    "winner": "tie",
+    "scores": {
+      "X": {
+        "novelty": 3,
+        "usefulness": 4,
+        "feasibility": 4
+      },
+      "Y": {
+        "novelty": 3,
+        "usefulness": 4,
+        "feasibility": 4
+      }
+    },
+    "reason": "The two sets contain essentially the same three ideas: a weighted tracker by item ID, a weight-group reporter, and an unfinished-work snapshot. Both keep the existing count-based increment behavior, add no dependencies, and route updates through Base#progress=. X's ID tracker is slightly less specific about how remaining units and retries are exposed. Y names optional formatting and to_h, and it handles unknown weights and unchanged snapshots. Y's snapshot idea also keeps the timer running and ignores identical snapshots. X's lead idea is a bit more concrete about retry counts clearing on success. These differences roughly offset, so the sets are effectively equal on novelty, usefulness and feasibility.",
+    "pair_id": "2277aac48532240c"
+  },
+  "670ea63d4c9a4813": {
+    "winner": "X",
+    "scores": {
+      "X": {
+        "novelty": 3,
+        "usefulness": 5,
+        "feasibility": 4
+      },
+      "Y": {
+        "novelty": 4,
+        "usefulness": 4,
+        "feasibility": 4
+      }
+    },
+    "reason": "X offers three meaningfully different approaches: a rate cap, folding of repeated lines, and a bounded recap of alerts. Each is small, uses fixed memory, and leaves existing log calls, files and callbacks intact. The recap and the folding fit the operator's problem of noticing important events directly. Y is more detailed and testable, and the ring of recent routine messages for alert context is a good idea. But its power-of-two sampling and its per-second budget are both ways of throttling routine stderr output, so the set overlaps and covers less ground. Its context ring also has to copy rendered messages into fixed slots, which truncates long ones. Feasibility is similar for both, so X's wider coverage and distinctness give it the edge.",
+    "pair_id": "670ea63d4c9a4813"
+  },
+  "25fd09b387cbbebf": {
+    "winner": "Y",
+    "scores": {
+      "X": {
+        "novelty": 3,
+        "usefulness": 3,
+        "feasibility": 3
+      },
+      "Y": {
+        "novelty": 3,
+        "usefulness": 4,
+        "feasibility": 5
+      }
+    },
+    "reason": "X's three ideas are variations on one theme (suppressing routine stderr output via counters, hashes or bitmaps), so they are not meaningfully distinct. They also add complexity: hash collisions can hide sources, there are timing lulls and flush semantics, and the preview formatting is elaborate. Y offers three distinct small features that fit log.c well: rate-capping routine output while keeping warnings, collapsing repeats, and highlighting urgent levels with color. They are simple, use bounded memory, keep existing calls working, and are easy to implement. Y's ideas are less novel individually, but the set is more useful and clearly more feasible.",
+    "pair_id": "25fd09b387cbbebf"
+  },
+  "cec23023f01ff552": {
+    "winner": "Y",
+    "scores": {
+      "X": {
+        "novelty": 3,
+        "usefulness": 4,
+        "feasibility": 4
+      },
+      "Y": {
+        "novelty": 3,
+        "usefulness": 4,
+        "feasibility": 5
+      }
+    },
+    "reason": "The two sets are nearly identical: an unsubscribe return value, AbortSignal grouping, and listenerCount. Y fits mitt better. It extends the existing on() instead of adding a new subscribe() method that duplicates on(), so it is less intrusive and easier to implement. Y also explicitly covers wildcard listeners in the AbortSignal idea, which mitt supports and which matters for cleanup. X's listenerCount idea is the same as Y's. Y's slightly higher feasibility and better fit with the repo give it a narrow edge.",
+    "pair_id": "cec23023f01ff552"
+  },
+  "1f15f9e78c91836c": {
+    "winner": "Y",
+    "scores": {
+      "X": {
+        "novelty": 3,
+        "usefulness": 4,
+        "feasibility": 4
+      },
+      "Y": {
+        "novelty": 3,
+        "usefulness": 4,
+        "feasibility": 5
+      }
+    },
+    "reason": "The two sets propose the same three features: listen() returning an unsubscribe function, scope() with permanent teardown, and cancellable once(). Novelty and usefulness are therefore about equal. Y is slightly more feasible and its tests are more concrete. Its scope design collects cleanup functions, which reuses the listen() mechanism and keeps the implementation simple. X tracks wrappers privately, which is workable but adds more bookkeeping. Y also tests shared callbacks across two events, checks wildcard and optional payload types for once(), and keeps one surviving listener across the 100-cycle test. X's tests are good, but Y's cover more cases.",
+    "pair_id": "1f15f9e78c91836c"
+  },
+  "5d41580c459b7241": {
+    "winner": "X",
+    "scores": {
+      "X": {
+        "novelty": 4,
+        "usefulness": 4,
+        "feasibility": 4
+      },
+      "Y": {
+        "novelty": 3,
+        "usefulness": 3,
+        "feasibility": 4
+      }
+    },
+    "reason": "X offers three distinct approaches: fixed-ratio sampling, severity summaries, and rate-based throttling with recovery. The throttle is the most adaptive for a busy service, since quiet periods pass through unfiltered and only floods are suppressed. Its clock handling adds some complexity but stays bounded with fixed counters. Y's first two ideas overlap with X's, and its third (rising severity per second) is novel but less useful because it hides most routine messages and the 'rising severity' behavior is unclear for operators. Both sets keep alerts immediate, memory bounded, callbacks intact and defaults unchanged, so feasibility is comparable, but X is more varied and operationally useful.",
+    "pair_id": "5d41580c459b7241"
+  },
+  "1c0f7b5fe7a7340e": {
+    "winner": "X",
+    "scores": {
+      "X": {
+        "novelty": 4,
+        "usefulness": 5,
+        "feasibility": 4
+      },
+      "Y": {
+        "novelty": 4,
+        "usefulness": 3,
+        "feasibility": 3
+      }
+    },
+    "reason": "X offers three distinct, small features that directly address the problem: a shared unit across the series for at-a-glance comparison, adaptive precision so distinct values stay distinguishable, and hysteresis to stop unit flicker across refreshes. They are independent, easy to scope, and leave existing single-value formatting untouched. Y's three ideas are more detailed on tests, but they overlap heavily (all revolve around the same sample data and byte-level remainders). The offset and quotient/remainder helpers shift away from readable at-a-glance comparison toward multi-column output, which is less aligned with the goal. The fixed-unit adaptive precision idea is good, but it bundles stateful window and reset behavior and many test details, which makes it less small and less feasible. X is the better set overall.",
+    "pair_id": "1c0f7b5fe7a7340e"
+  },
+  "440feacc8887d0ff": {
+    "winner": "X",
+    "scores": {
+      "X": {
+        "novelty": 4,
+        "usefulness": 4,
+        "feasibility": 4
+      },
+      "Y": {
+        "novelty": 3,
+        "usefulness": 3,
+        "feasibility": 4
+      }
+    },
+    "reason": "X offers three meaningfully distinct approaches: a token-bucket rate limit on routine console output, per-call-site throttling in a fixed-size table, and visual emphasis of urgent levels. Together they address the flood problem from several angles while keeping memory bounded and existing logging calls usable, and each is small and concrete. The per-call-site table is the most useful for this repo because it keeps rare events visible without hiding other routine messages. Y's three ideas are strong on testability and are bounded and opt-in, but they are near-variants of one mechanism: counting routine stderr messages, passing alerts through, and reporting skips. Because they all collapse routine traffic by severity only, they lose information about which source is noisy. The per-second rising-severity idea is also somewhat convoluted. Y is highly feasible and well specified, but its lower diversity and weaker operator value put it behind X.",
+    "pair_id": "440feacc8887d0ff"
+  },
+  "b5673d7e8a623787": {
+    "winner": "tie",
+    "scores": {
+      "X": {
+        "novelty": 3,
+        "usefulness": 4,
+        "feasibility": 4
+      },
+      "Y": {
+        "novelty": 3,
+        "usefulness": 4,
+        "feasibility": 4
+      }
+    },
+    "reason": "Both sets propose essentially the same three ideas: an ID-based remaining-work tracker, a bounded weighted retry iterator, and numbered progress snapshots. They use the same [1,1,8] test scenario and the same opt-in approach, so they are not meaningfully different. X is slightly more specific in places, such as caching the initial sum, reusing the original hash and raising on exhaustion. Y is a bit more concise and explicit about final-state expectations, such as the delayed earlier report. These differences are marginal, so the sets are equal on novelty, usefulness and feasibility.",
+    "pair_id": "b5673d7e8a623787"
+  },
+  "96e9e08c25394e39": {
+    "winner": "Y",
+    "scores": {
+      "X": {
+        "novelty": 3,
+        "usefulness": 3,
+        "feasibility": 4
+      },
+      "Y": {
+        "novelty": 3,
+        "usefulness": 4,
+        "feasibility": 4
+      }
+    },
+    "reason": "The two sets are nearly identical in structure: an ID-based tracker, a weighted retry iterator and a numbered snapshot method. Y is more concrete and more useful to the repo. It exposes remaining work and retries through format tokens, which is how users actually see this information in ruby-progressbar. It also uses a cost callable, raises on retry exhaustion without crediting the item, and tests replayed snapshots for a single finish. X's tracker updates Base#progress= in work units, which conflicts with preserving simple count-based progress, and its display wiring is vaguer. X's snapshot test also asserts oddly that the final state shows one retry throughout. Y's Base#increment approach keeps count-based progress intact. Feasibility is similar for both.",
+    "pair_id": "96e9e08c25394e39"
+  },
+  "001f164515a99f24": {
+    "winner": "Y",
+    "scores": {
+      "X": {
+        "novelty": 3,
+        "usefulness": 4,
+        "feasibility": 3
+      },
+      "Y": {
+        "novelty": 3,
+        "usefulness": 4,
+        "feasibility": 4
+      }
+    },
+    "reason": "The two sets share the same three ideas: per-record buckets, grouped invalidation with cancellation of pending writes, and validity flags. Novelty and usefulness are about equal. Y is more concretely tied to cachetools, since it uses cachedmethod on each bucket and states that a running call keeps its original cache. Its tests are also more complete: it checks the outer limit with thousands of records, covers a pause across removal, and covers a fill from another wrapper. Y's validity-flag test uses a full LRUCache with B oldest, which checks eviction behavior directly. X's buckets idea is more vague, with unclear mechanics such as 'reuse the decorator's local cache reference' and 'allowing temporary storage for active calls'. This makes it harder to build, so Y wins on feasibility.",
+    "pair_id": "001f164515a99f24"
+  },
+  "2412d110bf745b5b": {
+    "winner": "X",
+    "scores": {
+      "X": {
+        "novelty": 4,
+        "usefulness": 5,
+        "feasibility": 4
+      },
+      "Y": {
+        "novelty": 3,
+        "usefulness": 3,
+        "feasibility": 3
+      }
+    },
+    "reason": "X gives concrete, detailed designs that directly address the problem: opt-in save mode with a null sentinel and tagged collections, a source-splicing scalar patch that preserves everything else byte for byte including large numbers, and a selective loader that retains unknown siblings. The three ideas are meaningfully distinct and each has testable expectations and keeps ordinary calls compatible. Y covers relevant themes (patching, null and empty container preservation, exact large IDs), and the large-ID idea is a useful distinct angle, but the pitches are vague. json.patch is underspecified about how unknown data survives a decode, since plain decoding already loses nulls and empty shapes, and the sketches lack handling details for feasibility. X is more thorough and more clearly implementable.",
+    "pair_id": "2412d110bf745b5b"
+  },
+  "a4eb23e365a5b7a0": {
+    "winner": "tie",
+    "scores": {
+      "X": {
+        "novelty": 3,
+        "usefulness": 4,
+        "feasibility": 4
+      },
+      "Y": {
+        "novelty": 3,
+        "usefulness": 4,
+        "feasibility": 5
+      }
+    },
+    "reason": "Both sets propose the same three ideas: a scope with close(), a listen() unsubscribe callback, and a signal-based watch(). They are meaningfully distinct from each other and equally useful. The difference is in how they attach to the emitter. X adds the methods onto the emitter, with overloads alongside on(), which touches the core API and is less in keeping with mitt's minimal design. Y uses standalone helpers that take the bus (scope(bus), listen(bus, ...), watch(bus, ..., signal)). That keeps the core untouched and framework-independent and is slightly easier to implement and ship. Y's feasibility edge is small, and its novelty and usefulness match X's, so the overall result is a tie.",
+    "pair_id": "a4eb23e365a5b7a0"
+  },
+  "6df152f3d8074269": {
+    "winner": "Y",
+    "scores": {
+      "X": {
+        "novelty": 3,
+        "usefulness": 4,
+        "feasibility": 4
+      },
+      "Y": {
+        "novelty": 4,
+        "usefulness": 4,
+        "feasibility": 4
+      }
+    },
+    "reason": "Both sets include a rate-limit idea and a visual emphasis idea, but Y's are more distinct and more novel. Y throttles per call site (file and line) with a fixed-size table, which targets noisy sources directly and is bounded in memory. Y also adds a ring buffer that replays recent suppressed messages before ERROR or FATAL, giving the operator context about the lead-up, which is a new capability beyond filtering. X's global per-second cap on routine stderr output is cruder, and its repeat-collapse idea overlaps with throttling. X's bold-color idea is simple and feasible but low-impact, and Y's non-color markers cover the same need and also work without color. Feasibility is roughly equal: Y's ring buffer needs a little more code, but it is small and bounded.",
+    "pair_id": "6df152f3d8074269"
+  },
+  "b3cf13fd3ffe45e6": {
+    "winner": "tie",
+    "scores": {
+      "X": {
+        "novelty": 3,
+        "usefulness": 4,
+        "feasibility": 4
+      },
+      "Y": {
+        "novelty": 3,
+        "usefulness": 4,
+        "feasibility": 4
+      }
+    },
+    "reason": "The two sets are essentially the same three ideas: save-mode decode/encode with a null sentinel and collection tags, path-based scalar patching that splices into the original text, and an opt-in loader that preserves undeclared siblings as raw JSON. Differences are only in wording. Y adds a few details: validating the whole document, rejecting mismatched path types, and retaining existing tests. X is slightly more concise about parser offsets. These differences do not change the substance, so the sets are equal on novelty, usefulness and feasibility.",
+    "pair_id": "b3cf13fd3ffe45e6"
+  },
+  "93453f00a9c82e52": {
+    "winner": "Y",
+    "scores": {
+      "X": {
+        "novelty": 3,
+        "usefulness": 4,
+        "feasibility": 5
+      },
+      "Y": {
+        "novelty": 4,
+        "usefulness": 4,
+        "feasibility": 4
+      }
+    },
+    "reason": "Both sets cover the same core ideas: an unsubscribe return, AbortSignal binding, and group cleanup. X is simple and very feasible, but its once() idea overlaps with the unsubscribe-return idea and adds little for mount/unmount control. Y is more distinct, with a scoped group that rolls back on setup failure, a separate listen method that avoids changing on()'s return type, and signal-bound subscriptions. Y also includes concrete test scenarios covering duplicate handlers, idempotent cleanup, and baseline counts. Group rollback is a bit more complex, so feasibility is slightly lower, but the overall value is higher.",
+    "pair_id": "93453f00a9c82e52"
+  },
+  "60b67d1445270b17": {
+    "winner": "Y",
+    "scores": {
+      "X": {
+        "novelty": 4,
+        "usefulness": 4,
+        "feasibility": 4
+      },
+      "Y": {
+        "novelty": 4,
+        "usefulness": 4,
+        "feasibility": 4
+      }
+    },
+    "reason": "Y is the stronger set, though the scores are close. X's three ideas are distinct, but its first idea (shared unit, pinnable) and second (adaptive decimals) overlap with how Y bundles them into one series feature. Y uses the freed slot for a separate idea: hysteresis with separate up/down thresholds so live charts stay steady near unit boundaries. That addresses the refreshing-dashboard case directly. Y's delta idea is also more concrete, naming BytesDelta and IBytesDelta, taking two uint64 values and formatting in the difference's own unit, which fits the library's API style. X's delta idea is less specified. Y's bundling makes its first idea slightly bigger, but still feasible with no new dependencies and existing single-value formatting untouched.",
+    "pair_id": "60b67d1445270b17"
+  },
+  "ab9a0cc0a08519c6": {
+    "winner": "X",
+    "scores": {
+      "X": {
+        "novelty": 4,
+        "usefulness": 4,
+        "feasibility": 4
+      },
+      "Y": {
+        "novelty": 3,
+        "usefulness": 4,
+        "feasibility": 4
+      }
+    },
+    "reason": "X offers three distinct approaches: periodic summaries, alert-triggered context replay from a small fixed ring buffer, and sampling. The replay idea is novel and directly helps an operator see what led to an alert, while using bounded memory (192 bytes). Y's sets are also bounded and workable, but its summary and sampling ideas nearly duplicate X's, and its rate limiter is a useful third approach but a more conventional one. Feasibility is similar since all are small, opt-in changes in log_log, though X's replay buffer adds slightly more complexity and Y's rate limiter has clock-edge handling. Overall, X's greater diversity and novelty give it the edge.",
+    "pair_id": "ab9a0cc0a08519c6"
+  },
+  "5c32c4b064f1b8a2": {
+    "winner": "Y",
+    "scores": {
+      "X": {
+        "novelty": 3,
+        "usefulness": 3,
+        "feasibility": 3
+      },
+      "Y": {
+        "novelty": 3,
+        "usefulness": 4,
+        "feasibility": 4
+      }
+    },
+    "reason": "Y's three ideas are distinct and map well to the problem: rate-limiting routine stderr output with WARN+ passing through, collapsing repeats with one buffered line, and bolding urgent tags within the existing LOG_USE_COLOR mechanism. It explicitly keeps files and callbacks receiving every event, and uses only fixed-size state. X's per-site throttle table and ring-buffer replay are more novel, but they cost more to implement, and replaying suppressed messages before errors is complex and may reorder output. X's left-edge markers overlap with its throttling goal of making alerts stand out, so the set is less distinct. Y is more feasible and better preserves existing logging behavior.",
+    "pair_id": "5c32c4b064f1b8a2"
+  },
+  "a68616e0d8c64ac6": {
+    "winner": "X",
+    "scores": {
+      "X": {
+        "novelty": 3,
+        "usefulness": 4,
+        "feasibility": 4
+      },
+      "Y": {
+        "novelty": 3,
+        "usefulness": 3,
+        "feasibility": 3
+      }
+    },
+    "reason": "X offers three small, distinct features: weighted work totals, success-only credit via a block helper, and a retry-aware ETA. Each addresses the stated problem directly (varying item cost, retries, remaining work) and leaves count-based progress intact. Y's three ideas are variations on one mechanism, an opt-in weighted tracker or snapshot API driving Base#progress=, so they are not meaningfully distinct. They are also heavier, with ID tracking, group capacity validation and snapshot semantics that burden callers, and they do not address ETA. Their detailed tests are good, but the scope is larger than the 'small, concrete features' the problem asks for.",
+    "pair_id": "a68616e0d8c64ac6"
+  },
+  "95d94bbfe8ea7970": {
+    "winner": "X",
+    "scores": {
+      "X": {
+        "novelty": 3,
+        "usefulness": 4,
+        "feasibility": 4
+      },
+      "Y": {
+        "novelty": 3,
+        "usefulness": 3,
+        "feasibility": 4
+      }
+    },
+    "reason": "X gives concrete, testable designs: weighted tracking by ID with duplicate handling, retry counts, and remaining units exposed via formatting and to_h, while preserving count-based increments. Its three ideas overlap (all weight-based progress with different input shapes), but each is specific enough to implement. Y is distinct across weighting, success-only credit, and ETA, and the retry-aware ETA is a useful angle. However, the ideas are vague, with no API details, tests, or handling of duplicates and retries, and the ETA idea may duplicate existing timer logic. X is more actionable for this repo.",
+    "pair_id": "95d94bbfe8ea7970"
+  },
+  "c572de345bc14530": {
+    "winner": "X",
+    "scores": {
+      "X": {
+        "novelty": 4,
+        "usefulness": 4,
+        "feasibility": 4
+      },
+      "Y": {
+        "novelty": 4,
+        "usefulness": 4,
+        "feasibility": 3
+      }
+    },
+    "reason": "X offers three distinct, small features: patching nested paths, preserving nulls and empty containers, and keeping large IDs exact. Together they cover the main ways older and newer versions can lose information on a round trip. Each feature is opt-in, so ordinary encode and decode calls stay compatible. Y is more detailed and its text-splicing patch is clever, since it preserves large IDs and unknown content exactly. But its three ideas overlap: the first and third both preserve unknown fields, and the first explicitly leaves large-number precision unsolved. The second is narrow, replacing only scalars. The third needs declared paths and companion writers, which adds complexity and lowers feasibility. X is more distinct and simpler to implement, so it wins narrowly.",
+    "pair_id": "c572de345bc14530"
+  },
+  "3a0c83def420cff9": {
+    "winner": "tie",
+    "scores": {
+      "X": {
+        "novelty": 3,
+        "usefulness": 4,
+        "feasibility": 5
+      },
+      "Y": {
+        "novelty": 3,
+        "usefulness": 4,
+        "feasibility": 5
+      }
+    },
+    "reason": "Both sets propose essentially the same three ideas: a listen() helper returning an unsubscribe callback, a scope with close(), and a signal-based watch() helper. All are small, dependency-free and keep the emitter framework-independent. Differences are in ordering and minor test details. X's scope explicitly says 'permanent close' and Y's lists listener counts returning to baseline, but these are marginal. Y's mention of named and wildcard listeners and zero hooks for pre-aborted signals is about equal to X's coverage, so the sets are not meaningfully different on any dimension.",
+    "pair_id": "3a0c83def420cff9"
+  },
+  "6bbdaa4c98f093ca": {
+    "winner": "X",
+    "scores": {
+      "X": {
+        "novelty": 4,
+        "usefulness": 4,
+        "feasibility": 4
+      },
+      "Y": {
+        "novelty": 3,
+        "usefulness": 4,
+        "feasibility": 4
+      }
+    },
+    "reason": "X offers concrete, distinct features: a scoped group with rollback on setup failure, an unsubscribe-returning listen method, and signal-bound subscriptions with onUntil. Each comes with specific test scenarios. The group-with-rollback idea is more novel and directly addresses subscription control during mounting. Using new methods rather than changing on() keeps compatibility with mitt's API. Y's ideas are sensible and simple, but they are more generic. Changing on() to return a function or accept a signal alters the existing API, and the once() idea adds a feature mitt lacks without clearly tackling group cleanup. Y also lacks verification detail, so X comes out ahead.",
+    "pair_id": "6bbdaa4c98f093ca"
+  },
+  "43de636be4fafea4": {
+    "winner": "tie",
+    "scores": {
+      "X": {
+        "novelty": 4,
+        "usefulness": 4,
+        "feasibility": 4
+      },
+      "Y": {
+        "novelty": 4,
+        "usefulness": 4,
+        "feasibility": 4
+      }
+    },
+    "reason": "The two sets are nearly identical in substance: each has a splice-based scalar patch that preserves the original bytes, a save-mode decode/encode with a null sentinel and shape tags, and a loader that keeps unknown siblings as raw JSON alongside declared fields. X gives somewhat more detail, such as validating the whole document before splicing and checking collection tags ahead of the empty-table shortcut, which slightly improves its feasibility. Y is more concise and covers the same ground, including duplicate-key rejection and the large-number limitation. Neither adds new dependencies, and both keep ordinary calls compatible, so the two sets come out equal.",
+    "pair_id": "43de636be4fafea4"
+  },
+  "b2b7a5a73d4db8f6": {
+    "winner": "X",
+    "scores": {
+      "X": {
+        "novelty": 4,
+        "usefulness": 4,
+        "feasibility": 4
+      },
+      "Y": {
+        "novelty": 3,
+        "usefulness": 4,
+        "feasibility": 4
+      }
+    },
+    "reason": "Both sets share the core shared-unit series idea and a changes-beside-totals idea. X is more distinct across its three items: it merges decimal-adaptive precision into the series function, adds hysteresis with separate up and down thresholds for live refreshes (a more novel solution to flicker near boundaries), and offers a standalone delta formatter. Y splits pinning, decimals and deltas into separate items that are clean and feasible, but pinning a unit is simpler and less novel than hysteresis, and its delta is tied to consecutive counts. Both are small, dependency-free and compatible with existing single-value formatting, so feasibility is similar. X edges ahead on novelty and on covering the live-refresh stability problem.",
+    "pair_id": "b2b7a5a73d4db8f6"
+  },
+  "10afab87758def45": {
+    "winner": "Y",
+    "scores": {
+      "X": {
+        "novelty": 3,
+        "usefulness": 3,
+        "feasibility": 4
+      },
+      "Y": {
+        "novelty": 4,
+        "usefulness": 4,
+        "feasibility": 4
+      }
+    },
+    "reason": "X's three ideas are near-duplicates: each adds an opt-in summarizer in log_log's stderr branch that passes WARN+ and counts routine skips, differing only in trigger (1,000 skips, every 100th, per-second rollover). They are well specified with concrete tests, but they offer little real diversity. Y's set is more distinct: a token bucket for rate capping, per-call-site throttling with a fixed table, and visual emphasis for urgent events. These approach the problem from different angles. Bounded memory is explicit in the fixed-size table, and files and callbacks keep the full stream. Y's color idea is less about flooding but is simple and useful, and the per-site throttle adds real value for noisy sources. Y is less detailed on tests, but it is more varied and useful overall.",
+    "pair_id": "10afab87758def45"
+  },
+  "6a1dcf3620bd7a75": {
+    "winner": "Y",
+    "scores": {
+      "X": {
+        "novelty": 2,
+        "usefulness": 3,
+        "feasibility": 4
+      },
+      "Y": {
+        "novelty": 4,
+        "usefulness": 4,
+        "feasibility": 4
+      }
+    },
+    "reason": "X offers three variants of the same idea (count summary, every-100th sampling, rate limit), so the set is not very distinct. All three hide routine messages, and the rate limiter is the only one that adapts to bursts. Y has the same summary and sampling ideas, but adds a distinct third idea: replaying the last three routine messages after an alert. This gives the operator context around important events, which suits the stated goal, and memory stays fixed at 192 bytes. Its added cost is formatting and truncation handling, which is still feasible. Y's set is more varied and more useful, so it wins.",
+    "pair_id": "6a1dcf3620bd7a75"
+  },
+  "09a7d6ae6681ff7d": {
+    "winner": "X",
+    "scores": {
+      "X": {
+        "novelty": 4,
+        "usefulness": 4,
+        "feasibility": 4
+      },
+      "Y": {
+        "novelty": 3,
+        "usefulness": 3,
+        "feasibility": 4
+      }
+    },
+    "reason": "The two sets propose the same three ideas: bounded per-record buckets, grouped key removal with pending-write cancellation, and validity flags. They differ in how concrete each pitch is. X gives more specifics on each. Its bucket idea uses cachedmethod and removal under the shared lock, with a test that pauses a fill across removal and a test that inserts thousands of records to check the outer limit. Its grouped-removal idea covers fills for the same key and for another wrapper, and tests resuming them separately. Its validity-flag idea tests a full LRUCache with B oldest and states the space tradeoff of unread invalid entries. Y states the same mechanisms more tersely and with fewer edge cases in its tests. For example, it does not say how buckets are cleaned up or how the outer limit is checked, and its validity-flag test does not cover eviction pressure. Both sets are feasible without new dependencies, so X wins narrowly on usefulness and novelty because of its more concrete and better-tested designs.",
+    "pair_id": "09a7d6ae6681ff7d"
+  }
+}

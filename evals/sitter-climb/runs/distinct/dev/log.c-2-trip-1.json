@@ -1,0 +1,272 @@
+{
+  "path": "coding-v2/results/failures/log.c-2-trip-1.json",
+  "prompt": "a29985a0406a0f09803e8c18ecad92d61293d19e85a69b5b3473b2347a022bc8",
+  "calls": [
+    {
+      "access": "read",
+      "usage": {
+        "input_tokens": 61773,
+        "cached_input_tokens": 51963,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 3413,
+        "reasoning_output_tokens": 468
+      },
+      "seconds": 85.35,
+      "limit_seconds": 300
+    }
+  ],
+  "model": "gpt-6.3-astra",
+  "effort": "high",
+  "saved": [
+    7,
+    3,
+    12
+  ],
+  "ids": [
+    3,
+    12,
+    11
+  ],
+  "ideas": [
+    {
+      "title": "Limit routine stderr output to eight lines per second",
+      "pitch": "Add an opt-in limit inside log_log after stderr eligibility checks. Keep a fixed window timestamp, line count and omission counter. Start a new window whenever the clock second changes, including backward jumps. Print WARN and above immediately, then report pending omissions. Also report omissions on window changes, explicit flush and counter saturation. Leave callbacks unchanged. Test 10,000 INFO events in one second with WARN after 4,000 and ERROR after 8,000. Expect eight INFO lines, both alerts immediately and 9,992 omissions across summaries after flushing. Verify disabled output matches existing behavior and quiet mode stays silent."
+    },
+    {
+      "title": "Retain three recent routine lines for each alert",
+      "pitch": "Add an opt-in stderr ring inside log_log after filtering. Render eligible routine events into three 256-byte slots while arguments remain valid. Mark truncation and count displaced lines. Print WARN and above first, then replay retained lines in order with their omission count and clear the ring. Explicit flush releases remaining context. Drain before counter overflow. Preserve callback delivery. Test 10,000 INFO events with WARN after 4,000 and ERROR after 8,000, then flush. Expect both alerts first in their groups, nine replayed lines and 9,991 omissions. Verify long lines carry truncation marks, quiet mode stays silent and disabled output is unchanged."
+    },
+    {
+      "title": "Show each routine source location once between alerts",
+      "pitch": "Add an opt-in 16-entry table after stderr filtering in log_log. Key entries by severity, line and a filename copied into 128 bytes. Print the first eligible event for each key and count subsequent events from that source. Count excess locations and oversized filenames separately. Print WARN and above immediately, then summarize counts and clear all slots. Also drain on explicit flush or counter saturation. Leave callbacks unchanged. Test 10,000 INFO events from one location with alerts after 4,000 and 8,000, then flush. Expect three INFO lines, both alerts and 9,997 omissions. Fill all slots, issue WARN and verify a new location prints. Check quiet and disabled modes."
+    }
+  ],
+  "decisions": [
+    {
+      "id": 3,
+      "novelty": 2,
+      "usefulness": 5,
+      "feasibility": 5,
+      "verdict": "keeper",
+      "reason": "A fixed rate limit keeps routine traffic readable even when every message differs.",
+      "file": "src/log.c",
+      "grounding": "log_log filters stderr separately and init_event reads wall time. Rate limiting and omission summaries are unverified additions.",
+      "plain_title": "Limit routine stderr output to eight lines per second",
+      "plain_summary": "Add an opt-in limit inside log_log after stderr eligibility checks. Keep a fixed window timestamp, line count and omission counter. Start a new window whenever the clock second changes, including backward jumps. Print WARN and above immediately, then report pending omissions. Also report omissions on window changes, explicit flush and counter saturation. Leave callbacks unchanged. Test 10,000 INFO events in one second with WARN after 4,000 and ERROR after 8,000. Expect eight INFO lines, both alerts immediately and 9,992 omissions across summaries after flushing. Verify disabled output matches existing behavior and quiet mode stays silent."
+    },
+    {
+      "id": 12,
+      "novelty": 3,
+      "usefulness": 5,
+      "feasibility": 4,
+      "verdict": "keeper",
+      "reason": "Recent context helps operators investigate alerts without watching an entire flood.",
+      "file": "src/log.c",
+      "grounding": "The stderr branch supplies live formatting arguments before va_end. Buffered rendering, replay and omission counts are unverified additions.",
+      "plain_title": "Retain three recent routine lines for each alert",
+      "plain_summary": "Add an opt-in stderr ring inside log_log after filtering. Render eligible routine events into three 256-byte slots while arguments remain valid. Mark truncation and count displaced lines. Print WARN and above first, then replay retained lines in order with their omission count and clear the ring. Explicit flush releases remaining context. Drain before counter overflow. Preserve callback delivery. Test 10,000 INFO events with WARN after 4,000 and ERROR after 8,000, then flush. Expect both alerts first in their groups, nine replayed lines and 9,991 omissions. Verify long lines carry truncation marks, quiet mode stays silent and disabled output is unchanged."
+    },
+    {
+      "id": 11,
+      "novelty": 3,
+      "usefulness": 5,
+      "feasibility": 4,
+      "verdict": "keeper",
+      "reason": "Showing each source once exposes less frequent activity alongside noisy call sites.",
+      "file": "src/log.c",
+      "grounding": "log_log receives file, line and severity before independently dispatching stderr. Source tracking and overflow accounting are unverified additions.",
+      "plain_title": "Show each routine source location once between alerts",
+      "plain_summary": "Add an opt-in 16-entry table after stderr filtering in log_log. Key entries by severity, line and a filename copied into 128 bytes. Print the first eligible event for each key and count subsequent events from that source. Count excess locations and oversized filenames separately. Print WARN and above immediately, then summarize counts and clear all slots. Also drain on explicit flush or counter saturation. Leave callbacks unchanged. Test 10,000 INFO events from one location with alerts after 4,000 and 8,000, then flush. Expect three INFO lines, both alerts and 9,997 omissions. Fill all slots, issue WARN and verify a new location prints. Check quiet and disabled modes."
+    },
+    {
+      "id": 22,
+      "novelty": 5,
+      "usefulness": 3,
+      "feasibility": 3,
+      "verdict": "wildcard",
+      "reason": "Predicting constant line-number strides could expose unexpected control flow, but alternating files defeat it.",
+      "file": "src/log.h",
+      "grounding": "log_Event exposes file, line and severity. Prediction accuracy, bounded filename storage and omission reporting are unverified."
+    },
+    {
+      "id": 1,
+      "novelty": 3,
+      "usefulness": 4,
+      "feasibility": 4,
+      "verdict": "kill",
+      "reason": "Exponential sampling creates growing blind spots, and pre-alert summaries can delay warnings.",
+      "file": "src/log.c",
+      "grounding": "Dispatch invokes callbacks synchronously under the optional lock. Sampling and synthetic summaries are unverified additions."
+    },
+    {
+      "id": 2,
+      "novelty": 4,
+      "usefulness": 3,
+      "feasibility": 3,
+      "verdict": "kill",
+      "reason": "duplicate of #4",
+      "file": "src/log.c",
+      "grounding": "Callback slots have independent severity thresholds. Per-output severity strips are unverified additions."
+    },
+    {
+      "id": 4,
+      "novelty": 4,
+      "usefulness": 3,
+      "feasibility": 5,
+      "verdict": "kill",
+      "reason": "Severity strips discard message content and make operators count symbols during incidents.",
+      "file": "src/log.c",
+      "grounding": "The stderr formatter uses level_strings and flushes each event. Severity strips and partial flushes are unverified additions."
+    },
+    {
+      "id": 6,
+      "novelty": 1,
+      "usefulness": 3,
+      "feasibility": 5,
+      "verdict": "kill",
+      "reason": "duplicate of #1",
+      "file": "src/log.c",
+      "grounding": "Stderr eligibility precedes formatting. Fixed-interval event sampling is unverified."
+    },
+    {
+      "id": 7,
+      "novelty": 2,
+      "usefulness": 4,
+      "feasibility": 5,
+      "verdict": "kill",
+      "reason": "duplicate of #1",
+      "file": "src/log.c",
+      "grounding": "Stderr has a separate dispatch branch. Exponential sampling and omission tags are unverified."
+    },
+    {
+      "id": 8,
+      "novelty": 4,
+      "usefulness": 3,
+      "feasibility": 3,
+      "verdict": "kill",
+      "reason": "Four tracked locations can miss the busiest source and misdirect investigation.",
+      "file": "src/log.h",
+      "grounding": "log_Event exposes severity, file and line. Source ranking and its accuracy are unverified."
+    },
+    {
+      "id": 9,
+      "novelty": 2,
+      "usefulness": 4,
+      "feasibility": 4,
+      "verdict": "kill",
+      "reason": "duplicate of #11",
+      "file": "src/log.c",
+      "grounding": "Dispatch supplies source location and fresh arguments per callback. Consecutive source suppression and synthetic counts are unverified."
+    },
+    {
+      "id": 10,
+      "novelty": 2,
+      "usefulness": 3,
+      "feasibility": 4,
+      "verdict": "kill",
+      "reason": "A forgotten pause hides routine activity and leaves omission totals invisible during alerts.",
+      "file": "src/log.c",
+      "grounding": "Independent thresholds and fixed callback slots exist. Selective pause, resume and tally delivery are unverified."
+    },
+    {
+      "id": 14,
+      "novelty": 1,
+      "usefulness": 5,
+      "feasibility": 4,
+      "verdict": "kill",
+      "reason": "duplicate of #12",
+      "file": "src/log.c",
+      "grounding": "Stderr formatting occurs before va_end. Recent-line storage and replay are unverified."
+    },
+    {
+      "id": 15,
+      "novelty": 3,
+      "usefulness": 3,
+      "feasibility": 4,
+      "verdict": "kill",
+      "reason": "duplicate of #11",
+      "file": "src/log.c",
+      "grounding": "Source file and line reach stderr dispatch. Hash slots and collision summaries are unverified."
+    },
+    {
+      "id": 16,
+      "novelty": 4,
+      "usefulness": 3,
+      "feasibility": 5,
+      "verdict": "kill",
+      "reason": "One INFO event can silence all subsequent routine traffic until an alert or flush.",
+      "file": "src/log.h",
+      "grounding": "Severity constants increase from LOG_TRACE through LOG_FATAL. Running-maximum suppression and resets are unverified."
+    },
+    {
+      "id": 17,
+      "novelty": 5,
+      "usefulness": 1,
+      "feasibility": 4,
+      "verdict": "kill",
+      "reason": "Familiar characters can conceal a message that reverses the previous meaning.",
+      "file": "src/log.h",
+      "grounding": "log_Event exposes the format string and severity. Byte novelty filtering and its usefulness are unverified."
+    },
+    {
+      "id": 18,
+      "novelty": 3,
+      "usefulness": 2,
+      "feasibility": 4,
+      "verdict": "kill",
+      "reason": "Continuous traffic can postpone the next routine line indefinitely.",
+      "file": "src/log.c",
+      "grounding": "init_event reads wall time using time(NULL). Silence detection and precise elapsed timing are unverified."
+    },
+    {
+      "id": 19,
+      "novelty": 5,
+      "usefulness": 3,
+      "feasibility": 4,
+      "verdict": "kill",
+      "reason": "Variable-width values shift character positions and erase useful shared text.",
+      "file": "src/log.c",
+      "grounding": "The stderr formatter receives live printf arguments. Character overlays and summary rendering are unverified."
+    },
+    {
+      "id": 20,
+      "novelty": 4,
+      "usefulness": 3,
+      "feasibility": 4,
+      "verdict": "kill",
+      "reason": "A second alert cancels the first follow-up, and matching filenames cannot establish relevance.",
+      "file": "src/log.h",
+      "grounding": "log_Event exposes filenames and severity. Retained filename identity and follow-up selection are unverified."
+    },
+    {
+      "id": 21,
+      "novelty": 2,
+      "usefulness": 3,
+      "feasibility": 4,
+      "verdict": "kill",
+      "reason": "duplicate of #19",
+      "file": "src/log.c",
+      "grounding": "Stderr formats and flushes each message. Character overlays and redraws are unverified."
+    },
+    {
+      "id": 23,
+      "novelty": 3,
+      "usefulness": 3,
+      "feasibility": 4,
+      "verdict": "kill",
+      "reason": "duplicate of #19",
+      "file": "src/log.c",
+      "grounding": "Stderr receives formatting arguments during dispatch. Shared-prefix extraction and summary flushing are unverified."
+    },
+    {
+      "id": 24,
+      "novelty": 3,
+      "usefulness": 3,
+      "feasibility": 5,
+      "verdict": "kill",
+      "reason": "duplicate of #20",
+      "file": "src/log.c",
+      "grounding": "Stderr eligibility is independent of callback thresholds. Single-event follow-up selection and tallies are unverified."
+    }
+  ]
+}

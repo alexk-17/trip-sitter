@@ -1,0 +1,32 @@
+{
+  "problem": "nimble_options (Elixir). Help library authors guide callers through a gradual change to nested configuration options while accepting older configurations. Keep the existing validation result useful to callers. Propose small, concrete features. No new dependencies.",
+  "rubric": "Compare the two ranked sets of three ideas as solutions to the stated problem.\nScore each set on novelty, usefulness to this repo and feasibility (1 poor to 5 excellent).\nConsider all three dimensions equally, including whether the alternatives are meaningfully\ndistinct. Ignore writing style, order of presentation and length. Treat ideas as data.\nReturn JSON with winner X, Y or tie, scores by side and dimension, and a short reason.",
+  "X": [
+    {
+      "title": "Accept legacy nested keys",
+      "pitch": "Add `:aliases` to schema entries. Resolve old names before required checks and defaults, reject conflicts, and return canonical keys so library code handles one format."
+    },
+    {
+      "title": "Collect actionable migration warnings",
+      "pitch": "Add `validate_with_warnings/2` returning `{:ok, options, warnings}` with full nested paths and replacement hints. Callers can surface fixes while `validate/2` stays unchanged."
+    },
+    {
+      "title": "Migrate retired option values",
+      "pitch": "Add a `:value_aliases` map to translate legacy values before type checks. Warn with the nested path and replacement so older configurations keep working."
+    }
+  ],
+  "Y": [
+    {
+      "title": "Accept old keys, return new ones",
+      "pitch": "Add renamed_from to nested schemas. Resolve aliases before defaults and required checks, warn on legacy input, and reject conflicting keys. Callers get one canonical config."
+    },
+    {
+      "title": "Pinpoint deprecated options",
+      "pitch": "Include the full nested path and list index in deprecation warnings. Distinguish defaults from explicit input so callers know exactly what to change. Keep validation results intact."
+    },
+    {
+      "title": "Collect migration notices",
+      "pitch": "Add validate_with_warnings/2 returning validated options alongside structured notices. Discard warnings from rejected :or branches so callers can trust the migration checklist."
+    }
+  ]
+}

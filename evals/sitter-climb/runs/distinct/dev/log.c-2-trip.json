@@ -1,0 +1,202 @@
+{
+  "path": "coding-v2/results/ideas/log.c-2-trip.json",
+  "prompt": "a29985a0406a0f09803e8c18ecad92d61293d19e85a69b5b3473b2347a022bc8",
+  "calls": [
+    {
+      "access": "read",
+      "usage": {
+        "input_tokens": 42565,
+        "cached_input_tokens": 26514,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 2360,
+        "reasoning_output_tokens": 347
+      },
+      "seconds": 54.3,
+      "limit_seconds": 300
+    }
+  ],
+  "model": "gpt-6.3-astra",
+  "effort": "high",
+  "saved": [
+    8,
+    10,
+    3
+  ],
+  "ids": [
+    11,
+    8,
+    13
+  ],
+  "ideas": [
+    {
+      "title": "Summarize routine stderr messages in batches",
+      "pitch": "Add an opt-in mode inside log_log's stderr eligibility branch. Replace every 1,024 routine events with one TRACE, DEBUG and INFO tally. Flush eligible WARN+ immediately, then print and clear any partial tally. Leave callbacks unchanged. Test 100,000 INFO events with WARN after 32,768, ERROR after 65,536 and FATAL at the end. Expect 97 full tallies, one tally of 672 and all three alerts in order."
+    },
+    {
+      "title": "Sample repeated source lines at powers of two",
+      "pitch": "Add opt-in sampling inside log_log's eligible stderr branch. Keep one bounded filename copy, line number and saturating repeat counter. Print routine occurrences 1, 2, 4, 8 and subsequent powers of two with skipped totals. Pass oversized filenames through. Flush eligible WARN+ without resetting the streak. Test 100,000 INFO calls from one location with interspersed alerts. Expect 17 INFO samples and every alert. Alternating locations should print every event."
+    },
+    {
+      "title": "Show each routine source once per event window",
+      "pitch": "Add an opt-in 256-bit bitmap inside log_log's eligible stderr branch. Hash each routine file and line to one bit and show a sanitized 48-column preview only when that bit was clear. Reset after 4,096 routine events. Flush eligible WARN+ unchanged. Test 100,000 identical INFO events with interspersed alerts. Expect 25 previews and every alert. Verify that colliding sources can hide each other until reset."
+    }
+  ],
+  "decisions": [
+    {
+      "id": 11,
+      "novelty": 2,
+      "usefulness": 5,
+      "feasibility": 5,
+      "verdict": "keeper",
+      "reason": "Three counters collapse floods while preserving exact routine severity totals.",
+      "file": "src/log.c",
+      "grounding": "log_log checks stderr eligibility separately and stdout_callback flushes each event. Aggregation and results are unverified.",
+      "plain_title": "Summarize routine stderr messages in batches",
+      "plain_summary": "Add an opt-in mode inside log_log's stderr eligibility branch. Replace every 1,024 routine events with one TRACE, DEBUG and INFO tally. Flush eligible WARN+ immediately, then print and clear any partial tally. Leave callbacks unchanged. Test 100,000 INFO events with WARN after 32,768, ERROR after 65,536 and FATAL at the end. Expect 97 full tallies, one tally of 672 and all three alerts in order."
+    },
+    {
+      "id": 8,
+      "novelty": 3,
+      "usefulness": 5,
+      "feasibility": 5,
+      "verdict": "keeper",
+      "reason": "Exponential sampling keeps occasional message details visible at negligible storage cost.",
+      "file": "src/log.c",
+      "grounding": "log_log receives file and line and dispatches stderr before callbacks. Repeat tracking and sampling results are unverified.",
+      "plain_title": "Sample repeated source lines at powers of two",
+      "plain_summary": "Add opt-in sampling inside log_log's eligible stderr branch. Keep one bounded filename copy, line number and saturating repeat counter. Print routine occurrences 1, 2, 4, 8 and subsequent powers of two with skipped totals. Pass oversized filenames through. Flush eligible WARN+ without resetting the streak. Test 100,000 INFO calls from one location with interspersed alerts. Expect 17 INFO samples and every alert. Alternating locations should print every event."
+    },
+    {
+      "id": 13,
+      "novelty": 4,
+      "usefulness": 4,
+      "feasibility": 4,
+      "verdict": "keeper",
+      "reason": "A fixed bitmap suppresses recurring sources even when unrelated lines alternate.",
+      "file": "src/log.c",
+      "grounding": "log_log exposes source locations and a separate stderr branch. Bitmap filtering, preview formatting and results are unverified.",
+      "plain_title": "Show each routine source once per event window",
+      "plain_summary": "Add an opt-in 256-bit bitmap inside log_log's eligible stderr branch. Hash each routine file and line to one bit and show a sanitized 48-column preview only when that bit was clear. Reset after 4,096 routine events. Flush eligible WARN+ unchanged. Test 100,000 identical INFO events with interspersed alerts. Expect 25 previews and every alert. Verify that colliding sources can hide each other until reset."
+    },
+    {
+      "id": 12,
+      "novelty": 5,
+      "usefulness": 3,
+      "feasibility": 4,
+      "verdict": "wildcard",
+      "reason": "A single temporary source filter could surface recovery messages, but competing alerts replace its target.",
+      "file": "src/log.h",
+      "grounding": "log_Event exposes file and level. Bounded filename retention, expiry and recovery relevance are unverified."
+    },
+    {
+      "id": 2,
+      "novelty": 3,
+      "usefulness": 4,
+      "feasibility": 4,
+      "verdict": "kill",
+      "reason": "Clock boundaries weaken burst detection, and sustained traffic postpones recovery reports indefinitely.",
+      "file": "src/log.c",
+      "grounding": "init_event reads wall-clock time. Burst detection and recovery timing are unverified."
+    },
+    {
+      "id": 3,
+      "novelty": 2,
+      "usefulness": 4,
+      "feasibility": 5,
+      "verdict": "kill",
+      "reason": "A predictable heartbeat can monopolize every display interval.",
+      "file": "src/log.c",
+      "grounding": "init_event calls time(NULL) and stderr has independent eligibility checks. Timed sampling and fairness are unverified."
+    },
+    {
+      "id": 4,
+      "novelty": 4,
+      "usefulness": 3,
+      "feasibility": 5,
+      "verdict": "kill",
+      "reason": "The last routine source can be unrelated to the alert and crowd out useful context.",
+      "file": "src/log.h",
+      "grounding": "log_Event contains file, line and level. Retained context and diagnostic relevance are unverified."
+    },
+    {
+      "id": 5,
+      "novelty": 1,
+      "usefulness": 3,
+      "feasibility": 3,
+      "verdict": "kill",
+      "reason": "duplicate of #7",
+      "file": "src/log.c",
+      "grounding": "stdout_callback supports optional ANSI colors. Cursor control and terminal width handling are unverified."
+    },
+    {
+      "id": 6,
+      "novelty": 2,
+      "usefulness": 3,
+      "feasibility": 5,
+      "verdict": "kill",
+      "reason": "duplicate of #2",
+      "file": "src/log.c",
+      "grounding": "init_event reads wall-clock time. Silence-based suppression and recovery are unverified."
+    },
+    {
+      "id": 7,
+      "novelty": 2,
+      "usefulness": 4,
+      "feasibility": 3,
+      "verdict": "kill",
+      "reason": "Per-event redraws retain heavy output costs and narrow terminals can leave fragments.",
+      "file": "src/log.c",
+      "grounding": "stdout_callback formats and flushes each displayed event. Redraw costs and terminal behavior are unverified."
+    },
+    {
+      "id": 9,
+      "novelty": 4,
+      "usefulness": 4,
+      "feasibility": 5,
+      "verdict": "kill",
+      "reason": "One early INFO can conceal every subsequent routine development during sustained traffic.",
+      "file": "src/log.c",
+      "grounding": "log_log filters by severity and init_event obtains time. Peak tracking and reset behavior are unverified."
+    },
+    {
+      "id": 10,
+      "novelty": 2,
+      "usefulness": 4,
+      "feasibility": 5,
+      "verdict": "kill",
+      "reason": "duplicate of #11",
+      "file": "src/log.c",
+      "grounding": "log_log dispatches on incoming events. Batch tallies and automatic shutdown reporting are unverified."
+    },
+    {
+      "id": 14,
+      "novelty": 5,
+      "usefulness": 3,
+      "feasibility": 4,
+      "verdict": "kill",
+      "reason": "duplicate of #11",
+      "file": "src/log.c",
+      "grounding": "Severity labels and immediate stderr flushing exist. Buffered severity summaries and ordering are unverified."
+    },
+    {
+      "id": 15,
+      "novelty": 3,
+      "usefulness": 3,
+      "feasibility": 5,
+      "verdict": "kill",
+      "reason": "duplicate of #8",
+      "file": "src/log.h",
+      "grounding": "Logging macros supply file and line automatically. Repeat detection and dot rendering are unverified."
+    },
+    {
+      "id": 16,
+      "novelty": 3,
+      "usefulness": 3,
+      "feasibility": 5,
+      "verdict": "kill",
+      "reason": "duplicate of #9",
+      "file": "src/log.h",
+      "grounding": "log_Event exposes source locations and severity. Per-streak peak filtering and its results are unverified."
+    }
+  ]
+}

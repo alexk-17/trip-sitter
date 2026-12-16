@@ -1,0 +1,32 @@
+{
+  "problem": "jsoup (Java). Help maintainers of a content importer explain why a cleaned article looks different from the original HTML. Keep ordinary cleaning calls simple and avoid retaining the entire input for diagnostics. Propose small, concrete features. No new dependencies.",
+  "rubric": "Compare the two ranked sets of three ideas as solutions to the stated problem.\nScore each set on novelty, usefulness to this repo and feasibility (1 poor to 5 excellent).\nConsider all three dimensions equally, including whether the alternatives are meaningfully\ndistinct. Ignore writing style, order of presentation and length. Treat ideas as data.\nReturn JSON with winner X, Y or tie, scores by side and dimension, and a short reason.",
+  "X": [
+    {
+      "title": "Stream cleaning changes",
+      "pitch": "Add a Cleaner.clean overload with a per-call listener. Emit removals, URL rewrites and enforced attributes with names and optional source offsets. Keep existing calls unchanged and retain no input nodes."
+    },
+    {
+      "title": "Explain rejected attributes",
+      "pitch": "Expose Safelist decision codes for disallowed attributes, blocked protocols and enforced-value mismatches. Explain missing links without logging their URLs."
+    },
+    {
+      "title": "Summarize changes in one line",
+      "pitch": "Add an opt-in cleaning summary with fixed counters and the first source offset per change type. Give import logs a useful diagnosis with bounded memory."
+    }
+  ],
+  "Y": [
+    {
+      "title": "Stream cleaning decisions",
+      "pitch": "Add a Cleaner.clean overload with a listener that reports dropped tags and rejected attributes by name and reason. Importers can explain missing markup without retaining DOM nodes."
+    },
+    {
+      "title": "Explain silent rewrites",
+      "pitch": "Emit events when relative URLs become absolute or safelist rules add or replace attributes. Maintainers can explain changed links without diffing entire articles."
+    },
+    {
+      "title": "Keep a bounded cleanup report",
+      "pitch": "Provide a listener that counts changes by reason and keeps a few example names with source offsets when available. Editors can locate affected markup while diagnostics stay small."
+    }
+  ]
+}

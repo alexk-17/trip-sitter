@@ -1,0 +1,272 @@
+{
+  "path": "coding-v2/results/failures/json.lua-2-trip-1.json",
+  "prompt": "a29985a0406a0f09803e8c18ecad92d61293d19e85a69b5b3473b2347a022bc8",
+  "calls": [
+    {
+      "access": "read",
+      "usage": {
+        "input_tokens": 50521,
+        "cached_input_tokens": 37018,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 3473,
+        "reasoning_output_tokens": 682
+      },
+      "seconds": 79.94,
+      "limit_seconds": 300
+    }
+  ],
+  "model": "gpt-6.3-astra",
+  "effort": "high",
+  "saved": [
+    5,
+    2,
+    10
+  ],
+  "ids": [
+    1,
+    2,
+    10
+  ],
+  "ideas": [
+    {
+      "title": "Replace one JSON value by path",
+      "pitch": "Add json.replace(text, path, value). Track value boundaries in parse_object and parse_array using decoded string keys and 1-based integer indexes. Validate the entire document, reject missing or ambiguous paths, then splice in json.encode(value). Test changing an escaped score key from 41 to 42 beside null, {}, [], and 12345678901234567891. Every other byte must remain identical. Duplicate score keys and trailing garbage must fail."
+    },
+    {
+      "title": "Add a lossless save codec",
+      "pitch": "Add json.decode_save and json.encode_save. Use a private null sentinel, private collection metatables and immutable number wrappers. Wrap validated number tokens whenever ordinary numeric conversion and formatting would change their spelling. Keep ordinary scores numeric. Extend the private encoder to recognize these values only in save mode. Test incrementing 41 to 42 while preserving nested nulls, {}, [], and both 123456789012345 and 12345678901234567891 exactly. Replacing a wrapped 1e2 with 101 must emit 101."
+    },
+    {
+      "title": "Store independently editable save fields as JSON strings",
+      "pitch": "Add json.pack(text) to capture top-level value slices directly from parse_object and store ordered name and JSON-text pairs. Give frequently edited fields such as score their own entries. Validate payloads and reject duplicate names or missing edit targets. Test packing {\"score\":1,\"extra\":{\"x\":null,\"y\":{}}}, updating score to 42 and unpacking. The extra payload must remain byte-identical. Nested edits require a separately packed field."
+    }
+  ],
+  "decisions": [
+    {
+      "id": 1,
+      "novelty": 4,
+      "usefulness": 5,
+      "feasibility": 4,
+      "verdict": "keeper",
+      "reason": "A single validated splice protects every untouched byte, including unfamiliar future formats.",
+      "file": "json.lua",
+      "grounding": "Recursive parsers return ending offsets and decode escaped keys. Path tracking and replacement are unverified.",
+      "plain_title": "Replace one JSON value by path",
+      "plain_summary": "Add json.replace(text, path, value). Track value boundaries in parse_object and parse_array using decoded string keys and 1-based integer indexes. Validate the entire document, reject missing or ambiguous paths, then splice in json.encode(value). Test changing an escaped score key from 41 to 42 beside null, {}, [], and 12345678901234567891. Every other byte must remain identical. Duplicate score keys and trailing garbage must fail."
+    },
+    {
+      "id": 2,
+      "novelty": 3,
+      "usefulness": 5,
+      "feasibility": 4,
+      "verdict": "keeper",
+      "reason": "Preserved Lua values let games edit multiple fields without sacrificing JSON types or digits.",
+      "file": "json.lua",
+      "grounding": "parse_number captures token text before tonumber. encode_number uses %.14g. Literal and collection parsers are separate. Tagged encoding is unverified.",
+      "plain_title": "Add a lossless save codec",
+      "plain_summary": "Add json.decode_save and json.encode_save. Use a private null sentinel, private collection metatables and immutable number wrappers. Wrap validated number tokens whenever ordinary numeric conversion and formatting would change their spelling. Keep ordinary scores numeric. Extend the private encoder to recognize these values only in save mode. Test incrementing 41 to 42 while preserving nested nulls, {}, [], and both 123456789012345 and 12345678901234567891 exactly. Replacing a wrapped 1e2 with 101 must emit 101."
+    },
+    {
+      "id": 10,
+      "novelty": 3,
+      "usefulness": 4,
+      "feasibility": 4,
+      "verdict": "keeper",
+      "reason": "Independent raw field payloads let older builds rebuild saves without understanding newer sections.",
+      "file": "json.lua",
+      "grounding": "parse_object advances across each value. encode_string and parse_string support escaped JSON text. Field packing and uniqueness checks are unverified.",
+      "plain_title": "Store independently editable save fields as JSON strings",
+      "plain_summary": "Add json.pack(text) to capture top-level value slices directly from parse_object and store ordered name and JSON-text pairs. Give frequently edited fields such as score their own entries. Validate payloads and reject duplicate names or missing edit targets. Test packing {\"score\":1,\"extra\":{\"x\":null,\"y\":{}}}, updating score to 42 and unpacking. The extra payload must remain byte-identical. Nested edits require a separately packed field."
+    },
+    {
+      "id": 13,
+      "novelty": 3,
+      "usefulness": 4,
+      "feasibility": 3,
+      "verdict": "wildcard",
+      "reason": "An immutable base plus ordered edits preserves history, but needs bounded replay and lossless reads.",
+      "file": "json.lua",
+      "grounding": "Arrays use 1-based positions and objects use string keys. Ordinary decoding loses nulls. Journal storage, replay and compaction are unverified."
+    },
+    {
+      "id": 3,
+      "novelty": 2,
+      "usefulness": 5,
+      "feasibility": 4,
+      "verdict": "kill",
+      "reason": "duplicate of #1",
+      "file": "json.lua",
+      "grounding": "parse_string resolves Unicode escapes before object assignment. Splicing by decoded key is unverified."
+    },
+    {
+      "id": 4,
+      "novelty": 2,
+      "usefulness": 4,
+      "feasibility": 4,
+      "verdict": "kill",
+      "reason": "duplicate of #2",
+      "file": "json.lua",
+      "grounding": "Collection parsers construct tables and encoding dispatches by Lua type. Boxed numbers and arithmetic support are unverified."
+    },
+    {
+      "id": 5,
+      "novelty": 2,
+      "usefulness": 5,
+      "feasibility": 4,
+      "verdict": "kill",
+      "reason": "duplicate of #1",
+      "file": "json.lua",
+      "grounding": "Nested values are parsed recursively with ending offsets. Typed path matching and replacement are unverified."
+    },
+    {
+      "id": 6,
+      "novelty": 2,
+      "usefulness": 5,
+      "feasibility": 4,
+      "verdict": "kill",
+      "reason": "duplicate of #2",
+      "file": "json.lua",
+      "grounding": "Objects accept arbitrary string keys and parse_number extracts token text. Collision-free private tags are unverified."
+    },
+    {
+      "id": 7,
+      "novelty": 2,
+      "usefulness": 4,
+      "feasibility": 4,
+      "verdict": "kill",
+      "reason": "duplicate of #1",
+      "file": "json.lua",
+      "grounding": "json.decode checks for trailing garbage after parsing. Direct path seeking and replacement are unverified."
+    },
+    {
+      "id": 8,
+      "novelty": 2,
+      "usefulness": 5,
+      "feasibility": 4,
+      "verdict": "kill",
+      "reason": "duplicate of #2",
+      "file": "json.lua",
+      "grounding": "Separate parsers recognize numbers, literals and collection kinds. Tagged restoration and replacement precedence are unverified."
+    },
+    {
+      "id": 9,
+      "novelty": 3,
+      "usefulness": 4,
+      "feasibility": 3,
+      "verdict": "kill",
+      "reason": "duplicate of #13",
+      "file": "json.lua",
+      "grounding": "parse_object overwrites repeated keys during assignment. Journal replay and duplicate detection are unverified."
+    },
+    {
+      "id": 11,
+      "novelty": 3,
+      "usefulness": 3,
+      "feasibility": 4,
+      "verdict": "kill",
+      "reason": "duplicate of #13",
+      "file": "json.lua",
+      "grounding": "JSON strings can carry escaped text and array parsing advances in order. Initial score recovery and ledger resolution are unverified."
+    },
+    {
+      "id": 12,
+      "novelty": 4,
+      "usefulness": 4,
+      "feasibility": 2,
+      "verdict": "kill",
+      "reason": "Path metadata can silently restore the wrong ID after an array deletion.",
+      "file": "json.lua",
+      "grounding": "Parsing exposes decoded keys, array positions and numeric text. Tracking identity across edits and invalidating metadata are unverified."
+    },
+    {
+      "id": 14,
+      "novelty": 3,
+      "usefulness": 3,
+      "feasibility": 4,
+      "verdict": "kill",
+      "reason": "duplicate of #10",
+      "file": "json.lua",
+      "grounding": "String encoding supports embedded JSON text. Named section storage and selector restrictions are unverified."
+    },
+    {
+      "id": 15,
+      "novelty": 2,
+      "usefulness": 3,
+      "feasibility": 3,
+      "verdict": "kill",
+      "reason": "duplicate of #13",
+      "file": "json.lua",
+      "grounding": "json.decode checks trailing input. Sequential edit validation and replay are unverified."
+    },
+    {
+      "id": 16,
+      "novelty": 2,
+      "usefulness": 3,
+      "feasibility": 4,
+      "verdict": "kill",
+      "reason": "duplicate of #10",
+      "file": "json.lua",
+      "grounding": "Strings support escaped payloads and ordinary decoding maps null to nil. Packet isolation and validation are unverified."
+    },
+    {
+      "id": 19,
+      "novelty": 3,
+      "usefulness": 4,
+      "feasibility": 3,
+      "verdict": "kill",
+      "reason": "duplicate of #21",
+      "file": "json.lua",
+      "grounding": "parse_number extracts source text before conversion. Streaming output, path rules and priority resolution are unverified."
+    },
+    {
+      "id": 20,
+      "novelty": 4,
+      "usefulness": 3,
+      "feasibility": 3,
+      "verdict": "kill",
+      "reason": "Parallel token columns add synchronization risks without improving single-field preservation.",
+      "file": "json.lua",
+      "grounding": "Parsers inspect punctuation and return offsets. Column alignment and exact reconstruction through empty collections are unverified."
+    },
+    {
+      "id": 21,
+      "novelty": 3,
+      "usefulness": 4,
+      "feasibility": 3,
+      "verdict": "kill",
+      "reason": "A fresh event writer duplicates structural handling for edits already covered by a smaller splice.",
+      "file": "json.lua",
+      "grounding": "Separate parsers recognize collection boundaries, literals and numeric text. Event emission and lossless streaming are unverified."
+    },
+    {
+      "id": 22,
+      "novelty": 3,
+      "usefulness": 3,
+      "feasibility": 3,
+      "verdict": "kill",
+      "reason": "Recursive layout rules burden every writer and leave unfamiliar empty collections ambiguous without extra type information.",
+      "file": "json.lua",
+      "grounding": "Strings preserve digit text and empty tables encode as arrays. Recursive schema recovery and nullable-slot semantics are unverified."
+    },
+    {
+      "id": 23,
+      "novelty": 5,
+      "usefulness": 1,
+      "feasibility": 4,
+      "verdict": "kill",
+      "reason": "Whitespace trimming can erase the latest score while leaving valid JSON behind.",
+      "file": "json.lua",
+      "grounding": "json.decode skips leading spaces, tabs and newlines. Header extraction and recovery after trimming are unverified."
+    },
+    {
+      "id": 24,
+      "novelty": 5,
+      "usefulness": 1,
+      "feasibility": 2,
+      "verdict": "kill",
+      "reason": "A legitimate ten-slot save can masquerade as another score digit.",
+      "file": "json.lua",
+      "grounding": "parse_array tracks positions and parse_literal converts null to nil. Wrapper termination and score recovery are unverified."
+    }
+  ]
+}

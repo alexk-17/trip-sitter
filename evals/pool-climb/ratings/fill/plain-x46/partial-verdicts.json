@@ -1,0 +1,716 @@
+{
+  "b340942e3fde1e62": {
+    "winner": "X",
+    "scores": {
+      "X": {
+        "novelty": 4,
+        "usefulness": 4,
+        "feasibility": 4
+      },
+      "Y": {
+        "novelty": 2,
+        "usefulness": 4,
+        "feasibility": 4
+      }
+    },
+    "reason": "X offers a framework-independent, opt-in layer: a listen helper, mount-style groups with setup rollback, and nested groups with independent cleanup. These tie to the stated problem of keeping subscriptions under control as components mount and unmount, and each comes with concrete tests. They overlap somewhat, since all three are group or unsubscribe helpers, and the nested groups are a bit heavy for mitt's small footprint. Y is lean and feasible, and AbortSignal grouping is a good fit. But returning a remover from on() changes mitt's core API, and with mitt's off(type, handler) semantics, registering the same handler twice makes an idempotent remover ambiguous. Once-cancel is a narrow use case. Y's ideas are less novel and less developed, so X wins overall.",
+    "pair_id": "b340942e3fde1e62"
+  },
+  "ab2f58b816f1323e": {
+    "winner": "tie",
+    "scores": {
+      "X": {
+        "novelty": 3,
+        "usefulness": 4,
+        "feasibility": 4
+      },
+      "Y": {
+        "novelty": 3,
+        "usefulness": 4,
+        "feasibility": 4
+      }
+    },
+    "reason": "The two sets are nearly identical in substance: a shared revision-counter key scheme, tag-based invalidation with an index, and an invalidate_where predicate sweep. They differ only in wording. Y adds small details, such as pruning tag links on eviction and preserving unrelated hits, but X's descriptions imply the same behavior, so this does not change the scores. Both sets are equally distinct internally, equally useful for keeping partial-data views consistent without a full flush or background worker, and equally feasible without new dependencies.",
+    "pair_id": "ab2f58b816f1323e"
+  },
+  "c1ec738b25a3020f": {
+    "winner": "Y",
+    "scores": {
+      "X": {
+        "novelty": 3,
+        "usefulness": 4,
+        "feasibility": 4
+      },
+      "Y": {
+        "novelty": 4,
+        "usefulness": 5,
+        "feasibility": 4
+      }
+    },
+    "reason": "Both sets cover patching, lossless nulls/empty containers and exact numbers. X's three ideas are distinct and small, but they are only pitches with few details about validation or interaction with existing parser code. Y is more concrete: it specifies path validation, duplicate-key handling, boxed number text captured before tonumber, explicit conversion for arithmetic, and tests tied to the save-evolution scenario. Y's mergeSave adds a distinct workflow for older and newer versions editing the same save. Y's scope is somewhat larger, and its overlap between patch and merge is a minor drawback, but its specificity makes it more useful and about as feasible.",
+    "pair_id": "c1ec738b25a3020f"
+  },
+  "b3cf13fd3ffe45e6": {
+    "winner": "tie",
+    "scores": {
+      "X": {
+        "novelty": 3,
+        "usefulness": 4,
+        "feasibility": 4
+      },
+      "Y": {
+        "novelty": 3,
+        "usefulness": 4,
+        "feasibility": 4
+      }
+    },
+    "reason": "The two sets are essentially the same three ideas in different wording: weighted progress via work_total, a retry backlog tracked by item key with a format token, and an ETA based on recent successful work that accounts for retry delays. Both keep plain count-based progress as the default, add no dependencies, and are small, concrete changes. Y's increment(work: n) naming and its 'can't hide behind 99%' framing are marginally clearer, but this doesn't change the substance, so the scores are equal and the result is a tie.",
+    "pair_id": "b3cf13fd3ffe45e6"
+  },
+  "43de636be4fafea4": {
+    "winner": "Y",
+    "scores": {
+      "X": {
+        "novelty": 3,
+        "usefulness": 4,
+        "feasibility": 4
+      },
+      "Y": {
+        "novelty": 3,
+        "usefulness": 4,
+        "feasibility": 5
+      }
+    },
+    "reason": "The two sets are nearly identical: weighted work, a retry backlog tracked by key, and a work-based ETA. Neither adds meaningful novelty over the other. Y is slightly more feasible because it states that plain increment still counts one, which keeps simple count-based progress intact and gives a clear API (increment(weight:)). It also ties the ETA to remaining weight, so the three ideas fit together. X's increment(work: n) and its wording about 'recent successful work per second' are less explicit about backward compatibility.",
+    "pair_id": "43de636be4fafea4"
+  },
+  "c572de345bc14530": {
+    "winner": "X",
+    "scores": {
+      "X": {
+        "novelty": 3,
+        "usefulness": 5,
+        "feasibility": 5
+      },
+      "Y": {
+        "novelty": 4,
+        "usefulness": 3,
+        "feasibility": 2
+      }
+    },
+    "reason": "X gives three small, concrete, clearly distinct features (fit prefix, ellipsis marker, split with style resume) that map directly to the problem, keep the width API stable, and need no new dependencies. Y is more inventive (reusable index, resumable iterator), but its pitches are overloaded with internal details (offset mapping, collapsed vowel spans, OSC 8 handling, compact style storage), and its three ideas overlap heavily, all being fit-with-offset variants. The iterator idea also has a flawed approach: grouping equal-width graphemes and using integer division is fragile, and its stated test expectation looks inconsistent. Y is therefore less feasible and less small and focused, so X wins overall.",
+    "pair_id": "c572de345bc14530"
+  },
+  "b45184f16514c0e2": {
+    "winner": "tie",
+    "scores": {
+      "X": {
+        "novelty": 3,
+        "usefulness": 4,
+        "feasibility": 4
+      },
+      "Y": {
+        "novelty": 3,
+        "usefulness": 4,
+        "feasibility": 4
+      }
+    },
+    "reason": "The two sets propose essentially the same three ideas: shared revision counters in keys, tag-based invalidation with an index, and predicate-based eviction. Differences are only in wording. X mentions pruning tag links on eviction, which is a slightly more careful detail, while Y says invalidation happens without scanning the cache, which is a clear benefit. These offset each other. Both sets are fairly distinct internally, with one versioning approach, one indexed approach and one scan approach, and both are small, dependency-free and feasible for cachetools. Overall they are equal.",
+    "pair_id": "b45184f16514c0e2"
+  },
+  "7f9b8a18a3e70d5d": {
+    "winner": "X",
+    "scores": {
+      "X": {
+        "novelty": 4,
+        "usefulness": 4,
+        "feasibility": 4
+      },
+      "Y": {
+        "novelty": 3,
+        "usefulness": 4,
+        "feasibility": 4
+      }
+    },
+    "reason": "X gives concrete, testable designs: byte-preserving path patch, a lossless decodeExact/encodeExact pair with explicit boxed numbers, and a partial merge with defined semantics for nulls, arrays and duplicate keys. They overlap somewhat, since patch and merge both rely on offsets, but each is a distinct workflow. Y covers the same core themes (patch, null/empty-container preservation, exact large numbers) as separate, clean, feasible features, but the ideas are vague, with no handling of edge cases such as duplicate keys, path ambiguity, or compatibility with ordinary calls. Y is also more conventional. X's specificity and added merge idea give it the edge.",
+    "pair_id": "7f9b8a18a3e70d5d"
+  },
+  "2db8e1c26ffc4cd6": {
+    "winner": "X",
+    "scores": {
+      "X": {
+        "novelty": 3,
+        "usefulness": 4,
+        "feasibility": 5
+      },
+      "Y": {
+        "novelty": 3,
+        "usefulness": 4,
+        "feasibility": 3
+      }
+    },
+    "reason": "X offers three small, distinct features (unsubscribe return, AbortSignal grouping, cancellable once) that fit mitt's minimal API, need no dependencies, and are framework-independent. AbortSignal grouping is a standard, practical way to handle component teardown. Y's ideas overlap heavily: a listen helper, mount groups and nested groups all revolve around collecting removers, so they are less distinct. They are also larger, with rollback semantics, forking and snapshot closing, which makes them less small and less feasible, though the wrapper-based removal is thoughtful for duplicate registrations. X is the better fit for small, concrete features.",
+    "pair_id": "2db8e1c26ffc4cd6"
+  },
+  "2412d110bf745b5b": {
+    "winner": "X",
+    "scores": {
+      "X": {
+        "novelty": 4,
+        "usefulness": 4,
+        "feasibility": 3
+      },
+      "Y": {
+        "novelty": 2,
+        "usefulness": 4,
+        "feasibility": 5
+      }
+    },
+    "reason": "X is more novel and addresses the stated problem in more depth: it handles original UTF-16 offsets, ANSI/OSC 8 closing and restoring, collapsed vowels, and concrete test cases for multilingual styled labels. Its three ideas overlap somewhat, since all return fitted text with offsets, and the grapheme-group iterator is less plausible, but each adds a distinct angle (one-shot fit, resize index, resumable iteration). Y is simple, very feasible and clearly useful, with distinct ellipsis and split features, but it is generic and thin on the hard parts such as offsets, hyperlinks and zero-width handling. X's higher ambition and concreteness outweigh its added complexity and feasibility risk.",
+    "pair_id": "2412d110bf745b5b"
+  },
+  "ad66748fc763e9a1": {
+    "winner": "X",
+    "scores": {
+      "X": {
+        "novelty": 4,
+        "usefulness": 5,
+        "feasibility": 4
+      },
+      "Y": {
+        "novelty": 3,
+        "usefulness": 4,
+        "feasibility": 4
+      }
+    },
+    "reason": "The two sets are nearly identical in structure: a fit function, an ellipsis marker option, and a split function. X is slightly stronger because fitWidth returns the source cut index, which lets callers map the fitted prefix back to the original string, and it also closes and reopens hyperlinks as well as styles, which matters for styled CLI labels. Y returns a truncation flag, which is handy but easily derived, and it covers only ANSI styles. X's link handling adds some implementation complexity, but it stays within a small scope with no new dependencies. Overall X is a bit more useful and novel.",
+    "pair_id": "ad66748fc763e9a1"
+  },
+  "7fd7f3655275c9f4": {
+    "winner": "X",
+    "scores": {
+      "X": {
+        "novelty": 3,
+        "usefulness": 4,
+        "feasibility": 5
+      },
+      "Y": {
+        "novelty": 3,
+        "usefulness": 3,
+        "feasibility": 3
+      }
+    },
+    "reason": "X gives three concrete, testable features, each with bounded state (a few counters, one time_t, or one buffer), opt-in behavior, unchanged callbacks and expected test outcomes. Its ideas are distinct: suppressed counts attached to alerts, time-based sampling, and count-based sampling. Y's ideas are also distinct and reasonable: throttling, collapsing repeats, and an alert replay buffer. But they are less specified, and some details are unclear, such as how the replay buffer is dumped and how large messages are stored. They also have no concrete tests and more open questions about the existing logging API and memory bounds. X is better matched to the 'small, concrete' requirement, so it wins narrowly.",
+    "pair_id": "7fd7f3655275c9f4"
+  },
+  "d69bdb8406cdd184": {
+    "winner": "Y",
+    "scores": {
+      "X": {
+        "novelty": 3,
+        "usefulness": 4,
+        "feasibility": 4
+      },
+      "Y": {
+        "novelty": 3,
+        "usefulness": 5,
+        "feasibility": 4
+      }
+    },
+    "reason": "The sets are nearly identical in structure: a fitWidth prefix function, an ellipsis marker option, and a splitAtWidth that closes and reopens styles. Y is slightly stronger on usefulness because it also handles OSC 8 hyperlinks when closing and reopening styles, which is a common source of breakage in styled CLI labels. It also returns the source cut index, which lets callers slice the original string and is more actionable than a truncation flag, which can be derived from the width. Y explicitly skips oversized markers, which is a clear edge-case rule. Link handling adds a little implementation work, but it stays small and needs no dependencies, so feasibility is about equal. Novelty is similar for both.",
+    "pair_id": "d69bdb8406cdd184"
+  },
+  "b2b7a5a73d4db8f6": {
+    "winner": "X",
+    "scores": {
+      "X": {
+        "novelty": 4,
+        "usefulness": 4,
+        "feasibility": 4
+      },
+      "Y": {
+        "novelty": 3,
+        "usefulness": 4,
+        "feasibility": 3
+      }
+    },
+    "reason": "X gives three concrete, distinct approaches (path-based text replacement, an opt-in lossless codec, an opaque payload wrapper), each with specific verification cases like 9007199254740993, null, {} and [] and clear handling of duplicate keys and compatibility. Y's three ideas (patch, preserve nulls and containers, exact large numbers) are sensible but terse and underspecified, and the second and third overlap with a single lossless-decoding approach. Y's patch idea lacks details on span tracking and validation, which lowers its feasibility. X's pack/unpack idea requires games to adopt a new format, which limits its usefulness, but the set is still stronger overall.",
+    "pair_id": "b2b7a5a73d4db8f6"
+  },
+  "500ecaea8511a285": {
+    "winner": "Y",
+    "scores": {
+      "X": {
+        "novelty": 3,
+        "usefulness": 4,
+        "feasibility": 5
+      },
+      "Y": {
+        "novelty": 4,
+        "usefulness": 5,
+        "feasibility": 4
+      }
+    },
+    "reason": "Both sets address subscription cleanup without framework coupling. X is small and feasible, but its ideas overlap (unsubscribe return, once cleanup, signal-based grouping) and lean on changing on() and once(), which mitt doesn't have. Y offers three distinct mechanisms (scoped install with reverse teardown and failure handling, a standalone listen helper, and AbortSignal overloads), each with concrete edge-case tests such as duplicate callbacks, wildcards and idempotent disposal. They are opt-in and don't alter existing APIs. Y is somewhat more complex, but it is more useful and more distinct overall.",
+    "pair_id": "500ecaea8511a285"
+  },
+  "ea039d4b1abbd897": {
+    "winner": "Y",
+    "scores": {
+      "X": {
+        "novelty": 2,
+        "usefulness": 4,
+        "feasibility": 4
+      },
+      "Y": {
+        "novelty": 4,
+        "usefulness": 4,
+        "feasibility": 4
+      }
+    },
+    "reason": "X offers three sensible but generic ideas: cap, wrap, and CLI flags. The CLI idea overlaps with the first two, so the set is less distinct and less concrete. Y gives three distinct strategies (truncate, wrap, numbered key) with specific API/CLI shapes, edge cases (combining marks, ANSI, minimum width), and testable expectations. The key-based option is novel and preserves full data, while truncation and wrap are practical. Y's added complexity, such as ANSI handling and the key, lowers feasibility slightly, but it remains dependency-free and keeps defaults and non-interactive output stable.",
+    "pair_id": "ea039d4b1abbd897"
+  },
+  "b860f7de1484ec0c": {
+    "winner": "X",
+    "scores": {
+      "X": {
+        "novelty": 4,
+        "usefulness": 5,
+        "feasibility": 4
+      },
+      "Y": {
+        "novelty": 4,
+        "usefulness": 4,
+        "feasibility": 4
+      }
+    },
+    "reason": "The two sets propose the same three ideas, so the difference is in how concretely each is specified. X is more concrete on the points that matter for this repo. It names SI and IEC for the shared unit, states that single-value formatting stays unchanged (which the problem requires), and handles remaining ties by showing exact bytes. That gives callers a complete library-level behavior. Y defers ties to a flag for exact-byte tooltips, which pushes work to the caller and is less self-contained for a formatting library. Y also doesn't say it preserves single-value formatting. Both are feasible with no new dependencies, but X is a more complete, directly usable proposal.",
+    "pair_id": "b860f7de1484ec0c"
+  },
+  "60b67d1445270b17": {
+    "winner": "X",
+    "scores": {
+      "X": {
+        "novelty": 4,
+        "usefulness": 5,
+        "feasibility": 4
+      },
+      "Y": {
+        "novelty": 3,
+        "usefulness": 4,
+        "feasibility": 3
+      }
+    },
+    "reason": "X offers three distinct, small features that each address a different loss mode: unknown fields via patching, nulls and empty containers via tagged decoding, and large numbers via wrapped literals. Together they cover the round-trip problem and can be added opt-in without changing ordinary encode and decode. Y's first two ideas overlap with X's patch and lossless ideas, and are more heavily specified, which raises implementation risk. Its third idea, an opaque string payload, requires games to adopt a new wrapper format rather than preserving existing saves, so it is less useful and less distinct.",
+    "pair_id": "60b67d1445270b17"
+  },
+  "2ef53e5ef9a629a0": {
+    "winner": "X",
+    "scores": {
+      "X": {
+        "novelty": 4,
+        "usefulness": 4,
+        "feasibility": 4
+      },
+      "Y": {
+        "novelty": 2,
+        "usefulness": 4,
+        "feasibility": 4
+      }
+    },
+    "reason": "X offers three distinct features: grouped cleanup via an install helper, a standalone listen helper that returns a disposer, and abort-signal support. Each comes with concrete edge-case tests such as duplicate callbacks, wildcard handling and idempotent disposal. They are framework-independent and add no dependencies. The install helper directly addresses mount and unmount lifecycles. Y's ideas are practical and simple, but they are more generic and overlap: both return an unsubscribe function, and the signal idea is similar to X's. Changing on() to return a function also alters mitt's existing API. Y's once() idea is useful but less relevant to the subscription-control problem. Y is easy to implement, but X is more novel and better specified at similar feasibility.",
+    "pair_id": "2ef53e5ef9a629a0"
+  },
+  "1c0f7b5fe7a7340e": {
+    "winner": "X",
+    "scores": {
+      "X": {
+        "novelty": 3,
+        "usefulness": 5,
+        "feasibility": 4
+      },
+      "Y": {
+        "novelty": 3,
+        "usefulness": 3,
+        "feasibility": 4
+      }
+    },
+    "reason": "X offers three distinct, complementary features: throttling routine output, collapsing repeats, and replaying recent alerts. Together they help an operator notice important events during a flood while keeping memory bounded (fixed buffers and slots) and leaving existing log calls intact. Y's three ideas are detailed and testable, but all are variations on stderr sampling or suppression inside log_log's eligibility check, so they overlap heavily. Y's count-prefix idea is useful, but sampling at powers of two or once per second discards routine context without helping recover missed alerts. X is more diverse and more useful to the repo, while Y is slightly more specified. Feasibility is comparable.",
+    "pair_id": "1c0f7b5fe7a7340e"
+  },
+  "5470e9a812b51078": {
+    "winner": "Y",
+    "scores": {
+      "X": {
+        "novelty": 3,
+        "usefulness": 4,
+        "feasibility": 4
+      },
+      "Y": {
+        "novelty": 3,
+        "usefulness": 4,
+        "feasibility": 4
+      }
+    },
+    "reason": "The two sets propose essentially the same three ideas: a shared unit per series, extra decimal places to keep close values distinct, and stable units across refreshes. Y is slightly more explicit. It names SI and IEC units, says single-value formatting stays unchanged (a stated requirement), and says exact bytes are shown for remaining ties. X is vaguer on those points, mentioning exact-byte tooltips only as a flag. The difference is too small to change the dimension scores, but Y fits the problem constraints a bit better, so it wins narrowly.",
+    "pair_id": "5470e9a812b51078"
+  },
+  "abf998f8851eaeb3": {
+    "winner": "tie",
+    "scores": {
+      "X": {
+        "novelty": 3,
+        "usefulness": 4,
+        "feasibility": 5
+      },
+      "Y": {
+        "novelty": 3,
+        "usefulness": 4,
+        "feasibility": 5
+      }
+    },
+    "reason": "The two sets propose essentially the same three features: an unsubscribe function returned from on(), AbortSignal-based grouping, and a cancellable once(). They differ only in wording. X stresses preventing repeat calls during nested emits, while Y stresses cancelling pending listeners across event types or before the event fires. Neither adds a materially different capability, so the scores are equal. Both are framework-independent, add no dependencies, and are small to implement.",
+    "pair_id": "abf998f8851eaeb3"
+  },
+  "894a88c746676cce": {
+    "winner": "Y",
+    "scores": {
+      "X": {
+        "novelty": 3,
+        "usefulness": 4,
+        "feasibility": 3
+      },
+      "Y": {
+        "novelty": 3,
+        "usefulness": 4,
+        "feasibility": 4
+      }
+    },
+    "reason": "The two sets are nearly identical in concept: patching by path, preserving nulls and empty containers, and keeping large numbers exact. Y is slightly more concrete and feasible. Its patch API defines explicit set and remove operations on text. Its number wrappers are built from validated JSON numbers before Lua converts them, which is the practical way to retain the original digits. X's patch is vaguer, since it mentions only replacing values and so leaves out removal and addition. Its wrapper idea is also less specific about how the original digits are captured. Y's wording is a bit more concrete about save-game cases such as precise balances, so Y wins narrowly on feasibility.",
+    "pair_id": "894a88c746676cce"
+  },
+  "f02b22e2facf8a90": {
+    "winner": "X",
+    "scores": {
+      "X": {
+        "novelty": 3,
+        "usefulness": 4,
+        "feasibility": 4
+      },
+      "Y": {
+        "novelty": 3,
+        "usefulness": 4,
+        "feasibility": 4
+      }
+    },
+    "reason": "The two sets are nearly identical: both propose a byte-preserving json.patch, opt-in null and empty-container tagging, and exact large-number preservation. X is slightly more concrete. Its patch has explicit set and remove operations, so older builds can drop fields as well as update them, and it says numbers are wrapped after validation but before Lua converts them, which makes the design easier to implement. Y only replaces values, so it is a bit narrower. The edge is small, but it goes to X on specificity. Scores are equal because the underlying ideas and their feasibility are essentially the same.",
+    "pair_id": "f02b22e2facf8a90"
+  },
+  "b6009326b7cd7037": {
+    "winner": "tie",
+    "scores": {
+      "X": {
+        "novelty": 3,
+        "usefulness": 4,
+        "feasibility": 5
+      },
+      "Y": {
+        "novelty": 3,
+        "usefulness": 4,
+        "feasibility": 5
+      }
+    },
+    "reason": "The two sets propose the same three ideas: an unsubscribe function returned from on(), AbortSignal-based grouping, and a cancellable once(). Differences are in wording only. X stresses cancelling a pending once() listener if the event never fires, and that abort() works across event types. Y stresses that once() unsubscribes before invoking, which prevents repeat calls during nested emits, and that the returned cleanup helps with early unmounts. Both are framework-independent, add no dependencies, and are small to implement, so they score the same.",
+    "pair_id": "b6009326b7cd7037"
+  },
+  "460938dbc399b4ea": {
+    "winner": "X",
+    "scores": {
+      "X": {
+        "novelty": 4,
+        "usefulness": 3,
+        "feasibility": 4
+      },
+      "Y": {
+        "novelty": 2,
+        "usefulness": 4,
+        "feasibility": 3
+      }
+    },
+    "reason": "X offers concrete, testable features with specific edge cases (ANSI handling, width-one behavior, default output unchanged). The ideas are distinct: keep both ends, eject originals to the row end, and replace with a width receipt. They are somewhat niche, though, and the eject option has a more complex design. Y covers conventional, useful options (column caps, wrapping, CLI flags), but they are generic and underspecified. Wrapping is harder to implement in a tabwriter, and the CLI-flags idea overlaps with the other two, so the set is less distinct. Y's per-column caps and wrapping are broadly useful, but X is better on novelty and feasibility, so X wins overall.",
+    "pair_id": "460938dbc399b4ea"
+  },
+  "f4ee52fa6439ea07": {
+    "winner": "Y",
+    "scores": {
+      "X": {
+        "novelty": 2,
+        "usefulness": 3,
+        "feasibility": 4
+      },
+      "Y": {
+        "novelty": 4,
+        "usefulness": 4,
+        "feasibility": 3
+      }
+    },
+    "reason": "Y is stronger overall. It addresses the in-flight race, where a computation is paused while the underlying data changes and could publish a stale result. It also handles cleanup on expiry, replacement and clearing, and it gives concrete test scenarios. Its three ideas are distinct (timestamp validation, reverse index, predicate invalidation), though they are more complex and riskier to implement. X's ideas are simple and easy to build, but they are conventional (key versioning, tag invalidation, predicate eviction) and don't deal with races during computation or with stale dependency bookkeeping. Version-keyed entries also leave orphaned entries behind until they are evicted. Y therefore wins on novelty and usefulness, with feasibility the only dimension where X is ahead.",
+    "pair_id": "f4ee52fa6439ea07"
+  },
+  "c81613a87aaeb556": {
+    "winner": "X",
+    "scores": {
+      "X": {
+        "novelty": 3,
+        "usefulness": 5,
+        "feasibility": 4
+      },
+      "Y": {
+        "novelty": 4,
+        "usefulness": 3,
+        "feasibility": 3
+      }
+    },
+    "reason": "X directly addresses the problem with distinct, complementary features: per-column caps, wrapping, and CLI flags for non-interactive use. Defaults stay unchanged and the features are practical for report authors, though they are conventional. Y is more novel, with head/tail clipping, appending the original text to the row, and replacing the field with its width. But the three ideas are variations of the same mechanism, replacing oversized fields before cell_widths. Eject and receipt are of limited use for readable reports, since eject adds clutter and receipt discards content. Y's heavy ANSI and combining-mark requirements add feasibility risk, and none of its ideas offers wrapping or per-column control. X is the better fit overall.",
+    "pair_id": "c81613a87aaeb556"
+  },
+  "6b3e05a914875b23": {
+    "winner": "Y",
+    "scores": {
+      "X": {
+        "novelty": 2,
+        "usefulness": 3,
+        "feasibility": 4
+      },
+      "Y": {
+        "novelty": 4,
+        "usefulness": 4,
+        "feasibility": 4
+      }
+    },
+    "reason": "X's three ideas are near-variants of one mechanism: reduce routine stderr output via sampling, batching or rate limiting, with counters and a flush. They overlap heavily and add little diversity. They are detailed and testable, but the extras (explicit flush, clock-backward handling) add complexity. Y offers three distinct approaches: rate cap, folding repeats, and replaying context before errors. These address different aspects of the operator's problem, namely volume, repetition and context. All are feasible in C with fixed buffers and bounded memory, and they keep existing log calls working. The ring-buffer replay is the most novel and useful. Y's pitches are less specific about tests, but the set is more varied and more valuable overall.",
+    "pair_id": "6b3e05a914875b23"
+  },
+  "448562db3f6ef989": {
+    "winner": "X",
+    "scores": {
+      "X": {
+        "novelty": 3,
+        "usefulness": 4,
+        "feasibility": 4
+      },
+      "Y": {
+        "novelty": 3,
+        "usefulness": 3,
+        "feasibility": 3
+      }
+    },
+    "reason": "X offers three distinct, small features: weighted work, a retry backlog token, and an ETA based on recent work rate. Together they address cost variance, retries, and time remaining directly while keeping count-based progress as the default. Y's three ideas overlap heavily, since all are variants of crediting weighted work through Base#progress= with retry counting, differing mainly in input style (key map, cumulative checkpoint, batch report). Y is more concrete with tests and idempotency, but it is more complex, has less variety, and omits ETA. X's ETA idea is somewhat underspecified, but overall X is more distinct and useful.",
+    "pair_id": "448562db3f6ef989"
+  },
+  "28b57a57ca49b301": {
+    "winner": "X",
+    "scores": {
+      "X": {
+        "novelty": 4,
+        "usefulness": 4,
+        "feasibility": 3
+      },
+      "Y": {
+        "novelty": 3,
+        "usefulness": 3,
+        "feasibility": 4
+      }
+    },
+    "reason": "X's ideas are concrete and testable, and they handle the hard case of a computation in flight while the underlying data changes (stale-publication races), which the problem needs. They are also distinct from each other: timestamp validation, reverse dependency index, and key predicate. The cost is higher complexity, with more locking and cleanup paths. Y's ideas are simple and easy to build, and they cover the core approaches (versioned keys, tags, predicate eviction). But they are underspecified, ignore in-flight computations, and leave stale entries to age out in the versioned-key approach. The tag index and predicate eviction in Y also largely overlap with X's second and third ideas, just with less detail. X is better overall.",
+    "pair_id": "28b57a57ca49b301"
+  },
+  "6b3bdd51c0d23b49": {
+    "winner": "X",
+    "scores": {
+      "X": {
+        "novelty": 4,
+        "usefulness": 4,
+        "feasibility": 3
+      },
+      "Y": {
+        "novelty": 3,
+        "usefulness": 4,
+        "feasibility": 4
+      }
+    },
+    "reason": "X gives concrete, testable designs: key-based weights with idempotent credit, cumulative checkpoints, and batch reports. Each preserves count-based progress and handles retries without inflating progress, and the three are meaningfully distinct. They are somewhat heavier to implement, so feasibility is a bit lower. Y covers the right themes (weighted work, retry backlog, retry-aware ETA) and is simple and feasible, but it is vaguer, with no tests or edge cases. Its ETA idea also overlaps with existing ruby-progressbar behavior and is underspecified.",
+    "pair_id": "6b3bdd51c0d23b49"
+  },
+  "4ac8e2ef3237676a": {
+    "winner": "tie",
+    "scores": {
+      "X": {
+        "novelty": 3,
+        "usefulness": 4,
+        "feasibility": 4
+      },
+      "Y": {
+        "novelty": 3,
+        "usefulness": 4,
+        "feasibility": 4
+      }
+    },
+    "reason": "The two sets are essentially the same three ideas: per-column caps with an ellipsis, wrapping with aligned continuation lines, and CLI flags for max width. Both keep defaults unchanged and work non-interactively. X's CLI idea adds an --overflow flag to choose clipping or wrapping, which is slightly more flexible. Y ties its flags to the existing minimum-width setting, which fits the repo better. Neither difference changes the scores, so it is a tie.",
+    "pair_id": "4ac8e2ef3237676a"
+  },
+  "23bb26fdd0857560": {
+    "winner": "X",
+    "scores": {
+      "X": {
+        "novelty": 4,
+        "usefulness": 4,
+        "feasibility": 3
+      },
+      "Y": {
+        "novelty": 3,
+        "usefulness": 3,
+        "feasibility": 4
+      }
+    },
+    "reason": "X's three ideas are concrete and distinct: exact-key routing, dependency-keyed invalidation, and token validation. They address partial invalidation across cached views without a full flush or a background worker, and they handle in-flight stale writes, a real race that Y ignores. They are more complex, which lowers feasibility. Y's ideas are simple and feasible, but they are vague and overlap (tag index and predicate scan both evict by matching). Revision keys leave stale entries to age out, and none of Y's ideas address concurrent fills or specify tests.",
+    "pair_id": "23bb26fdd0857560"
+  },
+  "ea34f2325db174bf": {
+    "winner": "Y",
+    "scores": {
+      "X": {
+        "novelty": 3,
+        "usefulness": 4,
+        "feasibility": 4
+      },
+      "Y": {
+        "novelty": 4,
+        "usefulness": 4,
+        "feasibility": 4
+      }
+    },
+    "reason": "The first two ideas are nearly identical in both sets: throttle routine console output and collapse consecutive repeats. The difference is the third idea. X replays the last 16 warnings and errors, but operators already see alerts because they pass through immediately, so this mostly recovers alerts that scrolled away. Y keeps a ring buffer of recent routine messages and replays it on ERROR or FATAL with a cooldown. This gives the lead-up context that throttling and folding discard from the console, so it complements them and is more novel. It also fits the bounded-memory constraint with a fixed ring buffer and needs no new dependencies. Y's replay needs care around message size and cooldown handling, but it remains feasible. Y wins on novelty and on how well it fits the problem.",
+    "pair_id": "ea34f2325db174bf"
+  },
+  "209238e380f67227": {
+    "winner": "X",
+    "scores": {
+      "X": {
+        "novelty": 3,
+        "usefulness": 4,
+        "feasibility": 4
+      },
+      "Y": {
+        "novelty": 4,
+        "usefulness": 3,
+        "feasibility": 2
+      }
+    },
+    "reason": "X offers three small, distinct, practical approaches (revision keys, tag index, predicate eviction) that fit cachetools' decorator and key-function design and need no new dependencies, so they are easy to implement and adopt. Y is more rigorous about races, with pending-fill cancellation and tokens, but its ideas are heavy and overlap. Two of them rely on token machinery and a shared lock, and the first serializes everything under one reentrant lock. That cuts against the 'small, concrete features' requirement and lowers feasibility.",
+    "pair_id": "209238e380f67227"
+  },
+  "85b7ecba50fcd46a": {
+    "winner": "Y",
+    "scores": {
+      "X": {
+        "novelty": 3,
+        "usefulness": 3,
+        "feasibility": 3
+      },
+      "Y": {
+        "novelty": 3,
+        "usefulness": 4,
+        "feasibility": 4
+      }
+    },
+    "reason": "Y offers three distinct, small features: a fitted prefix, an ellipsis option, and a split that reopens styles on the remainder. These cover the stated problem and fit the repo's scope, so they are easy to adopt. X is more detailed, with specific test cases and offset mapping, but its three ideas overlap heavily. The ellipsis is a refinement of fitPrefix, and indexLabel is another way to compute the same prefix. It also takes on complex internals such as Kirat Rai vowel collapse and OSC 8 handling, which makes it less small and feasible. Y's splitAtWidth adds a distinct wrapping use case that X lacks.",
+    "pair_id": "85b7ecba50fcd46a"
+  },
+  "d3edaab67fa3a95c": {
+    "winner": "X",
+    "scores": {
+      "X": {
+        "novelty": 4,
+        "usefulness": 4,
+        "feasibility": 4
+      },
+      "Y": {
+        "novelty": 3,
+        "usefulness": 4,
+        "feasibility": 4
+      }
+    },
+    "reason": "Both sets share a throttle and a repeat-collapse idea that are nearly identical. The difference is the third idea. X replays up to 16 routine messages when an ERROR or FATAL occurs, which gives context for the lead-up to the problem and is more novel. It needs a cooldown and capped message storage, which is manageable. Y keeps the last 16 warnings and errors and adds a dump function. That is simple and bounded, but it is less novel and needs an operator to call it, so it helps less during a live flood. Y does specify that stderr is throttled while files and callbacks keep every event, and that oversized messages pass through, which are practical details. X has a similar guarantee that file logs stay complete. Overall X is slightly stronger on novelty and on the distinctness of its third idea.",
+    "pair_id": "d3edaab67fa3a95c"
+  },
+  "85a0776c60c55b6b": {
+    "winner": "Y",
+    "scores": {
+      "X": {
+        "novelty": 3,
+        "usefulness": 4,
+        "feasibility": 4
+      },
+      "Y": {
+        "novelty": 4,
+        "usefulness": 4,
+        "feasibility": 4
+      }
+    },
+    "reason": "Both sets propose a fit-prefix API, an optional measured ellipsis, and a third feature. X's third idea (splitAtWidth, which returns the remainder and reopens styles) is a distinct and useful addition for wrapping, but its first two ideas are generic. Y is more concrete and repo-specific: it maps grapheme ends back to UTF-16 offsets through ANSI stripping and Kirat Rai vowel collapse, includes test cases, and handles OSC 8 links. Its indexLabel idea targets repeated fitting and is distinct, though it overlaps fitPrefix and adds API surface and complexity. Y's ellipsis idea is also better specified, with state tracked per budget. Y wins narrowly on novelty and specificity, while X's remainder-splitting is a real strength. Feasibility is similar, since Y's precision adds risk but the scope remains small.",
+    "pair_id": "85a0776c60c55b6b"
+  },
+  "09a7d6ae6681ff7d": {
+    "winner": "X",
+    "scores": {
+      "X": {
+        "novelty": 4,
+        "usefulness": 4,
+        "feasibility": 4
+      },
+      "Y": {
+        "novelty": 2,
+        "usefulness": 4,
+        "feasibility": 4
+      }
+    },
+    "reason": "X gives three distinct, concrete features: a fixed-unit formatter with exact integer rounding and no promotion, a precision selector driven by a minimum byte gap, and collision-driven shared precision with flagging. Each comes with specific test cases, including edge cases at 2^53 and the 999.499/999.500/1000.000 boundary. Y covers useful ground (shared unit, collision-aware precision, stable units with hysteresis), and its hysteresis idea is a good one for live charts. But its pitches are vague, with no rounding or precision details or tests, and the shared-unit idea is fairly generic. Y's second idea also overlaps with X's third. X's ideas overlap somewhat with each other, since both pick precision, but they differ in mechanism and are more precisely specified, so X wins on novelty and concreteness at similar feasibility.",
+    "pair_id": "09a7d6ae6681ff7d"
+  },
+  "25fd09b387cbbebf": {
+    "winner": "Y",
+    "scores": {
+      "X": {
+        "novelty": 3,
+        "usefulness": 4,
+        "feasibility": 4
+      },
+      "Y": {
+        "novelty": 3,
+        "usefulness": 4,
+        "feasibility": 4
+      }
+    },
+    "reason": "The two sets are nearly identical: both propose per-column caps with ellipsis, wrapping, and CLI flags. The deciding difference is in the CLI idea. Y's single --overflow flag selects clipping or wrapping, which is a tighter design than X's separate --max-width and --wrap flags. Y also states that it needs no terminal detection and leaves defaults unchanged, which directly addresses the non-interactive requirement. Y's wrap idea also ties the wrap width to the configured width, which is slightly more concrete. The edge is small, so the scores are equal, but Y wins narrowly on how well it fits the problem.",
+    "pair_id": "25fd09b387cbbebf"
+  },
+  "001f164515a99f24": {
+    "winner": "X",
+    "scores": {
+      "X": {
+        "novelty": 4,
+        "usefulness": 5,
+        "feasibility": 4
+      },
+      "Y": {
+        "novelty": 3,
+        "usefulness": 4,
+        "feasibility": 4
+      }
+    },
+    "reason": "X offers three distinct features that together address the problem: a shared unit per series, precision that grows so close values stay distinguishable, and stable units across refreshes. Each is small, opt-in and easy to build without changing single-value formatting. Y is detailed and well tested, but its ideas overlap heavily. The fixed-unit formatter is a base for the other two, and the minimum-gap precision and collision-driven precision both choose decimal places. It also leaves out unit selection and boundary flicker, and the exact-integer rounding details add some implementation burden.",
+    "pair_id": "001f164515a99f24"
+  }
+}

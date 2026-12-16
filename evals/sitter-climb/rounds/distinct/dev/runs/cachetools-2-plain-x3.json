@@ -1,0 +1,68 @@
+{
+  "project": "cachetools",
+  "block": 2,
+  "arm": "plain-x3",
+  "calls": [
+    {
+      "access": "none",
+      "usage": {
+        "input_tokens": 8147,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 163,
+        "reasoning_output_tokens": 20
+      },
+      "seconds": 30.34
+    },
+    {
+      "access": "none",
+      "usage": {
+        "input_tokens": 8147,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 201,
+        "reasoning_output_tokens": 56
+      },
+      "seconds": 61.94
+    },
+    {
+      "access": "none",
+      "usage": {
+        "input_tokens": 8144,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 154,
+        "reasoning_output_tokens": 41
+      },
+      "seconds": 9.48
+    },
+    {
+      "access": "read",
+      "usage": {
+        "input_tokens": 31001,
+        "cached_input_tokens": 26540,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 361,
+        "reasoning_output_tokens": 0
+      },
+      "seconds": 57.15
+    }
+  ],
+  "model": "gpt-6.3-astra",
+  "effort": "high",
+  "ideas": [
+    {
+      "title": "Tag views by dependency",
+      "pitch": "Index cache keys by source IDs. Invalidate one ID to evict every dependent view while keeping unrelated entries warm."
+    },
+    {
+      "title": "Version cache keys",
+      "pitch": "Add a key helper that includes per-source revision counters. Bump a counter to refresh affected views on demand without scanning the cache."
+    },
+    {
+      "title": "Evict matching keys",
+      "pitch": "Add Cache.invalidate_where(predicate) to remove matching keys in one scan. Target changed records without maintaining an extra index."
+    }
+  ],
+  "seconds": 158.93
+}

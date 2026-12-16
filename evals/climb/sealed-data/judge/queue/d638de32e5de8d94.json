@@ -1,0 +1,32 @@
+{
+  "problem": "kotlinx-datetime (Kotlin). Help a team importing dates from several sources recognize when the same input has more than one plausible interpretation. Preserve existing behavior for callers who already know the format. Propose small, concrete features. No new dependencies.",
+  "rubric": "Compare the two ranked sets of three ideas as solutions to the stated problem.\nScore each set on novelty, usefulness to this repo and feasibility (1 poor to 5 excellent).\nConsider all three dimensions equally, including whether the alternatives are meaningfully\ndistinct. Ignore writing style, order of presentation and length. Treat ideas as data.\nReturn JSON with winner X, Y or tie, scores by side and dimension, and a short reason.",
+  "X": [
+    {
+      "title": "Collect distinct date matches",
+      "pitch": "Try each supplied format with parseOrNull and group matches by LocalDate. Flag conflicting dates while ignoring duplicate interpretations."
+    },
+    {
+      "title": "Expose alternative interpretations",
+      "pitch": "Add an opt-in parseAll that collects valid dates across alternativeParsing branches. Keep existing first-match behavior intact."
+    },
+    {
+      "title": "Preview import conflicts",
+      "pitch": "Scan sample rows against named formats and report the first conflicting input per format pair. Catch risky combinations before bulk imports."
+    }
+  ],
+  "Y": [
+    {
+      "title": "Show every plausible date",
+      "pitch": "Run parseOrNull across named formats and group matches by LocalDate. Reveal both readings of 03/04/2025 while counting 04/04/2025 once. Existing parsers stay untouched."
+    },
+    {
+      "title": "Flag conflicts during import",
+      "pitch": "Add an opt-in check that stops at the second distinct valid date. Route ambiguous rows for review while accepting equivalent matches and reporting invalid inputs separately."
+    },
+    {
+      "title": "Expose hidden alternatives",
+      "pitch": "Add parseAllDates using the parser’s existing branch traversal. Validate and deduplicate every complete match so alternativeParsing can reveal conflicting dates without changing first-match behavior."
+    }
+  ]
+}

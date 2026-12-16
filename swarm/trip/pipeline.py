@@ -227,32 +227,9 @@ async def parallel(jobs):
         await asyncio.gather(*tasks, return_exceptions=True)
 
 
-async def run(problem, repo, psychonauts, backend, budget, *, dose="adaptive",
-              max_rounds=3, boundaries=(), variants=0, test_cmd=None, out=Path("trip-out")):
-    repo = repo.resolve()
-    boundaries = list(boundaries)
-    if not 1 <= psychonauts <= len(OPERATORS) or not 1 <= max_rounds <= 3:
-        raise ValueError("expected 1–8 psychonauts and 1–3 rounds")
-    if not 0 <= variants <= 4:
-        raise ValueError("expected at most four variants")
-    if variants:
-        out = Path(out).resolve()
-        if repo.is_relative_to(out):
-            raise ValueError("choose a separate output directory for variants")
-    adaptive = dose == "adaptive"
-    if not adaptive and str(dose) not in DOSES:
-        raise ValueError("expected adaptive or a dose of 1–5")
-    doses = dict.fromkeys(list(OPERATORS)[:psychonauts], 2 if adaptive else int(dose))
-    paths = {name: [] for name in doses}
-    cards = []
-    usage = {"calls": 0, "retries": 0}
-    report = {"status": "partial", "usage": usage, "problem": problem, "ideas": cards,
-              "dose_mode": "adaptive" if adaptive else "fixed", "dose_paths": paths,
-              "rounds_used": 0, "bad_trips": []}
-    deadline = asyncio.get_running_loop().time() + budget
-
+def make_ask(repo, backend, deadline, usage, prompts=PROMPTS):
     async def ask(stage, data, operator=None, ids=None, verify=None):
-        instructions = PROMPTS[stage]
+        instructions = prompts[stage]
         if operator:
             instructions += "\n" + OPERATORS[operator] + "\n" + DOSES[str(data["dose"])]
         read_repo = stage in ("brief", "check", "sitter", "compare")
@@ -290,6 +267,42 @@ async def run(problem, repo, psychonauts, backend, budget, *, dose="adaptive",
                               "and fix that.\n" + prompt)
                 else:
                     prompt = "Your last reply was malformed. Follow the JSON shape exactly.\n" + prompt
+
+    return ask
+
+
+async def select(ask, context, survivors, repo):
+    decisions = await ask("sitter", {**context, "ideas": survivors},
+                          ids=[c["id"] for c in survivors],
+                          verify=lambda rows: rank(survivors, rows, repo))
+    return rank(survivors, decisions, repo)
+
+
+async def run(problem, repo, psychonauts, backend, budget, *, dose="adaptive",
+              max_rounds=3, boundaries=(), variants=0, test_cmd=None, out=Path("trip-out")):
+    repo = repo.resolve()
+    boundaries = list(boundaries)
+    if not 1 <= psychonauts <= len(OPERATORS) or not 1 <= max_rounds <= 3:
+        raise ValueError("expected 1–8 psychonauts and 1–3 rounds")
+    if not 0 <= variants <= 4:
+        raise ValueError("expected at most four variants")
+    if variants:
+        out = Path(out).resolve()
+        if repo.is_relative_to(out):
+            raise ValueError("choose a separate output directory for variants")
+    adaptive = dose == "adaptive"
+    if not adaptive and str(dose) not in DOSES:
+        raise ValueError("expected adaptive or a dose of 1–5")
+    doses = dict.fromkeys(list(OPERATORS)[:psychonauts], 2 if adaptive else int(dose))
+    paths = {name: [] for name in doses}
+    cards = []
+    usage = {"calls": 0, "retries": 0}
+    report = {"status": "partial", "usage": usage, "problem": problem, "ideas": cards,
+              "dose_mode": "adaptive" if adaptive else "fixed", "dose_paths": paths,
+              "rounds_used": 0, "bad_trips": []}
+    deadline = asyncio.get_running_loop().time() + budget
+
+    ask = make_ask(repo, backend, deadline, usage)
 
     async def pitch(index, name):
         data = {**context, "dose": doses[name]}
@@ -364,10 +377,7 @@ async def run(problem, repo, psychonauts, backend, budget, *, dose="adaptive",
             survivors = attach(survivors, critiques, "critique")
             cards[:] = survivors + buried
             phase = "sitter"
-            decisions = await ask(phase, {**context, "ideas": survivors},
-                                  ids=[c["id"] for c in survivors],
-                                  verify=lambda rows, pool=survivors: rank(pool, rows, repo))
-            survivors, wildcard, killed = rank(survivors, decisions, repo)
+            survivors, wildcard, killed = await select(ask, context, survivors, repo)
             if wildcard:
                 report["wildcard"] = wildcard
             buried = killed + buried

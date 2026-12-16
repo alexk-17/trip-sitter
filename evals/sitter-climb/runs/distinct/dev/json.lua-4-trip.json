@@ -1,0 +1,282 @@
+{
+  "path": "coding-v2/results/ideas/json.lua-4-trip.json",
+  "prompt": "a29985a0406a0f09803e8c18ecad92d61293d19e85a69b5b3473b2347a022bc8",
+  "calls": [
+    {
+      "access": "read",
+      "usage": {
+        "input_tokens": 50504,
+        "cached_input_tokens": 37008,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 3182,
+        "reasoning_output_tokens": 345
+      },
+      "seconds": 77.44,
+      "limit_seconds": 300
+    }
+  ],
+  "model": "gpt-6.3-astra",
+  "effort": "high",
+  "saved": [
+    1,
+    6,
+    10
+  ],
+  "ids": [
+    1,
+    6,
+    10
+  ],
+  "ideas": [
+    {
+      "title": "Replace one JSON value by path",
+      "pitch": "Add json.replace(text, path, value). Track decoded keys and array indexes during parsing, record the target span, then encode and splice its replacement after validating the entire input. Reject missing paths, duplicate decoded keys and trailing commas in this API. Set hero.health to 80 and verify every other byte remains identical, including enemy.health, nulls, {}, [] and 9007199254740993. Reject duplicate health keys even when one uses a Unicode escape."
+    },
+    {
+      "title": "Add a lossless save decoder and encoder",
+      "pitch": "Add json.decodeSave and json.encodeSave. Represent null with a sentinel, retain validated number text in opaque values and track container shapes by table identity outside user keys. Provide json.numberValue for arithmetic on known fields. Assign json.numberValue(hero.health) - 1 and verify 81 becomes 80. Swap two boxed IDs and verify their digits move with them. Confirm null positions and empty container shapes survive while ordinary decoding still maps null to nil."
+    },
+    {
+      "title": "Rewrite JSON directly from parser events",
+      "pitch": "Add json.reprint(text, edits). Have the recursive parsers emit container boundaries, decoded keys, literals and original number tokens into an output buffer. Encode replacements at matching paths and return output only after all edits validate. Reject missing paths and duplicate decoded keys. Edit health alone and expect 80 alongside unchanged 9007199254740993 and [null,{},[]]. Request a missing shield edit too and expect an error with no output."
+    }
+  ],
+  "decisions": [
+    {
+      "id": 1,
+      "novelty": 4,
+      "usefulness": 5,
+      "feasibility": 4,
+      "verdict": "keeper",
+      "reason": "One targeted splice protects every untouched byte without changing the save format.",
+      "file": "json.lua",
+      "grounding": "parse_object decodes keys and parse returns the next byte position. Replacement and duplicate detection are unverified.",
+      "plain_title": "Replace one JSON value by path",
+      "plain_summary": "Add json.replace(text, path, value). Track decoded keys and array indexes during parsing, record the target span, then encode and splice its replacement after validating the entire input. Reject missing paths, duplicate decoded keys and trailing commas in this API. Set hero.health to 80 and verify every other byte remains identical, including enemy.health, nulls, {}, [] and 9007199254740993. Reject duplicate health keys even when one uses a Unicode escape."
+    },
+    {
+      "id": 6,
+      "novelty": 2,
+      "usefulness": 5,
+      "feasibility": 4,
+      "verdict": "keeper",
+      "reason": "Preserved values travel with the editable tree, supporting multiple edits and moves.",
+      "file": "json.lua",
+      "grounding": "Separate literal, number and container parsers feed a type-dispatched encoder. Preservation types and save APIs are unverified.",
+      "plain_title": "Add a lossless save decoder and encoder",
+      "plain_summary": "Add json.decodeSave and json.encodeSave. Represent null with a sentinel, retain validated number text in opaque values and track container shapes by table identity outside user keys. Provide json.numberValue for arithmetic on known fields. Assign json.numberValue(hero.health) - 1 and verify 81 becomes 80. Swap two boxed IDs and verify their digits move with them. Confirm null positions and empty container shapes survive while ordinary decoding still maps null to nil."
+    },
+    {
+      "id": 10,
+      "novelty": 3,
+      "usefulness": 4,
+      "feasibility": 3,
+      "verdict": "keeper",
+      "reason": "Parser events can regenerate complete saves without materializing a lossy Lua tree.",
+      "file": "json.lua",
+      "grounding": "parse_number extracts token text before tonumber. encode_string escapes strings. Event emission and rewriting are unverified.",
+      "plain_title": "Rewrite JSON directly from parser events",
+      "plain_summary": "Add json.reprint(text, edits). Have the recursive parsers emit container boundaries, decoded keys, literals and original number tokens into an output buffer. Encode replacements at matching paths and return output only after all edits validate. Reject missing paths and duplicate decoded keys. Edit health alone and expect 80 alongside unchanged 9007199254740993 and [null,{},[]]. Request a missing shield edit too and expect an error with no output."
+    },
+    {
+      "id": 9,
+      "novelty": 4,
+      "usefulness": 3,
+      "feasibility": 3,
+      "verdict": "wildcard",
+      "reason": "An immutable original plus compacted edits could preserve history-free updates, but every reader must understand the journal.",
+      "file": "json.lua",
+      "grounding": "The encoder handles strings and nested tables. Journal replay, path validation and compaction are unverified."
+    },
+    {
+      "id": 2,
+      "novelty": 2,
+      "usefulness": 5,
+      "feasibility": 4,
+      "verdict": "kill",
+      "reason": "duplicate of #6",
+      "file": "json.lua",
+      "grounding": "parse_literal maps null to nil and parse_number converts text with tonumber. Boxed arithmetic is unverified."
+    },
+    {
+      "id": 3,
+      "novelty": 2,
+      "usefulness": 5,
+      "feasibility": 4,
+      "verdict": "kill",
+      "reason": "duplicate of #1",
+      "file": "json.lua",
+      "grounding": "Recursive parsing returns token boundaries. Selective editing by nested path is unverified."
+    },
+    {
+      "id": 4,
+      "novelty": 2,
+      "usefulness": 5,
+      "feasibility": 4,
+      "verdict": "kill",
+      "reason": "duplicate of #6",
+      "file": "json.lua",
+      "grounding": "Both container parsers create plain tables. Collision-free shape tags are unverified."
+    },
+    {
+      "id": 5,
+      "novelty": 3,
+      "usefulness": 5,
+      "feasibility": 4,
+      "verdict": "kill",
+      "reason": "duplicate of #1",
+      "file": "json.lua",
+      "grounding": "json.decode checks trailing garbage, but container loops accept trailing commas. Strict replacement validation is unverified."
+    },
+    {
+      "id": 7,
+      "novelty": 2,
+      "usefulness": 5,
+      "feasibility": 4,
+      "verdict": "kill",
+      "reason": "duplicate of #1",
+      "file": "json.lua",
+      "grounding": "parse_string decodes Unicode escapes before object assignment. Escaped-key path replacement is unverified."
+    },
+    {
+      "id": 8,
+      "novelty": 3,
+      "usefulness": 5,
+      "feasibility": 4,
+      "verdict": "kill",
+      "reason": "duplicate of #6",
+      "file": "json.lua",
+      "grounding": "parse_number captures the original substring before conversion. Metadata that follows moved values is unverified."
+    },
+    {
+      "id": 11,
+      "novelty": 2,
+      "usefulness": 3,
+      "feasibility": 3,
+      "verdict": "kill",
+      "reason": "duplicate of #9",
+      "file": "json.lua",
+      "grounding": "parse_object assigns decoded keys directly and parse_literal loses nulls. Ledger application is unverified."
+    },
+    {
+      "id": 12,
+      "novelty": 4,
+      "usefulness": 3,
+      "feasibility": 2,
+      "verdict": "kill",
+      "reason": "duplicate of #15",
+      "file": "json.lua",
+      "grounding": "parse_number uses tonumber and encode_number uses %.14g. Reliable edit inference from decoded equality is unverified."
+    },
+    {
+      "id": 13,
+      "novelty": 2,
+      "usefulness": 3,
+      "feasibility": 3,
+      "verdict": "kill",
+      "reason": "duplicate of #10",
+      "file": "json.lua",
+      "grounding": "Distinct parsers handle containers and scalar tokens. Atomic event-based edits are unverified."
+    },
+    {
+      "id": 14,
+      "novelty": 3,
+      "usefulness": 3,
+      "feasibility": 3,
+      "verdict": "kill",
+      "reason": "duplicate of #9",
+      "file": "json.lua",
+      "grounding": "encode_table supports nested objects and arrays. Overlay precedence and ancestor replacement are unverified."
+    },
+    {
+      "id": 15,
+      "novelty": 4,
+      "usefulness": 3,
+      "feasibility": 2,
+      "verdict": "kill",
+      "reason": "A plain draft cannot distinguish deleting an explicit null from leaving it untouched.",
+      "file": "json.lua",
+      "grounding": "The encoder tracks table identity for cycles, while object decoding assigns nil for null. Recovering deletion intent is unverified."
+    },
+    {
+      "id": 16,
+      "novelty": 4,
+      "usefulness": 3,
+      "feasibility": 3,
+      "verdict": "kill",
+      "reason": "Treating omitted entries as deletions puts unfamiliar fields at risk by default.",
+      "file": "json.lua",
+      "grounding": "parse_array increments its index even when a value is nil. Retained entry references and collection reconstruction are unverified."
+    },
+    {
+      "id": 17,
+      "novelty": 3,
+      "usefulness": 3,
+      "feasibility": 3,
+      "verdict": "kill",
+      "reason": "duplicate of #19",
+      "file": "json.lua",
+      "grounding": "Recursive parsers return value boundaries. Ownership partitioning and overlap-safe assembly are unverified."
+    },
+    {
+      "id": 19,
+      "novelty": 3,
+      "usefulness": 3,
+      "feasibility": 4,
+      "verdict": "kill",
+      "reason": "Section packing leaves unfamiliar siblings inside the edited section exposed to data loss.",
+      "file": "json.lua",
+      "grounding": "String encoding supports embedded JSON text. Empty tables encode as arrays. Section isolation is unverified."
+    },
+    {
+      "id": 20,
+      "novelty": 3,
+      "usefulness": 3,
+      "feasibility": 3,
+      "verdict": "kill",
+      "reason": "A comparison can block a damaged save but cannot produce the required corrected save.",
+      "file": "json.lua",
+      "grounding": "The parser distinguishes container delimiters, literals and number substrings. Exact cross-document comparison is unverified."
+    },
+    {
+      "id": 21,
+      "novelty": 4,
+      "usefulness": 2,
+      "feasibility": 3,
+      "verdict": "kill",
+      "reason": "duplicate of #19",
+      "file": "json.lua",
+      "grounding": "encode_string escapes quotes and backslashes. Recursive packing and its measured size growth are unverified."
+    },
+    {
+      "id": 22,
+      "novelty": 5,
+      "usefulness": 1,
+      "feasibility": 3,
+      "verdict": "kill",
+      "reason": "Trimming leading whitespace erases the update and leaves stale health in the body.",
+      "file": "json.lua",
+      "grounding": "json.decode skips leading spaces and tabs. Whitespace payload recovery is unverified."
+    },
+    {
+      "id": 23,
+      "novelty": 2,
+      "usefulness": 3,
+      "feasibility": 4,
+      "verdict": "kill",
+      "reason": "duplicate of #19",
+      "file": "json.lua",
+      "grounding": "Object values can contain escaped strings and numbers encode with %.14g. Component preservation is unverified."
+    },
+    {
+      "id": 24,
+      "novelty": 2,
+      "usefulness": 3,
+      "feasibility": 3,
+      "verdict": "kill",
+      "reason": "duplicate of #20",
+      "file": "json.lua",
+      "grounding": "parse_object reads decoded keys and values recursively. Path-specific comparison and vetoes are unverified."
+    }
+  ]
+}

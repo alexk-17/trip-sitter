@@ -1,0 +1,57 @@
+{
+  "project": "cachetools",
+  "block": 2,
+  "arm": "plain-x2",
+  "calls": [
+    {
+      "access": "none",
+      "usage": {
+        "input_tokens": 8141,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 180,
+        "reasoning_output_tokens": 57
+      },
+      "seconds": 11.16
+    },
+    {
+      "access": "none",
+      "usage": {
+        "input_tokens": 8144,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 193,
+        "reasoning_output_tokens": 66
+      },
+      "seconds": 12.29
+    },
+    {
+      "access": "read",
+      "usage": {
+        "input_tokens": 31475,
+        "cached_input_tokens": 26322,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 441,
+        "reasoning_output_tokens": 14
+      },
+      "seconds": 48.74
+    }
+  ],
+  "model": "gpt-6.3-astra",
+  "effort": "high",
+  "ideas": [
+    {
+      "title": "Invalidate by tag",
+      "pitch": "Tag cached views with the records or fields they depend on. A reverse index lets one change evict every affected view while keeping unrelated entries warm."
+    },
+    {
+      "title": "Versioned cache keys",
+      "pitch": "Add a key helper that includes per-source revision counters. Bump a counter on writes so affected views refresh on demand and stale entries age out through normal eviction."
+    },
+    {
+      "title": "Selective eviction",
+      "pitch": "Add invalidate_where(predicate) to scan cache keys and remove matches. Applications can invalidate a tenant, record, or range without maintaining an extra index."
+    }
+  ],
+  "seconds": 72.21
+}

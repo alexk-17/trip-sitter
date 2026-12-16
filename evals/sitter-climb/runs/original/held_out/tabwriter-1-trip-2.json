@@ -1,0 +1,288 @@
+{
+  "path": "coding-v2/results/failures/tabwriter-1-trip-2.json",
+  "prompt": "8bf5f2a79c3267deda8e78e68004aaabeda92d1b51974685bb7796a18f5b47ca",
+  "calls": [
+    {
+      "access": "read",
+      "usage": {
+        "input_tokens": 91705,
+        "cached_input_tokens": 76232,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 3801,
+        "reasoning_output_tokens": 610
+      },
+      "seconds": 90.47,
+      "limit_seconds": 300
+    }
+  ],
+  "model": "gpt-6.3-astra",
+  "effort": "high",
+  "saved": [],
+  "ids": [
+    9,
+    2,
+    6
+  ],
+  "ideas": [
+    {
+      "title": "Move oversized fields to the end of their row",
+      "pitch": "Add an optional TabWriter setting and --defer 2=6. Before cell_widths, reserve six display columns and substitute a padded → for oversized middle fields. In flush, append ' | ' and the intact original after the final cell, before the next newline. Redirect a report containing 100 x's and expect '01 abcdef OK\\n02 → NO | ' followed by all 100 x's. Both final fields start at column 13. Test terminated and unterminated rows and compare disabled output byte-for-byte with existing behavior."
+    },
+    {
+      "title": "Shorten oversized fields with a middle ellipsis",
+      "pitch": "Add an optional TabWriter setting and --bookends 2=6. Before cell_widths, retain three display columns from the start and two from the end around an ellipsis. Reserve six columns even when wide characters leave gaps. Strip complete formatting sequences from shortened text and use a plain marker for unsupported escapes. Redirect a report with 100 x's and expect '01 abcdef OK\\n02 xxx…xx NO\\n'. Both final fields start at column 13. Test wide characters, a discarded color reset and byte-identical output with the option disabled."
+    },
+    {
+      "title": "Replace oversized fields with their display width",
+      "pitch": "Add an optional TabWriter setting and --count 2=6. Before cell_widths, replace overflowing cells with their measured width followed by w. Reserve the configured width independently of neighboring cells, respecting minwidth. Use > when the count cannot fit. Redirect a report with 100 x's and expect '01 abcdef OK\\n02 100w NO\\n'. Both final fields start at column 13. Test a lone outlier, a one-column budget with minwidth 1 and unchanged default bytes."
+    }
+  ],
+  "decisions": [
+    {
+      "id": 9,
+      "novelty": 4,
+      "usefulness": 5,
+      "feasibility": 5,
+      "verdict": "keeper",
+      "reason": "Keeps every original byte available while moving long text past the important columns.",
+      "file": "src/lib.rs",
+      "grounding": "flush writes final cells verbatim and inserts newlines between rows. Deferred output is unverified.",
+      "plain_title": "Move oversized fields to the end of their row",
+      "plain_summary": "Add an optional TabWriter setting and --defer 2=6. Before cell_widths, reserve six display columns and substitute a padded → for oversized middle fields. In flush, append ' | ' and the intact original after the final cell, before the next newline. Redirect a report containing 100 x's and expect '01 abcdef OK\\n02 → NO | ' followed by all 100 x's. Both final fields start at column 13. Test terminated and unterminated rows and compare disabled output byte-for-byte with existing behavior."
+    },
+    {
+      "id": 2,
+      "novelty": 2,
+      "usefulness": 5,
+      "feasibility": 4,
+      "verdict": "keeper",
+      "reason": "Preserves recognizable prefixes and suffixes in a compact, single-line report.",
+      "file": "src/lib.rs",
+      "grounding": "Unicode width counting and ESC-[ through m detection exist. Safe clipping and complete escape recognition are unverified.",
+      "plain_title": "Shorten oversized fields with a middle ellipsis",
+      "plain_summary": "Add an optional TabWriter setting and --bookends 2=6. Before cell_widths, retain three display columns from the start and two from the end around an ellipsis. Reserve six columns even when wide characters leave gaps. Strip complete formatting sequences from shortened text and use a plain marker for unsupported escapes. Redirect a report with 100 x's and expect '01 abcdef OK\\n02 xxx…xx NO\\n'. Both final fields start at column 13. Test wide characters, a discarded color reset and byte-identical output with the option disabled."
+    },
+    {
+      "id": 6,
+      "novelty": 4,
+      "usefulness": 4,
+      "feasibility": 5,
+      "verdict": "keeper",
+      "reason": "Reuses measured widths to expose outlier size without risky text slicing.",
+      "file": "src/lib.rs",
+      "grounding": "Cell.width records measured width separately from byte size. Count substitution and fixed reservations are unverified.",
+      "plain_title": "Replace oversized fields with their display width",
+      "plain_summary": "Add an optional TabWriter setting and --count 2=6. Before cell_widths, replace overflowing cells with their measured width followed by w. Reserve the configured width independently of neighboring cells, respecting minwidth. Use > when the count cannot fit. Redirect a report with 100 x's and expect '01 abcdef OK\\n02 100w NO\\n'. Both final fields start at column 13. Test a lone outlier, a one-column budget with minwidth 1 and unchanged default bytes."
+    },
+    {
+      "id": 16,
+      "novelty": 2,
+      "usefulness": 5,
+      "feasibility": 3,
+      "verdict": "wildcard",
+      "reason": "Retains every character within the width budget, but continuation indentation and color state complicate rendering.",
+      "file": "src/lib.rs",
+      "grounding": "flush has allocated block widths and padding. Sixteen continuations follow arithmetically. Safe wrapping and style restoration are unverified."
+    },
+    {
+      "id": 8,
+      "novelty": 3,
+      "usefulness": 4,
+      "feasibility": 4,
+      "verdict": "kill",
+      "reason": "Reference collisions, numbering and note placement add complexity to recovering distant originals.",
+      "file": "src/lib.rs",
+      "grounding": "Rows remain buffered until flush resets the writer. Reference allocation and note emission are unverified."
+    },
+    {
+      "id": 1,
+      "novelty": 3,
+      "usefulness": 4,
+      "feasibility": 4,
+      "verdict": "kill",
+      "reason": "duplicate of #8",
+      "file": "src/lib.rs",
+      "grounding": "Buffered cells retain original bytes. Footnotes and six-column reservation are unverified."
+    },
+    {
+      "id": 3,
+      "novelty": 2,
+      "usefulness": 4,
+      "feasibility": 3,
+      "verdict": "kill",
+      "reason": "duplicate of #8",
+      "file": "src/lib.rs",
+      "grounding": "Block buffering exists. Collision-free accession codes and ledger output are unverified."
+    },
+    {
+      "id": 5,
+      "novelty": 2,
+      "usefulness": 4,
+      "feasibility": 4,
+      "verdict": "kill",
+      "reason": "duplicate of #8",
+      "file": "src/lib.rs",
+      "grounding": "flush terminates a nonempty pending cell. Exactly-once note emission at end of input is unverified."
+    },
+    {
+      "id": 4,
+      "novelty": 2,
+      "usefulness": 5,
+      "feasibility": 4,
+      "verdict": "kill",
+      "reason": "duplicate of #2",
+      "file": "src/lib.rs",
+      "grounding": "Character widths and alignment padding exist. Asymmetric clipping and escape handling are unverified."
+    },
+    {
+      "id": 7,
+      "novelty": 4,
+      "usefulness": 4,
+      "feasibility": 3,
+      "verdict": "kill",
+      "reason": "Adaptive count suffixes consume scarce preview space and complicate safe clipping at digit boundaries.",
+      "file": "src/lib.rs",
+      "grounding": "Cell stores byte size and display width. Adaptive prefix sizing and omission counts are unverified."
+    },
+    {
+      "id": 10,
+      "novelty": 2,
+      "usefulness": 5,
+      "feasibility": 3,
+      "verdict": "kill",
+      "reason": "duplicate of #16",
+      "file": "src/lib.rs",
+      "grounding": "Width counting exists. Seventeen lines follow arithmetically. Color-safe continuation rendering is unverified."
+    },
+    {
+      "id": 11,
+      "novelty": 4,
+      "usefulness": 2,
+      "feasibility": 4,
+      "verdict": "kill",
+      "reason": "Truncated checksums can collide, and the marker breaks alignment with zero padding.",
+      "file": "src/lib.rs",
+      "grounding": "Zero padding is supported. The checksum suffix is arithmetically consistent. Fingerprint rendering is unverified."
+    },
+    {
+      "id": 12,
+      "novelty": 3,
+      "usefulness": 4,
+      "feasibility": 2,
+      "verdict": "kill",
+      "reason": "duplicate of #16",
+      "file": "src/lib.rs",
+      "grounding": "Configurable padding exists. Continuation markers and lossless trailing-space reconstruction are unverified."
+    },
+    {
+      "id": 13,
+      "novelty": 2,
+      "usefulness": 4,
+      "feasibility": 3,
+      "verdict": "kill",
+      "reason": "duplicate of #16",
+      "file": "src/lib.rs",
+      "grounding": "Per-character width measurement exists. Wrapping and oversized-character substitution are unverified."
+    },
+    {
+      "id": 14,
+      "novelty": 3,
+      "usefulness": 2,
+      "feasibility": 4,
+      "verdict": "kill",
+      "reason": "Initials discard nearly everything in unbroken fields and can overflow on long phrases.",
+      "file": "src/lib.rs",
+      "grounding": "Display-width measurement and padding exist. Word extraction and bounded initials are unverified."
+    },
+    {
+      "id": 15,
+      "novelty": 4,
+      "usefulness": 2,
+      "feasibility": 4,
+      "verdict": "kill",
+      "reason": "Repeated-character compression fits the example but leaves ordinary long fields unresolved.",
+      "file": "src/lib.rs",
+      "grounding": "Buffered cell bytes permit repetition checks. Compression and a general overflow fallback are unverified."
+    },
+    {
+      "id": 17,
+      "novelty": 3,
+      "usefulness": 4,
+      "feasibility": 4,
+      "verdict": "kill",
+      "reason": "duplicate of #9",
+      "file": "src/lib.rs",
+      "grounding": "Final cells bypass alignment. Delimiter splitting and deferred suffix output are unverified."
+    },
+    {
+      "id": 18,
+      "novelty": 3,
+      "usefulness": 2,
+      "feasibility": 4,
+      "verdict": "kill",
+      "reason": "Broad type labels erase identifying content and need another policy for narrow budgets.",
+      "file": "src/lib.rs",
+      "grounding": "Raw cell bytes are accessible during flush. Classification rules and bounded labels are unverified."
+    },
+    {
+      "id": 19,
+      "novelty": 3,
+      "usefulness": 3,
+      "feasibility": 3,
+      "verdict": "kill",
+      "reason": "Arbitrary viewing offsets require repeated reports and introduce wide-character boundary problems.",
+      "file": "src/lib.rs",
+      "grounding": "Character width counting and zero padding exist. Display-offset selection and escape-safe windows are unverified."
+    },
+    {
+      "id": 20,
+      "novelty": 4,
+      "usefulness": 3,
+      "feasibility": 4,
+      "verdict": "kill",
+      "reason": "Exact baseline comparisons help audits but hide every oversized value from report readers.",
+      "file": "src/lib.rs",
+      "grounding": "Buffered byte ranges support direct comparison. Baseline retention and reset behavior are unverified."
+    },
+    {
+      "id": 21,
+      "novelty": 2,
+      "usefulness": 3,
+      "feasibility": 4,
+      "verdict": "kill",
+      "reason": "The required unbroken outlier has no fitting word, leaving the central case unresolved.",
+      "file": "src/lib.rs",
+      "grounding": "Unicode width counting exists. Whole-word selection and no-match behavior are unverified."
+    },
+    {
+      "id": 22,
+      "novelty": 1,
+      "usefulness": 2,
+      "feasibility": 5,
+      "verdict": "kill",
+      "reason": "Silent suppression makes oversized values indistinguishable from genuinely empty cells.",
+      "file": "src/test.rs",
+      "grounding": "Exact-output tests cover padded empty cells. Overflow suppression and fixed-width reservation are unverified."
+    },
+    {
+      "id": 23,
+      "novelty": 5,
+      "usefulness": 1,
+      "feasibility": 4,
+      "verdict": "kill",
+      "reason": "Whitespace density reveals little about field identity and needs arbitrary span and shading rules.",
+      "file": "src/lib.rs",
+      "grounding": "Original cell bytes remain buffered. Density calculations, span rounding and shading are unverified."
+    },
+    {
+      "id": 24,
+      "novelty": 3,
+      "usefulness": 2,
+      "feasibility": 4,
+      "verdict": "kill",
+      "reason": "duplicate of #20",
+      "file": "src/lib.rs",
+      "grounding": "Buffered raw cells permit comparisons across rows. Previous-value tracking and ordering labels are unverified."
+    }
+  ]
+}

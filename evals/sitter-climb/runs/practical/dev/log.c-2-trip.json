@@ -1,0 +1,202 @@
+{
+  "path": "coding-v2/results/ideas/log.c-2-trip.json",
+  "prompt": "867cbd74d170c1ff28dae4a7b9de016b3511df1991381cea1f5eca46e21ec406",
+  "calls": [
+    {
+      "access": "read",
+      "usage": {
+        "input_tokens": 42790,
+        "cached_input_tokens": 34190,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 2627,
+        "reasoning_output_tokens": 528
+      },
+      "seconds": 65.3,
+      "limit_seconds": 300
+    }
+  ],
+  "model": "gpt-6.3-astra",
+  "effort": "high",
+  "saved": [
+    8,
+    10,
+    3
+  ],
+  "ids": [
+    10,
+    8,
+    13
+  ],
+  "ideas": [
+    {
+      "title": "Summarize every 1,024 routine events by severity",
+      "pitch": "Add an opt-in stderr mode inside log_log's eligibility check. Replace routine output with three fixed counters. Print and clear totals every 1,024 events or on the next eligible event after a two-second lull. Flush WARN and above first. Add an optional log_flush_summary() for shutdown. Preserve callback dispatch and clear pending counts when filtering changes. Test 100,000 uninterrupted INFO events with interspersed alerts. Expect 97 full summaries, 672 remaining events reported at shutdown and every eligible alert immediately."
+    },
+    {
+      "title": "Sample recurring log locations at powers of two",
+      "pitch": "Inside log_log's eligible stderr branch, optionally track two recent routine sources using fixed-width filename hashes, line numbers and saturating counters. Replace the least recently used entry when needed. Print occurrences 1, 2, 4, 8 and subsequent powers of two with skipped totals. Hash collisions can merge sources. Leave alerts and callbacks unchanged. Test 100,000 INFO events from one location with interspersed alerts. Expect 17 routine samples and every eligible alert. Alternating two distinct keys for 16 events should produce eight samples."
+    },
+    {
+      "title": "Show one routine preview per source hash per 4,096 events",
+      "pitch": "Add an opt-in 256-bit bitmap and event counter inside log_log's stderr eligibility check. Hash each routine filename and line, printing only the first hit per bit. Clear the bitmap every 4,096 eligible routine events. Use a fixed buffer for 48-column printable ASCII previews, replacing unsafe bytes and marking truncation. Collisions can hide sources until reset. Keep alerts and callbacks intact. Test 100,000 identical INFO events with interspersed alerts. Expect 25 previews and every eligible alert. A saturated bitmap must admit the first routine event after reset."
+    }
+  ],
+  "decisions": [
+    {
+      "id": 10,
+      "novelty": 2,
+      "usefulness": 5,
+      "feasibility": 5,
+      "verdict": "keeper",
+      "reason": "Predictable noise reduction across any mix of sources, with exact severity totals.",
+      "file": "src/log.c",
+      "grounding": "log_log checks stderr eligibility before independent callback dispatch. Aggregation and expected counts are unverified.",
+      "plain_title": "Summarize every 1,024 routine events by severity",
+      "plain_summary": "Add an opt-in stderr mode inside log_log's eligibility check. Replace routine output with three fixed counters. Print and clear totals every 1,024 events or on the next eligible event after a two-second lull. Flush WARN and above first. Add an optional log_flush_summary() for shutdown. Preserve callback dispatch and clear pending counts when filtering changes. Test 100,000 uninterrupted INFO events with interspersed alerts. Expect 97 full summaries, 672 remaining events reported at shutdown and every eligible alert immediately."
+    },
+    {
+      "id": 8,
+      "novelty": 3,
+      "usefulness": 5,
+      "feasibility": 4,
+      "verdict": "keeper",
+      "reason": "Keeps real message samples while reducing a 100,000-event repeat flood to 17 routine lines.",
+      "file": "src/log.c",
+      "grounding": "log_log receives file, line and level before stderr formatting. Sampling, source tracking and expected counts are unverified.",
+      "plain_title": "Sample recurring log locations at powers of two",
+      "plain_summary": "Inside log_log's eligible stderr branch, optionally track two recent routine sources using fixed-width filename hashes, line numbers and saturating counters. Replace the least recently used entry when needed. Print occurrences 1, 2, 4, 8 and subsequent powers of two with skipped totals. Hash collisions can merge sources. Leave alerts and callbacks unchanged. Test 100,000 INFO events from one location with interspersed alerts. Expect 17 routine samples and every eligible alert. Alternating two distinct keys for 16 events should produce eight samples."
+    },
+    {
+      "id": 13,
+      "novelty": 4,
+      "usefulness": 5,
+      "feasibility": 4,
+      "verdict": "keeper",
+      "reason": "Shows source diversity during mixed floods with a strict 32-byte membership budget.",
+      "file": "src/log.c",
+      "grounding": "The stderr branch has source metadata and its own variadic formatting path. Bitmap filtering and preview behavior are unverified.",
+      "plain_title": "Show one routine preview per source hash per 4,096 events",
+      "plain_summary": "Add an opt-in 256-bit bitmap and event counter inside log_log's stderr eligibility check. Hash each routine filename and line, printing only the first hit per bit. Clear the bitmap every 4,096 eligible routine events. Use a fixed buffer for 48-column printable ASCII previews, replacing unsafe bytes and marking truncation. Collisions can hide sources until reset. Keep alerts and callbacks intact. Test 100,000 identical INFO events with interspersed alerts. Expect 25 previews and every eligible alert. A saturated bitmap must admit the first routine event after reset."
+    },
+    {
+      "id": 12,
+      "novelty": 5,
+      "usefulness": 4,
+      "feasibility": 3,
+      "verdict": "wildcard",
+      "reason": "A bounded pair of expiring source matches could surface recovery messages after overlapping alerts.",
+      "file": "src/log.h",
+      "grounding": "log_Event exposes file and level. Recovery matching, bounded retention and expiry are unverified."
+    },
+    {
+      "id": 2,
+      "novelty": 3,
+      "usefulness": 4,
+      "feasibility": 4,
+      "verdict": "kill",
+      "reason": "Seven messages on each side of a second boundary can all escape suppression.",
+      "file": "src/log.c",
+      "grounding": "init_event reads wall-clock time. Burst detection and recovery behavior are unverified."
+    },
+    {
+      "id": 3,
+      "novelty": 2,
+      "usefulness": 3,
+      "feasibility": 5,
+      "verdict": "kill",
+      "reason": "A predictable heartbeat can monopolize every second and hide distinct routine events.",
+      "file": "src/log.c",
+      "grounding": "stderr eligibility and time(NULL) exist. Per-second sampling and rollback handling are unverified."
+    },
+    {
+      "id": 4,
+      "novelty": 4,
+      "usefulness": 2,
+      "feasibility": 4,
+      "verdict": "kill",
+      "reason": "An unrelated heartbeat can overwrite the only useful context before an alert.",
+      "file": "src/log.h",
+      "grounding": "log_Event contains severity, filename and line. Retained metadata and causal relevance are unverified."
+    },
+    {
+      "id": 5,
+      "novelty": 1,
+      "usefulness": 3,
+      "feasibility": 3,
+      "verdict": "kill",
+      "reason": "duplicate of #7",
+      "file": "src/log.c",
+      "grounding": "Optional ANSI colors exist. Terminal width detection and row erasure are unverified."
+    },
+    {
+      "id": 6,
+      "novelty": 2,
+      "usefulness": 3,
+      "feasibility": 5,
+      "verdict": "kill",
+      "reason": "duplicate of #2",
+      "file": "src/log.c",
+      "grounding": "Dispatch separates stderr from callbacks. Silence-triggered reopening is unverified."
+    },
+    {
+      "id": 7,
+      "novelty": 2,
+      "usefulness": 3,
+      "feasibility": 3,
+      "verdict": "kill",
+      "reason": "Redrawing every event retains the flood's write load and risks wrapped terminal fragments.",
+      "file": "src/log.c",
+      "grounding": "stdout_callback flushes each stderr message. Redraw costs and terminal behavior are unverified."
+    },
+    {
+      "id": 9,
+      "novelty": 4,
+      "usefulness": 3,
+      "feasibility": 5,
+      "verdict": "kill",
+      "reason": "One INFO can conceal every changing routine value during sustained alert-free traffic.",
+      "file": "src/log.c",
+      "grounding": "Severity filtering and timestamps exist. Peak tracking, resets and suppression reports are unverified."
+    },
+    {
+      "id": 11,
+      "novelty": 2,
+      "usefulness": 4,
+      "feasibility": 5,
+      "verdict": "kill",
+      "reason": "duplicate of #10",
+      "file": "src/log.c",
+      "grounding": "stderr flushes before callback dispatch. Alert-triggered partial summaries are unverified."
+    },
+    {
+      "id": 14,
+      "novelty": 4,
+      "usefulness": 3,
+      "feasibility": 4,
+      "verdict": "kill",
+      "reason": "duplicate of #10",
+      "file": "src/log.c",
+      "grounding": "Severity labels and immediate stderr flushing exist. Batch glyphs and ordering are unverified."
+    },
+    {
+      "id": 15,
+      "novelty": 3,
+      "usefulness": 2,
+      "feasibility": 5,
+      "verdict": "kill",
+      "reason": "duplicate of #8",
+      "file": "src/log.h",
+      "grounding": "Logging macros capture file and line. Repeat tracking and dot rendering are unverified."
+    },
+    {
+      "id": 16,
+      "novelty": 3,
+      "usefulness": 3,
+      "feasibility": 5,
+      "verdict": "kill",
+      "reason": "duplicate of #9",
+      "file": "src/log.h",
+      "grounding": "Ordered severity levels and source metadata exist. Per-source peak suppression is unverified."
+    }
+  ]
+}

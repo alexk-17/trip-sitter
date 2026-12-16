@@ -1,0 +1,131 @@
+{
+  "path": "coding-v2/results/ideas/log.c-1-trip.json",
+  "prompt": "8bf5f2a79c3267deda8e78e68004aaabeda92d1b51974685bb7796a18f5b47ca",
+  "calls": [
+    {
+      "access": "read",
+      "usage": {
+        "input_tokens": 37534,
+        "cached_input_tokens": 23376,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 1603,
+        "reasoning_output_tokens": 231
+      },
+      "seconds": 44.65
+    }
+  ],
+  "model": "gpt-6.3-astra",
+  "effort": "high",
+  "saved": [
+    6,
+    2,
+    8
+  ],
+  "ids": [
+    6,
+    7,
+    2
+  ],
+  "ideas": [
+    {
+      "title": "Summarize every 100 routine messages by severity",
+      "pitch": "Add an opt-in mode inside log_log's stderr branch. Count eligible TRACE, DEBUG and INFO messages separately. Print and reset totals at 100 messages, alongside each immediate WARN+ marked with !!!, or through a new explicit flush function. Call flush before shutdown. Leave callbacks unchanged. Test 10,000 INFO calls with interleaved WARN and ERROR calls. Expect exactly 10,000 summarized INFO messages, every alert immediately visible and every original event in a TRACE file. Verify that flushing 99 pending messages twice reports them once."
+    },
+    {
+      "title": "Show every hundredth routine message with its skipped count",
+      "pitch": "Add opt-in sampling to log_log's stderr branch. Track sampling position separately from unreported skips. Print every hundredth routine message and mark WARN+ immediately with !!!. Report and clear pending skips on either output or explicit flush. Alerts preserve sampling position. Test 60 INFO, one WARN and 40 INFO. Expect 60 skips on WARN and 39 on the hundredth INFO. Across 10,000 INFO calls, expect 100 samples, 9,900 skips and complete TRACE file output."
+    },
+    {
+      "title": "Repeat the highest recent alert on three routine samples",
+      "pitch": "Add an opt-in stderr mode in log_log that prints one routine message per wall-clock second with pending skips. Start a fresh window whenever the second changes, including backward jumps. Print WARN+ immediately and retain the highest pending severity and line number for three samples. Equal or higher alerts restart the reminder. Clear reported skips and provide explicit flush for leftovers. Test ERROR followed by WARN between samples. Expect both alerts immediately and the ERROR reminder on exactly three subsequent samples. Verify a TRACE file receives every event."
+    }
+  ],
+  "decisions": [
+    {
+      "id": 6,
+      "novelty": 3,
+      "usefulness": 5,
+      "feasibility": 5,
+      "verdict": "keeper",
+      "reason": "Three counters preserve the severity mix while making alerts stand out.",
+      "file": "src/log.c",
+      "grounding": "log_log separates stderr from callbacks and stdout_callback formats severity. Batched counters and summary flushing are unverified additions.",
+      "plain_title": "Summarize every 100 routine messages by severity",
+      "plain_summary": "Add an opt-in mode inside log_log's stderr branch. Count eligible TRACE, DEBUG and INFO messages separately. Print and reset totals at 100 messages, alongside each immediate WARN+ marked with !!!, or through a new explicit flush function. Call flush before shutdown. Leave callbacks unchanged. Test 10,000 INFO calls with interleaved WARN and ERROR calls. Expect exactly 10,000 summarized INFO messages, every alert immediately visible and every original event in a TRACE file. Verify that flushing 99 pending messages twice reports them once."
+    },
+    {
+      "id": 7,
+      "novelty": 3,
+      "usefulness": 5,
+      "feasibility": 5,
+      "verdict": "keeper",
+      "reason": "Deterministic sampling keeps real messages visible with two small counters.",
+      "file": "src/log.c",
+      "grounding": "log_log independently dispatches stderr and callbacks under an optional lock. Sampling and inline skip counts are unverified additions.",
+      "plain_title": "Show every hundredth routine message with its skipped count",
+      "plain_summary": "Add opt-in sampling to log_log's stderr branch. Track sampling position separately from unreported skips. Print every hundredth routine message and mark WARN+ immediately with !!!. Report and clear pending skips on either output or explicit flush. Alerts preserve sampling position. Test 60 INFO, one WARN and 40 INFO. Expect 60 skips on WARN and 39 on the hundredth INFO. Across 10,000 INFO calls, expect 100 samples, 9,900 skips and complete TRACE file output."
+    },
+    {
+      "id": 2,
+      "novelty": 5,
+      "usefulness": 4,
+      "feasibility": 4,
+      "verdict": "keeper",
+      "reason": "Persistent severity reminders keep a serious alert visible after scrolling resumes.",
+      "file": "src/log.c",
+      "grounding": "log_log receives severity and source line, and init_event obtains wall-clock time. Timed sampling and retained alert state are unverified additions.",
+      "plain_title": "Repeat the highest recent alert on three routine samples",
+      "plain_summary": "Add an opt-in stderr mode in log_log that prints one routine message per wall-clock second with pending skips. Start a fresh window whenever the second changes, including backward jumps. Print WARN+ immediately and retain the highest pending severity and line number for three samples. Equal or higher alerts restart the reminder. Clear reported skips and provide explicit flush for leftovers. Test ERROR followed by WARN between samples. Expect both alerts immediately and the ERROR reminder on exactly three subsequent samples. Verify a TRACE file receives every event."
+    },
+    {
+      "id": 4,
+      "novelty": 4,
+      "usefulness": 4,
+      "feasibility": 4,
+      "verdict": "wildcard",
+      "reason": "One 256-byte preview preserves pre-alert context, though formatting every routine event adds work.",
+      "file": "src/log.c",
+      "grounding": "log_log initializes fresh variadic arguments for each destination. Preview buffering, truncation markers and skip accounting are unverified additions."
+    },
+    {
+      "id": 1,
+      "novelty": 2,
+      "usefulness": 5,
+      "feasibility": 5,
+      "verdict": "kill",
+      "reason": "duplicate of #6",
+      "file": "src/log.c",
+      "grounding": "Separate stderr routing supports console suppression. Periodic receipts and counter resets are unverified additions."
+    },
+    {
+      "id": 3,
+      "novelty": 2,
+      "usefulness": 5,
+      "feasibility": 5,
+      "verdict": "kill",
+      "reason": "duplicate of #2",
+      "file": "src/log.c",
+      "grounding": "init_event obtains wall-clock time and log_log routes stderr independently. Per-second quotas and rollover handling are unverified additions."
+    },
+    {
+      "id": 8,
+      "novelty": 3,
+      "usefulness": 3,
+      "feasibility": 4,
+      "verdict": "kill",
+      "reason": "The same 32 busy locations can hide a rare 33rd location every second.",
+      "file": "src/log.c",
+      "grounding": "log_log receives file and line. The existing 32 slots store callbacks. Source tracking and fair admission are unverified additions."
+    },
+    {
+      "id": 5,
+      "novelty": 3,
+      "usefulness": 3,
+      "feasibility": 4,
+      "verdict": "kill",
+      "reason": "duplicate of #8",
+      "file": "src/log.c",
+      "grounding": "log_log receives source location independently of callback dispatch. Repeat tracking, eviction and exit summaries are unverified additions."
+    }
+  ]
+}

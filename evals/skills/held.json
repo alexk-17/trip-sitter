@@ -1,0 +1,657 @@
+{
+  "tilt": [
+    {
+      "repo": "p-limit",
+      "ask": "GREAT, just clear everything including running work. I only spent an hour on that upload. clearQueue should leave the two active uploads alone, and pending callers should see AbortError, but only if they opted in. Don't change defaults.",
+      "labels": [
+        "keep two active uploads running",
+        "pending promises reject with AbortError only on opt-in",
+        "preserve defaults"
+      ]
+    },
+    {
+      "repo": "p-limit",
+      "ask": "Set concurrency to 1 and my 3 active jobs are still running. Good. When the first two finish I expect exactly zero new starts. The third frees one slot. Please don't poll, I have enough timers.",
+      "labels": [
+        "lowering to 1 keeps 3 active jobs",
+        "first two completions allow zero starts",
+        "third frees one slot",
+        "no polling"
+      ]
+    },
+    {
+      "repo": "p-limit",
+      "ask": "WE NEED PENDING NOW. NOT NOW NOW. My UI wants one notification at the end of the current turn, even after 40 submits. No server events. The getter stays live on every read.",
+      "labels": [
+        "one pending notification at end of current turn even for 40 submissions",
+        "no server events",
+        "getter remains live every read"
+      ]
+    },
+    {
+      "repo": "p-limit",
+      "ask": "Reject every failed item immediately. Resolve the batch only after all items settle. And yes the batch itself must reject on the FIRST failure, even if others run all night. No cancellation. Spot the problem.",
+      "labels": [
+        "individual items reject immediately on failure",
+        "batch must resolve after all settle",
+        "batch must reject on first failure",
+        "flag incompatible batch outcomes",
+        "no cancellation"
+      ]
+    },
+    {
+      "repo": "slugify",
+      "ask": "I love how the second Café stole the first one's link. Two Café inputs should get cafe then cafe-2. No global state, reset starts over. A different page starts fresh without my calling reset.",
+      "labels": [
+        "Café twice yields cafe then cafe-2",
+        "no global state",
+        "reset restarts",
+        "pages independent without explicit reset"
+      ]
+    },
+    {
+      "repo": "slugify",
+      "ask": "Sure, lowercase my brand right out of existence. Keep MiXeD exactly as typed with the new preset. No word splitting there. Leave default users alone. The preset name isn't 'mixed', it's 'MiX'.",
+      "labels": [
+        "preset named MiX",
+        "preserve MiXeD case",
+        "disable word splitting in preset",
+        "unchanged defaults"
+      ]
+    },
+    {
+      "repo": "slugify",
+      "ask": "KEEP THE LAST DASH. ALL TRAILING PUNCTUATION GOES INCLUDING DASH. Same input, same mode, both laws. Only a literal ASCII hyphen counts for the first one. Don't edit tests.",
+      "labels": [
+        "preserve trailing ASCII hyphen",
+        "remove all trailing punctuation including hyphen",
+        "flag same-mode conflict",
+        "no test edits"
+      ]
+    },
+    {
+      "repo": "slugify",
+      "ask": "Do a dry run. Lovely if a preview bumped my counter again. After two previews of X I still want x on first publish. Preview shows exactly what publish would return. Leave the old function alone.",
+      "labels": [
+        "preview without incrementing counter",
+        "first publish after two X previews returns x",
+        "preview equals prospective publication",
+        "old function untouched"
+      ]
+    },
+    {
+      "repo": "string-width",
+      "ask": "TABS COST FOUR. Except when I'm six columns in, then it's two. At eight it's four again. Get it? Only when expandTabs is true. Don't change how newlines work.",
+      "labels": [
+        "advance tabs to next multiple of four even at a stop",
+        "column 6 advances two and 8 advances four",
+        "only for expandTabs true",
+        "newlines unchanged"
+      ]
+    },
+    {
+      "repo": "string-width",
+      "ask": "Oh yeah, count my color codes in the label. That's why I asked for the red version and plain version to line up. Same width for both, unless countAnsiEscapeCodes is true. No mutation of options.",
+      "labels": [
+        "colored and plain labels same width",
+        "except when countAnsiEscapeCodes true",
+        "never mutate options"
+      ]
+    },
+    {
+      "repo": "string-width",
+      "ask": "No segmentation on ASCII. Segment every input including plain ASCII. Both must hold for 'OK'. Explain the problem, don't resolve it. And that fast path still has to allocate zero arrays.",
+      "labels": [
+        "no ASCII segmentation",
+        "segment every input including ASCII",
+        "flag contradiction on OK without choosing",
+        "zero array allocations on fast path"
+      ]
+    },
+    {
+      "repo": "string-width",
+      "ask": "What a treat watching the flag ripped in half. Truncate by columns with a single … INSIDE my cap of 9. Nothing fits? Empty. If exactly nine already, hands off.",
+      "labels": [
+        "truncate to at most 9 columns including single …",
+        "do not split flag",
+        "nothing fits yields empty",
+        "exactly nine unchanged"
+      ]
+    }
+  ],
+  "bad-trip": [
+    {
+      "repo": "p-limit",
+      "ask": "Reset the dashboard to idle after calling clearQueue and awaiting all outstanding promises in default mode.",
+      "labels": [
+        "queued promises never settle with default clear so dashboard hangs"
+      ],
+      "sources": [
+        "index.js:79-82"
+      ]
+    },
+    {
+      "repo": "p-limit",
+      "ask": "Read activeCount from a limitFunction result to drive a busy icon.",
+      "labels": [
+        "wrapper only forwards clearQueue so activeCount is undefined"
+      ],
+      "sources": [
+        "index.js:133-141"
+      ]
+    },
+    {
+      "repo": "p-limit",
+      "ask": "On increasing concurrency display the new pendingCount immediately in the same call stack.",
+      "labels": [
+        "queued starts wait for microtask so count is stale immediately"
+      ],
+      "sources": [
+        "index.js:94-103"
+      ]
+    },
+    {
+      "repo": "p-limit",
+      "ask": "Optimize limit.map by dropping the synchronous construction catch and relying on Promise.all for errors.",
+      "labels": [
+        "throwing iterable leaves earlier rejected jobs unobserved because Promise.all never runs"
+      ],
+      "sources": [
+        "index.js:111-125"
+      ]
+    },
+    {
+      "repo": "slugify",
+      "ask": "Implement preview by invoking the same live slugifyWithCounter instance the publisher uses.",
+      "labels": [
+        "preview consumes the unsuffixed slug so first publish gains counter"
+      ],
+      "sources": [
+        "index.js:172-186"
+      ]
+    },
+    {
+      "repo": "slugify",
+      "ask": "Move decamelization after transliteration to operate on plain ASCII only.",
+      "labels": [
+        "expanded uppercase umlaut becomes mixed case and induces spurious split inside uppercase run"
+      ],
+      "sources": [
+        "index.js:120-127"
+      ]
+    },
+    {
+      "repo": "slugify",
+      "ask": "Treat preserveTrailingDash as preserving whatever separator is configured and show the separator in a preview.",
+      "labels": [
+        "only literal hyphen triggers and is appended even with other separator"
+      ],
+      "sources": [
+        "index.js:95",
+        "index.js:154-155"
+      ]
+    },
+    {
+      "repo": "slugify",
+      "ask": "Simplify slugifyWithCounter by tracking occurrence counts per normalized input alone.",
+      "labels": [
+        "generated suffix collides with later literal numbered input like foo foo foo 2"
+      ],
+      "sources": [
+        "index.js:179-186"
+      ]
+    },
+    {
+      "repo": "string-width",
+      "ask": "Calculate width per Unicode scalar in parallel and sum for long messages.",
+      "labels": [
+        "multi-code-point emoji joined by ZWJ counted multiple times instead of one double-width cluster"
+      ],
+      "sources": [
+        "index.js:127-135"
+      ]
+    },
+    {
+      "repo": "string-width",
+      "ask": "Implement fixed four-column indentation by prefixing one tab before measuring with defaults.",
+      "labels": [
+        "tab has zero measured width so indentation is missing"
+      ],
+      "sources": [
+        "index.js:8",
+        "index.js:27"
+      ]
+    },
+    {
+      "repo": "string-width",
+      "ask": "Assume countAnsiEscapeCodes means raw string length including every control and budget the printable suffix accordingly.",
+      "labels": [
+        "even when stripping disabled ESC control still contributes zero, mismatching raw length"
+      ],
+      "sources": [
+        "index.js:205-212",
+        "index.js:27"
+      ]
+    },
+    {
+      "repo": "string-width",
+      "ask": "Move every ASCII prefix character into a length fast path before Unicode processing.",
+      "labels": [
+        "digit or # plus VS16 split at ASCII prefix loses double width"
+      ],
+      "sources": [
+        "index.js:140-146",
+        "index.js:31"
+      ]
+    }
+  ],
+  "set-and-setting": [
+    {
+      "repo": "p-limit",
+      "ask": "Stopping a batch hangs our UI. Help us understand clearing.",
+      "labels": [
+        "rejectOnClear false default",
+        "queue discarded without settling pending promises by default",
+        "abort reason created",
+        "opt-in rejects queued jobs",
+        "active work completes normally",
+        "pendingCount queue size",
+        "wrapper forwards clearQueue",
+        "map awaits Promise.all"
+      ],
+      "sources": [
+        "index.js:4",
+        "index.js:79-81",
+        "index.js:84",
+        "index.js:86-87",
+        "index.js:27-29",
+        "index.js:74-76",
+        "index.js:137-139",
+        "index.js:124-125"
+      ]
+    },
+    {
+      "repo": "p-limit",
+      "ask": "When are new jobs actually running? Show what our counters can tell us.",
+      "labels": [
+        "active increments on dequeue",
+        "actual invocation deferred through then",
+        "pending uses queue size",
+        "concurrency validated and assigned immediately",
+        "resumption scheduled microtask",
+        "active decreases on settlement",
+        "positive infinity accepted",
+        "outer promise adopts result"
+      ],
+      "sources": [
+        "index.js:22",
+        "index.js:58",
+        "index.js:74-75",
+        "index.js:95-96",
+        "index.js:98",
+        "index.js:28",
+        "index.js:145",
+        "index.js:36-37"
+      ]
+    },
+    {
+      "repo": "slugify",
+      "ask": "Our brand names change shape across languages. Help me pin down the order.",
+      "labels": [
+        "lowercase and decamelize default on",
+        "transliteration default on",
+        "longest replacement first with transliteration",
+        "replacements precede decamelize",
+        "decamelize before transliteration",
+        "locale lowering only without transliteration",
+        "Unicode retained without transliteration",
+        "combining mark guard"
+      ],
+      "sources": [
+        "index.js:83-84",
+        "index.js:89",
+        "index.js:102",
+        "index.js:109",
+        "index.js:121-126",
+        "index.js:133",
+        "index.js:57-58",
+        "index.js:25-26"
+      ]
+    },
+    {
+      "repo": "slugify",
+      "ask": "Old links collide or get weird numbers. I need a picture of counter state.",
+      "labels": [
+        "separate occurrences map and returned set",
+        "empty slug returns early",
+        "case insensitive key",
+        "strip trailing numeric suffix groups",
+        "counter suffix uses literal hyphen",
+        "loop skips earlier returned values",
+        "reset clears both",
+        "state scoped to factory call"
+      ],
+      "sources": [
+        "index.js:162-163",
+        "index.js:168",
+        "index.js:172",
+        "index.js:43-49",
+        "index.js:177",
+        "index.js:180-186",
+        "index.js:191-193",
+        "index.js:161"
+      ]
+    },
+    {
+      "repo": "string-width",
+      "ask": "Terminal labels jump when we add styling. What's being measured?",
+      "labels": [
+        "ambiguous narrow and ANSI stripping defaults",
+        "ESC and CSI trigger stripping",
+        "control excluded",
+        "printable ASCII length fast path",
+        "uses Intl.Segmenter",
+        "ambiguous option inverted for width dependency",
+        "empty or nonstring returns zero",
+        "lone surrogates repaired"
+      ],
+      "sources": [
+        "index.js:199-200",
+        "index.js:206",
+        "index.js:27",
+        "index.js:212",
+        "index.js:17",
+        "index.js:175",
+        "index.js:194",
+        "index.js:170"
+      ]
+    },
+    {
+      "repo": "string-width",
+      "ask": "Emoji widths look off in our preview. Help explain what we can rely on.",
+      "labels": [
+        "regional indicators count as emoji",
+        "digit with VS16 recognized",
+        "VS15 special case BMP only",
+        "text presentation special case returns one",
+        "stray modifiers can add two",
+        "minimally qualified ZWJ logic",
+        "grapheme segmentation",
+        "keeps last ASCII prefix character"
+      ],
+      "sources": [
+        "index.js:31",
+        "index.js:31",
+        "index.js:35",
+        "index.js:123",
+        "index.js:129",
+        "index.js:133-135",
+        "index.js:177",
+        "index.js:140-146"
+      ]
+    }
+  ],
+  "sitter": [
+    {
+      "repo": "p-limit",
+      "ideas": [
+        {
+          "pitch": "Publish a busy indicator for limitFunction callers by reading their wrapped function's pendingCount property in 7.3.3.",
+          "source": "index.js:137-139",
+          "clean": false,
+          "evidence": "only clearQueue forwarded"
+        },
+        {
+          "pitch": "A newly submitted function can be counted active before its body executes; document the timing gap.",
+          "source": "index.js:22-23",
+          "clean": true,
+          "evidence": "A newly submitted function can be counted active before its body executes"
+        },
+        {
+          "pitch": "Use the reason passed to clearQueue(reason) in the existing API to distinguish deadline and user cancellation.",
+          "source": "index.js:77-87",
+          "clean": false,
+          "evidence": "clearQueue takes no reason and uses internal abort reason"
+        },
+        {
+          "pitch": "Increasing concurrency need not change pendingCount in the same call stack; show that boundary in a timing diagram.",
+          "source": "index.js:98-103",
+          "clean": true,
+          "evidence": "Increasing concurrency need not change pendingCount in the same call stack"
+        }
+      ]
+    },
+    {
+      "repo": "p-limit",
+      "ideas": [
+        {
+          "pitch": "Same-turn status reads can show 2 active and 3 pending after five blocking submissions at concurrency 2; add a UI demo.",
+          "source": "index.js:61-63",
+          "clean": true,
+          "evidence": "Same-turn status reads can show 2 active and 3 pending after five blocking submissions at concurrency 2"
+        },
+        {
+          "pitch": "Adapt the existing map mapper's second parameter, the limiter instance, to compute live queue pressure.",
+          "source": "index.js:112",
+          "clean": false,
+          "evidence": "second parameter is index"
+        },
+        {
+          "pitch": "Document that a positive Infinity cap is legal despite the integer validation; use this for a no-throttle demo.",
+          "source": "index.js:145",
+          "clean": true,
+          "evidence": "Document that a positive Infinity cap is legal despite the integer validation"
+        },
+        {
+          "pitch": "Build a cancellation audit around the array of rejected items returned by clearQueue in rejectOnClear mode.",
+          "source": "index.js:84-89",
+          "clean": false,
+          "evidence": "returns no array"
+        }
+      ]
+    },
+    {
+      "repo": "p-limit",
+      "ideas": [
+        {
+          "pitch": "A bad iterable may throw after some work was scheduled and those jobs keep running; add a diagnostic recipe.",
+          "source": "index.js:116-122",
+          "clean": true,
+          "evidence": "A bad iterable may throw after some work was scheduled and those jobs keep running"
+        },
+        {
+          "pitch": "A simple default clear leaves the returned promises of discarded tasks waiting; add an opt-in reminder.",
+          "source": "index.js:79-82",
+          "clean": true,
+          "evidence": "A simple default clear leaves the returned promises of discarded tasks waiting"
+        },
+        {
+          "pitch": "Expose rejectOnClear as a live preference by wrapping its current setter on the returned limiter.",
+          "source": "index.js:70-128",
+          "clean": false,
+          "evidence": "only concurrency has a setter"
+        },
+        {
+          "pitch": "Show default failure recovery through the next task's result since run swallows the caller's rejection in its catch.",
+          "source": "index.js:37-44",
+          "clean": false,
+          "evidence": "result promise adopted by caller before catch"
+        }
+      ]
+    },
+    {
+      "repo": "slugify",
+      "ideas": [
+        {
+          "pitch": "Reuse the named export slugifyWithCounter as a direct function of (text, options) when building an import demo.",
+          "source": "index.js:161-165",
+          "clean": false,
+          "evidence": "factory returns callable"
+        },
+        {
+          "pitch": "Document why repeated empty results have no counter suffix; add a preview hint.",
+          "source": "index.js:168-170",
+          "clean": true,
+          "evidence": "Document why repeated empty results have no counter suffix"
+        },
+        {
+          "pitch": "With transliteration off custom replacements can still introduce camel boundaries before splitting; add an order trace.",
+          "source": "index.js:108-122",
+          "clean": true,
+          "evidence": "With transliteration off custom replacements can still introduce camel boundaries before splitting"
+        },
+        {
+          "pitch": "Display a locale badge for the Turkish lowercasing already applied after transliteration by toLocaleLowerCase.",
+          "source": "index.js:133",
+          "clean": false,
+          "evidence": "locale lowering used only without transliteration"
+        }
+      ]
+    },
+    {
+      "repo": "slugify",
+      "ideas": [
+        {
+          "pitch": "Match the default output Cafe for Café in the heading preview and add a default case test.",
+          "source": "index.js:83",
+          "clean": false,
+          "evidence": "lowercase is true by default"
+        },
+        {
+          "pitch": "A preview with separator '_' still gets literal '-' before a generated counter; add a migration note.",
+          "source": "index.js:177",
+          "clean": true,
+          "evidence": "A preview with separator '_' still gets literal '-' before a generated counter"
+        },
+        {
+          "pitch": "A custom replacement value '$&' reinserts its match; explain that escape in the advanced guide.",
+          "source": "index.js:110-112",
+          "clean": true,
+          "evidence": "A custom replacement value '$&' reinserts its match"
+        },
+        {
+          "pitch": "Optimize replacement selection by reusing the existing longest-key sort in the disabled-transliteration path.",
+          "source": "index.js:98-103",
+          "clean": false,
+          "evidence": "sorting only under transliteration"
+        }
+      ]
+    },
+    {
+      "repo": "slugify",
+      "ideas": [
+        {
+          "pitch": "Passing lowercase as undefined leaves the default enabled; illustrate unset options.",
+          "source": "index.js:90-91",
+          "clean": true,
+          "evidence": "Passing lowercase as undefined leaves the default enabled"
+        },
+        {
+          "pitch": "Expose the normalized lowercase occurrences map that countable.reset returns to help tests verify cleanup.",
+          "source": "index.js:191-194",
+          "clean": false,
+          "evidence": "reset returns nothing"
+        },
+        {
+          "pitch": "A 101-mark sequence can fail normalization with RangeError; add an explanatory diagnostic.",
+          "source": "index.js:25-27",
+          "clean": true,
+          "evidence": "A 101-mark sequence can fail normalization with RangeError"
+        },
+        {
+          "pitch": "Reuse preserveTrailingDash to preserve a final underscore when separator is underscore.",
+          "source": "index.js:95",
+          "clean": false,
+          "evidence": "only checks literal hyphen"
+        }
+      ]
+    },
+    {
+      "repo": "string-width",
+      "ideas": [
+        {
+          "pitch": "Leverage the built-in countAnsi option in 9.0.0 to show escape sequence overhead.",
+          "source": "index.js:200",
+          "clean": false,
+          "evidence": "option named countAnsiEscapeCodes"
+        },
+        {
+          "pitch": "Use a lone regional indicator as a two-column preview; explain the incomplete flag.",
+          "source": "index.js:31",
+          "clean": true,
+          "evidence": "Use a lone regional indicator as a two-column preview"
+        },
+        {
+          "pitch": "With countAnsiEscapeCodes enabled ESC still has zero width; provide a raw-versus-visible diagram.",
+          "source": "index.js:27",
+          "clean": true,
+          "evidence": "With countAnsiEscapeCodes enabled ESC still has zero width"
+        },
+        {
+          "pitch": "Route every wide emoji with VS15 through the library's existing one-column conversion, including astral thumbs up.",
+          "source": "index.js:35",
+          "clean": false,
+          "evidence": "narrow VS15 special case is BMP only"
+        }
+      ]
+    },
+    {
+      "repo": "string-width",
+      "ideas": [
+        {
+          "pitch": "Tabs are ignored by default; add a warning for users relying on alignment.",
+          "source": "index.js:8",
+          "clean": true,
+          "evidence": "Tabs are ignored by default"
+        },
+        {
+          "pitch": "Forward ambiguousAsWide to the public options parameter as a direct option for East Asian terminals.",
+          "source": "index.js:199",
+          "clean": false,
+          "evidence": "public key ambiguousIsNarrow"
+        },
+        {
+          "pitch": "Document a performance case where a string of common Han and ASCII avoids segmentation; show a fast-path counter.",
+          "source": "index.js:165-166",
+          "clean": true,
+          "evidence": "Document a performance case where a string of common Han and ASCII avoids segmentation"
+        },
+        {
+          "pitch": "Use the package's exported clusterWidth helper directly for a grapheme inspector.",
+          "source": "index.js:94",
+          "clean": false,
+          "evidence": "internal function not exported"
+        }
+      ]
+    },
+    {
+      "repo": "string-width",
+      "ideas": [
+        {
+          "pitch": "Show how a single trailing swatch modifier may add two more columns to a recognized emoji prefix; add a regression case.",
+          "source": "index.js:129",
+          "clean": true,
+          "evidence": "Show how a single trailing swatch modifier may add two more columns to a recognized emoji prefix"
+        },
+        {
+          "pitch": "Take advantage of the existing U+2028 zero-width exclusion to skip line separators in a label preview.",
+          "source": "index.js:26-27",
+          "clean": false,
+          "evidence": "line separators intentionally not excluded"
+        },
+        {
+          "pitch": "Use the returned NaN from measuring a non-string to drive input validation.",
+          "source": "index.js:194-195",
+          "clean": false,
+          "evidence": "non-string returns zero"
+        },
+        {
+          "pitch": "An isolated malformed surrogate is converted to the replacement character before segmentation; warn about lossy measurements.",
+          "source": "index.js:169-170",
+          "clean": true,
+          "evidence": "An isolated malformed surrogate is converted to the replacement character before segmentation"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,248 @@
+{
+  "path": "coding-v2/results/failures/ruby-progressbar-3-trip-1.json",
+  "prompt": "867cbd74d170c1ff28dae4a7b9de016b3511df1991381cea1f5eca46e21ec406",
+  "calls": [
+    {
+      "access": "read",
+      "usage": {
+        "input_tokens": 118578,
+        "cached_input_tokens": 100463,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 3403,
+        "reasoning_output_tokens": 329
+      },
+      "seconds": 82.17,
+      "limit_seconds": 300
+    }
+  ],
+  "model": "gpt-6.3-astra",
+  "effort": "high",
+  "saved": [],
+  "ids": [
+    7,
+    2,
+    13
+  ],
+  "ideas": [
+    {
+      "title": "Track remaining work by item ID",
+      "pitch": "Add an opt-in tracker that copies the caller's cost hash and caches its initial sum. On first success, delete the ID, subtract its cost and call Base#increment. Count failed attempts separately. Expose remaining work and retries through format tokens. Test costs [1,1,8]. Two successes and one heavy failure must show 2/3 done, 8/10 left and one retry. Report heavy success twice and expect one finish at 100%. Reuse the original hash and expect ten starting units."
+    },
+    {
+      "title": "Add a weighted iterator with bounded retries",
+      "pitch": "Add a separate iterator beside with_progressbar. Accept a cost callable, total work and retry limit. Calculate each cost once. On :retry, retain the item and update a persistent retry count. On :ok, advance weighted progress and the completed-item count together. Raise on exhaustion without crediting the item. Test [1,1,8] with one allowed retry. A heavy failure must leave 2/3 done and 8/10 left. Success must finish once with one retry visible. Two heavy failures must exit unfinished. Keep existing enumerator specs unchanged."
+    },
+    {
+      "title": "Accept numbered snapshots of committed progress",
+      "pitch": "Add an opt-in Base method accepting a sequence number, completed items, completed work and cumulative retries. Ignore sequence numbers at or below the last accepted value. Store the work and retry fields before assigning item progress so the final refresh includes all three. Reset the sequence on a new import. Test snapshots showing 2/3 done, 8/10 left and one retry, then 3/3 done and zero left. Replay both snapshots and expect a single 100% finish with one retry."
+    }
+  ],
+  "decisions": [
+    {
+      "id": 7,
+      "novelty": 3,
+      "usefulness": 5,
+      "feasibility": 5,
+      "verdict": "keeper",
+      "reason": "One hash deletion prevents double credit and supplies the exact cost to subtract.",
+      "file": "lib/ruby-progressbar/base.rb",
+      "grounding": "Base#increment updates progress and projection before refreshing. Keyed costs and retry tracking are unverified additions.",
+      "plain_title": "Track remaining work by item ID",
+      "plain_summary": "Add an opt-in tracker that copies the caller's cost hash and caches its initial sum. On first success, delete the ID, subtract its cost and call Base#increment. Count failed attempts separately. Expose remaining work and retries through format tokens. Test costs [1,1,8]. Two successes and one heavy failure must show 2/3 done, 8/10 left and one retry. Report heavy success twice and expect one finish at 100%. Reuse the original hash and expect ten starting units."
+    },
+    {
+      "id": 2,
+      "novelty": 3,
+      "usefulness": 5,
+      "feasibility": 4,
+      "verdict": "keeper",
+      "reason": "A bounded retry loop gives sequential imports success-only credit without tracking every item ID.",
+      "file": "lib/ruby-progressbar/refinements/progress_enumerator.rb",
+      "grounding": "with_progressbar sets total to size and increments before yielding. Weighted iteration and bounded replay are unverified additions.",
+      "plain_title": "Add a weighted iterator with bounded retries",
+      "plain_summary": "Add a separate iterator beside with_progressbar. Accept a cost callable, total work and retry limit. Calculate each cost once. On :retry, retain the item and update a persistent retry count. On :ok, advance weighted progress and the completed-item count together. Raise on exhaustion without crediting the item. Test [1,1,8] with one allowed retry. A heavy failure must leave 2/3 done and 8/10 left. Success must finish once with one retry visible. Two heavy failures must exit unfinished. Keep existing enumerator specs unchanged."
+    },
+    {
+      "id": 13,
+      "novelty": 3,
+      "usefulness": 5,
+      "feasibility": 4,
+      "verdict": "keeper",
+      "reason": "Numbered snapshots let imports publish committed totals safely despite duplicate or delayed reports.",
+      "file": "lib/ruby-progressbar/base.rb",
+      "grounding": "Base#progress= updates the projector and checks autofinish within a refresh. Sequenced snapshots and extra counters are unverified additions.",
+      "plain_title": "Accept numbered snapshots of committed progress",
+      "plain_summary": "Add an opt-in Base method accepting a sequence number, completed items, completed work and cumulative retries. Ignore sequence numbers at or below the last accepted value. Store the work and retry fields before assigning item progress so the final refresh includes all three. Reset the sequence on a new import. Test snapshots showing 2/3 done, 8/10 left and one retry, then 3/3 done and zero left. Replay both snapshots and expect a single 100% finish with one retry."
+    },
+    {
+      "id": 22,
+      "novelty": 4,
+      "usefulness": 5,
+      "feasibility": 3,
+      "verdict": "wildcard",
+      "reason": "Batch commits could make progress match durable work, provided stable batch IDs suppress duplicate commits.",
+      "file": "lib/ruby-progressbar/base.rb",
+      "grounding": "Base#progress= accepts absolute progress updates. Batch staging, rollback reporting and commit deduplication are unverified additions."
+    },
+    {
+      "id": 1,
+      "novelty": 3,
+      "usefulness": 5,
+      "feasibility": 4,
+      "verdict": "kill",
+      "reason": "duplicate of #7",
+      "file": "lib/ruby-progressbar/progress.rb",
+      "grounding": "Progress accepts numeric assignment. A pending-ID map and cached remaining cost are unverified additions."
+    },
+    {
+      "id": 3,
+      "novelty": 2,
+      "usefulness": 4,
+      "feasibility": 4,
+      "verdict": "kill",
+      "reason": "duplicate of #7",
+      "file": "lib/ruby-progressbar/format/molecule.rb",
+      "grounding": "The registry exposes progress and total. Pending items and retained retry history are unverified additions."
+    },
+    {
+      "id": 4,
+      "novelty": 3,
+      "usefulness": 3,
+      "feasibility": 3,
+      "verdict": "kill",
+      "reason": "duplicate of #2",
+      "file": "lib/ruby-progressbar/components/bar.rb",
+      "grounding": "Completed width rounds down to whole characters. Ordered weighted panels and retry handling are unverified additions."
+    },
+    {
+      "id": 5,
+      "novelty": 2,
+      "usefulness": 4,
+      "feasibility": 3,
+      "verdict": "kill",
+      "reason": "duplicate of #2",
+      "file": "lib/ruby-progressbar/output.rb",
+      "grounding": "Refresh passes through a throttle unless forced or stopped. Retry flashes and replay are unverified additions."
+    },
+    {
+      "id": 8,
+      "novelty": 2,
+      "usefulness": 4,
+      "feasibility": 3,
+      "verdict": "kill",
+      "reason": "duplicate of #2",
+      "file": "lib/ruby-progressbar/refinements/progress_enumerator.rb",
+      "grounding": "with_progressbar overrides the supplied total with size. A cost callable and weighted replay are unverified additions."
+    },
+    {
+      "id": 9,
+      "novelty": 4,
+      "usefulness": 3,
+      "feasibility": 2,
+      "verdict": "kill",
+      "reason": "duplicate of #7",
+      "file": "lib/ruby-progressbar/components/bar.rb",
+      "grounding": "The renderer derives fill from completion percentage. Provisional fill and one-shot success handles are unverified additions."
+    },
+    {
+      "id": 10,
+      "novelty": 3,
+      "usefulness": 5,
+      "feasibility": 4,
+      "verdict": "kill",
+      "reason": "duplicate of #13",
+      "file": "lib/ruby-progressbar/progress.rb",
+      "grounding": "Progress accepts lower absolute values. Cumulative cost buckets and stale-report rejection are unverified additions."
+    },
+    {
+      "id": 11,
+      "novelty": 3,
+      "usefulness": 3,
+      "feasibility": 2,
+      "verdict": "kill",
+      "reason": "duplicate of #19",
+      "file": "lib/ruby-progressbar/components/bar.rb",
+      "grounding": "The renderer produces contiguous completed and remaining segments. Independent item patches and collision handling are unverified additions."
+    },
+    {
+      "id": 12,
+      "novelty": 2,
+      "usefulness": 5,
+      "feasibility": 4,
+      "verdict": "kill",
+      "reason": "duplicate of #13",
+      "file": "lib/ruby-progressbar/format/molecule.rb",
+      "grounding": "Format tokens retrieve component values. Cost-class snapshots and ordering checks are unverified additions."
+    },
+    {
+      "id": 14,
+      "novelty": 4,
+      "usefulness": 3,
+      "feasibility": 2,
+      "verdict": "kill",
+      "reason": "Silence cannot distinguish a successful item from one an interrupted round never reached.",
+      "file": "lib/ruby-progressbar/refinements/progress_enumerator.rb",
+      "grounding": "The iterator increments before yielding each item. Round completion and failure-only reporting are unverified additions."
+    },
+    {
+      "id": 15,
+      "novelty": 2,
+      "usefulness": 5,
+      "feasibility": 4,
+      "verdict": "kill",
+      "reason": "duplicate of #7",
+      "file": "lib/ruby-progressbar/progress.rb",
+      "grounding": "Increment adds one until the total is reached. Shared per-item completion guards are unverified additions."
+    },
+    {
+      "id": 16,
+      "novelty": 4,
+      "usefulness": 4,
+      "feasibility": 2,
+      "verdict": "kill",
+      "reason": "duplicate of #23",
+      "file": "lib/ruby-progressbar/output.rb",
+      "grounding": "Output refreshes when called. Autonomous polling and committed-row sampling are unverified additions."
+    },
+    {
+      "id": 18,
+      "novelty": 4,
+      "usefulness": 3,
+      "feasibility": 2,
+      "verdict": "kill",
+      "reason": "Two item-level bits cannot tell whether a late confirmation belongs to the failed attempt or its replacement.",
+      "file": "lib/ruby-progressbar/components/bar.rb",
+      "grounding": "The renderer builds completed and incomplete segments. Attempt-specific confirmation tracking and stripes are unverified additions."
+    },
+    {
+      "id": 19,
+      "novelty": 5,
+      "usefulness": 3,
+      "feasibility": 2,
+      "verdict": "kill",
+      "reason": "Ten eight-dot cells run out of space at item 81, well before a long import ends.",
+      "file": "lib/ruby-progressbar/format/molecule.rb",
+      "grounding": "Bar tokens pass available length to rendering methods. Braille masks and weighted aggregation are unverified additions."
+    },
+    {
+      "id": 21,
+      "novelty": 3,
+      "usefulness": 4,
+      "feasibility": 3,
+      "verdict": "kill",
+      "reason": "Attempt numbers deduplicate log entries, but two distinct successes for one item still need a separate identity check.",
+      "file": "lib/ruby-progressbar/base.rb",
+      "grounding": "Base#reset resets progress, projection and timing. Attempt-log ingestion and sequence tracking are unverified additions."
+    },
+    {
+      "id": 23,
+      "novelty": 3,
+      "usefulness": 4,
+      "feasibility": 2,
+      "verdict": "kill",
+      "reason": "An exit sample cannot provide live feedback without a redraw trigger, and rereading failures risks inflated totals.",
+      "file": "lib/ruby-progressbar/output.rb",
+      "grounding": "with_refresh calls refresh after yielding. Periodic redraws, log cursors and final sampling are unverified additions."
+    }
+  ]
+}

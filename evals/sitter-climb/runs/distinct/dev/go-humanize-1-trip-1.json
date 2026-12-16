@@ -1,0 +1,278 @@
+{
+  "path": "coding-v2/results/failures/go-humanize-1-trip-1.json",
+  "prompt": "a29985a0406a0f09803e8c18ecad92d61293d19e85a69b5b3473b2347a022bc8",
+  "calls": [
+    {
+      "access": "read",
+      "usage": {
+        "input_tokens": 79314,
+        "cached_input_tokens": 61852,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 3712,
+        "reasoning_output_tokens": 552
+      },
+      "seconds": 84.81,
+      "limit_seconds": 300
+    }
+  ],
+  "model": "gpt-6.3-astra",
+  "effort": "high",
+  "saved": [],
+  "ids": [
+    1,
+    2,
+    15
+  ],
+  "ideas": [
+    {
+      "title": "Add adaptive precision for fixed-unit byte series",
+      "pitch": "Add an opt-in series formatter alongside humanateBytes using the existing SI and IEC constants. Use integer quotient and remainder arithmetic for half-up rounding. Increase decimals until distinct counts have distinct labels. Retain precision until the caller resets the comparison window. Test [999499,999500,1000000] changing from [999 kB,1.0 MB,1.0 MB] to [999.499,999.500,1000.000] kB and [31350000,31450000] from [31 MB,31 MB] to [31.4,31.5] MB. In MiB, expect [1048576,1048577] to yield [1.000000,1.000001]. Refresh with [0,1048576,1048576] and expect [0.000000,1.000000,1.000000]. Reset to obtain [0,1,1]. Keep existing single-value tests unchanged."
+    },
+    {
+      "title": "Add exact byte offsets from a reusable baseline",
+      "pitch": "Add a separate series helper beside Bytes that accepts a uint64 baseline and returns signed byte offsets. Compare operands before subtracting the smaller from the larger. Keep the baseline until explicitly replaced. Test [999499,999500,1000000] changing from [999 kB,1.0 MB,1.0 MB] to [0,+1,+501] B against 999499 B. Refresh with [999500,999500,0] and expect [+1,+1,-999499] B. The two 31 MB readings become [0,+100000] B against 31350000 B. Against 1 KiB, expect [1023,1024,1025] to yield [-1,0,+1] B. Against maximum uint64, zero must yield -18446744073709551615 B."
+    },
+    {
+      "title": "Split byte counts into whole units and remaining bytes",
+      "pitch": "Add an opt-in helper beside Bytes that returns quotient and remainder for a selected SI or IEC unit. Display separately headed columns with aligned byte remainders. Test [999499,999500,1000000] changing from [999 kB,1.0 MB,1.0 MB] to [999|499,999|500,1000|000] under kB and B headers. The two 31 MB readings become [31|350000,31|450000] under MB and B headers. Refresh [1024,1025] to [0,1025,1025] and expect [0|0000,1|0001,1|0001] under KiB and B headers. Verify every pair reconstructs its original count."
+    }
+  ],
+  "decisions": [
+    {
+      "id": 1,
+      "novelty": 3,
+      "usefulness": 5,
+      "feasibility": 4,
+      "verdict": "keeper",
+      "reason": "Shared precision resolves both example collisions while keeping familiar units.",
+      "file": "bytes.go",
+      "grounding": "humanateBytes uses float64 and promotes rounded values. Exact series rounding and retained precision are unverified.",
+      "plain_title": "Add adaptive precision for fixed-unit byte series",
+      "plain_summary": "Add an opt-in series formatter alongside humanateBytes using the existing SI and IEC constants. Use integer quotient and remainder arithmetic for half-up rounding. Increase decimals until distinct counts have distinct labels. Retain precision until the caller resets the comparison window. Test [999499,999500,1000000] changing from [999 kB,1.0 MB,1.0 MB] to [999.499,999.500,1000.000] kB and [31350000,31450000] from [31 MB,31 MB] to [31.4,31.5] MB. In MiB, expect [1048576,1048577] to yield [1.000000,1.000001]. Refresh with [0,1048576,1048576] and expect [0.000000,1.000000,1.000000]. Reset to obtain [0,1,1]. Keep existing single-value tests unchanged."
+    },
+    {
+      "id": 2,
+      "novelty": 4,
+      "usefulness": 5,
+      "feasibility": 5,
+      "verdict": "keeper",
+      "reason": "A frozen baseline exposes exact changes without decimal expansion or unit switching.",
+      "file": "bytes.go",
+      "grounding": "Bytes and IBytes accept uint64 counts. KiByte equals 1024. Persistent baselines and signed offset formatting are unverified.",
+      "plain_title": "Add exact byte offsets from a reusable baseline",
+      "plain_summary": "Add a separate series helper beside Bytes that accepts a uint64 baseline and returns signed byte offsets. Compare operands before subtracting the smaller from the larger. Keep the baseline until explicitly replaced. Test [999499,999500,1000000] changing from [999 kB,1.0 MB,1.0 MB] to [0,+1,+501] B against 999499 B. Refresh with [999500,999500,0] and expect [+1,+1,-999499] B. The two 31 MB readings become [0,+100000] B against 31350000 B. Against 1 KiB, expect [1023,1024,1025] to yield [-1,0,+1] B. Against maximum uint64, zero must yield -18446744073709551615 B."
+    },
+    {
+      "id": 15,
+      "novelty": 3,
+      "usefulness": 4,
+      "feasibility": 5,
+      "verdict": "keeper",
+      "reason": "Integer division preserves every byte while keeping absolute totals directly comparable.",
+      "file": "bytes.go",
+      "grounding": "KByte, MByte and KiByte provide exact integer divisors. Paired display columns are unverified.",
+      "plain_title": "Split byte counts into whole units and remaining bytes",
+      "plain_summary": "Add an opt-in helper beside Bytes that returns quotient and remainder for a selected SI or IEC unit. Display separately headed columns with aligned byte remainders. Test [999499,999500,1000000] changing from [999 kB,1.0 MB,1.0 MB] to [999|499,999|500,1000|000] under kB and B headers. The two 31 MB readings become [31|350000,31|450000] under MB and B headers. Refresh [1024,1025] to [0,1025,1025] and expect [0|0000,1|0001,1|0001] under KiB and B headers. Verify every pair reconstructs its original count."
+    },
+    {
+      "id": 22,
+      "novelty": 5,
+      "usefulness": 3,
+      "feasibility": 5,
+      "verdict": "wildcard",
+      "reason": "A reusable common divisor compresses regular series exactly, though one irregular count can force byte-scale labels.",
+      "file": "bytes_test.go",
+      "grounding": "Tests expect both example counts to display as 31 MB. Their greatest common divisor is 50000 B. Scale retention, reset and zero handling are unverified."
+    },
+    {
+      "id": 3,
+      "novelty": 2,
+      "usefulness": 3,
+      "feasibility": 5,
+      "verdict": "kill",
+      "reason": "duplicate of #1",
+      "file": "bytes.go",
+      "grounding": "The existing formatters select units per count. Reusable precision fitting and refresh collision handling are unverified."
+    },
+    {
+      "id": 4,
+      "novelty": 3,
+      "usefulness": 4,
+      "feasibility": 5,
+      "verdict": "kill",
+      "reason": "duplicate of #2",
+      "file": "bytes_test.go",
+      "grounding": "Tests expect 31 MB for both counts, which differ by 100000 B. Baseline annotations are unverified."
+    },
+    {
+      "id": 5,
+      "novelty": 3,
+      "usefulness": 4,
+      "feasibility": 4,
+      "verdict": "kill",
+      "reason": "duplicate of #1",
+      "file": "bytes.go",
+      "grounding": "Decimal unit constants support the proposed values. Shared decimal trimming and refresh stability are unverified."
+    },
+    {
+      "id": 6,
+      "novelty": 3,
+      "usefulness": 4,
+      "feasibility": 5,
+      "verdict": "kill",
+      "reason": "duplicate of #2",
+      "file": "bytes.go",
+      "grounding": "MiByte equals 1048576. A reusable first-count header and offset API are unverified."
+    },
+    {
+      "id": 7,
+      "novelty": 3,
+      "usefulness": 5,
+      "feasibility": 4,
+      "verdict": "kill",
+      "reason": "duplicate of #1",
+      "file": "bytes.go",
+      "grounding": "humanateBytes converts counts to float64. Exact collision detection and bounded precision widening are unverified."
+    },
+    {
+      "id": 8,
+      "novelty": 4,
+      "usefulness": 3,
+      "feasibility": 4,
+      "verdict": "kill",
+      "reason": "duplicate of #2",
+      "file": "bytes_test.go",
+      "grounding": "Tests expect 1.0 MiB and confirm the 31 MB collision. Adjacent offsets and overlapping refresh handling are unverified."
+    },
+    {
+      "id": 9,
+      "novelty": 3,
+      "usefulness": 4,
+      "feasibility": 5,
+      "verdict": "kill",
+      "reason": "duplicate of #15",
+      "file": "bytes.go",
+      "grounding": "KByte and KiByte support the stated integer splits. Combined remainder labels are unverified."
+    },
+    {
+      "id": 10,
+      "novelty": 4,
+      "usefulness": 3,
+      "feasibility": 4,
+      "verdict": "kill",
+      "reason": "duplicate of #11",
+      "file": "bytes.go",
+      "grounding": "IBytes rounds 1024 and 1025 to 1.0 KiB under its formatting rules. Ranking within labels is unverified."
+    },
+    {
+      "id": 11,
+      "novelty": 3,
+      "usefulness": 3,
+      "feasibility": 5,
+      "verdict": "kill",
+      "reason": "Ranks conceal gap sizes and can change when an unchanged reading gains a neighbor.",
+      "file": "bytes_test.go",
+      "grounding": "Tests confirm the SI promotion boundary. Fixed-unit ranking and reader interpretation are unverified."
+    },
+    {
+      "id": 12,
+      "novelty": 3,
+      "usefulness": 3,
+      "feasibility": 5,
+      "verdict": "kill",
+      "reason": "duplicate of #14",
+      "file": "bytes.go",
+      "grounding": "MByte and KiByte support the stated scales. Threshold arrows and their interpretation are unverified."
+    },
+    {
+      "id": 13,
+      "novelty": 3,
+      "usefulness": 4,
+      "feasibility": 5,
+      "verdict": "kill",
+      "reason": "duplicate of #15",
+      "file": "bytes.go",
+      "grounding": "KByte and KiByte imply maximum remainders of 999 and 1023. Padded remainder formatting is unverified."
+    },
+    {
+      "id": 14,
+      "novelty": 2,
+      "usefulness": 3,
+      "feasibility": 5,
+      "verdict": "kill",
+      "reason": "A threshold exposes crossings but leaves same-side differences hidden.",
+      "file": "bytes_test.go",
+      "grounding": "The two tested 31 MB counts straddle 31400000 B. Caller-defined thresholds and comparison labels are unverified."
+    },
+    {
+      "id": 16,
+      "novelty": 3,
+      "usefulness": 3,
+      "feasibility": 4,
+      "verdict": "kill",
+      "reason": "duplicate of #11",
+      "file": "bytes.go",
+      "grounding": "The float64 conversion loses the distinction between 2^53 and 2^53+1. Exact integer rank annotations are unverified."
+    },
+    {
+      "id": 17,
+      "novelty": 3,
+      "usefulness": 3,
+      "feasibility": 3,
+      "verdict": "kill",
+      "reason": "duplicate of #15",
+      "file": "bytes.go",
+      "grounding": "The formatter rounds scaled values. A rounded 1.1 KiB represents 1126.4 B, so exact signed remainder formatting needs fractional bytes. Implementation is unverified."
+    },
+    {
+      "id": 18,
+      "novelty": 4,
+      "usefulness": 3,
+      "feasibility": 4,
+      "verdict": "kill",
+      "reason": "A one-byte carry can highlight every digit, exaggerating the apparent change.",
+      "file": "bytes_test.go",
+      "grounding": "The two 31 MB test inputs differ in one decimal column. Cross-refresh highlighting and its readability are unverified."
+    },
+    {
+      "id": 20,
+      "novelty": 5,
+      "usefulness": 3,
+      "feasibility": 5,
+      "verdict": "kill",
+      "reason": "duplicate of #22",
+      "file": "bytes_test.go",
+      "grounding": "The tested 31 MB counts equal 627 and 629 multiples of 50000 B. All-zero handling and scale selection are unverified."
+    },
+    {
+      "id": 21,
+      "novelty": 3,
+      "usefulness": 2,
+      "feasibility": 5,
+      "verdict": "kill",
+      "reason": "duplicate of #14",
+      "file": "bytes.go",
+      "grounding": "MByte equals 1000000. Both example counts exceed 31 MB, so the proposed comparison gives identical signs. The feature is unverified."
+    },
+    {
+      "id": 23,
+      "novelty": 4,
+      "usefulness": 2,
+      "feasibility": 2,
+      "verdict": "kill",
+      "reason": "Counts alone cannot identify which duplicate disappeared, and empty slots leave rounding collisions intact.",
+      "file": "bytes.go",
+      "grounding": "The formatting APIs accept individual counts without row identifiers. Reliable row matching across refreshes is unverified."
+    },
+    {
+      "id": 24,
+      "novelty": 2,
+      "usefulness": 2,
+      "feasibility": 5,
+      "verdict": "kill",
+      "reason": "duplicate of #14",
+      "file": "bytes_test.go",
+      "grounding": "Tests confirm identical 31 MB labels for unequal counts. Adjacent comparison markers and reader interpretation are unverified."
+    }
+  ]
+}

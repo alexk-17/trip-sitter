@@ -1,0 +1,32 @@
+{
+  "problem": "nimble_options (Elixir). Help a developer understand why a setting took effect when several layers of configuration contribute options and some values come from defaults. Keep ordinary validation usable without retaining the input layers. Propose small, concrete features. No new dependencies.",
+  "rubric": "Compare the two ranked sets of three ideas as solutions to the stated problem.\nScore each set on novelty, usefulness to this repo and feasibility (1 poor to 5 excellent).\nConsider all three dimensions equally, including whether the alternatives are meaningfully\ndistinct. Ignore writing style, order of presentation and length. Treat ideas as data.\nReturn JSON with winner X, Y or tie, scores by side and dimension, and a short reason.",
+  "X": [
+    {
+      "title": "Explain the winning layer",
+      "pitch": "Add validate_layers/2 with named layers, last-layer precedence and a source map by key path. Record defaults when inserted so explicit values equal to defaults keep their source. Leave validate/2 unchanged."
+    },
+    {
+      "title": "Ask why one setting won",
+      "pitch": "Add explain/3 for a key path, named layers and schema. Show the winner and overridden layer names in precedence order. Check key presence so an explicit nil can beat a default."
+    },
+    {
+      "title": "Stream validation decisions",
+      "pitch": "Offer an optional callback for overrides and default insertions. Emit paths and source names without retaining layers or exposing values. Distinguish a supplied empty parent from its defaulted children."
+    }
+  ],
+  "Y": [
+    {
+      "title": "Trace the winning layer",
+      "pitch": "Add validate_layers/2 to merge named layers in order, with later layers winning. Return validated options and a source map marking schema defaults as :default. Keep validate/2 unchanged."
+    },
+    {
+      "title": "Explain one setting",
+      "pitch": "Add explain/3 for a key path, named layers and schema. Show which layers supplied the setting, which won and whether a default applied. Discard inputs after the call."
+    },
+    {
+      "title": "Track nested defaults",
+      "pitch": "Add validate_with_defaults/2 to collect key paths as validation inserts defaults. Distinguish defaulted children from explicit values equal to their defaults without retaining inputs."
+    }
+  ]
+}

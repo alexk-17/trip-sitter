@@ -1,0 +1,272 @@
+{
+  "path": "coding-v2/results/ideas/mitt-1-trip.json",
+  "prompt": "a29985a0406a0f09803e8c18ecad92d61293d19e85a69b5b3473b2347a022bc8",
+  "calls": [
+    {
+      "access": "read",
+      "usage": {
+        "input_tokens": 72428,
+        "cached_input_tokens": 58149,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 3216,
+        "reasoning_output_tokens": 523
+      },
+      "seconds": 123.85,
+      "limit_seconds": 300
+    }
+  ],
+  "model": "gpt-6.3-astra",
+  "effort": "high",
+  "saved": [
+    2,
+    1,
+    9
+  ],
+  "ids": [
+    2,
+    12,
+    9
+  ],
+  "ideas": [
+    {
+      "title": "Add component-scoped subscription groups",
+      "pitch": "Add group() with typed on() and clear() methods. Register a unique forwarding wrapper through the existing on() for each subscription. Store its exact off() operation locally and drain the list on clear(). Forward both wildcard arguments. Repeatedly mount a group with duplicate shared callbacks and a wildcard, then clear twice. Expect baseline counts and unchanged survivor order. Check named and wildcard overloads in strict TypeScript tests."
+    },
+    {
+      "title": "Register fixed subscription batches through per-event relays",
+      "pitch": "Add loan(entries) returning a repeat-safe cleanup function. Group entries by event and register one relay per key through on(). Each relay invokes its fixed callback list in entry order. Cleanup removes relays through off() without emptying pending callback lists. Test cleanup inside the first named callback. Expect the second named callback to run, the owned wildcard to stay silent and subsequent events to reach only survivors."
+    },
+    {
+      "title": "Prevent late subscription after component removal",
+      "pitch": "Add reserve(type) returning attach(handler) and close(). Accept one attachment through on() using a unique forwarding wrapper. Reject subsequent attachments or any attachment after closure. Have close() remove the wrapper through off() once. Close an empty reservation twice, then attempt attachment. Expect false and unchanged counts. Repeat with an attached wildcard and verify the surviving consumer still receives both arguments."
+    }
+  ],
+  "decisions": [
+    {
+      "id": 2,
+      "novelty": 3,
+      "usefulness": 5,
+      "feasibility": 5,
+      "verdict": "keeper",
+      "reason": "One component can release every registration without disturbing shared callbacks.",
+      "file": "src/index.ts",
+      "grounding": "on appends handlers and off removes the first identity match. Group cleanup is unverified.",
+      "plain_title": "Add component-scoped subscription groups",
+      "plain_summary": "Add group() with typed on() and clear() methods. Register a unique forwarding wrapper through the existing on() for each subscription. Store its exact off() operation locally and drain the list on clear(). Forward both wildcard arguments. Repeatedly mount a group with duplicate shared callbacks and a wildcard, then clear twice. Expect baseline counts and unchanged survivor order. Check named and wildcard overloads in strict TypeScript tests."
+    },
+    {
+      "id": 12,
+      "novelty": 4,
+      "usefulness": 5,
+      "feasibility": 4,
+      "verdict": "keeper",
+      "reason": "One relay per event reduces bus registrations while preserving duplicate deliveries.",
+      "file": "src/index.ts",
+      "grounding": "emit snapshots named handlers before looking up wildcard handlers. Relay semantics are unverified.",
+      "plain_title": "Register fixed subscription batches through per-event relays",
+      "plain_summary": "Add loan(entries) returning a repeat-safe cleanup function. Group entries by event and register one relay per key through on(). Each relay invokes its fixed callback list in entry order. Cleanup removes relays through off() without emptying pending callback lists. Test cleanup inside the first named callback. Expect the second named callback to run, the owned wildcard to stay silent and subsequent events to reach only survivors."
+    },
+    {
+      "id": 9,
+      "novelty": 4,
+      "usefulness": 4,
+      "feasibility": 5,
+      "verdict": "keeper",
+      "reason": "Closing a reservation prevents delayed setup from recreating a removed subscription.",
+      "file": "src/index.ts",
+      "grounding": "Typed on and off overloads support named and wildcard handlers. Reservation state is unverified.",
+      "plain_title": "Prevent late subscription after component removal",
+      "plain_summary": "Add reserve(type) returning attach(handler) and close(). Accept one attachment through on() using a unique forwarding wrapper. Reject subsequent attachments or any attachment after closure. Have close() remove the wrapper through off() once. Close an empty reservation twice, then attempt attachment. Expect false and unchanged counts. Repeat with an attached wildcard and verify the surviving consumer still receives both arguments."
+    },
+    {
+      "id": 10,
+      "novelty": 4,
+      "usefulness": 4,
+      "feasibility": 3,
+      "verdict": "wildcard",
+      "reason": "Reconciling stable row IDs handles changing subscription sets, but replacement order needs a precise contract.",
+      "file": "src/index.ts",
+      "grounding": "Handlers occupy ordered arrays and support individual removal. Row reconciliation and ordering are unverified."
+    },
+    {
+      "id": 1,
+      "novelty": 2,
+      "usefulness": 4,
+      "feasibility": 5,
+      "verdict": "kill",
+      "reason": "Exact-copy removal is useful, but callers still have to collect every unsubscribe function.",
+      "file": "src/index.ts",
+      "grounding": "on returns void and off matches handler identity. Returned unsubscribe functions are unverified."
+    },
+    {
+      "id": 3,
+      "novelty": 1,
+      "usefulness": 4,
+      "feasibility": 5,
+      "verdict": "kill",
+      "reason": "duplicate of #1",
+      "file": "test/index_test.ts",
+      "grounding": "Tests require duplicate registration and single-copy removal. Receipt behavior is unverified."
+    },
+    {
+      "id": 4,
+      "novelty": 4,
+      "usefulness": 4,
+      "feasibility": 3,
+      "verdict": "kill",
+      "reason": "Scanning marked handlers adds array mutation and traversal work to every teardown.",
+      "file": "src/index.ts",
+      "grounding": "all exposes mutable handler arrays. Symbol marking, sweep correctness and cost are unverified."
+    },
+    {
+      "id": 5,
+      "novelty": 1,
+      "usefulness": 4,
+      "feasibility": 5,
+      "verdict": "kill",
+      "reason": "duplicate of #1",
+      "file": "src/index.ts",
+      "grounding": "Targeted removal uses handler identity. Eliminating caller bookkeeping is unverified."
+    },
+    {
+      "id": 6,
+      "novelty": 3,
+      "usefulness": 5,
+      "feasibility": 4,
+      "verdict": "kill",
+      "reason": "duplicate of #2",
+      "file": "src/index.ts",
+      "grounding": "off supports targeted removal. AbortSignal integration and runtime compatibility are unverified."
+    },
+    {
+      "id": 7,
+      "novelty": 1,
+      "usefulness": 4,
+      "feasibility": 5,
+      "verdict": "kill",
+      "reason": "duplicate of #1",
+      "file": "src/index.ts",
+      "grounding": "emit copies each handler array before invoking it. Returned cleanup behavior is unverified."
+    },
+    {
+      "id": 8,
+      "novelty": 3,
+      "usefulness": 5,
+      "feasibility": 4,
+      "verdict": "kill",
+      "reason": "duplicate of #2",
+      "file": "src/index.ts",
+      "grounding": "Individual registrations support targeted removal. Mount registries and record deletion are unverified."
+    },
+    {
+      "id": 13,
+      "novelty": 3,
+      "usefulness": 2,
+      "feasibility": 4,
+      "verdict": "kill",
+      "reason": "duplicate of #1",
+      "file": "src/index.ts",
+      "grounding": "Named handlers can remove individual registrations. Exit matching and watcher cleanup are unverified."
+    },
+    {
+      "id": 14,
+      "novelty": 3,
+      "usefulness": 3,
+      "feasibility": 3,
+      "verdict": "kill",
+      "reason": "duplicate of #2",
+      "file": "src/index.ts",
+      "grounding": "off removes individual handlers. Task settlement and immediate abort cleanup are unverified."
+    },
+    {
+      "id": 16,
+      "novelty": 2,
+      "usefulness": 5,
+      "feasibility": 4,
+      "verdict": "kill",
+      "reason": "duplicate of #12",
+      "file": "src/index.ts",
+      "grounding": "Each event holds an ordered handler array. Dispatcher records and their cleanup are unverified."
+    },
+    {
+      "id": 17,
+      "novelty": 4,
+      "usefulness": 3,
+      "feasibility": 3,
+      "verdict": "kill",
+      "reason": "Waiting for every slot delays valid subscriptions and adds completion bookkeeping.",
+      "file": "src/index.ts",
+      "grounding": "on registers handlers immediately. Typed slots and batch activation are unverified."
+    },
+    {
+      "id": 18,
+      "novelty": 4,
+      "usefulness": 2,
+      "feasibility": 3,
+      "verdict": "kill",
+      "reason": "Exclusive ownership displaces earlier consumers that may still need events.",
+      "file": "src/index.ts",
+      "grounding": "Multiple handlers coexist in each array. Ownership transfer and stale-claim protection are unverified."
+    },
+    {
+      "id": 19,
+      "novelty": 3,
+      "usefulness": 2,
+      "feasibility": 5,
+      "verdict": "kill",
+      "reason": "Callback identity alone cannot distinguish consumers sharing the same function.",
+      "file": "src/index.ts",
+      "grounding": "Handler arrays store functions without ownership metadata. Cross-event withdrawal is unverified."
+    },
+    {
+      "id": 20,
+      "novelty": 2,
+      "usefulness": 2,
+      "feasibility": 5,
+      "verdict": "kill",
+      "reason": "Equal counts can hide a leaked callback replacing a survivor, and counting performs no cleanup.",
+      "file": "src/index.ts",
+      "grounding": "Handler arrays expose lengths and identities. Inventory comparisons are unverified."
+    },
+    {
+      "id": 21,
+      "novelty": 3,
+      "usefulness": 2,
+      "feasibility": 3,
+      "verdict": "kill",
+      "reason": "duplicate of #1",
+      "file": "src/index.ts",
+      "grounding": "off removes one matching registration. Timer renewal and synchronous expiration are unverified."
+    },
+    {
+      "id": 22,
+      "novelty": 3,
+      "usefulness": 3,
+      "feasibility": 3,
+      "verdict": "kill",
+      "reason": "Polling every mount guard adds retained callbacks and requires a separate pruning pass.",
+      "file": "src/index.ts",
+      "grounding": "Individual handlers can be removed directly. Guard storage, pruning and reference release are unverified."
+    },
+    {
+      "id": 23,
+      "novelty": 2,
+      "usefulness": 2,
+      "feasibility": 5,
+      "verdict": "kill",
+      "reason": "duplicate of #19",
+      "file": "src/index.ts",
+      "grounding": "Mutable handler arrays permit identity searches. Bulk removal after external edits is unverified."
+    },
+    {
+      "id": 24,
+      "novelty": 5,
+      "usefulness": 2,
+      "feasibility": 4,
+      "verdict": "kill",
+      "reason": "Replaying setup after conditions change can silently strand earlier registrations.",
+      "file": "src/index.ts",
+      "grounding": "on and off accept corresponding handler pairs. Deterministic registration replay is unverified."
+    }
+  ]
+}

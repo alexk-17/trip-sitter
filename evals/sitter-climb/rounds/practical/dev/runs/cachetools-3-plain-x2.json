@@ -1,0 +1,57 @@
+{
+  "project": "cachetools",
+  "block": 3,
+  "arm": "plain-x2",
+  "calls": [
+    {
+      "access": "none",
+      "usage": {
+        "input_tokens": 8144,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 165,
+        "reasoning_output_tokens": 22
+      },
+      "seconds": 9.02
+    },
+    {
+      "access": "none",
+      "usage": {
+        "input_tokens": 8144,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 222,
+        "reasoning_output_tokens": 113
+      },
+      "seconds": 13.13
+    },
+    {
+      "access": "read",
+      "usage": {
+        "input_tokens": 30443,
+        "cached_input_tokens": 26333,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 409,
+        "reasoning_output_tokens": 11
+      },
+      "seconds": 16.82
+    }
+  ],
+  "model": "gpt-6.3-astra",
+  "effort": "high",
+  "ideas": [
+    {
+      "title": "Version dependent keys",
+      "pitch": "Add a key helper that includes shared per-record revision counters. Bump one counter on writes so affected views refresh on demand across caches."
+    },
+    {
+      "title": "Evict matching keys",
+      "pitch": "Add Cache.invalidate_where(predicate) to scan existing keys and remove matches. Refresh selected records without extra bookkeeping."
+    },
+    {
+      "title": "Tag cached views",
+      "pitch": "Add an optional reverse index mapping dependency tags to cache entries. Invalidate one tag to evict every affected view without scanning the cache."
+    }
+  ],
+  "seconds": 38.99
+}

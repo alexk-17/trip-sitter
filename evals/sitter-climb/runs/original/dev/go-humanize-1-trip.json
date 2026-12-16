@@ -1,0 +1,191 @@
+{
+  "path": "coding-v2/results/ideas/go-humanize-1-trip.json",
+  "prompt": "8bf5f2a79c3267deda8e78e68004aaabeda92d1b51974685bb7796a18f5b47ca",
+  "calls": [
+    {
+      "access": "read",
+      "usage": {
+        "input_tokens": 66815,
+        "cached_input_tokens": 53221,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 2517,
+        "reasoning_output_tokens": 441
+      },
+      "seconds": 63.58
+    }
+  ],
+  "model": "gpt-6.3-astra",
+  "effort": "high",
+  "saved": [
+    1,
+    4,
+    15
+  ],
+  "ids": [
+    1,
+    4,
+    15
+  ],
+  "ideas": [
+    {
+      "title": "Add fixed-unit columns with exact byte remainders",
+      "pitch": "Add an opt-in series formatter alongside Bytes using integer division and remainder. Keep the caller's unit across refreshes. Test 999499, 999500 and 1000000 B under kB|B for 999|499, 999|500 and 1000|000. Under KiB|B expect 976|0075, 976|0076 and 976|0576. Reserve four IEC remainder digits through 1023. Leave scalar formatting unchanged."
+    },
+    {
+      "title": "Show exact byte changes beside existing labels",
+      "pitch": "Add a helper accepting previous and current uint64 counts alongside Bytes and IBytes. Determine the sign before subtracting the smaller count from the larger. Test 999499 → 999500 → 1000000 B for 999 kB → 1.0 MB (+1 B) → 1.0 MB (+500 B). Expect 1048575 → 1048576 B to show 1.0 MiB → 1.0 MiB (+1 B). Verify both directions between zero and maximum uint64 preserve the full magnitude."
+    },
+    {
+      "title": "Mark exact threshold crossings in fixed-unit labels",
+      "pitch": "Add an opt-in formatter using MByte or MiByte with a caller-selected byte threshold. Compare raw counts before rounding. At 999500 B, test 999499, 999500 and 1000000 B for 1.00<, 1.00= and 1.00> under MB, or 0.95<, 0.95= and 0.95> under MiB. Document that changes on the same side can remain hidden. Preserve existing scalar APIs."
+    }
+  ],
+  "decisions": [
+    {
+      "id": 1,
+      "novelty": 4,
+      "usefulness": 5,
+      "feasibility": 5,
+      "verdict": "keeper",
+      "reason": "A fixed scale and exact byte remainder expose every change without rounding.",
+      "file": "bytes.go",
+      "grounding": "KByte and KiByte define divisors of 1000 and 1024. Split formatting is unverified.",
+      "plain_title": "Add fixed-unit columns with exact byte remainders",
+      "plain_summary": "Add an opt-in series formatter alongside Bytes using integer division and remainder. Keep the caller's unit across refreshes. Test 999499, 999500 and 1000000 B under kB|B for 999|499, 999|500 and 1000|000. Under KiB|B expect 976|0075, 976|0076 and 976|0576. Reserve four IEC remainder digits through 1023. Leave scalar formatting unchanged."
+    },
+    {
+      "id": 4,
+      "novelty": 3,
+      "usefulness": 5,
+      "feasibility": 5,
+      "verdict": "keeper",
+      "reason": "Exact signed changes survive both identical labels and unit switches.",
+      "file": "bytes_test.go",
+      "grounding": "Tests specify the SI promotion boundary and matching MiB labels at 1048575 and 1048576 B. Delta formatting is unverified.",
+      "plain_title": "Show exact byte changes beside existing labels",
+      "plain_summary": "Add a helper accepting previous and current uint64 counts alongside Bytes and IBytes. Determine the sign before subtracting the smaller count from the larger. Test 999499 → 999500 → 1000000 B for 999 kB → 1.0 MB (+1 B) → 1.0 MB (+500 B). Expect 1048575 → 1048576 B to show 1.0 MiB → 1.0 MiB (+1 B). Verify both directions between zero and maximum uint64 preserve the full magnitude."
+    },
+    {
+      "id": 15,
+      "novelty": 3,
+      "usefulness": 4,
+      "feasibility": 5,
+      "verdict": "keeper",
+      "reason": "Raw threshold comparisons reveal meaningful crossings even when every rounded label matches.",
+      "file": "bytes.go",
+      "grounding": "MByte and MiByte support the proposed two-decimal readings. Pinned formatting and threshold markers are unverified.",
+      "plain_title": "Mark exact threshold crossings in fixed-unit labels",
+      "plain_summary": "Add an opt-in formatter using MByte or MiByte with a caller-selected byte threshold. Compare raw counts before rounding. At 999500 B, test 999499, 999500 and 1000000 B for 1.00<, 1.00= and 1.00> under MB, or 0.95<, 0.95= and 0.95> under MiB. Document that changes on the same side can remain hidden. Preserve existing scalar APIs."
+    },
+    {
+      "id": 11,
+      "novelty": 5,
+      "usefulness": 3,
+      "feasibility": 3,
+      "verdict": "wildcard",
+      "reason": "A broken scale could preserve one-byte spacing if every compressed gap carries its exact size.",
+      "file": "bytes_test.go",
+      "grounding": "Tests specify one-byte SI and IEC promotion boundaries. Scale compression and reader comprehension are unverified."
+    },
+    {
+      "id": 3,
+      "novelty": 2,
+      "usefulness": 4,
+      "feasibility": 5,
+      "verdict": "kill",
+      "reason": "duplicate of #1",
+      "file": "bytes.go",
+      "grounding": "KByte supports exact three-place SI fractions. KiByte makes 1025 B exactly 1.0009765625 KiB. Fixed formatting is unverified."
+    },
+    {
+      "id": 5,
+      "novelty": 4,
+      "usefulness": 4,
+      "feasibility": 5,
+      "verdict": "kill",
+      "reason": "duplicate of #1",
+      "file": "bytes.go",
+      "grounding": "SI and IEC constants support all six integer decompositions. Multi-column rendering is unverified."
+    },
+    {
+      "id": 6,
+      "novelty": 4,
+      "usefulness": 4,
+      "feasibility": 5,
+      "verdict": "kill",
+      "reason": "duplicate of #4",
+      "file": "bytes.go",
+      "grounding": "MByte and MiByte support all six calculated offsets. Signed offset formatting is unverified."
+    },
+    {
+      "id": 7,
+      "novelty": 2,
+      "usefulness": 4,
+      "feasibility": 5,
+      "verdict": "kill",
+      "reason": "duplicate of #1",
+      "file": "bytes.go",
+      "grounding": "KiByte equals 1024. At three decimal places, 1048597 and 1048598 B both round to 1024.021 KiB. Pinned formatting is unverified."
+    },
+    {
+      "id": 8,
+      "novelty": 3,
+      "usefulness": 4,
+      "feasibility": 5,
+      "verdict": "kill",
+      "reason": "duplicate of #4",
+      "file": "bytes.go",
+      "grounding": "MByte supports the three proposed 1.00 MB readings. Collision detection and change annotations are unverified."
+    },
+    {
+      "id": 9,
+      "novelty": 3,
+      "usefulness": 3,
+      "feasibility": 5,
+      "verdict": "kill",
+      "reason": "duplicate of #15",
+      "file": "bytes.go",
+      "grounding": "KiByte establishes that 999500 B equals 976 KiB plus 76 B. Threshold markers are unverified."
+    },
+    {
+      "id": 12,
+      "novelty": 4,
+      "usefulness": 3,
+      "feasibility": 4,
+      "verdict": "kill",
+      "reason": "Digit changes exaggerate carries and leave readers calculating the actual difference.",
+      "file": "bytes_test.go",
+      "grounding": "Tests specify both promotion boundaries. Digit alignment and highlighting are unverified."
+    },
+    {
+      "id": 13,
+      "novelty": 4,
+      "usefulness": 3,
+      "feasibility": 5,
+      "verdict": "kill",
+      "reason": "Rollover indicators emphasize unit boundaries while missing ordinary changes between them.",
+      "file": "bytes.go",
+      "grounding": "The scale constants support exact rollover checks at 1000000 and 1048576 B. Directional indicators are unverified."
+    },
+    {
+      "id": 14,
+      "novelty": 4,
+      "usefulness": 2,
+      "feasibility": 4,
+      "verdict": "kill",
+      "reason": "Inclusive ranges can erase repeated readings and reversals that matter across refreshes.",
+      "file": "bytes.go",
+      "grounding": "The formatters accept uint64 counts and MiByte equals 1048576. Ordered run compression is unverified."
+    },
+    {
+      "id": 16,
+      "novelty": 3,
+      "usefulness": 2,
+      "feasibility": 4,
+      "verdict": "kill",
+      "reason": "Window-relative ranks can change for unchanged values and conceal the size of each gap.",
+      "file": "bytes.go",
+      "grounding": "MByte and MiByte support the rounded ties. Ranking and stability across refreshes are unverified."
+    }
+  ]
+}

@@ -1,0 +1,342 @@
+{
+  "b340942e3fde1e62": {
+    "winner": "Y",
+    "scores": {
+      "X": {
+        "novelty": 3,
+        "usefulness": 4,
+        "feasibility": 3
+      },
+      "Y": {
+        "novelty": 4,
+        "usefulness": 4,
+        "feasibility": 5
+      }
+    },
+    "reason": "X's three ideas overlap heavily: the listen helper is the base of both group ideas, and nested groups with fork() largely extend mount(). That makes the set less distinct, and the group and rollback machinery adds scope beyond the 'small, concrete features' the problem asks for. Y's three ideas are distinct and small: a plain unsubscribe-returning listen, a Set-owned remover collection for component teardown, and abort-signal-driven cleanup using a structural interface that keeps the emitter framework-independent. Each is easy to implement with no new dependencies and has clear tests, giving Y better feasibility and a slightly higher novelty. Usefulness is comparable, since both address mount/unmount subscription leaks.",
+    "pair_id": "b340942e3fde1e62"
+  },
+  "f4ee52fa6439ea07": {
+    "winner": "Y",
+    "scores": {
+      "X": {
+        "novelty": 3,
+        "usefulness": 4,
+        "feasibility": 4
+      },
+      "Y": {
+        "novelty": 4,
+        "usefulness": 4,
+        "feasibility": 4
+      }
+    },
+    "reason": "The two sets are close and share the same structure: path-based splice edit, lossless codec with sentinels and boxed numbers, and a third approach that retains or merges unknown content. Y is slightly more novel and more distinct. Its third idea, a merge of a partial revision into a save, differs more clearly from the lossless codec than X's retained-fragments reader, which overlaps with it. Y also adds constructors for empty objects and arrays, handles escaped duplicate keys, and gives concrete array-replacement semantics. X's single-field edit and Y's patch are essentially equivalent in feasibility. X's retained-fragments reader needs more machinery (grouping by parent, collision rules), which makes it slightly harder to build, though it targets the problem of unknown fields well. Overall Y is a bit more novel and equally useful and feasible.",
+    "pair_id": "f4ee52fa6439ea07"
+  },
+  "2db8e1c26ffc4cd6": {
+    "winner": "Y",
+    "scores": {
+      "X": {
+        "novelty": 3,
+        "usefulness": 4,
+        "feasibility": 5
+      },
+      "Y": {
+        "novelty": 4,
+        "usefulness": 5,
+        "feasibility": 4
+      }
+    },
+    "reason": "X offers three helpers (unsubscribe function, Set-owned removers, abort-signal binding) that are small and highly feasible, but they overlap heavily because each registers a unique wrapper and returns or stores a remover. Y has a similar base listen helper, but adds mount-scoped groups with rollback on setup failure and nested groups with independent cleanup. These address the real mount/unmount lifecycle problem more directly, are more distinct from one another, and stay framework-independent. The grouping ideas are somewhat larger and also overlap each other, which lowers feasibility slightly, but Y comes out ahead on novelty and usefulness.",
+    "pair_id": "2db8e1c26ffc4cd6"
+  },
+  "28b57a57ca49b301": {
+    "winner": "tie",
+    "scores": {
+      "X": {
+        "novelty": 3,
+        "usefulness": 4,
+        "feasibility": 4
+      },
+      "Y": {
+        "novelty": 3,
+        "usefulness": 4,
+        "feasibility": 4
+      }
+    },
+    "reason": "The two sets are nearly the same: a path-based splice edit, an opt-in lossless codec and a third idea for preserving unknown or omitted data. X's merge-save idea and Y's unknown-field retention are both useful for older and newer versions sharing a save. X's mergeSave has some risk because its array replacement semantics are limited. Y's retained-fragment idea is more directly aimed at the version-evolution problem but is somewhat more complex to implement. Y's edit idea takes an update callback, which is a small ergonomic plus. X has more detailed tests and stricter checks, such as duplicate keys spelled with different escapes. These differences offset each other, so neither set is clearly better.",
+    "pair_id": "28b57a57ca49b301"
+  },
+  "23bb26fdd0857560": {
+    "winner": "X",
+    "scores": {
+      "X": {
+        "novelty": 4,
+        "usefulness": 4,
+        "feasibility": 4
+      },
+      "Y": {
+        "novelty": 3,
+        "usefulness": 4,
+        "feasibility": 4
+      }
+    },
+    "reason": "X's three ideas are more meaningfully distinct: path-based splice replacement, an opt-in lossless codec, and an opaque string payload wrapper. The wrapper is a different approach that preserves unknown data without any parser changes. Y's replace and relay ideas are both parser-level rewrites that overlap heavily, since a callback rewriter and a path splice solve nearly the same problem, so the set is less varied. Y's codec idea is good and tests moving an empty object into an array, which is a useful shape-preservation case. X is also more specific about rejecting duplicate keys and malformed content. Both sets are feasible without new dependencies, but X's concrete verification cases and clearer separation give it a slight edge.",
+    "pair_id": "23bb26fdd0857560"
+  },
+  "4efc049c4c89409b": {
+    "winner": "X",
+    "scores": {
+      "X": {
+        "novelty": 4,
+        "usefulness": 4,
+        "feasibility": 4
+      },
+      "Y": {
+        "novelty": 4,
+        "usefulness": 3,
+        "feasibility": 3
+      }
+    },
+    "reason": "X offers three distinct approaches: predicate-based invalidation, bulk invalidation from declared affected calls, and version-based validation. Each addresses partial invalidation without a full flush or worker, and each handles in-flight stale writes. Y is also solid, with an exact-key route helper, membership-keyed dependency scanning and shared tokens. However, its first idea uses a single shared lock that sacrifices parallelism and requires manual routing. Its second idea bakes dependencies into keys, which complicates normal cachetools key semantics. Its third idea, with weak registries, retry logic and tokens, is the most complex and the hardest to implement without new dependencies. Y's ideas also overlap more, since two of them are token or dependency-tracking variants, and X's are more cleanly separated and better scoped for a small library change.",
+    "pair_id": "4efc049c4c89409b"
+  },
+  "209238e380f67227": {
+    "winner": "X",
+    "scores": {
+      "X": {
+        "novelty": 4,
+        "usefulness": 4,
+        "feasibility": 4
+      },
+      "Y": {
+        "novelty": 3,
+        "usefulness": 3,
+        "feasibility": 4
+      }
+    },
+    "reason": "X offers three distinct approaches: byte-preserving splice by path, an opt-in preservation-aware codec, and a streaming rewrite callback. Together they cover the problem well, and the callback idea adds real novelty. Y's replace and lossless codec ideas overlap heavily with X's first two. Its third idea, packing newer fields as an opaque JSON string, is distinct but less useful. It forces games to adopt a wrapper format and leaves newer fields uneditable as structured data. X's ideas are feasible in a single-file parser without new dependencies. The main risks are path tracking and ambiguity handling. Y is comparably feasible, but the pack/unpack approach is a weaker fit for evolving saves.",
+    "pair_id": "209238e380f67227"
+  },
+  "153d959c1b84b4d5": {
+    "winner": "Y",
+    "scores": {
+      "X": {
+        "novelty": 3,
+        "usefulness": 3,
+        "feasibility": 3
+      },
+      "Y": {
+        "novelty": 4,
+        "usefulness": 4,
+        "feasibility": 3
+      }
+    },
+    "reason": "Y's three ideas are more distinct and fit cachetools better. Predicate invalidation needs no key redesign, bulk invalidation from affected calls reuses existing cache keys, and version validation adds a different mechanism that keeps getsizeof and ttu working on raw values. X's ideas overlap more: the second and third both depend on record-membership keys or tokens, and the first needs manual routing with a coarse shared lock. Both sets handle in-flight stale writes, but X's reliance on dependency-encoded keys or weak-reference tokens adds complexity. Y's predicate scan costs O(n), and the version metadata adds some complexity, so feasibility is roughly equal.",
+    "pair_id": "153d959c1b84b4d5"
+  },
+  "2ef53e5ef9a629a0": {
+    "winner": "Y",
+    "scores": {
+      "X": {
+        "novelty": 3,
+        "usefulness": 3,
+        "feasibility": 4
+      },
+      "Y": {
+        "novelty": 4,
+        "usefulness": 4,
+        "feasibility": 4
+      }
+    },
+    "reason": "Y offers three distinct, complementary features: a fixed-unit column formatter, an annotation that surfaces differences hidden by rounding, and automatic precision chosen from a minimum gap. Together they cover consistency, preserving important differences, and ease of configuration. X's three ideas overlap heavily: all pin a unit and compute precision or flag collisions around the same 999499/999500 example, so they are less distinct. X's precision-from-gap and collision-driven precision are useful, but X offers no way to annotate a difference that rounding hides. All are feasible with integer math and no new dependencies. Y's ByteTies adds a small amount of state, and its gap-based precision adds API surface, but both remain small.",
+    "pair_id": "2ef53e5ef9a629a0"
+  },
+  "5470e9a812b51078": {
+    "winner": "Y",
+    "scores": {
+      "X": {
+        "novelty": 3,
+        "usefulness": 4,
+        "feasibility": 4
+      },
+      "Y": {
+        "novelty": 4,
+        "usefulness": 4,
+        "feasibility": 4
+      }
+    },
+    "reason": "Both sets are bounded-memory, opt-in and keep callbacks and existing calls working. X's three ideas are fairly similar: counts on alerts, time-based sampling and power-of-two sampling. Its counts-on-alerts idea is the most useful, though. Y offers more distinct approaches: batch summaries with per-level tallies, a per-second rate limit with explicit clock-rollback handling, and context preview after alerts. Its preview idea is novel and helps operators interpret alerts, but it needs a 160-byte buffer and vsnprintf, so it is slightly harder to build. Y's batch summaries and rate limit are straightforward. Overall Y is somewhat more diverse and novel, with similar usefulness and feasibility.",
+    "pair_id": "5470e9a812b51078"
+  },
+  "6b3e05a914875b23": {
+    "winner": "X",
+    "scores": {
+      "X": {
+        "novelty": 4,
+        "usefulness": 4,
+        "feasibility": 4
+      },
+      "Y": {
+        "novelty": 4,
+        "usefulness": 4,
+        "feasibility": 3
+      }
+    },
+    "reason": "X offers three distinct strategies (prefix truncation, aligned wrapping, a numbered key) and each keeps columns at a fixed offset. It also reads as a cleaner fit for the repo: truncation and wrapping are simple, and the key preserves full data while keeping the table narrow. Y is also varied (middle truncation, spill below, wrap above), and middle truncation is useful for paths and IDs. However, bottom-aligned wrapping is odd for readers, and spill_below leaves the table wide because continuation lines can exceed the limit, which weakens the stated goal. Y's specs are also more internally complex, for example several features interact with ANSI resets. X's set is slightly stronger overall, mainly on feasibility.",
+    "pair_id": "6b3e05a914875b23"
+  },
+  "b860f7de1484ec0c": {
+    "winner": "X",
+    "scores": {
+      "X": {
+        "novelty": 4,
+        "usefulness": 4,
+        "feasibility": 4
+      },
+      "Y": {
+        "novelty": 3,
+        "usefulness": 4,
+        "feasibility": 4
+      }
+    },
+    "reason": "X offers three distinct approaches to the flood problem: periodic summaries with counts, a rate limit with a budget, and context preview after alerts. These cover different operator needs and each is small and bounded. Y's counts-on-alert idea is strong and simple, but its one-per-second and powers-of-two sampling ideas are close variants of each other and both rely on lossy sampling. Y's powers-of-two sampling also adds a scratch buffer and a more convoluted prefix design. X's context preview needs a 160-byte buffer and vsnprintf, and its summary idea uses unsigned short counters, which are small but fine. Both stay bounded and keep existing calls working, but X is more varied and slightly more novel.",
+    "pair_id": "b860f7de1484ec0c"
+  },
+  "500ecaea8511a285": {
+    "winner": "X",
+    "scores": {
+      "X": {
+        "novelty": 4,
+        "usefulness": 4,
+        "feasibility": 4
+      },
+      "Y": {
+        "novelty": 3,
+        "usefulness": 4,
+        "feasibility": 4
+      }
+    },
+    "reason": "X offers three distinct approaches: fixed-unit columns, annotating changes hidden by rounding, and choosing precision from a minimum gap. Together they cover both comparability and not losing important differences. The annotation idea is novel and directly addresses the second goal without new dependencies. Y's ideas overlap heavily: its fixed-unit formatter, gap-based precision and collision-driven precision all rely on pinned units with more decimals, so they are less distinct. Y's collision-based precision is useful but stateful and more complex. Both sets are feasible with integer arithmetic and existing constants, so X wins narrowly on distinctness and novelty.",
+    "pair_id": "500ecaea8511a285"
+  },
+  "04a3ffe0c5d5edc6": {
+    "winner": "X",
+    "scores": {
+      "X": {
+        "novelty": 4,
+        "usefulness": 4,
+        "feasibility": 4
+      },
+      "Y": {
+        "novelty": 3,
+        "usefulness": 4,
+        "feasibility": 4
+      }
+    },
+    "reason": "X offers three distinct approaches (middle truncation, spill-below continuation lines, wrapping), each with concrete redirected-output tests and unchanged defaults. Middle truncation keeps both the start and end of long identifiers, and spill-below preserves full data while keeping columns aligned, which suits report authors. Y is also well specified: its prefix truncation, wrapping and numbered key are distinct and feasible. Its prefix truncation is the more conventional option and loses the tail, and the numbered key is similar in spirit to X's spill-below. X's set therefore has a slight edge in novelty, with usefulness and feasibility roughly equal.",
+    "pair_id": "04a3ffe0c5d5edc6"
+  },
+  "7fd7f3655275c9f4": {
+    "winner": "Y",
+    "scores": {
+      "X": {
+        "novelty": 3,
+        "usefulness": 4,
+        "feasibility": 3
+      },
+      "Y": {
+        "novelty": 4,
+        "usefulness": 4,
+        "feasibility": 4
+      }
+    },
+    "reason": "Y's three ideas are more distinct: a single fit with shortfall info, a reusable index with binary search, and batch fitting of multiple budgets. X's three overlap heavily, since fitPrefix, indexLabel and the iterator all return fragments with offsets and restore styles. X's offset and remainder output is useful for wrapping, but restoring styles on resume adds complexity. X's iterator idea also has a questionable test, because grouping equal-width graphemes is awkward alongside its stated offsets. Y's shortfall value and batch API are small, concrete and implementable without new dependencies, and its tests are clear and consistent.",
+    "pair_id": "7fd7f3655275c9f4"
+  },
+  "b6009326b7cd7037": {
+    "winner": "Y",
+    "scores": {
+      "X": {
+        "novelty": 3,
+        "usefulness": 3,
+        "feasibility": 3
+      },
+      "Y": {
+        "novelty": 4,
+        "usefulness": 4,
+        "feasibility": 4
+      }
+    },
+    "reason": "Y's three ideas are more distinct and each is small and concrete: a fixed-unit column formatter, signed per-row byte changes between snapshots, and a digit-change mask for exact labels. They fit go-humanize's existing Bytes and comma helpers and add no dependencies. X's three ideas all revolve around exact byte display with a fixed unit (fixed decimals, whole-unit plus remainder tails, offsets from a reference), so they overlap heavily. X's first idea also has a more intricate resolution-based decimal rule and carry handling, which makes it harder to implement and verify. Y's second idea does have some ambiguity, since it rounds to whole units while showing exact changes, but overall Y is more practical and varied.",
+    "pair_id": "b6009326b7cd7037"
+  },
+  "d3edaab67fa3a95c": {
+    "winner": "X",
+    "scores": {
+      "X": {
+        "novelty": 4,
+        "usefulness": 4,
+        "feasibility": 4
+      },
+      "Y": {
+        "novelty": 3,
+        "usefulness": 4,
+        "feasibility": 4
+      }
+    },
+    "reason": "X's three ideas are meaningfully distinct: truncation with a visible marker, spill lines beneath rows, and width receipts. Truncation is the most practical fix for the stated problem, and spill lines keep the full data readable without a new dependency. Y's receipt idea nearly duplicates X's receipts. Its head-and-tail clipping is a sensible variant of truncation, but it is only a small step beyond X's idea. Y's eject idea appends the original value to the same row, which can push the row off screen again and undermines the goal. Both sets keep defaults stable and give non-interactive output. X specifies more edge cases, including collisions, ANSI handling and zero rejection, so it is slightly stronger overall.",
+    "pair_id": "d3edaab67fa3a95c"
+  },
+  "ea34f2325db174bf": {
+    "winner": "X",
+    "scores": {
+      "X": {
+        "novelty": 4,
+        "usefulness": 4,
+        "feasibility": 4
+      },
+      "Y": {
+        "novelty": 3,
+        "usefulness": 4,
+        "feasibility": 3
+      }
+    },
+    "reason": "X offers three distinct strategies: keeping both ends of a field, moving the full value to the end of its row, and replacing it with a width marker. The first two keep the information readable and recoverable. Each idea is a small, opt-in change applied before cell_widths, with concrete tests that default output stays identical. Y has the same kind of variety (truncation, spill lines, width receipts), and its spill lines are useful because the full values stay readable. But it needs more complex flush changes, such as emitting extra lines, isolating ANSI styling and handling collision rules. Its width-receipt idea nearly duplicates X's receipt idea. Y's plain truncation is the most conventional option. Overall X is somewhat more novel and easier to implement, so X wins narrowly.",
+    "pair_id": "ea34f2325db174bf"
+  },
+  "abf998f8851eaeb3": {
+    "winner": "X",
+    "scores": {
+      "X": {
+        "novelty": 4,
+        "usefulness": 4,
+        "feasibility": 4
+      },
+      "Y": {
+        "novelty": 3,
+        "usefulness": 3,
+        "feasibility": 4
+      }
+    },
+    "reason": "X offers three distinct approaches: a fixed-unit column that keeps every byte, exact per-row deltas, and a changed-digit mask for exact labels. Each is small and testable, and the examples check out. Y's first two ideas largely overlap, since both show a fixed unit plus an exact byte remainder. Its third idea, signed offsets from a reference, is useful but is the only one that adds a distinct approach. Y's tests and edge cases are thorough, but the set offers less variety and a less clear gain over X.",
+    "pair_id": "abf998f8851eaeb3"
+  },
+  "1c0f7b5fe7a7340e": {
+    "winner": "Y",
+    "scores": {
+      "X": {
+        "novelty": 3,
+        "usefulness": 4,
+        "feasibility": 4
+      },
+      "Y": {
+        "novelty": 4,
+        "usefulness": 4,
+        "feasibility": 4
+      }
+    },
+    "reason": "Both sets lead with a fitPrefix and a reusable label index, so the first two ideas overlap heavily. Y's differences are more distinct and more useful for the stated problem. It returns the original offset and a styled remainder, which lets a CLI continue wrapping or truncating without breaking styles, and its third idea (a resumable iterator) is a different capability. X's third idea, batch fitting for multiple budgets, is a narrow variant of the index idea, so X's set is less distinct. X's shortfall value is a nice touch, but it adds less than Y's resumability. Y's iterator idea is slightly muddled: grouping equal-width graphemes with integer division adds complexity, though it is still feasible. Overall Y wins on novelty and on distinctness of the three ideas.",
+    "pair_id": "1c0f7b5fe7a7340e"
+  }
+}

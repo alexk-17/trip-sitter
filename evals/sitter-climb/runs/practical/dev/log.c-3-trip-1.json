@@ -1,0 +1,288 @@
+{
+  "path": "coding-v2/results/failures/log.c-3-trip-1.json",
+  "prompt": "867cbd74d170c1ff28dae4a7b9de016b3511df1991381cea1f5eca46e21ec406",
+  "calls": [
+    {
+      "access": "read",
+      "usage": {
+        "input_tokens": 48431,
+        "cached_input_tokens": 38147,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 3549,
+        "reasoning_output_tokens": 445
+      },
+      "seconds": 81.06,
+      "limit_seconds": 300
+    }
+  ],
+  "model": "gpt-6.3-astra",
+  "effort": "high",
+  "saved": [],
+  "ids": [
+    5,
+    7,
+    8
+  ],
+  "ideas": [
+    {
+      "title": "Summarize routine stderr messages by severity",
+      "pitch": "Add an opt-in mode inside log_log's existing stderr eligibility check. Count TRACE, DEBUG and INFO in three fixed counters. Print eligible WARN and above immediately. Emit and clear nonempty totals every 1,000 skips, after alerts or on explicit drain. Leave callbacks unchanged. Test 1,000 INFO calls followed by WARN and drain. Expect exactly 1,000 reported skips. With 10,000 INFO and three alerts, expect all three alerts immediately and 10,003 events in a TRACE file. Verify quiet mode, thresholds and unchanged defaults."
+    },
+    {
+      "title": "Print every hundredth routine stderr message",
+      "pitch": "Add opt-in sampling inside log_log's stderr eligibility check. Count only eligible routine events. Print event 100 with its 99 preceding skips, then reset. Pass eligible WARN and above immediately without advancing the counter. Drain and clear any remainder explicitly. Test 101 INFO calls and drain. Expect one sample and 100 reported skips. With 10,000 INFO and three alerts, expect 100 samples, 9,900 skips, three immediate alerts and 10,003 TRACE-file events. Verify quiet mode, thresholds and unchanged defaults."
+    },
+    {
+      "title": "Show rising routine severity within each second",
+      "pitch": "Add an opt-in routine severity maximum and three skip counters inside log_log's stderr branch. Reset the maximum when the observed second changes and report pending totals on rollover or explicit drain. Print eligible WARN and above immediately without changing the maximum. Test WARN, TRACE, DEBUG and INFO in one second. Expect all four messages. With 10,000 INFO and three alerts in one second, expect one INFO, 9,999 reported skips after drain, three immediate alerts and 10,003 TRACE-file events. Verify quiet mode, thresholds and unchanged defaults."
+    }
+  ],
+  "decisions": [
+    {
+      "id": 5,
+      "novelty": 3,
+      "usefulness": 5,
+      "feasibility": 5,
+      "verdict": "keeper",
+      "reason": "Three counters eliminate routine stderr formatting while preserving exact totals and immediate alerts.",
+      "file": "src/log.c",
+      "grounding": "log_log checks stderr eligibility before formatting and dispatches callbacks separately. Suppression counters, draining and results are unverified.",
+      "plain_title": "Summarize routine stderr messages by severity",
+      "plain_summary": "Add an opt-in mode inside log_log's existing stderr eligibility check. Count TRACE, DEBUG and INFO in three fixed counters. Print eligible WARN and above immediately. Emit and clear nonempty totals every 1,000 skips, after alerts or on explicit drain. Leave callbacks unchanged. Test 1,000 INFO calls followed by WARN and drain. Expect exactly 1,000 reported skips. With 10,000 INFO and three alerts, expect all three alerts immediately and 10,003 events in a TRACE file. Verify quiet mode, thresholds and unchanged defaults."
+    },
+    {
+      "id": 7,
+      "novelty": 2,
+      "usefulness": 5,
+      "feasibility": 5,
+      "verdict": "keeper",
+      "reason": "One counter preserves readable routine samples with predictable output volume and exact skip accounting.",
+      "file": "src/log.c",
+      "grounding": "log_log separates stderr output from independently filtered callbacks. Sampling, annotations and results are unverified.",
+      "plain_title": "Print every hundredth routine stderr message",
+      "plain_summary": "Add opt-in sampling inside log_log's stderr eligibility check. Count only eligible routine events. Print event 100 with its 99 preceding skips, then reset. Pass eligible WARN and above immediately without advancing the counter. Drain and clear any remainder explicitly. Test 101 INFO calls and drain. Expect one sample and 100 reported skips. With 10,000 INFO and three alerts, expect 100 samples, 9,900 skips, three immediate alerts and 10,003 TRACE-file events. Verify quiet mode, thresholds and unchanged defaults."
+    },
+    {
+      "id": 8,
+      "novelty": 4,
+      "usefulness": 5,
+      "feasibility": 4,
+      "verdict": "keeper",
+      "reason": "Rising severity selects useful changes while limiting routine output to three messages per second.",
+      "file": "src/log.c",
+      "grounding": "init_event obtains wall time and log_log checks stderr eligibility separately. Peak tracking, rollover and results are unverified.",
+      "plain_title": "Show rising routine severity within each second",
+      "plain_summary": "Add an opt-in routine severity maximum and three skip counters inside log_log's stderr branch. Reset the maximum when the observed second changes and report pending totals on rollover or explicit drain. Print eligible WARN and above immediately without changing the maximum. Test WARN, TRACE, DEBUG and INFO in one second. Expect all four messages. With 10,000 INFO and three alerts in one second, expect one INFO, 9,999 reported skips after drain, three immediate alerts and 10,003 TRACE-file events. Verify quiet mode, thresholds and unchanged defaults."
+    },
+    {
+      "id": 2,
+      "novelty": 4,
+      "usefulness": 5,
+      "feasibility": 4,
+      "verdict": "wildcard",
+      "reason": "The last routine message gives alerts immediate context if its text is rendered before arguments expire.",
+      "file": "src/log.c",
+      "grounding": "Each destination receives a fresh va_list ending after dispatch. Fixed-buffer rendering, truncation markers and replay are unverified."
+    },
+    {
+      "id": 1,
+      "novelty": 4,
+      "usefulness": 3,
+      "feasibility": 4,
+      "verdict": "kill",
+      "reason": "Restarting the silence timer on every arrival can starve routine samples indefinitely.",
+      "file": "src/log.c",
+      "grounding": "init_event reads wall time. Silence tracking, timer resolution and starvation behavior are unverified."
+    },
+    {
+      "id": 3,
+      "novelty": 4,
+      "usefulness": 4,
+      "feasibility": 3,
+      "verdict": "kill",
+      "reason": "An exact byte budget requires accounting for prefixes, color escapes, newlines and oversized messages.",
+      "file": "src/log.c",
+      "grounding": "stdout_callback writes the optional colored prefix, body and newline separately. Complete byte budgeting is unverified."
+    },
+    {
+      "id": 4,
+      "novelty": 3,
+      "usefulness": 3,
+      "feasibility": 4,
+      "verdict": "kill",
+      "reason": "The first 32 sites can monopolize visibility and hide every later diagnostic source.",
+      "file": "src/log.h",
+      "grounding": "The logging macros capture source file and line. Catalog storage, overflow handling and resets are unverified."
+    },
+    {
+      "id": 6,
+      "novelty": 3,
+      "usefulness": 3,
+      "feasibility": 3,
+      "verdict": "kill",
+      "reason": "duplicate of #4",
+      "file": "src/log.h",
+      "grounding": "log_Event exposes source file and line. Per-site sampling, eviction and flood resistance are unverified."
+    },
+    {
+      "id": 9,
+      "novelty": 4,
+      "usefulness": 2,
+      "feasibility": 5,
+      "verdict": "kill",
+      "reason": "A late first alert leaves the entire preceding flood visible.",
+      "file": "src/log.c",
+      "grounding": "log_log filters stderr separately and init_event obtains wall time. Post-alert suppression is unverified."
+    },
+    {
+      "id": 10,
+      "novelty": 3,
+      "usefulness": 4,
+      "feasibility": 5,
+      "verdict": "kill",
+      "reason": "duplicate of #13",
+      "file": "src/log.c",
+      "grounding": "Severity is available before stderr formatting. Ordered strips and partial-buffer clearing are unverified."
+    },
+    {
+      "id": 11,
+      "novelty": 3,
+      "usefulness": 2,
+      "feasibility": 3,
+      "verdict": "kill",
+      "reason": "A common matching literal lets the entire flood through while adding formatting work.",
+      "file": "src/log.c",
+      "grounding": "stdout_callback formats message bodies separately from prefixes. Literal matching and traffic limits are unverified."
+    },
+    {
+      "id": 12,
+      "novelty": 4,
+      "usefulness": 2,
+      "feasibility": 3,
+      "verdict": "kill",
+      "reason": "Thirty-two eight-byte previews already exceed three 80-column rows before separators or totals.",
+      "file": "src/log.c",
+      "grounding": "stderr receives its own variadic arguments. Preview extraction, clipping counts and terminal rendering are unverified."
+    },
+    {
+      "id": 13,
+      "novelty": 3,
+      "usefulness": 4,
+      "feasibility": 5,
+      "verdict": "kill",
+      "reason": "Ordered severity initials preserve sequence but offer little diagnostic value during a uniform INFO flood.",
+      "file": "src/log.c",
+      "grounding": "log_log has a separate stderr branch and stdout_callback flushes output. Strip buffering and boundary accounting are unverified."
+    },
+    {
+      "id": 14,
+      "novelty": 4,
+      "usefulness": 3,
+      "feasibility": 5,
+      "verdict": "kill",
+      "reason": "An alert-free flood gives no visible activity signal until someone requests a drain.",
+      "file": "src/log.c",
+      "grounding": "An optional lock surrounds dispatch. Post-alert admission state and skip reporting are unverified."
+    },
+    {
+      "id": 15,
+      "novelty": 2,
+      "usefulness": 3,
+      "feasibility": 5,
+      "verdict": "kill",
+      "reason": "duplicate of #13",
+      "file": "src/log.h",
+      "grounding": "Six ordered severity constants distinguish routine messages from alerts. Strip buffering and alert boundaries are unverified."
+    },
+    {
+      "id": 16,
+      "novelty": 3,
+      "usefulness": 3,
+      "feasibility": 4,
+      "verdict": "kill",
+      "reason": "duplicate of #14",
+      "file": "src/log.c",
+      "grounding": "init_event reads wall time during dispatch. Admission expiry and timed summaries are unverified."
+    },
+    {
+      "id": 17,
+      "novelty": 3,
+      "usefulness": 3,
+      "feasibility": 5,
+      "verdict": "kill",
+      "reason": "duplicate of #21",
+      "file": "src/log.c",
+      "grounding": "Dispatch obtains wall time and filters stderr independently. Rate-triggered muting and manual reset are unverified."
+    },
+    {
+      "id": 18,
+      "novelty": 5,
+      "usefulness": 2,
+      "feasibility": 4,
+      "verdict": "kill",
+      "reason": "Alternating successors can defeat prediction and restore nearly full-volume output.",
+      "file": "src/log.h",
+      "grounding": "Six severity constants support fixed table indexing. Prediction accuracy and suppression rates are unverified."
+    },
+    {
+      "id": 19,
+      "novelty": 4,
+      "usefulness": 2,
+      "feasibility": 3,
+      "verdict": "kill",
+      "reason": "duplicate of #24",
+      "file": "src/log.c",
+      "grounding": "stdout_callback writes message bodies separately. Positional overlays and marker clarity are unverified."
+    },
+    {
+      "id": 20,
+      "novelty": 3,
+      "usefulness": 3,
+      "feasibility": 3,
+      "verdict": "kill",
+      "reason": "Uniform sampling gives a lone diagnostic message only a 1-in-256 chance of surviving its batch.",
+      "file": "src/log.c",
+      "grounding": "Each destination gets fresh variadic arguments. Random selection, fairness and buffered rendering are unverified."
+    },
+    {
+      "id": 21,
+      "novelty": 3,
+      "usefulness": 4,
+      "feasibility": 4,
+      "verdict": "kill",
+      "reason": "Adaptive recovery is useful, but idle gaps and clock changes complicate a small throttling patch.",
+      "file": "src/log.c",
+      "grounding": "init_event obtains wall time on demand. Rate thresholds, idle recovery and clock reversal handling are unverified."
+    },
+    {
+      "id": 22,
+      "novelty": 4,
+      "usefulness": 2,
+      "feasibility": 4,
+      "verdict": "kill",
+      "reason": "Identical format strings can hide a queue-depth jump from 2 to 9000.",
+      "file": "src/log.h",
+      "grounding": "log_Event stores the format string separately from its arguments. Fingerprinting and diagnostic retention are unverified."
+    },
+    {
+      "id": 23,
+      "novelty": 5,
+      "usefulness": 3,
+      "feasibility": 3,
+      "verdict": "kill",
+      "reason": "Loop detection adds encoding and remainder complexity while discarding changing message values.",
+      "file": "src/log.h",
+      "grounding": "Logging macros capture source file and line. Period detection, encoding and partial-loop accounting are unverified."
+    },
+    {
+      "id": 24,
+      "novelty": 4,
+      "usefulness": 3,
+      "feasibility": 3,
+      "verdict": "kill",
+      "reason": "A variable-width identifier can erase stable diagnostic text from a positional overlay.",
+      "file": "src/log.c",
+      "grounding": "stdout_callback formats message bodies separately and flushes each message. Overlay alignment and readability are unverified."
+    }
+  ]
+}

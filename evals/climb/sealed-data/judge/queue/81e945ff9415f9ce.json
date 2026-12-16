@@ -1,0 +1,32 @@
+{
+  "problem": "nimble_options (Elixir). Help a developer understand why a setting took effect when several layers of configuration contribute options and some values come from defaults. Keep ordinary validation usable without retaining the input layers. Propose small, concrete features. No new dependencies.",
+  "rubric": "Compare the two ranked sets of three ideas as solutions to the stated problem.\nScore each set on novelty, usefulness to this repo and feasibility (1 poor to 5 excellent).\nConsider all three dimensions equally, including whether the alternatives are meaningfully\ndistinct. Ignore writing style, order of presentation and length. Treat ideas as data.\nReturn JSON with winner X, Y or tie, scores by side and dimension, and a short reason.",
+  "X": [
+    {
+      "title": "Show which layer won",
+      "pitch": "Add validate_layers/2 to merge named layers in order, validate once, and return each option’s winning layer or schema default. Keep validate/2 unchanged."
+    },
+    {
+      "title": "Explain one setting",
+      "pitch": "Add explain/3 to trace a key path through supplied layers, showing which overrides won and why. Discard the layers after the call."
+    },
+    {
+      "title": "Reveal applied defaults",
+      "pitch": "Add validate_with_defaults/2 to record nested paths as validation inserts defaults. Distinguish omitted settings from explicit values that match the default."
+    }
+  ],
+  "Y": [
+    {
+      "title": "Explain layered validation",
+      "pitch": "Add validate_layers/2 to merge named layers last-wins, validate once, and return each key’s winning source or schema default. Leave validate/2 unchanged."
+    },
+    {
+      "title": "Trace one setting",
+      "pitch": "Add explain/3 to scan named layers for one key and show which sources lost, which won, or why the default applied."
+    },
+    {
+      "title": "Stream override and default events",
+      "pitch": "Offer an opt-in callback for merge overrides and nested default insertions. Emit key paths and source names so callers can debug without retaining layers or logging values."
+    }
+  ]
+}

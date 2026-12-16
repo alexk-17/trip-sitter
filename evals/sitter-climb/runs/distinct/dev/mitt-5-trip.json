@@ -1,0 +1,205 @@
+{
+  "path": "coding-v2/results/ideas/mitt-5-trip.json",
+  "prompt": "a29985a0406a0f09803e8c18ecad92d61293d19e85a69b5b3473b2347a022bc8",
+  "calls": [
+    {
+      "access": "read",
+      "usage": {
+        "input_tokens": 46713,
+        "cached_input_tokens": 26398,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 2306,
+        "reasoning_output_tokens": 282
+      },
+      "seconds": 114.76,
+      "limit_seconds": 300
+    }
+  ],
+  "model": "gpt-6.3-astra",
+  "effort": "high",
+  "saved": [
+    2,
+    1,
+    15
+  ],
+  "ids": [
+    2,
+    1
+  ],
+  "ideas": [
+    {
+      "title": "Add subscription scopes with permanent close",
+      "pitch": "Add scope(bus) with typed on and close methods. Record each registration using a unique forwarding handler. On close, mark the scope closed, remove its recorded handlers through off and empty its records. Ignore later registrations. Test two scopes sharing a callback and wildcard listeners. Close one twice, attempt another registration and emit. Only the surviving scope should fire. Repeated mount and close cycles should restore baseline listener counts."
+    },
+    {
+      "title": "Return an unsubscribe callback from a new listen helper",
+      "pitch": "Add listen(bus, type, handler) alongside the existing API. Mirror on's overloads and register a unique wrapper forwarding every argument. Return a callback that calls off once and releases its stored removal function. Callers can collect callbacks for teardown. Register the same function twice and unsubscribe the second copy twice. Expect one call on emission. Verify wildcard arguments and named and optional payload inference."
+    }
+  ],
+  "decisions": [
+    {
+      "id": 2,
+      "novelty": 3,
+      "usefulness": 5,
+      "feasibility": 5,
+      "verdict": "keeper",
+      "reason": "One teardown releases every owned registration and prevents accidental resubscription.",
+      "file": "src/index.ts",
+      "grounding": "on appends handlers and off removes one matching reference. Scope ownership and closure are unverified.",
+      "plain_title": "Add subscription scopes with permanent close",
+      "plain_summary": "Add scope(bus) with typed on and close methods. Record each registration using a unique forwarding handler. On close, mark the scope closed, remove its recorded handlers through off and empty its records. Ignore later registrations. Test two scopes sharing a callback and wildcard listeners. Close one twice, attempt another registration and emit. Only the surviving scope should fire. Repeated mount and close cycles should restore baseline listener counts."
+    },
+    {
+      "id": 1,
+      "novelty": 2,
+      "usefulness": 5,
+      "feasibility": 5,
+      "verdict": "keeper",
+      "reason": "A single callback gives callers precise cleanup without retaining handler references.",
+      "file": "src/index.ts",
+      "grounding": "on returns void, off matches by identity and wildcard handlers receive two arguments. The unsubscribe helper is unverified.",
+      "plain_title": "Return an unsubscribe callback from a new listen helper",
+      "plain_summary": "Add listen(bus, type, handler) alongside the existing API. Mirror on's overloads and register a unique wrapper forwarding every argument. Return a callback that calls off once and releases its stored removal function. Callers can collect callbacks for teardown. Register the same function twice and unsubscribe the second copy twice. Expect one call on emission. Verify wildcard arguments and named and optional payload inference."
+    },
+    {
+      "id": 4,
+      "novelty": 3,
+      "usefulness": 4,
+      "feasibility": 3,
+      "verdict": "wildcard",
+      "reason": "Ownership tags allow selective cleanup without maintaining a separate record for every registration.",
+      "file": "src/index.ts",
+      "grounding": "all exposes mutable handler arrays for named and wildcard events. Private tags and selective sweeping are unverified."
+    },
+    {
+      "id": 3,
+      "novelty": 1,
+      "usefulness": 5,
+      "feasibility": 5,
+      "verdict": "kill",
+      "reason": "duplicate of #1",
+      "file": "test/index_test.ts",
+      "grounding": "Tests require duplicate registrations and first-match removal. Wrapper-based cleanup is unverified."
+    },
+    {
+      "id": 5,
+      "novelty": 1,
+      "usefulness": 5,
+      "feasibility": 5,
+      "verdict": "kill",
+      "reason": "duplicate of #1",
+      "file": "test/test-types-compilation.ts",
+      "grounding": "Compilation cases cover named handlers, wildcards and optional payloads. Proposed listen inference is unverified."
+    },
+    {
+      "id": 6,
+      "novelty": 2,
+      "usefulness": 3,
+      "feasibility": 3,
+      "verdict": "kill",
+      "reason": "duplicate of #4",
+      "file": "src/index.ts",
+      "grounding": "Handler arrays are accessible through all. Owner tags and protection against stale keys are unverified."
+    },
+    {
+      "id": 7,
+      "novelty": 1,
+      "usefulness": 5,
+      "feasibility": 5,
+      "verdict": "kill",
+      "reason": "duplicate of #1",
+      "file": "src/index.ts",
+      "grounding": "Selective removal uses indexOf and splice. Release of references captured by cleanup callbacks is unverified."
+    },
+    {
+      "id": 8,
+      "novelty": 1,
+      "usefulness": 4,
+      "feasibility": 3,
+      "verdict": "kill",
+      "reason": "duplicate of #4",
+      "file": "src/index.ts",
+      "grounding": "The exposed Map stores handler arrays. Token sweeping and its performance are unverified."
+    },
+    {
+      "id": 9,
+      "novelty": 4,
+      "usefulness": 4,
+      "feasibility": 4,
+      "verdict": "kill",
+      "reason": "duplicate of #2",
+      "file": "src/index.ts",
+      "grounding": "on installs handlers immediately and off removes matching references. Deferred activation and repeat-safe commits are unverified."
+    },
+    {
+      "id": 12,
+      "novelty": 3,
+      "usefulness": 3,
+      "feasibility": 2,
+      "verdict": "kill",
+      "reason": "A component relay can deliver A, C, B when registrations occurred in order A, B, C.",
+      "file": "src/index.ts",
+      "grounding": "on appends handlers and emit traverses a copied array in order. Relay ordering is unverified."
+    },
+    {
+      "id": 14,
+      "novelty": 4,
+      "usefulness": 3,
+      "feasibility": 2,
+      "verdict": "kill",
+      "reason": "Token deletion simplifies teardown but nested dispatch risks breaking registration order and snapshot timing.",
+      "file": "src/index.ts",
+      "grounding": "emit snapshots named and wildcard arrays separately. Nested token maps and their dispatch guarantees are unverified."
+    },
+    {
+      "id": 15,
+      "novelty": 2,
+      "usefulness": 5,
+      "feasibility": 4,
+      "verdict": "kill",
+      "reason": "duplicate of #1",
+      "file": "src/index.ts",
+      "grounding": "off supports selective removal by handler identity. Signal support and abort-hook disposal are unverified."
+    },
+    {
+      "id": 16,
+      "novelty": 2,
+      "usefulness": 3,
+      "feasibility": 2,
+      "verdict": "kill",
+      "reason": "duplicate of #12",
+      "file": "src/index.ts",
+      "grounding": "Each emitter can own a separate Map and named emission invokes wildcards. Relay isolation is unverified."
+    },
+    {
+      "id": 17,
+      "novelty": 2,
+      "usefulness": 2,
+      "feasibility": 5,
+      "verdict": "kill",
+      "reason": "Guarding missing references still lets repeated cleanup remove another owner's identical callback.",
+      "file": "src/index.ts",
+      "grounding": "off removes the first matching handler or empties the list when omitted. The proposed guard is unverified."
+    },
+    {
+      "id": 18,
+      "novelty": 2,
+      "usefulness": 3,
+      "feasibility": 5,
+      "verdict": "kill",
+      "reason": "duplicate of #2",
+      "file": "src/index.ts",
+      "grounding": "off removes the first matching reference. Ownership-safe draining of recorded pairs is unverified."
+    },
+    {
+      "id": 23,
+      "novelty": 4,
+      "usefulness": 2,
+      "feasibility": 2,
+      "verdict": "kill",
+      "reason": "Cutting a marked span can delete unrelated listeners inserted through all.",
+      "file": "src/index.ts",
+      "grounding": "all exposes mutable arrays without ownership metadata. Marker integrity and safe batch removal are unverified."
+    }
+  ]
+}

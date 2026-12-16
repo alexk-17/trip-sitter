@@ -1,0 +1,68 @@
+{
+  "project": "fmt",
+  "block": 2,
+  "arm": "matched-final",
+  "calls": [
+    {
+      "access": "none",
+      "usage": {
+        "input_tokens": 8133,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 240,
+        "reasoning_output_tokens": 94
+      },
+      "seconds": 12.17
+    },
+    {
+      "access": "none",
+      "usage": {
+        "input_tokens": 8136,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 263,
+        "reasoning_output_tokens": 138
+      },
+      "seconds": 11.89
+    },
+    {
+      "access": "none",
+      "usage": {
+        "input_tokens": 8136,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 202,
+        "reasoning_output_tokens": 77
+      },
+      "seconds": 9.57
+    },
+    {
+      "access": "read",
+      "usage": {
+        "input_tokens": 63091,
+        "cached_input_tokens": 50286,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 659,
+        "reasoning_output_tokens": 0
+      },
+      "seconds": 30.58
+    }
+  ],
+  "model": "gpt-6.3-astra",
+  "effort": "high",
+  "ideas": [
+    {
+      "title": "Validate translations on load",
+      "pitch": "Reuse fmt’s parser to check runtime strings against expected argument names and types. Catch unknown fields and incompatible specs like {:d} on a string before rendering."
+    },
+    {
+      "title": "Catch dropped placeholders",
+      "pitch": "Compare source and translated argument references, including dynamic width and precision. Flag missing or unexpected arguments while allowing reordering and repeats."
+    },
+    {
+      "title": "Pinpoint translation errors",
+      "pitch": "Return the message key, offending field and byte offset alongside fmt’s error. Let maintainers locate and fix broken translations without exposing argument values."
+    }
+  ],
+  "seconds": 64.32
+}

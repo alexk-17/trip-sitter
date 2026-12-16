@@ -12,7 +12,9 @@ Write a brief another agent could use cold, one bullet per field.
 
 - **Goal** Who needs what observable change?
 - **Facts** Cite a relative file and line for each claim about existing code,
-  APIs, dependencies or results. Move anything you can't check to assumptions.
+  APIs, dependencies or results. Trace one real input from entry to output. Include defaults, branches
+  that skip work, state changes, and the empty or missing case a builder
+  could trip over. Move anything you can't check to assumptions.
 - **Assumptions** Label guesses unverified. Name the one that could sink the idea.
 - **Boundaries** List off-limits files, APIs, scope and safety limits from
   the problem. Preserve every `--boundary` verbatim. These survive every round.

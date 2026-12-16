@@ -1,0 +1,35 @@
+{
+  "project": "fmt",
+  "block": 3,
+  "arm": "current",
+  "calls": [
+    {
+      "access": "read",
+      "usage": {
+        "input_tokens": 52662,
+        "cached_input_tokens": 46429,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 768,
+        "reasoning_output_tokens": 26
+      },
+      "seconds": 28.36
+    }
+  ],
+  "model": "gpt-6.3-astra",
+  "effort": "high",
+  "ideas": [
+    {
+      "title": "Stream the overflow",
+      "pitch": "Add a bounded UTF-8 formatter that sends omitted code points to a callback. Developers can inspect exactly what was lost with four bytes of scratch space."
+    },
+    {
+      "title": "Report missing bytes",
+      "pitch": "Wrap format_to_n, trim any incomplete trailing UTF-8 sequence, and subtract retained bytes from the total. Get an exact shortfall without a second pass."
+    },
+    {
+      "title": "Count hidden columns",
+      "pitch": "Reuse fmt’s display_width_of while streaming complete code points. Stop writing at the display edge and tally omitted columns for a precise overflow indicator."
+    }
+  ],
+  "seconds": 28.36
+}

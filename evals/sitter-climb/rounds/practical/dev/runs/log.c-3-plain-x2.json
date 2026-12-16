@@ -1,0 +1,57 @@
+{
+  "project": "log.c",
+  "block": 3,
+  "arm": "plain-x2",
+  "calls": [
+    {
+      "access": "none",
+      "usage": {
+        "input_tokens": 8105,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 263,
+        "reasoning_output_tokens": 148
+      },
+      "seconds": 27.49
+    },
+    {
+      "access": "none",
+      "usage": {
+        "input_tokens": 8108,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 224,
+        "reasoning_output_tokens": 97
+      },
+      "seconds": 13.12
+    },
+    {
+      "access": "read",
+      "usage": {
+        "input_tokens": 30722,
+        "cached_input_tokens": 26187,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 286,
+        "reasoning_output_tokens": 0
+      },
+      "seconds": 13.07
+    }
+  ],
+  "model": "gpt-6.3-astra",
+  "effort": "high",
+  "ideas": [
+    {
+      "title": "Keep warnings visible",
+      "pitch": "Cap routine stderr messages per second and summarize skipped counts. WARN and above bypass the cap, while files and callbacks keep their full stream."
+    },
+    {
+      "title": "Collapse repeat bursts",
+      "pitch": "Use a fixed-size cache to count identical routine messages from each call site. Print the first and summarize repeats so changes stand out."
+    },
+    {
+      "title": "Reveal context on error",
+      "pitch": "Optionally hold the last 20 routine lines in a fixed-size ring buffer. Replay them on ERROR or FATAL so operators see the lead-up without constant scrolling."
+    }
+  ],
+  "seconds": 53.69
+}

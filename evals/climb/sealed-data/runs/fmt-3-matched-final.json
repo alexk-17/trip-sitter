@@ -1,0 +1,68 @@
+{
+  "project": "fmt",
+  "block": 3,
+  "arm": "matched-final",
+  "calls": [
+    {
+      "access": "none",
+      "usage": {
+        "input_tokens": 8146,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 177,
+        "reasoning_output_tokens": 52
+      },
+      "seconds": 7.54
+    },
+    {
+      "access": "none",
+      "usage": {
+        "input_tokens": 8140,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 174,
+        "reasoning_output_tokens": 55
+      },
+      "seconds": 7.83
+    },
+    {
+      "access": "none",
+      "usage": {
+        "input_tokens": 8143,
+        "cached_input_tokens": 6784,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 210,
+        "reasoning_output_tokens": 71
+      },
+      "seconds": 11.65
+    },
+    {
+      "access": "read",
+      "usage": {
+        "input_tokens": 85482,
+        "cached_input_tokens": 80119,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 828,
+        "reasoning_output_tokens": 22
+      },
+      "seconds": 39.6
+    }
+  ],
+  "model": "gpt-6.3-astra",
+  "effort": "high",
+  "ideas": [
+    {
+      "title": "UTF-8-safe format_to_n",
+      "pitch": "Stop before the first code point that won't fit. Return bytes written, total bytes needed and omitted code points in one pass with constant extra space."
+    },
+    {
+      "title": "Preview the missing text",
+      "pitch": "Copy the first omitted UTF-8 code points into a second caller-supplied buffer. Show exactly where the message continues with a fixed memory budget."
+    },
+    {
+      "title": "Stream the overflow",
+      "pitch": "Send omitted text to an optional callback in complete UTF-8 chunks. Developers can inspect or log everything the display missed without buffering the full message."
+    }
+  ],
+  "seconds": 66.74
+}

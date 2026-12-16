@@ -1,0 +1,272 @@
+{
+  "path": "coding-v2/results/ideas/json.lua-1-trip.json",
+  "prompt": "a29985a0406a0f09803e8c18ecad92d61293d19e85a69b5b3473b2347a022bc8",
+  "calls": [
+    {
+      "access": "read",
+      "usage": {
+        "input_tokens": 66713,
+        "cached_input_tokens": 46623,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 3058,
+        "reasoning_output_tokens": 298
+      },
+      "seconds": 95.85,
+      "limit_seconds": 300
+    }
+  ],
+  "model": "gpt-6.3-astra",
+  "effort": "high",
+  "saved": [
+    1,
+    2,
+    9
+  ],
+  "ids": [
+    1,
+    2,
+    17
+  ],
+  "ideas": [
+    {
+      "title": "Replace one JSON value by object path",
+      "pitch": "Add json.overwrite(src, path, value). Track decoded string keys in parse_object and capture the selected value's byte range. Validate the entire input, reject missing or duplicate path segments, then splice in json.encode(value). Change player.health from 81 to 80 and assert every other byte survives, including nulls, {}, [], and 9007199254740993. Reject duplicate ancestors spelled player and pl\\u0061yer."
+    },
+    {
+      "title": "Add an opt-in codec that preserves JSON value types",
+      "pitch": "Add json.keep.decode and json.keep.encode. Use a null sentinel, private container tags and parser-created number wrappers holding original digits. Provide json.keep.number for arithmetic and accept ordinary replacement numbers. Keep existing calls unchanged. Decode health 81, subtract one through the accessor and save. Expect health 80, exact large ID digits, intact null slots and distinct empty containers. Assign nil to delete an object field and the sentinel to retain null."
+    },
+    {
+      "title": "Store future save extensions as JSON strings",
+      "pitch": "Add an opt-in helper that validates an original JSON fragment with json.decode and returns its unchanged text for a reserved extension field. Newer builds store the fragment before converting its contents to Lua values. Older builds edit health with ordinary decode and encode calls. Reload and compare the extension string byte for byte against [null,{},[],9007199254740993]. Only designated extensions receive protection."
+    }
+  ],
+  "decisions": [
+    {
+      "id": 1,
+      "novelty": 4,
+      "usefulness": 5,
+      "feasibility": 4,
+      "verdict": "keeper",
+      "reason": "One targeted replacement preserves every untouched byte without changing the save format.",
+      "file": "json.lua",
+      "grounding": "parse_object decodes keys and parse returns end positions. Path tracking and splicing are unverified.",
+      "plain_title": "Replace one JSON value by object path",
+      "plain_summary": "Add json.overwrite(src, path, value). Track decoded string keys in parse_object and capture the selected value's byte range. Validate the entire input, reject missing or duplicate path segments, then splice in json.encode(value). Change player.health from 81 to 80 and assert every other byte survives, including nulls, {}, [], and 9007199254740993. Reject duplicate ancestors spelled player and pl\\u0061yer."
+    },
+    {
+      "id": 2,
+      "novelty": 3,
+      "usefulness": 5,
+      "feasibility": 3,
+      "verdict": "keeper",
+      "reason": "Preserved value types support multiple edits and container moves without discarding unfamiliar data.",
+      "file": "json.lua",
+      "grounding": "parse_literal maps null to nil, encode_table treats empty tables as arrays, and encode_number uses %.14g. Preservation types are unverified.",
+      "plain_title": "Add an opt-in codec that preserves JSON value types",
+      "plain_summary": "Add json.keep.decode and json.keep.encode. Use a null sentinel, private container tags and parser-created number wrappers holding original digits. Provide json.keep.number for arithmetic and accept ordinary replacement numbers. Keep existing calls unchanged. Decode health 81, subtract one through the accessor and save. Expect health 80, exact large ID digits, intact null slots and distinct empty containers. Assign nil to delete an object field and the sentinel to retain null."
+    },
+    {
+      "id": 17,
+      "novelty": 3,
+      "usefulness": 4,
+      "feasibility": 5,
+      "verdict": "keeper",
+      "reason": "A reserved string field lets older builds carry future data through ordinary table edits.",
+      "file": "json.lua",
+      "grounding": "encode_string escapes embedded JSON text and parse_string decodes escapes. A reserved extension field and its helpers are unverified.",
+      "plain_title": "Store future save extensions as JSON strings",
+      "plain_summary": "Add an opt-in helper that validates an original JSON fragment with json.decode and returns its unchanged text for a reserved extension field. Newer builds store the fragment before converting its contents to Lua values. Older builds edit health with ordinary decode and encode calls. Reload and compare the extension string byte for byte against [null,{},[],9007199254740993]. Only designated extensions receive protection."
+    },
+    {
+      "id": 10,
+      "novelty": 3,
+      "usefulness": 4,
+      "feasibility": 3,
+      "verdict": "wildcard",
+      "reason": "Replay edits against an immutable save, provided both builds verify the same base revision.",
+      "file": "json.lua",
+      "grounding": "parse_object exposes decoded keys before assignment. Revision binding, duplicate checks and sidecar replay are unverified."
+    },
+    {
+      "id": 3,
+      "novelty": 2,
+      "usefulness": 5,
+      "feasibility": 4,
+      "verdict": "kill",
+      "reason": "duplicate of #1",
+      "file": "json.lua",
+      "grounding": "parse_string resolves Unicode escapes. Selective byte replacement is unverified."
+    },
+    {
+      "id": 4,
+      "novelty": 2,
+      "usefulness": 5,
+      "feasibility": 3,
+      "verdict": "kill",
+      "reason": "duplicate of #2",
+      "file": "json.lua",
+      "grounding": "Separate parsers construct arrays and objects. Tags and their survival through copying are unverified."
+    },
+    {
+      "id": 5,
+      "novelty": 2,
+      "usefulness": 5,
+      "feasibility": 4,
+      "verdict": "kill",
+      "reason": "duplicate of #1",
+      "file": "json.lua",
+      "grounding": "Parsing returns token boundaries and json.encode accepts individual values. Splicing and memory savings are unverified."
+    },
+    {
+      "id": 6,
+      "novelty": 2,
+      "usefulness": 5,
+      "feasibility": 3,
+      "verdict": "kill",
+      "reason": "duplicate of #2",
+      "file": "json.lua",
+      "grounding": "parse_object assigns decoded values directly to keys. Explicit null tokens and tagged tables are unverified."
+    },
+    {
+      "id": 7,
+      "novelty": 3,
+      "usefulness": 4,
+      "feasibility": 4,
+      "verdict": "kill",
+      "reason": "duplicate of #1",
+      "file": "json.lua",
+      "grounding": "parse_object reads each key and value separately. Map-driven replacement and depth filtering are unverified."
+    },
+    {
+      "id": 8,
+      "novelty": 2,
+      "usefulness": 5,
+      "feasibility": 3,
+      "verdict": "kill",
+      "reason": "duplicate of #2",
+      "file": "json.lua",
+      "grounding": "Local dispatch tables select parsers and encoders. Wrapper authentication and exact-number encoding are unverified."
+    },
+    {
+      "id": 9,
+      "novelty": 4,
+      "usefulness": 4,
+      "feasibility": 3,
+      "verdict": "kill",
+      "reason": "Rebuilding every token adds a writer and ambiguity checks for a task one splice handles.",
+      "file": "json.lua",
+      "grounding": "Recursive parsers expose keys and token positions. Event emission and lossless reconstruction are unverified."
+    },
+    {
+      "id": 11,
+      "novelty": 4,
+      "usefulness": 3,
+      "feasibility": 2,
+      "verdict": "kill",
+      "reason": "Splitting and rejoining documents creates extra work to preserve empty parents and sibling structure.",
+      "file": "json.lua",
+      "grounding": "Parser cursors identify value boundaries. Field extraction, remainder construction and reunification are unverified."
+    },
+    {
+      "id": 12,
+      "novelty": 3,
+      "usefulness": 3,
+      "feasibility": 3,
+      "verdict": "kill",
+      "reason": "duplicate of #10",
+      "file": "json.lua",
+      "grounding": "Decoded objects use string keys and null maps to nil. Layer precedence and explicit null overrides are unverified."
+    },
+    {
+      "id": 13,
+      "novelty": 2,
+      "usefulness": 3,
+      "feasibility": 3,
+      "verdict": "kill",
+      "reason": "duplicate of #10",
+      "file": "json.lua",
+      "grounding": "json.decode rejects trailing non-whitespace after one value. Journal replay, recovery and copying costs are unverified."
+    },
+    {
+      "id": 14,
+      "novelty": 3,
+      "usefulness": 4,
+      "feasibility": 3,
+      "verdict": "kill",
+      "reason": "duplicate of #9",
+      "file": "json.lua",
+      "grounding": "parse_number extracts source text before conversion. Recording and replaying writer calls are unverified."
+    },
+    {
+      "id": 15,
+      "novelty": 2,
+      "usefulness": 2,
+      "feasibility": 5,
+      "verdict": "kill",
+      "reason": "duplicate of #10",
+      "file": "json.lua",
+      "grounding": "encode_table supports string-keyed objects. Companion merging and nested override behavior are unverified."
+    },
+    {
+      "id": 16,
+      "novelty": 3,
+      "usefulness": 3,
+      "feasibility": 3,
+      "verdict": "kill",
+      "reason": "duplicate of #9",
+      "file": "json.lua",
+      "grounding": "parse_object exposes keys and value boundaries. Sorted token replay and duplicate retention are unverified."
+    },
+    {
+      "id": 18,
+      "novelty": 3,
+      "usefulness": 2,
+      "feasibility": 5,
+      "verdict": "kill",
+      "reason": "Duplicate detection belongs inside the editor and cannot preserve unrelated values alone.",
+      "file": "json.lua",
+      "grounding": "parse_string decodes Unicode escapes before parse_object assigns keys. Duplicate detection is unverified."
+    },
+    {
+      "id": 19,
+      "novelty": 4,
+      "usefulness": 4,
+      "feasibility": 2,
+      "verdict": "kill",
+      "reason": "Parent-linked rows require a second editable data model and reconstruction rules for every container.",
+      "file": "json.lua",
+      "grounding": "Array and object parsers are distinct and return cursor positions. Row construction, deletion and reassembly are unverified."
+    },
+    {
+      "id": 21,
+      "novelty": 3,
+      "usefulness": 4,
+      "feasibility": 2,
+      "verdict": "kill",
+      "reason": "Inferring edits requires independent snapshots and deletion rules that explicit owned paths avoid.",
+      "file": "json.lua",
+      "grounding": "parse_object builds nested tables and assigns decoded values. Snapshot isolation, comparison and recursive merging are unverified."
+    },
+    {
+      "id": 23,
+      "novelty": 3,
+      "usefulness": 4,
+      "feasibility": 4,
+      "verdict": "kill",
+      "reason": "duplicate of #17",
+      "file": "json.lua",
+      "grounding": "String encoding and decoding support embedded JSON text. Path sorting, overlap checks and wrapper recognition are unverified."
+    },
+    {
+      "id": 24,
+      "novelty": 4,
+      "usefulness": 3,
+      "feasibility": 3,
+      "verdict": "kill",
+      "reason": "A comparison guard can flag lost data but leaves the health edit unsaved without a separate repair operation.",
+      "file": "json.lua",
+      "grounding": "Parsers distinguish literals, container kinds and original number text. Typed-path comparison and recovery are unverified."
+    }
+  ]
+}
