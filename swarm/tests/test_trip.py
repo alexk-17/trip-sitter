@@ -391,6 +391,41 @@ class PipelineTests(unittest.IsolatedAsyncioTestCase):
             await run("weird", REPO, 1, broken, 5)
         self.assertEqual(attempts, 4)
 
+    async def test_text_after_the_json_value_is_ignored_without_a_retry(self):
+        fake = Fake()
+
+        async def chatty(prompt, repo):
+            return await fake(prompt, repo) + "\n\nLet me know if you want more."
+
+        report = await run("weird", REPO, 2, chatty, 5)
+        self.assertEqual(report["status"], "complete")
+        self.assertEqual(report["usage"], {"calls": len(fake.calls), "retries": 0})
+
+    async def test_trailing_text_does_not_excuse_a_bad_value(self):
+        fake = Fake()
+        attempts = 0
+
+        async def extra_key(prompt, repo):
+            nonlocal attempts
+            reply = await fake(prompt, repo)
+            if PROMPTS["brief"] in prompt:
+                attempts += 1
+                reply = reply[:-1] + ', "assumptions": []}'
+            return reply + "\nDone."
+
+        with self.assertRaisesRegex(ValueError, "assumptions"):
+            await run("weird", REPO, 1, extra_key, 5)
+        self.assertEqual(attempts, 2)
+
+    async def test_leading_prose_is_still_malformed(self):
+        fake = Fake()
+
+        async def preamble(prompt, repo):
+            return "Here you go: " + await fake(prompt, repo)
+
+        with self.assertRaisesRegex(ValueError, "brief"):
+            await run("weird", REPO, 1, preamble, 5)
+
     async def test_bad_sitter(self):
         for field, value, error in [
             ("novelty", 6, "novelty"), ("usefulness", True, "usefulness"),

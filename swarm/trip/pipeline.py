@@ -102,7 +102,7 @@ def validate(value, stage=None):
 
 
 def parse_reply(raw, stage):
-    value = json.loads(raw)
+    value, _ = json.JSONDecoder().raw_decode(raw.lstrip())
     if isinstance(value, list):
         for row in value:
             if isinstance(row, dict):
