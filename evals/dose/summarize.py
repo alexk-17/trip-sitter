@@ -4,6 +4,7 @@ from statistics import mean, median
 
 from generate import ARMS, DOSES, HERE, OUT, PLAIN, PROJECTS, matched, read, save, tokens
 from analyze import costs, distinctness
+import decode
 
 
 def spread(xs):
@@ -104,6 +105,7 @@ def summarize(test):
 
 if __name__ == "__main__":
     summary = {test: summarize(test) for test in ("coding", "aut", "dat")}
+    decode.attach(summary["coding"])
     summary["coding"]["published_reference_only"] = references()
     summary["coding"]["style_leak"] = ("Titles and pitches are unedited. Theatrical wording, first-person "
                                        "phrasing and repeated sets may reveal the arm despite randomized labels.")
