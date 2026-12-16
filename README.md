@@ -119,7 +119,7 @@ to explain the change, where it fits and how to test it. A long shot gets its ow
 - `--psychonauts 1` through `8` (default 4), `--max-rounds 1` through `3` (default 3).
 - `--backend codex|claude` (default: codex when it's on your `PATH`, otherwise claude), `--budget-seconds N`, `--brief FILE`, `--out DIR`.
 - The default time budget is measured per backend, for the default four psychonauts and three rounds:
-  **600 s on claude, 450 s on codex**, plus **240 s** when you add `--variants`. Claude runs took 152–353 s
+  **600 s on claude, 450 s on codex**, plus **240 s** when you add `--variants`. Claude runs took 152–397 s
   and Codex runs 138–265 s, and swarm builds, tests and comparison added up to about 90 s. `--budget-seconds N`
   overrides the whole number.
 
