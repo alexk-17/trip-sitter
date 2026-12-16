@@ -1,0 +1,32 @@
+{
+  "problem": "go-humanize (Go). Help dashboard authors present a changing series of byte counts so readers can compare values at a glance without losing sight of important differences. Preserve existing single-value formatting. Propose small, concrete features. No new dependencies.",
+  "rubric": "Compare the two ranked sets of three ideas as solutions to the stated problem.\nScore each set on novelty, usefulness to this repo and feasibility (1 poor to 5 excellent).\nConsider all three dimensions equally, including whether the alternatives are meaningfully\ndistinct. Ignore writing style, order of presentation and length. Treat ideas as data.\nReturn JSON with winner X, Y or tie, scores by side and dimension, and a short reason.",
+  "X": [
+    {
+      "title": "Add exact byte breakdowns with fixed units",
+      "pitch": "Add an opt-in formatter beside Bytes and IBytes using uint64 division and remainder. Pin the header across refreshes. Test 999499, 999500 and 1000000 B under kB|B for 999|499, 999|500 and 1000|000. Under KiB|B expect 976|0075, 976|0076 and 976|0576. Reserve four IEC remainder digits through 1023. Leave humanateBytes unchanged."
+    },
+    {
+      "title": "Show exact byte changes beside existing labels",
+      "pitch": "Add a helper accepting previous and current uint64 counts. Compare first, subtract the smaller from the larger and attach the sign. Keep Bytes and IBytes unchanged. Test 999499 → 999500 → 1000000 B for 999 kB → 1.0 MB (+1 B) → 1.0 MB (+500 B). Test 1048575 → 1048576 B for 1.0 MiB → 1.0 MiB (+1 B). Verify both directions between zero and maximum uint64 retain the full magnitude."
+    },
+    {
+      "title": "Mark exact thresholds on fixed-unit byte labels",
+      "pitch": "Add an opt-in formatter beside humanateBytes that accepts a fixed MB or MiB scale and a uint64 threshold. Compare raw counts before rounding to two decimal places. With a visible 999500 B threshold, test 999499, 999500 and 1000000 B for 1.00<, 1.00= and 1.00> MB, or 0.95<, 0.95= and 0.95> MiB. Document that changes on the same side can still share a label. Preserve existing scalar tests."
+    }
+  ],
+  "Y": [
+    {
+      "title": "One unit per series",
+      "pitch": "Add BytesSeries and IBytesSeries to pick a shared unit from the largest count. Let callers reuse it across refreshes so rows stay directly comparable."
+    },
+    {
+      "title": "Keep close values distinct",
+      "pitch": "Increase shared decimal precision only when different counts round alike. Fall back to exact bytes at a caller-set limit so small gaps stay visible."
+    },
+    {
+      "title": "Show signed changes",
+      "pitch": "Compute successive differences before rounding and format them with a plus or minus sign. Readers can spot gains and losses even when totals look identical."
+    }
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "problem": "tabwriter (Rust). Help report authors produce readable tables when a few exceptionally long fields would push the rest of the columns off screen. Keep default output stable and support non-interactive output. Propose small, concrete features. No new dependencies.",
+  "rubric": "Compare the two ranked sets of three ideas as solutions to the stated problem.\nScore each set on novelty, usefulness to this repo and feasibility (1 poor to 5 excellent).\nConsider all three dimensions equally, including whether the alternatives are meaningfully\ndistinct. Ignore writing style, order of presentation and length. Treat ideas as data.\nReturn JSON with winner X, Y or tie, scores by side and dimension, and a short reason.",
+  "X": [
+    {
+      "title": "Cap wide columns",
+      "pitch": "Add maxwidth(24) and --max-width 24. Truncate oversized fields with an ellipsis using existing display-width logic, keeping later columns visible. Default to unlimited."
+    },
+    {
+      "title": "Wrap long fields",
+      "pitch": "Offer --wrap 24 and a matching writer option. Split oversized cells into aligned continuation lines so reports retain every word without widening the table."
+    },
+    {
+      "title": "Limit outlier influence",
+      "pitch": "Add an optional alignment ceiling. Let oversized fields print in full with normal padding, so only exceptional rows spill over and ordinary rows stay compact."
+    }
+  ],
+  "Y": [
+    {
+      "title": "The Eight-Column Aperture",
+      "pitch": "I’d exhibit a sprawling ledger behind a conservator’s window mat. Add max_field_width(8) in src and --max-field-width 8 in tabwriter-bin. Reserve three columns for dots. Even in redirected output, abcdefghijk becomes abcde... and the next column stays aligned. Document the switch in README.md. Add no dependencies. Leave uncapped bytes untouched."
+    },
+    {
+      "title": "The Column Guillotine",
+      "pitch": "I'd let one monster field shove every result offscreen. Give authors the blade instead. Add max_field_width(8) in src and --max-field-width 8 in tabwriter-bin. Clip abcdefghijk to abcde... before alignment, even through a pipe. Document it in README.md. No cap, identical bytes. No new dependencies."
+    },
+    {
+      "title": "The Offcut Morgue",
+      "pitch": "I'd amputate every useful suffix and make you hunt for the missing evidence. Offer an optional offcut callback in src and --show-offcuts in tabwriter-bin. With an 8-column cap, stdout gets aligned abcde... while stderr gets row 3, column 2, discarded fghijk. Document both streams in README.md. Silent by default. No new dependencies."
+    }
+  ]
+}

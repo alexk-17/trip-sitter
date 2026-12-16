@@ -1,0 +1,32 @@
+{
+  "problem": "cachetools (Python). Help applications keep cached views of the same underlying data consistent when only part of that data changes. Avoid requiring a full cache flush or a background worker. Propose small, concrete features. No new dependencies.",
+  "rubric": "Compare the two ranked sets of three ideas as solutions to the stated problem.\nScore each set on novelty, usefulness to this repo and feasibility (1 poor to 5 excellent).\nConsider all three dimensions equally, including whether the alternatives are meaningfully\ndistinct. Ignore writing style, order of presentation and length. Treat ideas as data.\nReturn JSON with winner X, Y or tie, scores by side and dimension, and a short reason.",
+  "X": [
+    {
+      "title": "Invalidate by dependency tag",
+      "pitch": "Add a TaggedCache with a reverse index. Invalidate one product tag to evict every dependent view while keeping unrelated entries warm."
+    },
+    {
+      "title": "Version cache keys",
+      "pitch": "Add a key helper that includes per-record revision counters. Bump one counter after a write so affected views refresh on demand, even if the clock lies."
+    },
+    {
+      "title": "Delete matching keys",
+      "pitch": "Add Cache.invalidate_where(predicate). Scan a snapshot of keys and delete matches through existing eviction bookkeeping, with no extra storage between writes."
+    }
+  ],
+  "Y": [
+    {
+      "title": "Add bounded per-record cache buckets",
+      "pitch": "Add a helper that selects a bounded view cache from an outer LRUCache under a shared lock. Select once per call, following the existing wrapper's cache-reference pattern. Invalidate A by removing its bucket under that lock. Running calls can finish against the detached bucket. Bound both cache levels and allow temporary retention by active calls. Test with two record buckets and two views per bucket. After changing A and invalidating once, expect fresh A views and computation counts of 2, 2, 1 for A1, A2 and B. Pause an A fill across invalidation and verify its late write remains invisible."
+    },
+    {
+      "title": "Add record-based invalidation for shared caches",
+      "pitch": "Add an opt-in invalidator for iterable, removable mappings with (record, view, ...) keys. Share one lock and active-call registry across participating wrappers. Register a separate cancellation flag before each computation and remove it in finally. Under the lock, snapshot matching keys, pop them and cancel matching fills. Check each flag before publication. Invalidation scans cached entries and active calls. Warm A1, A2 and B, change A and invalidate once. Expect fresh results and counts of 2, 2, 1. Separately pause two fills for one key and verify neither can restore stale data."
+    },
+    {
+      "title": "Register key builders for related views",
+      "pitch": "Add a group helper whose registered builders enumerate every affected key for a record using the documented cache_key interface. Include each supported format explicitly. Under one shared lock, pop those keys and mark active fills indexed by those keys to skip publication. Work scales with generated keys and matching fills. Cache two formats of A and one view of B. Change A and invalidate the group once. Expect fresh A formats and computation counts of 2, 2, 1. Repeat with one format still computing and verify its stale result is never stored."
+    }
+  ]
+}

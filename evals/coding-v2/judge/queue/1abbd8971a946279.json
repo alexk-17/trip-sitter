@@ -1,0 +1,32 @@
+{
+  "problem": "mitt (TypeScript). Help teams using a shared event bus keep subscriptions under control as UI components mount and disappear. Keep the emitter independent of any UI framework. Propose small, concrete features. No new dependencies.",
+  "rubric": "Compare the two ranked sets of three ideas as solutions to the stated problem.\nScore each set on novelty, usefulness to this repo and feasibility (1 poor to 5 excellent).\nConsider all three dimensions equally, including whether the alternatives are meaningfully\ndistinct. Ignore writing style, order of presentation and length. Treat ideas as data.\nReturn JSON with winner X, Y or tie, scores by side and dimension, and a short reason.",
+  "X": [
+    {
+      "title": "The Evil Twin",
+      "pitch": "I'd register your callback twice and make cleanup kill the wrong twin. Give subscribe() a private wrapper per registration and return an idempotent cleanup function. Each twin gets its own off switch. Keep on() and off() intact."
+    },
+    {
+      "title": "The Hundred-Panel Séance",
+      "pitch": "I'd make 100 dead panels scream on your first click. Add listenerCount(type) and turn the haunting into a regression test. Record baseline, subscribe and clean up twice per mount for 100 rounds, then emit once. Demand baseline counts and exactly one reply from the surviving listener."
+    },
+    {
+      "title": "The Loan Desk",
+      "pitch": "I'd exhibit two loans of the same callback, each with its own accession tag. Add subscribe(type, handler) returning a cleanup function tied to that registration. Return one loan twice. Its twin still fires."
+    }
+  ],
+  "Y": [
+    {
+      "title": "Add subscription scopes with idempotent close",
+      "pitch": "Add scope(bus) with typed on and close methods. Register unique forwarding wrappers through bus.on and retain their event types and identities privately. On close, mark the scope closed, remove each wrapper through bus.off and empty the list. Ignore later registrations. Test two scopes sharing a callback, close one twice and attempt another registration. Expect one surviving call and stable listener counts across repeated mounts."
+    },
+    {
+      "title": "Return an unsubscribe callback from a new listen helper",
+      "pitch": "Add listen(bus, type, handler) with overloads matching Emitter.on. Register a unique wrapper that forwards every argument. Return a callback that removes that wrapper through off once and releases its captured cleanup references. Components can collect these callbacks and invoke them together. Register the same function twice, unsubscribe one twice and expect one call. Verify wildcard arguments and compile-time payload inference."
+    },
+    {
+      "title": "Support signal-driven subscription cleanup",
+      "pitch": "Add an optional watch(bus, type, handler, signal) helper using a minimal structural signal type. Skip already-aborted signals. Register a unique forwarding wrapper through on and remove it through off when the signal aborts. Detach the abort hook during cleanup. Test two consumers with separate signals. Abort one twice and expect only the survivor to fire. A pre-aborted signal must install zero listeners and zero hooks."
+    }
+  ]
+}

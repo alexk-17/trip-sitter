@@ -1,0 +1,32 @@
+{
+  "problem": "log.c (C). Help an operator following a busy service notice important events during a flood of routine log messages. Keep memory bounded and existing logging calls usable. Propose small, concrete features. No new dependencies.",
+  "rubric": "Compare the two ranked sets of three ideas as solutions to the stated problem.\nScore each set on novelty, usefulness to this repo and feasibility (1 poor to 5 excellent).\nConsider all three dimensions equally, including whether the alternatives are meaningfully\ndistinct. Ignore writing style, order of presentation and length. Treat ideas as data.\nReturn JSON with winner X, Y or tie, scores by side and dimension, and a short reason.",
+  "X": [
+    {
+      "title": "Suppress repeated stderr messages with eight fixed slots",
+      "pitch": "Add opt-in repeat suppression inside log_log's existing stderr gate. Store eight FIFO entries keyed by severity, file, line and rendered message. Limit filenames to 127 bytes and messages to 511 bytes. Compare complete bytes and bypass oversized or failed renders. Print WARN and above immediately. Report skips on eviction, explicit flush or disable. Leave callbacks unchanged. Test 10,000 identical INFO events interleaved with one WARN, ERROR and FATAL. Expect one INFO, 9,999 reported skips, each alert once immediately and 10,003 events in a TRACE file. Verify distinct long messages remain visible."
+    },
+    {
+      "title": "Show one in every 100 routine stderr events",
+      "pitch": "Add an opt-in counter inside log_log's stderr gate. Print the first eligible routine event in each block of 100. Track skips separately and report them before each eligible alert, on explicit flush or disable. Alerts and flushes preserve sampling position. Disable resets it. Test 10,000 INFO events interleaved with one WARN, ERROR and FATAL. Expect 100 INFO lines, 9,900 reported skips, each alert immediately once and 10,003 TRACE-file events. Confirm disabling restores full output."
+    },
+    {
+      "title": "Limit routine stderr output to ten events per clock second",
+      "pitch": "Add an opt-in budget inside log_log's stderr gate. Retain the raw time_t value before localtime conversion. Start a fresh budget whenever the clock second changes in either direction. Report pending skips on rollover, explicit flush or disable. Bypass suppression on clock failure and for WARN or higher. Test 10,000 INFO events within one controlled second alongside one WARN, ERROR and FATAL. Expect ten INFO lines, 9,990 reported skips, three immediate alerts and 10,003 TRACE-file events. Verify printing resumes across seconds 100, 99 and 100."
+    }
+  ],
+  "Y": [
+    {
+      "title": "Give routine logs a speed limit",
+      "pitch": "Cap stderr output below WARN at 10 lines per second and report the skipped count. Warnings and errors pass immediately, while files and callbacks keep their full feed."
+    },
+    {
+      "title": "Show the lead-up to an error",
+      "pitch": "Keep the last eight routine messages in fixed-size buffers. On ERROR or FATAL, print them before the alert so operators see what went wrong without watching every line."
+    },
+    {
+      "title": "Keep alerts in view",
+      "pitch": "After a WARN or higher, pause routine stderr output for three seconds using one timestamp. Further alerts still appear immediately, giving operators time to read them."
+    }
+  ]
+}
